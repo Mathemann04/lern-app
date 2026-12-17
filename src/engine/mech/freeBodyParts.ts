@@ -43,13 +43,13 @@ export const PARTS_BLOCK = 'gelenke'
 export type PartsBlock = FreiBlock | typeof PARTS_BLOCK
 
 type Seg = readonly [Pt, Pt]
-type Side = 0 | 1
+export type Side = 0 | 1
 
-type PJoint = { readonly joint: Joint; readonly part: Side }
-type PLoadAt = { readonly load: PLoad; readonly part: Side }
+export type PJoint = { readonly joint: Joint; readonly part: Side }
+export type PLoadAt = { readonly load: PLoad; readonly part: Side }
 
 // Gestalt ohne Lasten: Stäbe je Teil (0 links, 1 rechts), Gelenk, Lager mit ihrem Teil
-type Geo4 = {
+export type Geo4 = {
   readonly plan: string
   readonly parts: readonly [readonly Seg[], readonly Seg[]]
   readonly hinge: Pt
@@ -87,7 +87,7 @@ const sameAt = (a: Pt, b: Pt) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.
 // ---------------------------------------------------------------- Gestalten
 
 // Gelenkträger mit Einspannung: Teil 1 eingespannt, Teil 2 vom Gelenk bis zu einem einwertigen Lager
-function geoEinspannung(rng: Rng, far: CaseKind): Geo4 {
+export function geoEinspannung(rng: Rng, far: CaseKind): Geo4 {
   const g = rng.pick([3, 3.5, 4])
   const L = g + rng.pick([2.5, 3, 3.5])
   const inner = (far === 'los' || far === 'pendel' || far === 'auflage') && L - g >= 3 && rng.chance(0.3)
@@ -98,7 +98,7 @@ function geoEinspannung(rng: Rng, far: CaseKind): Geo4 {
 }
 
 // Gelenkträger: Teil 1 auf zwei Lagern mit Kragarm bis zum Gelenk, Teil 2 vom Gelenk bis zum dritten Lager
-function geoDrei(rng: Rng, far: CaseKind): Geo4 {
+export function geoDrei(rng: Rng, far: CaseKind): Geo4 {
   const b = rng.pick([3, 3.5, 4])
   const g = b + rng.pick([2, 2.5])
   const L = g + rng.pick([2.5, 3, 3.5])
@@ -122,7 +122,7 @@ function geoDrei(rng: Rng, far: CaseKind): Geo4 {
 }
 
 // Teil 1 nur im Festlager, Teil 2 auf zwei Lagern; Teil 1 hängt im Gelenk an Teil 2
-function geoHaengt(rng: Rng, far: CaseKind): Geo4 {
+export function geoHaengt(rng: Rng, far: CaseKind): Geo4 {
   const g = rng.pick([3, 3.5])
   const b = g + rng.pick([2, 2.5])
   const L = b + rng.pick([2, 2.5, 3])
@@ -144,7 +144,7 @@ function geoHaengt(rng: Rng, far: CaseKind): Geo4 {
 
 // Dreigelenkrahmen: zwei Winkel auf je einem Festlager, oben im Gelenk verbunden; rechts auch ein schräger Stab oder ein
 // Festlager auf einem Absatz
-function geoRahmen(rng: Rng): Geo4 {
+export function geoRahmen(rng: Rng): Geo4 {
   const h = rng.pick([2, 2.5, 3])
   const c = rng.pick([1.5, 2, 2.5])
   const w = rng.pick([1.5, 2, 2.5])
@@ -168,7 +168,7 @@ function geoRahmen(rng: Rng): Geo4 {
 }
 
 // Dreigelenkbogen aus zwei schrägen Stäben (Bock), beide auf einem Festlager
-function geoBogen(rng: Rng): Geo4 {
+export function geoBogen(rng: Rng): Geo4 {
   const c = rng.pick([2, 2.5, 3])
   const h = rng.pick([2, 2.5, 3])
   const w = rng.pick([2, 2.5, 3])
@@ -179,7 +179,7 @@ function geoBogen(rng: Rng): Geo4 {
 
 // Eingespannter Mast, oben im Gelenk ein Balken mit einem einwertigen Lager am anderen Ende, oder ein schräger Stab bis zu
 // einem Loslager am Boden
-function geoMast(rng: Rng, far: CaseKind): Geo4 {
+export function geoMast(rng: Rng, far: CaseKind): Geo4 {
   const h = rng.pick([3, 3.5, 4])
   const L = rng.pick([3, 3.5, 4, 4.5])
   const a = jointOf('einspannung', P(0, 0), axisDir(90), 90, false, { wall: 'down' })
@@ -207,7 +207,7 @@ const PLANS4: readonly Plan4[] = [
 
 // ---------------------------------------------------------------- Lasten
 
-type Placed = { readonly load: PLoad; readonly part: Side; readonly code: string }
+export type Placed = { readonly load: PLoad; readonly part: Side; readonly code: string }
 
 const isH = ([a, b]: Seg) => Math.abs(a.y - b.y) < 1e-9
 const isV = ([a, b]: Seg) => Math.abs(a.x - b.x) < 1e-9
@@ -219,7 +219,7 @@ const dist = (p: Pt, q: Pt) => Math.hypot(p.x - q.x, p.y - q.y)
 // im Bild der getrennten Teile schon zwei Pfeile), von Ecken (0,5 m) und von anderen Lasten (1 m, schräge Kräfte 1,5 m); eine
 // Streckenlast liegt ganz auf einem waagrechten Stab, nicht über einem Lager und mindestens 1 m vom Gelenk entfernt. Das Bild
 // der getrennten Teile ist kleiner als das der Aufgabe (Lücke dazwischen), darum mehr Abstand als in den Stufen 1 bis 3
-function placeLoad(rng: Rng, geo: Geo4, part: Side, placed: readonly Placed[]): Placed | null {
+export function placeLoad(rng: Rng, geo: Geo4, part: Side, placed: readonly Placed[]): Placed | null {
   const segs = geo.parts[part]
   const seg = rng.pick(segs)
   const corners = segs.flatMap(([a, b]) => [a, b]).filter((p, i, all) => all.findIndex((q) => sameAt(p, q)) !== i)
@@ -412,7 +412,7 @@ function validParts(joints: readonly PJoint[], hinge: Pt, loads: readonly PLoadA
 
 // ---------------------------------------------------------------- Spiegeln und Szene
 
-function mirror(geo: Geo4, placed: readonly Placed[]): { geo: Geo4; placed: Placed[] } {
+export function mirror(geo: Geo4, placed: readonly Placed[]): { geo: Geo4; placed: Placed[] } {
   const X = Math.max(...geo.parts.flat().flatMap(([a, b]) => [a.x, b.x]))
   const m = (p: Pt) => P(X - p.x, p.y)
   const other = (s: Side): Side => (s === 0 ? 1 : 0)
@@ -476,35 +476,48 @@ export function makePartsScene(rng: Rng): PartsScene | null {
     const named = geo.joints.map((j, i) => ({ joint: { ...j.joint, name: 'ABC'[order.findIndex((o) => o.i === i)] }, part: j.part }))
     const loads = nameLoads(placed.map((p) => p.load))
     const loadsAt = loads.map((load, i) => ({ load, part: placed[i].part }))
-    if (!validParts(named, geo.hinge, loadsAt)) continue
-    const sorted = [...named].sort((p, q) => p.joint.name.localeCompare(q.joint.name))
-    const specials = sorted.map((j) => j.joint).filter((j) => !isPlain(j))
-    const own = new Set(specials.map((j) => BLOCK_OF[caseOf(j)]))
-    const blocks: PartsBlock[] = [...FREI_BLOCK_IDS.filter((b) => own.has(b)), PARTS_BLOCK]
-    const positive: Side = rng.chance(0.5) ? 0 : 1
-    const asked: Side = rng.chance(0.5) ? 0 : 1
-    const ext = extentOf(geo)
-    const pieces = [pieceOf(geo.parts, geo.hinge, 0), pieceOf(geo.parts, geo.hinge, 1)].flat()
     // Lage der Lasten vor dem Spiegeln (dazu „s“ bzw. „n“)
-    const form = `tm-frei|4|${blocks.join('+')}|${geo.plan}|${geo.tag}|${flip ? 's' : 'n'}|${placed0.map((p) => `${p.part}${p.code}`).sort().join(',')}|${positive}${asked}`
-    return {
-      plan: geo.plan,
-      parts: geo.parts,
-      hinge: geo.hinge,
-      joints: sorted.map((j) => j.joint),
-      jointPart: sorted.map((j) => j.part),
-      loads,
-      loadPart: placed.map((p) => p.part),
-      specials,
-      blocks,
-      positive,
-      asked,
-      gap: gapFor(ext, GAP_PX),
-      pieceGap: gapFor(pieces, GAP_PX),
-      form,
-    }
+    const scene = partsSceneOf(rng, { plan: geo.plan, parts: geo.parts, hinge: geo.hinge, joints: named, loads: loadsAt }, (blocks, positive, asked) =>
+      `tm-frei|4|${blocks.join('+')}|${geo.plan}|${geo.tag}|${flip ? 's' : 'n'}|${placed0.map((p) => `${p.part}${p.code}`).sort().join(',')}|${positive}${asked}`,
+    )
+    if (scene) return scene
   }
   return null
+}
+
+// Szene aus einer Gestalt mit Namen und Lasten (auch für echte Dinge aus zwei Teilen, thingParts.ts, Schritt 2d-2a); null, wenn
+// sie nicht statisch bestimmt ist, beinahe beweglich, oder ein Seil drückt bzw. eine glatte Fläche zieht. Zufall erst danach:
+// Teil mit Gelenkkräften in Achsrichtung, dann der gefragte Teil
+export function partsSceneOf(
+  rng: Rng,
+  geo: { readonly plan: string; readonly parts: readonly [readonly Seg[], readonly Seg[]]; readonly hinge: Pt; readonly joints: readonly PJoint[]; readonly loads: readonly PLoadAt[] },
+  formOf: (blocks: readonly PartsBlock[], positive: Side, asked: Side) => string,
+): PartsScene | null {
+  if (!validParts(geo.joints, geo.hinge, geo.loads)) return null
+  const sorted = [...geo.joints].sort((p, q) => p.joint.name.localeCompare(q.joint.name))
+  const specials = sorted.map((j) => j.joint).filter((j) => !isPlain(j))
+  const own = new Set(specials.map((j) => BLOCK_OF[caseOf(j)]))
+  const blocks: PartsBlock[] = [...FREI_BLOCK_IDS.filter((b) => own.has(b)), PARTS_BLOCK]
+  const positive: Side = rng.chance(0.5) ? 0 : 1
+  const asked: Side = rng.chance(0.5) ? 0 : 1
+  const ext = extentOf(geo)
+  const pieces = [pieceOf(geo.parts, geo.hinge, 0), pieceOf(geo.parts, geo.hinge, 1)].flat()
+  return {
+    plan: geo.plan,
+    parts: geo.parts,
+    hinge: geo.hinge,
+    joints: sorted.map((j) => j.joint),
+    jointPart: sorted.map((j) => j.part),
+    loads: geo.loads.map((l) => l.load),
+    loadPart: geo.loads.map((l) => l.part),
+    specials,
+    blocks,
+    positive,
+    asked,
+    gap: gapFor(ext, GAP_PX),
+    pieceGap: gapFor(pieces, GAP_PX),
+    form: formOf(blocks, positive, asked),
+  }
 }
 
 // ---------------------------------------------------------------- Bilder
@@ -688,7 +701,7 @@ function sceneKey(scene: PartsScene, opts: { change?: JointChange; drop?: number
 
 const HINGE_RULE: Readonly<Record<Exclude<HingeMode, 'richtig'>, string>> = { gleich: 'tm-frei-gleich', moment: 'tm-frei-gelenk-moment', einteil: 'tm-frei-ein-teil' }
 
-// die typischen Fehler am Gelenk (nur in Stufe 4, im freien Modus erst mit Schritt 2c-3)
+// die typischen Fehler am Gelenk (ab Stufe 4; frei seit Schritt 2c-3 in arrowParts.ts, außer „innen“)
 export const PARTS_RULES: readonly string[] = ['tm-frei-innen', ...Object.values(HINGE_RULE)]
 
 // Lager in Worten mit ihrem Teil, für Erklärungen: „$F_{Ax}$ und $F_{Ay}$ in $A$“
@@ -707,7 +720,7 @@ function jointCands(scene: PartsScene, make: (change: JointChange) => Cand): { s
   return { special: scene.specials.flatMap(cands), others: scene.joints.filter((j) => !scene.specials.includes(j)).flatMap(cands) }
 }
 
-function wholeStep(rng: Rng, scene: PartsScene): GuidedStep {
+export function wholeStep(rng: Rng, scene: PartsScene): GuidedStep {
   const make = (o: WholeOpts, rule: string, key: Parameters<typeof sceneKey>[1]): Cand => ({ content: describeWhole(scene, o), figure: wholeFigure(scene, { ...o, compact: true }), rule, key: sceneKey(scene, key) })
   const inner = make({ inner: true }, 'tm-frei-innen', { hinge: 'innen' })
   const { special, others } = jointCands(scene, (change) => make({ change }, change.variant.rule, { change }))
@@ -770,7 +783,7 @@ function hingeStep(rng: Rng, scene: PartsScene): GuidedStep {
   }
 }
 
-function partsStep(rng: Rng, scene: PartsScene): GuidedStep {
+export function partsStep(rng: Rng, scene: PartsScene): GuidedStep {
   const make = (o: PartsOpts, rule: string): Cand => ({ content: describeParts(scene, o), figure: partsFigure(scene, { ...o, compact: true }), rule, key: sceneKey(scene, o) })
   const hinge = (['gleich', 'moment', 'einteil'] as const).map((m) => make({ hinge: m }, HINGE_RULE[m]))
   const { special, others } = jointCands(scene, (change) => make({ change }, change.variant.rule))
@@ -817,11 +830,16 @@ function noteOf(scene: PartsScene): string {
   return `${capital(listText([...parts, 'Gelenk in $G$']))}.${glatt}`
 }
 
-function assemble(ref: TaskRef, scene: PartsScene, rng: Rng): PartsTask {
-  const steps = [wholeStep(rng, scene), hingeStep(rng, scene), partsStep(rng, scene)]
+// Ergebnis in Worten: je Teil seine Lagerkräfte und die Gelenkkräfte (auch für „Vom echten Ding zum Modell“ frei, thingFree.ts)
+export function partsResultText(scene: PartsScene): string {
   const [s0, s1] = hingeSets(scene, 'richtig')
   const partResult = (k: Side, set: HingeSet) =>
     `${capital(sideName(k))}r Teil: ${listText([...scene.joints.filter((_, i) => scene.jointPart[i] === k).map(jointPhrase), `${describe(hingeArrows(scene.hinge, set), false)} in $G$`])}`
+  return `${partResult(0, s0)}. ${partResult(1, s1)}.`
+}
+
+function assemble(ref: TaskRef, scene: PartsScene, rng: Rng): PartsTask {
+  const steps = [wholeStep(rng, scene), hingeStep(rng, scene), partsStep(rng, scene)]
   return {
     ref,
     instruction: 'Schneide das Tragwerk frei: erst als Ganzes, dann im Gelenk getrennt',
@@ -829,7 +847,7 @@ function assemble(ref: TaskRef, scene: PartsScene, rng: Rng): PartsTask {
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     resultQuestion: 'Freikörperbilder der beiden Teile',
-    resultText: `${partResult(0, s0)}. ${partResult(1, s1)}.`,
+    resultText: partsResultText(scene),
     statics: partsSceneFigure(scene),
     resultStatics: partsFigure(scene, { release: true }),
     partsScene: scene,

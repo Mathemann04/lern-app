@@ -2,12 +2,13 @@
 paths:
   - "src/engine/exam/**"
   - "src/engine/mathExam/**"
+  - "src/engine/wk/exam/**"
   - "src/ui/exam/**"
   - "src/ui/examOverview*"
   - "e2e/math-exam.spec.ts"
 ---
 
-# Notizen: Klausurmodus (allgemein und Mathe, M13)
+# Notizen: Klausurmodus (allgemein, Mathe M13, Werkstoffkunde M5)
 
 Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklausur, Klausur-Start) in `.claude/rules/chemie.md`.
 
@@ -57,7 +58,7 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
     nach `mgl-mult-side` in c) zählt X von derselben Seite als Folgefehler. Buchstaben von a) und c) verschieden. 8 bis 12
     Punkte.
   - Aufgabe 9 `vectors.ts` (M13 Schritt 1c): gemeinsame Vektoren a, b fest, c mit Parameter in einem Eintrag (`pickTriple`,
-    `withParam`, `names` aus `spatTasks.ts`). a) spitz oder stumpf je nach Parameter (`angleSteps`: Bedingung nur Auswahl,
+    `withParam`, `names` aus `spatTasks.ts`). a) spitz oder stumpf je nach Parameter (`angleSteps`: ohne Wert mit 0° oder 180° im Lösungsbereich, `parallelAt`; Bedingung nur Auswahl,
     Ungleichung `final`), b) komplanar (`sarrusStep` 2, Wert `final`), c) in etwa der Hälfte Volumen von Spat oder Tetraeder
     mit Betrag und zwei Lösungen (`volumeSteps`, mehrere V probiert; nur die Lösungen, 2,5, ohne die Frage nach der
     Gleichung: Deren Antworten zeigten das Spatprodukt aus b), d) Fläche von Dreieck oder Parallelogramm aus a und b
@@ -72,7 +73,7 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
     `final` nur bei ausgerechnetem Ergebnis (Abstand, Schnittpunkt, Punkt, Lösungen), nicht bei der Lage (raten) und nicht
     bei meetLines (Wert von a und Schnittpunkt sind zwei Ergebnisse).
     `withoutResults`: Fragen ab der zweiten nur mit der ersten Zeile, frühere Ergebnisse daraus entfernt („$t = -2$“ →
-    „$t$“, „$\overrightarrow{KL} = (…)$“ → Name), Koordinatenform nach „alles auf eine Seite“ weg; Gleichungen mit Parameter
+    „$t$“, „$\overrightarrow{KL} = (…)$“ → Name), Koordinatenform nach „alles auf eine Seite“ weg (dafür „auf die linke Seite, sodass rechts 0 steht“, sonst gälte die Gegenzahl auch; M13 Schritt 10); Gleichungen mit Parameter
     (`SELECT_ONLY`) nur zum Auswählen.
   - Test für alle Mathe-Aufgaben: Keine Frage enthält das Ergebnis einer früheren Frage desselben Teils (lange rechte Seiten
     und kurze Werte wie `$t = -2$`); fand auch in Aufgabe 13 „Für welche $a$ ist $\det A = 0$?“ (jetzt neutral).
@@ -104,6 +105,20 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Überblick (`ExamReviewSection`) führen zur am längsten fälligen Klausuraufgabe. Tests `mathExam/mock.test.ts`, Browser-Test
   in `e2e/math-exam.spec.ts`. Aufgabe 11: meetLines in a) nie mit meetLinePlane in b) (`compatible`), sonst fehlte etwa
   jede tausendste Nummer.
+  Seit 8b-5 `MATH_AN_MOCK` (`mathe-an`, Bausteine 1 bis 7, 50 Punkte): `spread` (zufällige unter allen genauen Wahlen der Runde,
+  `exactPicks` mit Grenze und Abschneiden über kleinste/größte Restsumme; `mathe-la` nimmt die erste, Startwerte im Test festgehalten),
+  `once: [4]` (Ableitungen nur in den ersten `ONCE_ROUNDS` Runden einmal). `mathMockForms`/`mockFormsFor` → `MockRecord.forms`,
+  `recentMockForms` → `pickMockIdFor(key, recent, known)`. `MockSpec.scope` (Satzteil „linearen Algebra“/„Analysis“),
+  `MATH_FORMULA_CARDS[key]`, `FormulaList` benennt Ordner über `courseOfCards`. Karte: je Probeklausur eine Kachel; Deckblatt zeigt
+  eine andere laufende (`other`, „Andere offene Probeklausur“) und fragt vor dem Start nach.
+  Seit Schritt 9 `MATH_FULL_MOCK` (`mathe-ganz`, „Ganze Klausur“, 13 Bausteine, 90 Minuten, 100 Punkte, in `MATH_MOCKS` und im Katalog
+  zuerst): `sometimes` (Baustein → Anteil der Altklausuren, 2: 13/16, 3: 8/16; `blocksOf` entscheidet mit dem Zufall der Nummer vor dem
+  Ziehen, darum 11 bis 13 Aufgaben, `MockTask.block` und `no` passen dazu), `candidates: 3` (`pickMockIdFor`, sonst 6). Katalog
+  `MockSpec.optional` (Test gegen `sometimes` und `count/of`). Deckblatt: „11–13“, Liste mit „(nicht in jeder Klausur)“, mit Nummer die
+  Aufgaben dieser Klausur; „Klausur beginnen“ zeigt „Wird vorbereitet …“ und rechnet nach dem nächsten Zeichnen. `TaskNav`: mehr als
+  sieben Knöpfe am Handy in zwei gleich langen Zeilen (CSS-Variablen `--nav-phone`, `--nav-all`). `mathPassText` ohne Hochrechnung,
+  wenn die Klausur 100 Punkte hat. Kachel „Klausur-Überblick“ über zwei Spalten, wenn die Zahl der Kacheln ungerade ist. Aufgabe 13
+  `buildDetExam` mit bis zu 2000 Versuchen (vorher 200: etwa 2 von 1000 Nummern ohne Aufgabe, z. B. 229651).
 - Aufgabe 7 `limit.ts` (M13 Schritt 3c, „Grenzwert mit L’Hospital“): Arten aus der Tätigkeit „Grenzwerte“ über
   `buildLimitTask(ref, kind)` (`analysis/limitTasks.ts`), Listen mit Gewicht `SINGLE` (hosp2, hospMix, hosp3, hosp1, hospAt,
   diffRecip, prodLog, prodInf, prodExp) und für zwei Grenzwerte (etwa ein Viertel, `chooseKinds` einmal je Nummer) `FIRST`
@@ -165,14 +180,51 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Skizzen, `ExamOption.curveSketch`, in Antworten und Auswertung `CurveChoice`; Annäherung ½, Skizze 1 Punkt); Punkte in `POINTS`,
   alles `paperFirst`, kein `final`. Eintippen in `curveEntries.ts`: `listEntries` (Form `number` mit `name`, `suffix`, `hint`; `readList` trennt mit
   Semikolon, Komma, `{,}`; `multi` für Nullstellen mit Vielfachheit), `numberEntries` (ungekürzt `unfinished`, `exact`), `termEntries` (Asymptote,
-  Vergleich an fünf Stellen); Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
+  Vergleich an fünf Stellen); ein Name davor darf stehen („x = 2“, „t(x) = …“, „f'(x) = …“; seit dem Rückweg zu GitHub am 17.12.2026,
+  `curveEntries.test.ts`), `entriesContent` zeigt genau den Namen des Kästchens dann nur einmal; Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
   für 100 Nummern. Tests in `rationalFunction.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`).
-- Aufgabe 5 `tangents.ts` (M13 Schritt 7c, „Tangenten“): `examPick(seed)` (Art mit Stufe aus `EXAM_TANGENT_KINDS`, Funktion aus `TANGENT_FAMILIES`,
-  eigener Zufall), `buildTangentTask(ref, family, kind)` aus `curve/tangentTasks.ts` (Versuche mit anderer Nummer, bis die Art passt und `hasChoices`).
-  Teile je Art in `examOf` (`partsOf`: Gruppen von Schritt-Ids mit Auftrag, Ids `a-ableitung`, `a-stellen`, `b-art`, `c-tangenten`, `d-punkt`,
-  `d-gleichung` …; ein Schritt ohne Teil wirft). Punkte je Schritt in `POINTS`, `final` für `gleichung`, `stellen`, `beruehrstellen`, `stellen-par`,
-  `parameter`; alles `paperFirst`, `typed: false`; neutrale Fragen `QUESTIONS` (art, tangenten-p). Eintippen über `ENTRIES`: `termEntries` mit
-  `TermEntryOptions` (Tastatur `derivative` mit Konstanten, `TERM_SAMPLES`; `readTerm` nimmt „t(x) =“, „f'(x) =“ davor weg), `listEntries` für Stellen
-  und Berührstellen (`u =`), `numberEntries` für $a$; falsche Antworten aus dem Text der Antworten gelesen (`termOf`, `valuesAfter`). `resultGraph` der
-  Tätigkeit (bei „durch“ seit 7d `resultTouch`, „Berührstelle ziehen“), Form `tan5|<Art>|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. Tests in `tangents.test.ts` (nicht in den gemeinsamen von
-  `mathExam.test.ts`).
+- Aufgabe 5 `tangents.ts` (M13 Schritt 7c, „Tangenten“): `examPick(seed)` (Art, Stufe, Funktion aus `EXAM_PICKS`), `buildTangentTask` der Tätigkeit,
+  Fragen über `item(step, id, spec)` (`stepItem` mit `paperFirst`, Punkte aus `POINTS` je Schritt-Id oder `spec.points`, `value` je Antwort,
+  `entries`, `follow`: erwartete Antwort mit den eigenen früheren Antworten, ersetzt eine gleiche falsche Antwort). Werte: `{ d }` Ableitung (auch
+  eingetippt über `valueOf`), `{ y, m }` Berührpunkt, `{ m, b }` Tangente, `{ xs }` Stellen (Text über `xsOfContent`). Ids `a-ableitung`,
+  `a-punkt`/`c-punkt`, `-gleichung`, `b-probe`, `a-stellen`, `b-art`, `b-tangenten`, `a-ansatz`, `a-beruehrstellen`, `a-werte`, `a-parameter`,
+  `a-ableitungen`, `b-paar`. Folgefehler auch mit Brüchen als Stellen (`exactAt`, ohne e-Funktion) und lockerer Zahlengrenze (`evOwn`);
+  `zerosFollow` (Stellen aus der eigenen Ableitung), `ansatzFollow` (`durchEquation`); `b-art` und `a-ansatz` mit `dependsOn`, weil ihre Antworten
+  Stellen bzw. Ableitung nennen. Form `tan5|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. **Falle:** Kästchen ohne eigenen Wert brauchen
+  `valueOf: () => null` (sonst liefert `enteredOption` über `Object.prototype.valueOf` das Kästchen-Objekt als Wert). Tests in `tangents.test.ts`
+  (nicht in den gemeinsamen von `mathExam.test.ts`).
+- Aufgabe 6 `curveDiscussion.ts` (M13 Schritt 8b-3, „Kurvendiskussion“): `examPlan(seed)` (Stufe, e/ln 7 : 9, Form aus `SHAPES`, Zusätze `EXTRAS`
+  Krümmung/Wertemenge/Skizze, je Ableitung „zeigen“ oder „kontrolle“), `buildDiscFor(rng, level, shape, questions)` aus `curve/discTasks.ts`,
+  Rückfälle `extrasChain`; ohne Krümmung `WITHOUT_CURV` (lxlog, equad); elogi fehlt (Monotonie mit nur einem Fehler). Ids `a-definition`,
+  `a-nullstellen`, `b-rand`, `b-begruendung`, `c-ableitung`, `c-stellen`, `c-monotonie`, `c-extrema`, dann der Reihe nach `-ableitung2`,
+  `-wendestellen`, `-kruemmung`, `-wendepunkte`, `-global`, `-wertemenge`, `-skizze`; Punkte in `POINTS`, 11 bis 16 (`DISC_EXAM_POINTS`), alles
+  `paperFirst`, kein `final`. Fragen über `item(step, id, spec)` wie bei Aufgabe 5. Werte: `b-rand` → `[links, rechts]` (`follow.edges`),
+  `c-extrema` → `{ exts }`. Folgefehler aus `curve/discFollow.ts` (`discFollow(fn)`: `extremaOfMono`, `inflOfCurv`, `extrema`, `edges`;
+  `rangeWith`). Eintippen: `listItemEntries` (Tastatur `{ kind: 'curve', exp: true }`, `CURVE_EXP_KEYBOARD`), `valueOf: () => null`.
+  `dependsOn` gegen Verraten (Notizen in docs/PLAN-M13.md). `discExamSource(seed)` gibt die Aufgabe der Tätigkeit für die Tests
+  (`checkTask`). Form `kd6|<Modi>|<Form der Tätigkeit>`, Zwischenspeicher 100 Nummern. Tests in `curveDiscussion.test.ts` (nicht in den
+  gemeinsamen von `mathExam.test.ts`).
+- Werkstoffkunde (M5 Schritt 3c): `examBlocks` am Fach wie Mathe, aber geschätzter Bauplan (ohne `of` und `count`; Punkte `[0, 0]` = „Punkte
+  offen“), `mockNote`, `reviewQuestions` (Karte und Überblick zeigen die fälligen Fragen wie Chemie, `ExamTaskPage` legt keine Klausuraufgabe in
+  die Wiederholung), `ExamBlock.topics` → „Themen üben“ (`PracticeTopicsLink`, `topicsSelection` in `ui/examOverview.ts`: Mischung auf der
+  höchsten Stufe, übrige Themen und Unterthemen abgewählt; Mathe seit M14-3 bei Aufgabe 7, seit M14-4 bei Aufgabe 2 auf Stufe 4, Knopf „Bausteine üben“ über
+  `topicsLabel`/`isBlockSubject`). Engine `wk/exam/index.ts` (`WK_EXAM_TASKS`, `wkErrorInfo` aus `WK_ERROR_RULES`).
+  Aufgabe 9 `wk/exam/task9.ts`: Plan aus System (eutektisch, Randlöslichkeit, peritektisch 30 : 40 : 30), Punkt für d) (`leverSpots`: `tieSpots(s,
+  true)` mit `caseAt`, nicht auf einer Nummer; erst das Feld, dann der Punkt) und $c_0$ für c) und e) (`alloysOf`: `coolingAlloys` mit Gefüge oder
+  Intervall; erst die Folge der Abkühlkurve, dann die Legierung); e) Gefüge zu 65 %, wenn `structureCases` $c_0$ hat. Fragen aus den Schritten der
+  Themen (`typeStep`, `featureStep`, `fieldStep` 'drawn' an `labelSpots` bzw. im Punkt, `coolingStep`, `tieStep`, `shareStep`, `primaryStep`,
+  `primaryShareStep`, `intervalSteps`), alle `paperFirst`, Zusatzzeilen der Antworten im Text (`withCaptions`), in d) $c_0$ → $c_1$ (`asC1`). Ids
+  `a-typ`, `a-merkmal`, `b-feld-<n>`, `c-abkuehlkurve`, `d-feld`, `d-links`/`d-rechts` (Wert = Zusammensetzung), `d-anteil` (`dependsOn` beide
+  Enden, `shareContent`, Folgefehler nur mit Enden beiderseits von $c_1$, `SHARE_OPTIONS` 4), `e-primaer`/`e-anteil` oder `e-ende`/`e-intervall`.
+  `ExamTask.figure` (Blatt, `wk-zd:…,leer,nummern,p<c₁>@<T>`) und `resultFigures` (nach der Abgabe) zeigt `TaskGiven` über `FigureById` (lazy).
+  Form `zd9|System|c₀|Kurve|Felder|Feld d|Seite|e`, Zwischenspeicher 100 Nummern. Tests `wk/exam/task9.test.ts` (Gegenprobe durch Abtasten,
+  Folgefehler, nichts verraten, Abwechslung auch von Kurve, Feld in d) und Teil e) je Typ), Browser-Test „Klausur (Schritt 3c)“ in
+  `e2e/werkstoffkunde.spec.ts` (Nummern 4, 1, 14).
+  Aufgabe 3 `wk/exam/task3.ts` (Schritt 4c, „Zugversuch“, 10 Punkte): Angabe `intro` mit Messwerten aus `sample` (Gruppe zufällig), Teile a)
+  `a-querschnitt`, `a-streckgrenze`, `a-zugfestigkeit`, `a-verhaeltnis` (4), b) `b-bruchdehnung`, `b-einschnuerung` (2), c) `c-streckgrenze`,
+  `c-bedeutung` (2; `pointStep` an einer zweiten Probe, Bild `figure` mit Lupe und Nummern, `resultFigures` mit Namen), d) `d-streckgrenze`,
+  `d-kraft` (`boltLoadParts`, `boltForceStep`) oder `d-erste-zahl`, `d-zweite-zahl` (`boltBackwards`) (2). Antworten tragen ihren Wert
+  (`valueOfContent` liest ihn aus dem KaTeX); `followItem`: mit falschen Antworten in `dependsOn` rechnet der Schritt mit den eigenen Werten
+  neu (Folgefehler = `expected`), unter 3 % Abstand gilt das richtige, mindestens vier Antworten. Form `zv3|Gruppe|Gruppe c|Fragen c|Schraube`,
+  Zwischenspeicher 100 Nummern. Tests `wk/exam/task3.test.ts` (Gegenprobe aus den Zahlen der Angabe, Stellen am Bild, Folgefehler, nichts
+  verraten, Abwechslung), Browser-Test „Klausuraufgabe 3 (Schritt 4c)“ in `e2e/werkstoffkunde.spec.ts` (Nummern 1, 2; Folgefehler mit 2).

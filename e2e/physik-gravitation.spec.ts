@@ -5,14 +5,14 @@ import type { Rational } from '../src/engine/rational.ts'
 import type { Level } from '../src/engine/tasks/taskNumber.ts'
 
 // Physik 1, Tätigkeit „Kräfte“, Baustein „Gewicht und Gravitation“ (M10 Schritt 3a-3): Kästchen auf der Seite der Tätigkeit,
-// Aufgaben geführt mit den Bildern „Gewichtskraft am Kraftmesser“, „Himmelskörper mit Radius“ und „zwei Körper mit Abstand der
-// Mittelpunkte“ (im Abstands-Schritt und beim Ergebnis), frei rechnen mit typischem Fehler und Bild, Lernkarten.
+// geführte Aufgaben mit den Bildern „Masse bleibt, Gewicht ändert sich“ und „Abstand der Mittelpunkte“, frei rechnen mit
+// typischem Fehler (danach das Bild auch im freien Modus), Lernkarten.
 
 const COURSE = 'phys-kraefte'
 
 // erste Aufgabennummer, deren Form so beginnt (die Engine aus src/ rechnet sie aus)
 function seedOf(form: string, level: Level): string {
-  for (let seed = 10001; seed < 60000; seed++) if (PHYS_CALCS.generatedCalc(COURSE, { level, seed })!.form.startsWith(form)) return `${level}-${seed}`
+  for (let seed = 10001; seed < 40000; seed++) if (PHYS_CALCS.generatedCalc(COURSE, { level, seed })!.form.startsWith(form)) return `${level}-${seed}`
   throw new Error(`Keine Aufgabe ${form} in Stufe ${level}`)
 }
 
@@ -66,40 +66,45 @@ test('Seite der Tätigkeit: Baustein „Gewicht und Gravitation“ angekreuzt, a
   expect(errors).toEqual([])
 })
 
-test('Geführt: Gewichtskraft am Kraftmesser, Himmelskörper mit Radius, Abstand der Mittelpunkte im Bild', async ({ page }) => {
+test('Geführt: Masse und Gewicht an einem anderen Ort, Ergebnis mit zwei Kraftmessern', async ({ page }) => {
   const errors = collectErrors(page)
   for (const [form, level] of [
-    ['grav:1:K', 1],
-    ['grav:2:heben', 2],
-    ['grav:3:radius', 3],
-    ['grav:1:beide', 1],
-    ['grav:2:hoehe', 2],
-    ['grav:3:bruchteil', 3],
+    ['gw:1:ort', 1],
+    ['gw:3:fall', 3],
   ] as const) {
     await page.goto(`./#/ueben/${COURSE}/${seedOf(form, level)}`)
     await expect(page.locator('#question')).toBeVisible()
-    // Abstand der Mittelpunkte: schon in der Frage das Bild mit den Maßlinien R, h und r
-    if (form === 'grav:2:hoehe') {
-      const figure = page.getByTestId('force-figure').first()
-      await expect(figure).toBeVisible()
-      for (const span of ['R', 'h', 'r']) await expect(figure.locator(`[data-span="${span}"]`)).toBeAttached()
-    }
     await expectCleanPage(page, `${form} Frage`)
     await solveWholeTask(page)
     const result = page.getByTestId('force-figure').last()
     await expect(result).toBeVisible()
-    if (form === 'grav:1:K' || form === 'grav:2:heben') {
-      // zwei Kraftmesser nebeneinander, Gewichtskraft nach unten
-      await expect(result.locator('[data-arrow]')).toHaveCount(2)
-      for (const arrow of await result.locator('[data-arrow]').all()) await expect(arrow).toHaveAttribute('data-angle', '270')
-    }
-    if (form === 'grav:3:radius') await expect(result.locator('[data-span="R"]')).toBeAttached()
-    if (form === 'grav:1:beide') {
-      // gleich starke Kräfte aufeinander zu, r von Mittelpunkt zu Mittelpunkt
-      await expect(result.locator('[data-arrow="f-klein"]')).toHaveAttribute('data-angle', '180')
-      await expect(result.locator('[data-arrow="f-gross"]')).toHaveAttribute('data-angle', '0')
-      await expect(result.locator('[data-span="r"]')).toBeAttached()
-    }
+    // links die Erde, rechts der andere Ort: zwei Gewichtskräfte senkrecht nach unten
+    await expect(result.locator('[data-arrow]')).toHaveCount(2)
+    for (const id of ['w1', 'w2']) await expect(result.locator(`[data-arrow="${id}"]`)).toHaveAttribute('data-angle', '270')
+    await expectCleanPage(page, `${form} fertig`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Geführt: Abstand der Mittelpunkte im Bild (r, d bzw. h), Kräfte gleich lang zueinander', async ({ page }) => {
+  const errors = collectErrors(page)
+  for (const [form, level, span] of [
+    ['gg:1:oberflaeche', 1, 'd'],
+    ['gg:2:hoehe', 2, 'h'],
+    ['gg:3:hoehe-faktor', 3, 'h'],
+  ] as const) {
+    await page.goto(`./#/ueben/${COURSE}/${seedOf(form, level)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `${form} Frage`)
+    // beim Zusammenhang (Klausurniveau) steht das Bild schon im ersten Schritt
+    if (form === 'gg:3:hoehe-faktor') await expect(page.getByTestId('force-figure')).toBeVisible()
+    await solveWholeTask(page)
+    const result = page.getByTestId('force-figure').last()
+    await expect(result).toBeVisible()
+    await expect(result.locator('[data-span="r"]')).toBeAttached()
+    await expect(result.locator(`[data-span="${span}"]`)).toBeAttached()
+    await expect(result.locator('[data-arrow="fa"]')).toHaveAttribute('data-angle', '180')
+    await expect(result.locator('[data-arrow="fb"]')).toHaveAttribute('data-angle', '0')
     await expectCleanPage(page, `${form} fertig`)
   }
   expect(errors).toEqual([])
@@ -119,24 +124,24 @@ async function typeNumber(page: Page, value: Rational) {
   for (const key of keysOf(value)) await pad(page).getByRole('button', { name: key, exact: true }).click()
 }
 
-test('Frei: mit dem g der Erde gerechnet als typischer Fehler genannt, dann richtig mit Bild der Kraftmesser', async ({ page }) => {
+test('Frei: Gewicht wie auf der Erde als typischer Fehler genannt, dann richtig mit Bild', async ({ page }) => {
   const errors = collectErrors(page)
-  // eine Aufgabe, deren Fehler „falsches g“ und deren Lösung sich ohne Zehnerpotenz eintippen lassen
+  // eine Aufgabe, deren Fehler „mit g der Erde“ ohne Zehnerpotenz eintippbar ist
   let ref = ''
-  for (let seed = 10001; seed < 60000 && !ref; seed++) {
-    const calc = PHYS_CALCS.generatedCalc(COURSE, { level: 1, seed })!
-    if (!calc.form.startsWith('grav:1:K')) continue
-    const answer = engine.prepareFree({ level: 1, seed }).quantity!.answer
-    const wrong = answer.wrongs.find((w) => w.rule === 'phys-grav-falsches-g')
-    if (wrong && !formatText(wrong.value).includes('10') && !formatText(answer.value).includes('10')) ref = `1-${seed}`
+  for (let seed = 10001; seed < 40000 && !ref; seed++) {
+    const calc = PHYS_CALCS.generatedCalc(COURSE, { level: 2, seed })!
+    if (!calc.form.startsWith('gw:2:umrechnen:N')) continue
+    const answer = engine.prepareFree({ level: 2, seed }).quantity!.answer
+    const wrong = answer.wrongs.find((w) => w.rule === 'phys-grav-g-erde')
+    if (wrong && !formatText(wrong.value).includes('10') && !formatText(answer.value).includes('10')) ref = `2-${seed}`
   }
   const [level, seed] = ref.split('-').map(Number)
   const answer = engine.prepareFree({ level: level as Level, seed }).quantity!.answer
   const unit = answer.units!.find((u) => u.latex === answer.unit)!
   await page.goto(`./#/frei/${COURSE}/${ref}`)
   await expect(pad(page)).toBeVisible()
-  await expectCleanPage(page, 'frei Gewichtskraft')
-  await typeNumber(page, answer.wrongs.find((w) => w.rule === 'phys-grav-falsches-g')!.value)
+  await expectCleanPage(page, 'frei Gewicht')
+  await typeNumber(page, answer.wrongs.find((w) => w.rule === 'phys-grav-g-erde')!.value)
   await page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: unit.words, exact: true }).click()
   await pad(page).getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()
@@ -149,9 +154,9 @@ test('Frei: mit dem g der Erde gerechnet als typischer Fehler genannt, dann rich
   expect(errors).toEqual([])
 })
 
-test('Lernkarten des Bausteins zeigen ihr Bild', async ({ page }) => {
+test('Lernkarten des Bausteins zeigen das Bild', async ({ page }) => {
   const errors = collectErrors(page)
-  for (const card of ['phys-masse-gewicht', 'phys-gravitationsgesetz', 'phys-fallbeschleunigung', 'phys-abstand-mittelpunkte']) {
+  for (const card of ['phys-masse-gewicht', 'phys-gewicht-orte', 'phys-gravitationsgesetz', 'phys-ortsfaktor', 'phys-gravitation-faktor']) {
     await page.goto(`./#/karten/${COURSE}/${card}`)
     await expect(page.getByTestId('force-figure').first()).toBeVisible()
     await expectCleanPage(page, card)

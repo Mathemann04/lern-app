@@ -21,8 +21,10 @@ export type GraphCurve = {
   readonly expr: Expr
 }
 // labelAt: Ort des Namens (sonst bei 58 % bzw. 80 % der Breite, bei senkrechten Linien in der Mitte)
-export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt }
-export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string }
+// hit: gehört zur Lösung Nummer hit von „Berührstelle ziehen“ (graph.sweep); solange gezogen wird, erst zu sehen, wenn gefunden
+// bar: breiter Balken an einer Achse (Wertemenge, M13 Schritt 8b-2a), Punkte mit bar sind seine Enden (liegen nicht auf der Kurve)
+export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt; readonly hit?: number; readonly bar?: boolean }
+export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string; readonly hit?: number; readonly bar?: boolean }
 // curves: rote Kurven des Fehlers (M13 Schritt 5b-3: Schwingung um φ statt um φ/ω verschoben)
 export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string; readonly curves?: readonly GraphCurve[] }
 
@@ -43,6 +45,79 @@ export type GraphFigure = {
   readonly ticks?: { readonly x: readonly GraphTick[]; readonly y: readonly GraphTick[] }
   // „Kurve aufbauen“ (M13 Schritt 5b-3, Graph ablesen): die Kurve entsteht Stufe für Stufe aus cos x bzw. sin x
   readonly build?: GraphBuild
+  // „Berührstelle ziehen“ (M13 Schritt 7d, Tangente durch einen Punkt außerhalb): Rechnung in analysis/touchSweep.ts
+  readonly sweep?: TouchSweep
+  // Namen der Achsen als LaTeX (seit M10 Schritt 3b-3, Kennlinie einer Feder: „x \text{ in cm}“, „F \text{ in N}“), am Ende der Achsen
+  readonly axisNames?: { readonly x: string; readonly y: string }
+  // Bild „f, f′ und f″ untereinander“ (M13 Schritt 8b-4): eigenes Bild unter diesem (ui/draw/DerivStack.tsx)
+  readonly stack?: DerivStack
+  // gefüllte Flächen unter einer Kurve (seit M10 Schritt 4a-1, Physik „Diagramme“: Fläche unter v(t) füllt sich), unter allen Linien
+  readonly areas?: readonly GraphArea[]
+}
+
+// Vieleck, blass gefüllt in der Farbe color (Physik: über der Zeitachse a, darunter r)
+export type GraphArea = { readonly points: readonly Pt[]; readonly color: GraphColor }
+
+// ---------------------------------------------------------------- f, f′ und f″ untereinander (M13 Schritt 8b-4)
+
+// Bilder übereinander mit derselben x-Richtung: oben f, darunter f′ und (mit Krümmung) f″. Gestrichelte Linien führen von jedem
+// Hoch-, Tief- und Sattelpunkt hinunter zur Nullstelle von f′, von jedem Wendepunkt zur Nullstelle von f″ (dort hat f′ ein
+// Extremum). Ein Regler schiebt eine Stelle durch alle Bilder (Satz dazu: analysis/derivStack.ts). Gebaut von curve/discStack.ts;
+// Zahlen nur zum Zeichnen, die Sätze an den besonderen Stellen exakt aus der Aufgabe.
+export type StackKind = 'f' | 'd1' | 'd2'
+// ein Stück der Kurve: Vorzeichen bei f′ und f″ (1 über der Achse, −1 darunter), bei f immer 0
+export type StackPiece = { readonly sign: number; readonly segments: readonly (readonly Pt[])[] }
+export type StackPanel = {
+  readonly kind: StackKind
+  // als LaTeX, z. B. f''
+  readonly name: string
+  // Höhe des Ausschnitts (die Breite ist für alle Bilder dieselbe)
+  readonly y0: number
+  readonly y1: number
+  readonly pieces: readonly StackPiece[]
+  readonly points: readonly GraphPoint[]
+}
+// senkrechte Linie bei x vom oberen Bild bis zum Bild Nummer to (extremum: Hoch- oder Tiefpunkt bis f′, saddle: Sattelpunkt,
+// inflection: Wendepunkt bis f″)
+export type StackGuide = { readonly x: number; readonly kind: 'extremum' | 'saddle' | 'inflection'; readonly to: number }
+// Stelle des Reglers: x und die Werte in den Bildern (in deren Reihenfolge)
+export type StackFrame = { readonly x: number; readonly v: readonly number[] }
+// besondere Stelle des Reglers (dort rastet er ein): Nummer in frames, Art, Satz mit den exakten Werten
+export type StackSpecial = { readonly index: number; readonly kind: StackGuide['kind']; readonly name: string; readonly text: string }
+export type DerivStack = {
+  readonly x0: number
+  readonly x1: number
+  readonly panels: readonly StackPanel[]
+  readonly guides: readonly StackGuide[]
+  // Polstellen (senkrecht gestrichelt durch alle Bilder)
+  readonly poles: readonly number[]
+  readonly frames: readonly StackFrame[]
+  readonly specials: readonly StackSpecial[]
+  // halbe Breite der kurzen Tangente an f an der Stelle des Reglers
+  readonly tangentHalf: number
+  // Satz vor dem ersten Ziehen und Satz unter dem Bild
+  readonly intro: string
+  readonly caption: string
+}
+
+// ---------------------------------------------------------------- Berührstelle ziehen (M13 Schritt 7d)
+
+// Stelle des Reglers: Berührstelle x, Höhe f(x) und Steigung f'(x) (Zahlen nur zum Zeichnen)
+export type SweepFrame = readonly [x: number, y: number, m: number]
+// eine Lösung: Nummer in frames (genau die Berührstelle), Name der Tangente und Satz mit den exakten Werten
+export type SweepHit = { readonly index: number; readonly name: string; readonly text: string }
+export type TouchSweep = {
+  readonly frames: readonly SweepFrame[]
+  // der Punkt, durch den die Tangente gehen soll
+  readonly point: Pt
+  // als LaTeX (für die Sätze unter dem Bild), z. B. P
+  readonly pointName: string
+  readonly hits: readonly SweepHit[]
+  // Stelle des Reglers am Anfang (die Stelle unter bzw. über dem Punkt: der typische Fehler „P ist der Berührpunkt“)
+  readonly start: number
+  // Satz, bevor gezogen wird, und Satz, wenn alle Lösungen gefunden sind
+  readonly intro: string
+  readonly done: string
 }
 
 // ---------------------------------------------------------------- Kurve aufbauen (M13 Schritt 5b-3)

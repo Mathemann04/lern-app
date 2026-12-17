@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, figureScale } from '../../engine/mech/planarFigure.ts'
+import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, type Wobble, figureScale, scalePoints, wobbleAt } from '../../engine/mech/planarFigure.ts'
 import type { Pt } from '../../engine/mech/planar.ts'
 import { Formula } from '../Formula.tsx'
 
@@ -117,6 +117,27 @@ function Ground({ x1, x2, y, side = 1 }: { x1: number; x2: number; y: number; si
   )
 }
 
+// Schraffur längs der Strecke a–b auf der Seite out (Einheitsvektor im Bild), mit der Fläche selbst (Schritt 2c-2b: Boden, Wand
+// oder schräge Fläche an Walzen)
+function Hatch({ a, b, out }: { a: V; b: V; out: V }) {
+  const L = Math.hypot(b.x - a.x, b.y - a.y)
+  const t = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }
+  // schräg nach hinten wie bei Ground
+  const back = t.x * out.y - t.y * out.x > 0 ? -1 : 1
+  const lines: ReactNode[] = []
+  for (let k = 3; k <= L; k += 5) {
+    const q = add(a, t, k)
+    const e = add(add(q, out, 6), t, back * 4.5)
+    lines.push(<line key={k} x1={r1(q.x)} y1={r1(q.y)} x2={r1(e.x)} y2={r1(e.y)} stroke={C.hatch} strokeWidth={1.2} />)
+  }
+  return (
+    <g>
+      <line x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={2} strokeLinecap="round" />
+      {lines}
+    </g>
+  )
+}
+
 const Hinge = ({ c }: { c: V }) => <circle cx={r1(c.x)} cy={r1(c.y)} r={HALF} fill={C.surface} stroke={C.beam} strokeWidth={1.8} />
 // Gelenk zwischen zwei Teilen (Schritt 2c-1): etwas größer als der Bolzen eines Lagers, damit der Ring um den Stab sichtbar ist
 const PartHinge = ({ c }: { c: V }) => <circle cx={r1(c.x)} cy={r1(c.y)} r={4.6} fill={C.surface} stroke={C.beam} strokeWidth={2} data-hinge="" />
@@ -212,6 +233,24 @@ function pushes(re: PlanarReaction, p: V, c: Ctx): boolean {
 
 function support(s: PlanarSupport, c: Ctx): ReactNode {
   const P = c.X(s.at)
+  if (s.kind === 'fest' && s.toward !== undefined && s.toward !== 90) {
+    // an einer Wand (Schritt 2d-1): dasselbe Symbol, gedreht wie ein Loslager, Spitze am Bolzen
+    const n = dirOf(s.toward)
+    const h = add(P, n, -HALF)
+    const rot = 90 - s.toward
+    const a = (rot * Math.PI) / 180
+    const t = (x: number, y: number) => ({ x: h.x + x * Math.cos(a) - y * Math.sin(a), y: h.y + x * Math.sin(a) + y * Math.cos(a) })
+    for (const q of [t(-16, 24), t(16, 24), t(-16, 0), t(16, 0)]) c.box.add(q)
+    return (
+      <g data-support="fest" data-toward={s.toward}>
+        <g transform={`rotate(${r1(rot)} ${r1(h.x)} ${r1(h.y)})`}>
+          <path d={`M${r1(h.x)} ${r1(h.y)}L${r1(h.x - 10)} ${r1(h.y + 17)}L${r1(h.x + 10)} ${r1(h.y + 17)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.8} strokeLinejoin="round" />
+          <Ground x1={h.x - 15} x2={h.x + 15} y={h.y + 17} />
+        </g>
+        <Hinge c={h} />
+      </g>
+    )
+  }
   if (s.kind === 'fest') {
     const h = add(P, { x: 0, y: HALF })
     c.box.add({ x: h.x - 16, y: h.y + 24 })
@@ -237,7 +276,9 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
     const tilt = Math.round(Math.abs(s.normal - 90))
     // geneigte Gleitfläche länger, Winkel zur Waagrechten an ihrem unteren Ende (dort ist keine Schraffur)
     let mark: ReactNode = null
-    if (tilt > 0) {
+    // geneigt nur, wenn die Gleitfläche weder waagrecht noch senkrecht ist (an einer Wand, Schritt 2d-1: ohne Winkel)
+    const slanted = tilt % 90 !== 0
+    if (slanted) {
       const g1 = t(-34, 21)
       const g2 = t(34, 21)
       const [low, high] = g1.y > g2.y ? [g1, g2] : [g2, g1]
@@ -251,7 +292,7 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
           <path d={`M${r1(h.x)} ${r1(h.y)}L${r1(h.x - 10)} ${r1(h.y + 15)}L${r1(h.x + 10)} ${r1(h.y + 15)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.8} strokeLinejoin="round" />
           <line x1={r1(h.x - 14)} y1={r1(h.y + 15)} x2={r1(h.x + 14)} y2={r1(h.y + 15)} stroke={C.beam} strokeWidth={2} />
           <Ground x1={h.x - 16} x2={h.x + 16} y={h.y + 21} />
-          {tilt > 0 && <line x1={r1(h.x - 34)} y1={r1(h.y + 21)} x2={r1(h.x + 34)} y2={r1(h.y + 21)} stroke={C.beam} strokeWidth={2} />}
+          {slanted && <line x1={r1(h.x - 34)} y1={r1(h.y + 21)} x2={r1(h.x + 34)} y2={r1(h.y + 21)} stroke={C.beam} strokeWidth={2} />}
           <Hinge c={h} />
         </g>
         {mark}
@@ -349,6 +390,26 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
 function contact(s: Extract<PlanarSupport, { kind: 'kontakt' }>, P: V, c: Ctx): ReactNode {
   const n = dirOf(s.normal)
   const h = add(P, n, -HALF)
+  if (s.face) {
+    // ganze Fläche (Walzen, Schritt 2c-2b): knapp hinter dem Berührpunkt, damit sich Fläche und Kreis nicht überdecken;
+    // Schraffur auf der abgewandten Seite, Winkel einer schrägen Fläche an ihrem unteren Ende, „glatt“ unter dem Boden
+    const out = { x: -n.x, y: -n.y }
+    const a = add(c.X(s.face.a), out, 2)
+    const b = add(c.X(s.face.b), out, 2)
+    for (const q of [a, b]) {
+      c.box.add(q)
+      c.box.add(add(q, out, 8))
+    }
+    const flat = Math.abs(n.x) < 1e-6 && n.y < 0
+    if (flat) c.labels.push({ ...add({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, out, 15), tex: '\\text{glatt}', kind: 'small' })
+    const [low, high] = a.y > b.y ? [a, b] : [b, a]
+    return (
+      <g data-support="kontakt" data-face="" data-tilt={s.tilt?.deg}>
+        <Hatch a={a} b={b} out={out} />
+        {s.tilt && angleMark(low, { x: high.x - low.x, y: high.y - low.y }, s.tilt, c.box, c.labels, false, 13)}
+      </g>
+    )
+  }
   if (s.corner) {
     const side = n.x < 0 ? 1 : -1
     const w = 28
@@ -648,9 +709,21 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
       if (d) out.push(d)
     }
   }
+  // Seil zwischen zwei Teilen (Schritt 2c-2b); Punkte am Rand einer Walze kommen gar nicht hierher (Namen innen)
+  for (const t of figure.ties ?? [])
+    for (const [p, q] of [
+      [t.a, t.b],
+      [t.b, t.a],
+    ] as const) {
+      const d = same(p) ? unitTo(X(q)) : null
+      if (d) out.push(d)
+    }
   for (const s of [...figure.supports, ...(figure.ghosts ?? [])]) {
     if (!same(s.at)) continue
-    if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
+    if (s.kind === 'fest' && s.toward !== undefined && s.toward !== 90) {
+      const n = dirOf(s.toward)
+      out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.7), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.7))
+    } else if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
     else if (s.kind === 'los') {
       const n = dirOf(s.normal)
       out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.7), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.7))
@@ -772,6 +845,41 @@ const grow = (t: number) => ease(clamp01((t - 0.42) / 0.4))
 const fadeIn = (t: number) => clamp01((t - 0.8) / 0.2)
 // blasse Lager (Schritt 2b-2)
 const GHOST = 0.3
+// „So wackelt es“ (Schritt 3a): zweieinviertel Schwingungen, am Ende beim größten Ausschlag (dort bleibt die Lage gestrichelt
+// stehen); das Tragwerk selbst ist währenddessen blass
+const WOBBLE_MS = 2600
+const wobbleAmp = (t: number) => (t >= 1 ? 1 : Math.sin(2 * Math.PI * 1.25 * t))
+const MOVE = 'var(--vec-c)'
+
+// das bewegte Tragwerk beim Ausschlag s: Stäbe und Gelenke je Teil, Stützen, Seile und Pendelstäbe mit ihren Enden
+function wobbleShape(w: Wobble, members: PlanarFigure['members'], hinges: readonly Pt[], X: (p: Pt) => V, s: number, dashed: boolean): ReactNode {
+  const dash = dashed ? '7 5' : undefined
+  const at = (part: number | null, p: Pt) => X(wobbleAt(part === null ? null : w.parts[part], p, s))
+  return (
+    <g data-wobble-shape="" opacity={dashed ? 0.9 : 1}>
+      {w.parts.flatMap((part, i) =>
+        part.members.map((m) => {
+          const a = at(i, members[m].a)
+          const b = at(i, members[m].b)
+          return <line key={`wm${m}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={MOVE} strokeWidth={dashed ? 3.4 : 5} strokeLinecap="round" strokeDasharray={dash} />
+        }),
+      )}
+      {w.bars.map((bar, k) => {
+        const a = at(bar.pa, bar.a)
+        const b = at(bar.pb, bar.b)
+        return <line key={`wb${k}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={MOVE} strokeWidth={bar.rope ? 1.6 : 2.6} strokeDasharray={dash} />
+      })}
+      {w.parts.flatMap((part, i) =>
+        part.hinges.map((h) => {
+          const c = at(i, hinges[h])
+          return <circle key={`wh${h}`} cx={r1(c.x)} cy={r1(c.y)} r={4} fill={C.surface} stroke={MOVE} strokeWidth={2} />
+        }),
+      )}
+    </g>
+  )
+}
+// kleinste Breite breiter Bilder in Pixeln (darunter seitlich wischbar, Schritt 2c-3)
+const WIDE_MIN = 460
 
 export function PlanarStatics({ figure, label, bad: given = null, tap }: { figure: PlanarFigure; label?: string; bad?: Highlight; tap?: ArrowTap }) {
   // der gefundene falsche Pfeil ist rot wie ein eingeblendeter typischer Fehler
@@ -779,13 +887,35 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const bad: Highlight = tap?.found ? { names: new Set([tap.found]), ...(foundLoad >= 0 ? { load: foundLoad } : {}) } : given
   const [t, setT] = useState(1)
   const frame = useRef<number | null>(null)
+  // „So wackelt es“ (Schritt 3a): null in Ruhe, sonst Zeit von 0 bis 1; gehört zu seiner Bewegung (ein anderes Bild ruht)
+  const [shake, setShake] = useState<{ readonly of: Wobble; readonly t: number } | null>(null)
+  const shakeFrame = useRef<number | null>(null)
   useEffect(
     () => () => {
       if (frame.current !== null) cancelAnimationFrame(frame.current)
+      if (shakeFrame.current !== null) cancelAnimationFrame(shakeFrame.current)
     },
     [],
   )
   const release = figure.release && figure.release.length > 0 && !figure.compact ? figure.release : []
+  const wobble = figure.wobble && !figure.compact ? figure.wobble : null
+  const wob = wobble && shake?.of === wobble ? shake.t : null
+  function playShake() {
+    if (!wobble) return
+    if (shakeFrame.current !== null) cancelAnimationFrame(shakeFrame.current)
+    if (reducedMotion()) {
+      setShake({ of: wobble, t: 1 })
+      return
+    }
+    const start = performance.now() + 150
+    setShake({ of: wobble, t: 0 })
+    const tick = (now: number) => {
+      const v = clamp01((now - start) / WOBBLE_MS)
+      setShake({ of: wobble, t: v })
+      shakeFrame.current = v < 1 ? requestAnimationFrame(tick) : null
+    }
+    shakeFrame.current = requestAnimationFrame(tick)
+  }
   function play() {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     if (reducedMotion()) {
@@ -802,24 +932,23 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
     frame.current = requestAnimationFrame(tick)
   }
   const compact = figure.compact === true
-  // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px
-  const pts: Pt[] = [...figure.members.flatMap((m) => [m.a, m.b])]
+  // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px (Punkte wie in der Engine, scalePoints)
+  const pts: Pt[] = scalePoints({ ...figure, release })
   const ghosts = figure.ghosts ?? []
   const ghostLoads = figure.ghostLoads ?? []
-  for (const s of [...figure.supports, ...release, ...ghosts]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
-  for (const l of [...figure.loads, ...ghostLoads]) if (l.kind === 'rope') pts.push(l.pulley)
+  const discs = figure.discs ?? []
   const xs = pts.map((p) => p.x)
   const ys = pts.map((p) => p.y)
   const minX = Math.min(...xs)
   const maxY = Math.max(...ys)
   const spanX = Math.max(1, Math.max(...xs) - minX)
   const spanY = Math.max(...ys) - Math.min(...ys)
-  const s = figureScale(spanX, spanY)
+  const s = figureScale(spanX, spanY, figure.width)
   const X = (p: Pt): V => ({ x: s * (p.x - minX), y: s * (maxY - p.y) })
   const box = new Box()
   const labels: Label[] = []
-  const structX = figure.members.flatMap((m) => [m.a.x, m.b.x])
-  const structY = figure.members.flatMap((m) => [m.a.y, m.b.y])
+  const structX = [...figure.members.flatMap((m) => [m.a.x, m.b.x]), ...discs.flatMap((d) => [d.c.x - d.r, d.c.x + d.r])]
+  const structY = [...figure.members.flatMap((m) => [m.a.y, m.b.y]), ...discs.flatMap((d) => [d.c.y - d.r, d.c.y + d.r])]
   const center = X({ x: (Math.min(...structX) + Math.max(...structX)) / 2, y: (Math.min(...structY) + Math.max(...structY)) / 2 })
   const right = X({ x: Math.max(...structX), y: 0 }).x
   const hits: Hit[] | undefined = tap ? [] : undefined
@@ -827,6 +956,15 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   for (const m of figure.members) {
     box.add(X(m.a), HALF)
     box.add(X(m.b), HALF)
+  }
+  for (const d of discs) box.add(X(d.c), d.r * s + 2)
+  // „So wackelt es“: Platz für beide größten Ausschläge, damit das Bild beim Abspielen nicht springt; dazu die Hilfslinien
+  if (wobble)
+    for (const amp of [-1, 1])
+      for (const part of wobble.parts) for (const m of part.members) for (const p of [figure.members[m].a, figure.members[m].b]) box.add(X(wobbleAt(part, p, amp)), HALF)
+  for (const g of figure.guides ?? []) {
+    box.add(X(g.a))
+    box.add(X(g.b))
   }
   // Beschriftungen, die beim „Lager lösen“ mit ihrem Teil verblassen bzw. erscheinen
   const tagged = (group: 'release' | 'reaction', draw: () => ReactNode): ReactNode => {
@@ -873,6 +1011,15 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   // Namen der Punkte in die freieste Richtung (weg von Stäben, Lagern und Pfeilen), bei Gleichstand nach unten außen
   for (const p of figure.points) {
     const q = X(p.at)
+    // Berührpunkt einer Walze (Schritt 2c-2b): Name innen neben den Punkt, Richtung Mittelpunkt; außen ist zwischen Kreis und
+    // Fläche kein Platz, und die Pfeile dort stehen außen
+    const disc = discs.find((d) => Math.abs(Math.hypot(p.at.x - d.c.x, p.at.y - d.c.y) - d.r) < 1e-6)
+    if (disc) {
+      const m = X(disc.c)
+      const L = Math.hypot(m.x - q.x, m.y - q.y)
+      labels.push({ x: q.x + ((m.x - q.x) * 12) / L, y: q.y + ((m.y - q.y) * 12) / L, tex: p.name, kind: 'point' })
+      continue
+    }
     const busy = occupied(figure, p.at, q, X, c)
     // außerhalb des Drehpfeils, wenn am Punkt ein Moment angreift (Schritt 2a: Ausschnitt mit Einspannung)
     const arc = (figure.reserve ?? figure.reactions ?? []).some((re) => re.kind === 'm' && Math.abs(re.at.x - p.at.x) < 1e-9 && Math.abs(re.at.y - p.at.y) < 1e-9)
@@ -948,28 +1095,56 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   // und 200 px hoch: Sonst wären die Teile so klein, dass ihre Namen sich drängen
   const large = compact && figure.large === true
   const maxWidth = Math.round(Math.min(vb.w * (large ? 1.25 : compact ? 1.1 : 1.35), (vb.w * (large ? 200 : compact ? 150 : 320)) / vb.h))
+  // breite Bilder (drei getrennte Teile, Schritt 2c-3): am Handy nicht schmaler als WIDE_MIN, sondern seitlich wischbar; die Namen
+  // behalten ihre Größe, das Bild darunter schrumpfte sonst so stark, dass sie in den Lücken zwischen den Teilen aneinanderstießen
+  const wide = !compact && (figure.width ?? 0) > 250
+  const minWidth = wide ? Math.min(WIDE_MIN, maxWidth) : undefined
   const opacityOf = (l: Label) => (l.group === 'release' ? fadeOut(t) : l.group === 'reaction' && release.length > 0 ? fadeIn(t) : 1)
   const picture = (
     <figure
-      className={`relative mx-auto w-full ${large ? 'max-w-[340px]' : compact ? 'max-w-[300px]' : 'max-w-[440px]'}`}
+      className={`relative mx-auto w-full ${large ? 'max-w-[340px]' : compact ? 'max-w-[300px]' : (figure.width ?? 0) > 250 ? 'max-w-[600px]' : 'max-w-[440px]'}`}
       data-testid={compact ? 'statics-choice' : 'statics'}
       data-kind="planar"
       data-mistake={bad && !tap?.found ? 'on' : undefined}
       data-found={tap?.found ?? undefined}
       data-release={release.length > 0 ? (t >= 1 ? 'done' : 'running') : undefined}
-      aria-label={label ?? 'Bild des Tragwerks'}
-      style={{ maxWidth }}
+      data-wobble={wobble ? (wob === null ? 'idle' : wob >= 1 ? 'done' : 'running') : undefined}
+      aria-label={figure.title ?? label ?? 'Bild des Tragwerks'}
+      style={{ maxWidth, ...(minWidth !== undefined ? { minWidth } : {}) }}
     >
       <svg viewBox={`${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
-        {figure.members.map((m, i) => {
-          const a = X(m.a)
-          const b = X(m.b)
-          return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
+        {(figure.guides ?? []).map((g, i) => {
+          const a = X(g.a)
+          const b = X(g.b)
+          return <line key={`gd${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.muted} strokeWidth={1.2} strokeDasharray="5 4" data-guide="" />
         })}
-        {(figure.hinges ?? []).map((h, i) => (
-          <PartHinge key={`h${i}`} c={X(h)} />
-        ))}
-        {supports}
+        {/* während „So wackelt es“ läuft, ist das Tragwerk in Ruhe blass */}
+        <g opacity={wob !== null && wob < 1 ? 0.3 : undefined}>
+          {figure.members.map((m, i) => {
+            const a = X(m.a)
+            const b = X(m.b)
+            return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
+          })}
+          {discs.map((d, i) => {
+            const m = X(d.c)
+            return (
+              <g key={`d${i}`} data-disc="">
+                <circle cx={r1(m.x)} cy={r1(m.y)} r={r1(d.r * s)} fill={C.surface} stroke={C.beam} strokeWidth={2.4} />
+                <circle cx={r1(m.x)} cy={r1(m.y)} r={2} fill={C.beam} />
+              </g>
+            )
+          })}
+          {(figure.ties ?? []).map((t, i) => {
+            const a = X(t.a)
+            const b = X(t.b)
+            return <line key={`t${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={1.6} data-tie="" />
+          })}
+          {(figure.hinges ?? []).map((h, i) => (
+            <PartHinge key={`h${i}`} c={X(h)} />
+          ))}
+          {supports}
+        </g>
+        {wobble && wob !== null && wobbleShape(wobble, figure.members, figure.hinges ?? [], X, wobbleAmp(wob), wob >= 1)}
         {released}
         {ghosted.length > 0 && (
           <g opacity={GHOST} data-ghost="">
@@ -1015,18 +1190,34 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       })}
     </figure>
   )
-  if (release.length === 0) return picture
+  const shown = wide ? (
+    <div>
+      <div className="overflow-x-auto overscroll-x-contain" data-testid="statics-scroll">
+        {picture}
+      </div>
+      {/* schmaler als das Bild ist der Platz nur am Handy (unter sm) */}
+      {minWidth !== undefined && minWidth > 360 && <p className="text-center text-xs text-zinc-600 sm:hidden">Das Bild lässt sich seitlich wischen.</p>}
+    </div>
+  ) : (
+    picture
+  )
+  if (release.length === 0 && !wobble) return shown
+  const buttonClass =
+    'inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]'
   return (
     <div className="space-y-2">
-      {picture}
-      <button
-        type="button"
-        onClick={play}
-        data-testid="release-play"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
-      >
-        <span aria-hidden>▶</span> Lager lösen
-      </button>
+      {shown}
+      {release.length > 0 && (
+        <button type="button" onClick={play} data-testid="release-play" className={buttonClass}>
+          <span aria-hidden>▶</span> Lager lösen
+        </button>
+      )}
+      {wobble && (
+        <button type="button" onClick={playShake} data-testid="wobble-play" className={buttonClass}>
+          <span aria-hidden>▶</span> So wackelt es
+        </button>
+      )}
+      {wobble && wob !== null && wob >= 1 && <p className="text-sm text-zinc-600">Gestrichelt: so weit ausgelenkt (übertrieben groß gezeichnet).</p>}
     </div>
   )
 }

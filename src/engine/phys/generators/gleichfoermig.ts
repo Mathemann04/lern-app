@@ -2,7 +2,7 @@ import type { Choice, GuidedStep } from '../../guided/types.ts'
 import type { Rng } from '../../random/rng.ts'
 import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
 import { parseDecimal } from '../../rational.ts'
-import { type MotionBody, type MotionFigure, chainPieces, clockText, givenLatex, givenNumber, preciseRat, qtyLatex, shownValue, unitTex } from '../motion.ts'
+import { type MotionBody, type MotionFigure, chainPieces, clockText, givenLatex, givenNumber, qtyLatex, shownValue, unitTex } from '../motion.ts'
 import { physNumeric, unitChoices } from '../quantity.ts'
 import { type PhysCalc, type PhysGenerator, type WrongValue, physChoices } from './shared.ts'
 
@@ -30,9 +30,8 @@ export const BEWEGUNG_CARDS = {
 
 // Zahl mit drei gültigen Ziffern als Text („21,0“) für Beschriftungen im Bild
 export const valueText = (x: number) => givenNumber(Number(x.toPrecision(3)), 3).replace('{,}', ',')
-// Kommazahl als Bruch, auch kleine Werte mit zwölf gültigen Ziffern (für Toleranz und freien Modus); ab 10¹⁵ über die
-// Zehnerpotenz (seit Schritt 3a-3: Kräfte zwischen Himmelskörpern, x.toFixed versagt ab 10²¹)
-export const toRat = (x: number) => (Math.abs(x) >= 1e15 ? preciseRat(x) : parseDecimal(x.toFixed(Math.min(20, Math.max(9, 12 - Math.floor(Math.log10(Math.abs(x) || 1))))))!)
+// Kommazahl als Bruch, auch kleine Werte mit zwölf gültigen Ziffern (für Toleranz und freien Modus)
+export const toRat = (x: number) => parseDecimal(x.toFixed(Math.min(20, Math.max(9, 12 - Math.floor(Math.log10(Math.abs(x) || 1))))))!
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 

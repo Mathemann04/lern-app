@@ -2,8 +2,11 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), als Nächstes Schritt 2c-2 (Freischneiden
-Stufe 5: drei Teile, Walzen aufeinander, Leiter mit Seil).
+1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
+fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
+Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fertig (04.12.2026, zwei Teile mit Gelenk in Stufe 5
+mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), 3c-2b fertig (07.12.2026,
+drei Teile mit schrägem Loslager in Stufe 5), als Nächstes 3c-3 (Ausnahmewinkel).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -225,7 +228,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2c-1, 49 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 3b, 88 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -255,6 +258,38 @@ je Schritt.
 - Freischneiden Stufe 4 (Schritt 2c-1, zwei Teile mit Gelenk): `tm-frei-innen` (Gelenkkräfte am ganzen Tragwerk eingezeichnet),
   `tm-frei-gleich` (Gelenkkräfte an beiden Teilen gleich gerichtet), `tm-frei-gelenk-moment` (Moment im Gelenk),
   `tm-frei-ein-teil` (Gelenkkräfte nur an einem Teil).
+- Freischneiden Stufe 5 (Schritt 2c-2a, drei Teile mit zwei Gelenken): `tm-frei-strecke-gelenk` (Streckenlast über dem Gelenk
+  vor dem Trennen durch eine Ersatzkraft ersetzt, die nur an einem Teil sitzt).
+- Freischneiden Stufe 5 (Schritt 2c-2b, Walzen und Stehleiter): `tm-frei-walze` (Kraft zwischen zwei Walzen senkrecht oder
+  waagrecht statt auf der Linie durch beide Mittelpunkte). Seit diesem Schritt heißen `tm-frei-innen`, `tm-frei-gleich` und
+  `tm-frei-ein-teil` allgemein „Innere Kräfte am Ganzen“, „Kräfte zwischen zwei Teilen gleich gerichtet“ bzw. „… nur an einem
+  Teil“ (Gelenk, Seil von Teil zu Teil, Berührung zweier Teile).
+- Vom echten Ding zum Modell (Schritt 2d-1, falsche Modelle): `tm-frei-modell-reibung` (rauer Boden als glatt, nur eine Kraft),
+  `tm-frei-modell-gleiten` (glatt, lose aufgelegt oder auf Rollen als Festlager), `tm-frei-modell-bolzen` (Bolzen, Achse oder
+  tragendes Scharnier mit nur einer Kraft), `tm-frei-modell-eingespannt` (drehbare Stelle als Einspannung),
+  `tm-frei-modell-moment` (einbetoniert ohne Moment), `tm-frei-modell-richtung` (die eine Kraft in falscher Richtung),
+  `tm-frei-modell-kette` (Kette oder Seil, als hielte es in jeder Richtung), `tm-frei-modell-strebe` (gedrückte Strebe als Seil),
+  `tm-frei-modell-unbestimmt` (oberes Scharnier der Tür als Festlager: zu viele Lagergrößen), `tm-frei-modell-last` (Last an
+  falscher Stelle, immer mit anderer Wirkungslinie), `tm-frei-modell-fehlt` (Last vergessen).
+- Dinge aus mehreren Teilen (Schritt 2d-2a, falsche Modelle): `tm-frei-modell-starr` (Gelenk zwischen zwei Teilen als feste
+  Ecke), `tm-frei-modell-verbindung` (Verbindung zwischen zwei Teilen vergessen, etwa das Seil der Stehleiter).
+- Lager selbst wählen (Schritt 2d-2b, frei): `tm-frei-modell-einwertig` (Anschluss mit einer Kraft verwechselt: Rollen oder glatte
+  Fläche, Seil oder Kette, Pendelstütze). Die übrigen Verwechslungen nennen die Fehler der Schritte 2d-1 und 2d-2a.
+- Statische Bestimmtheit (Schritt 3a, 20 Fehler, Katalog `tm-lager`): abzählen `tm-bestimmt-lager-gezaehlt` (Lager statt
+  Lagerreaktionen), `tm-bestimmt-wertigkeit`, `tm-bestimmt-einspannung` (ohne Moment), deuten `tm-bestimmt-unbestimmt` ($f > 0$
+  „statisch unbestimmt“ genannt), `tm-bestimmt-verschieblich` ($f < 0$ „verschieblich“ genannt), `tm-bestimmt-abzaehlen` (Ergebnis
+  falsch gedeutet), `tm-bestimmt-grad` (Grad nicht $\lvert f\rvert$); Ausnahmefälle `tm-bestimmt-sonderfall` (übersehen),
+  `tm-bestimmt-falscher-fall`, `tm-bestimmt-kein-sonderfall` (gesehen, wo keiner ist); mehrere Teile `tm-bestimmt-teile` (Stäbe statt
+  Teile), `tm-bestimmt-gelenk-uebersehen`, `tm-bestimmt-z-doppelt` (je Teil statt je Verbindung), `tm-bestimmt-gelenk-moment`,
+  `tm-bestimmt-einteilig` (3 statt $3n$), `tm-bestimmt-z-vergessen`, `tm-bestimmt-pendelstab` (als Teil und als Verbindung),
+  `tm-bestimmt-gelenk-wackelt` (Gelenk für eine Bewegung gehalten); Gelenkträger entwerfen `tm-bestimmt-gelenke-zahl`,
+  `tm-bestimmt-gelenke-lage`.
+- Mehrteilig mit Gelenk (Schritt 3b, 3 Fehler, Katalog `tm-lager`): `tm-gelenk-am-ganzen` (Momente um das Gelenk am ganzen Tragwerk
+  statt am getrennten Teil), `tm-gelenk-fremde-last` (am Teil eine Kraft des anderen Teils mitgerechnet; bei den Gelenkkräften: alle
+  Kräfte des Ganzen genommen, dann wären sie null), `tm-gelenk-system` (für zwei Unbekannte Gleichungen mit weiteren Unbekannten
+  gewählt). Dazu kommen dort die Fehler der Lagerkräfte (Drehsinn, Hebelarm, Last vergessen …), der Bestimmtheit (abzählen) und beim
+  Trennen im Gelenk `tm-frei-gleich` (auch: Gelenkkraft mit dem Vorzeichen des anderen Teils), `tm-frei-gelenk-moment`,
+  `tm-frei-ein-teil` (`MEHRTEILIG_CUT_RULES`, ebenfalls im Katalog `tm-lager`).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -420,16 +455,173 @@ dunkel), Pull Request.
      als Kreis, Antworten mit zwei Teilen größer (bis 200 px hoch), Namen waagrechter Gelenkkräfte neben dem Pfeil. Frei noch
      nicht (Knopf „Frei“ geht geführt weiter). Nebenbei: Schräge Kräfte halten jetzt auch in den Stufen 1 und 2 1,5 m Abstand
      zu anderen Lasten (vorher kreuzten sich die Pfeile manchmal).
-   - **2c-2:** Stufe 5: drei Teile (zwei Gelenke), Walzen aufeinander, Leiter mit Seil (Stehleiter), Streckenlast über dem
-     Gelenk geteilt.
-   - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5): je Teil die Gelenkkräfte setzen,
-     Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk und Kräfte nur an einem Teil.
-   - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
+   - **2c-2** ist geteilt (Entscheidung 26.11.2026): Stufe 5 geführt.
+   - **2c-2a:** drei Teile mit zwei Gelenken, Streckenlast über dem Gelenk geteilt. **Gebaut (26.11.2026):** Gelenke $G$ (links)
+     und $H$ (rechts), Gelenkkräfte $F_{Gx}$, $F_{Gy}$, $F_{Hx}$, $F_{Hy}$. Drei Gestalten (`freeBodyThree.ts`): Gelenkträger mit
+     zwei Gelenken in fünf Mustern (Fest- und Loslager | eingehängt | Loslager und besonderes Lager; Einspannung | Loslager |
+     besonderes; Festlager | zwei Loslager | besonderes; Fest- und Loslager | Loslager | besonderes; Einspannung | eingehängt |
+     Loslager und besonderes), eingespannter Mast mit zwei angehängten Balken, Dreigelenkrahmen mit angehängtem Balken; immer
+     fünf Lagergrößen und vier Gelenkkräfte für neun Gleichungen, gespiegelt, je Teil eine Last. In knapp der Hälfte der Aufgaben
+     reicht eine Streckenlast über ein Gelenk (links und rechts verschieden lang, damit ihre Ersatzkraft nicht im Gelenk sitzt).
+     Vier Schritte: „Ganzes Tragwerk“ (beide Gelenke zu, immer mit dem Fehler „Gelenkkräfte eingezeichnet“), dann „Linker Teil“,
+     „Mittlerer Teil“, „Rechter Teil“: je ein Freikörperbild des Teils allein unter vier, über der Frage das Gelenkstück des Teils
+     davor mit seinen Kräften; sicher dabei sind die gleich gerichteten Gelenkkräfte und, beim Nachbarn einer Streckenlast über
+     dem Gelenk, deren Ersatzkraft $F_q$ an einem Teil (fehlt dann am anderen). Am Ergebnis die drei getrennten Teile mit „Lager
+     lösen“: Das Bild wird um die Lücken breiter, der Maßstab bleibt der des Tragwerks (`PlanarFigure.width`). Ein neuer Fehler
+     `tm-frei-strecke-gelenk`, Lernkarte „Mehrere Gelenke: Teil für Teil“. Frei noch nicht (Knopf „Frei“ geht geführt weiter).
+   - **2c-2b:** Walzen aufeinander, Leiter mit Seil (Stehleiter): Berührung und Seil zwischen zwei Teilen, Walzen im Bild.
+     **Gebaut (27.11.2026):** `freeBodyPair.ts`, in Stufe 5 etwa jede dritte Aufgabe (eigener Zufall je Nummer, die übrigen
+     bleiben Ketten aus drei Teilen). Walzen: die untere auf dem Boden ($A$) und an einer Wand oder einer schrägen Fläche
+     ($B$), die obere darauf ($C$) und an einer Wand, einer schrägen Fläche oder einem Seil am Mittelpunkt ($D$); Gewichte $G_1$,
+     $G_2$; im Bild Kreise, Boden, Wände und schräge Flächen als lange glatte Flächen mit Schraffur, Namen der Berührpunkte
+     innen. Stehleiter: Füße $A$, $B$ auf glattem Boden, Gelenk $G$ oben, Seil von $C$ nach $D$, eine oder zwei senkrechte
+     Lasten. Drei Schritte: das Ganze (Berührung, Seil und Gelenk innen, immer mit dem Fehler „innere Kräfte eingezeichnet“),
+     dann die untere Walze bzw. der linke Schenkel, dann der andere Teil mit dem Freikörperbild des ersten über der Frage
+     (sicher dabei „gleich gerichtet“, bei Walzen auch der neue Fehler). Am Ergebnis die getrennten Teile mit „Lager lösen“.
+     Ein neuer Fehler `tm-frei-walze`, die Texte von `tm-frei-innen`, `tm-frei-gleich`, `tm-frei-ein-teil`,
+     `tm-frei-seil-druck` und `tm-frei-eigene` gelten jetzt auch für Seil und Berührung zwischen zwei Teilen. Lernkarten
+     „Walzen: Kräfte durch den Mittelpunkt“ und „Stehleiter: Seil zwischen zwei Teilen“. Frei noch nicht.
+   - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5, auch Walzen und Stehleiter): je Teil die
+     Gelenkkräfte, die Berührkraft und die Seilkraft setzen, Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk,
+     Kräfte nur an einem Teil und die Berührkraft zweier Walzen nicht durch die Mittelpunkte. **Gebaut (27.11.2026):** `arrowParts.ts`.
+     Die Teile stehen schon getrennt im Bild (wie im Ergebnis des geführten Modus), die Lasten an ihrem Teil, die Streckenlast über
+     einem Gelenk schon geteilt. Unter dem Bild je Teil eine Überschrift, darunter seine Lager (Kacheln wie in den Stufen 1 bis 3) und
+     je Verbindung eine Gruppe für dieses Schnittufer (neue Kacheln): Gelenk waagrecht, senkrecht, Moment; Berührung zweier Walzen
+     dazu ⊥ und ∥ Berührfläche; Seil zwischen den Schenkeln ∥ und ⊥ Seil. Prüfen erkennt im Gelenk ein Moment, eine fehlende Kraft und
+     gleich gerichtete Kräfte (beide Ufer markiert), an der Berührung eine Kraft nicht durch die Mittelpunkte und eine, die zieht, am
+     Seil eine, die drückt, beides „gleich gerichtet“, wenn das Gegenüber stimmt; fehlt sonst nichts als das Gegenstück einer
+     Verbindung, „nur an einem Teil“, sonst „Bisher richtig“. Lösungsweg: die Schritte des geführten Modus. Breite Bilder (drei Teile)
+     sind am Handy seitlich wischbar, die Namen in den Lücken stießen sonst aneinander. Keine neuen Fehler und Karten.
+   - **2d** ist dreigeteilt (Entscheidung 28.11.2026): „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben
+     ab Stufe 3 mit dem Freischneiden.
+   - **2d-1:** Baustein „Vom echten Ding zum Modell“ (`modell`, eigene Gruppe „Modellieren“) in den Stufen 1 bis 3, geführt. Neues
+     Bild „echtes Ding“, schlicht selbst gezeichnet aus derselben Beschreibung wie das Modell: Leiter, Brücke und Zugbrücke,
+     Turmkran und Wandkran, Schranke als Hebel, Tür, Regal und Wandbrett. Stufe 1: eine Stelle des Dings („Welches Modell passt
+     in $A$?“, vier Lager als Ausschnitte), dann die Kräfte dieses Lagers. Stufe 2: zwei Stellen und die Lasten, „Welches Modell
+     passt?“ unter vier Modellen, dann das richtige Freikörperbild. Stufe 3: Dinge mit Kette, Seil oder Strebe bzw. drei
+     Anschlüssen, sonst wie Stufe 2. Falsche Modelle aus neuen Fehlern `tm-frei-modell-…` (rau als glatt, glatt oder lose als
+     festgehalten, Bolzen als einwertig, drehbar als eingespannt, einbetoniert ohne Moment, falsche Richtung, Kette als Festlager,
+     Strebe als Seil, zu viele Lager, Last an falscher Stelle, Last vergessen), nie gleichwertig. Lernkarte „Vom echten Ding
+     zum Modell“. Frei noch nicht (Knopf „Frei“ geht geführt weiter). **Gebaut (28.11.2026):** `thingTasks.ts`, elf Dinge: Stufen
+     1 und 2 Leiter (rauer Boden, glatte Wand, Person), Brücke (Lagerbock und Rollen, ein oder zwei Autos, Eigengewicht als
+     Streckenlast), Tür (unteres Scharnier trägt, im oberen gleitet sie: Loslager mit waagrechter Kraft; Kind an der Klinke),
+     Balkon (einbetoniert, Person, Blumenkasten), Schranke (Drehbolzen auf dem Pfosten, Gabel, Gegengewicht), Turmkran (Fundament,
+     Last am Haken, Gegengewicht); Stufe 3 Leiter auf glattem Boden mit Seil (drei einwertige Anschlüsse), Zugbrücke mit Kette,
+     Klappregal mit Kette, Konsole mit Strebe, Wandkran mit Strebe oder Zugseil. Stufe 1 fragt eine der zehn Stellen, dann
+     „Welche Kräfte überträgt …?“; Stufen 2 und 3 „Welches Modell passt?“ (Modelle als größere Bilder untereinander), dann das
+     Freikörperbild. Das Bild des Dings steht über der Aufgabe (`ui/draw/ThingFigure.tsx`), am Ergebnis das Freikörperbild mit
+     „Lager lösen“. Festlager an einer Wand (Scharnier, Bolzen an der Wand) liegen im Bild seitlich. Elf neue Fehler, Lernkarte
+     „Vom echten Ding zum Modell“.
+   - **2d-2:** Dinge aus mehreren Teilen in den Stufen 4 und 5 (Klappbrücke mit Gelenk, Zange, Stehleiter, Rohre in einer
+     Kiste) und frei: Lager selbst wählen, dann Pfeile setzen. Geteilt (Entscheidung 29.11.2026) in 2d-2a (Dinge aus mehreren
+     Teilen, geführt, neue Bilder) und 2d-2b (frei in allen Stufen).
+   - **2d-2a:** **Gebaut (29.11.2026):** `thingParts.ts`, Stufe 4 (Modell eine Szene aus `freeBodyParts.ts`): Brücke über zwei
+     Felder (Lagerbock mit Bolzen am Ufer, Rollen auf dem Pfeiler und am anderen Ufer, Gelenk im Feld, zwei Autos, wahlweise eine
+     Person), Klappbrücke (festes Stück in der Ufermauer einbetoniert, Klappe im Gelenk, am anderen Ufer lose auf Rollen; Auto oder
+     Personen), Rahmen einer Halle mit Satteldach (zwei Stützen auf Lagerböcken, Gelenk im First; Wind gegen eine Stütze, Lasten am
+     Haken), Satteldach aus zwei Sparren (mit Kerbe und Bolzen auf der Mauer, Gelenk im First; Dachdecker, Last am Haken im
+     Dachboden); Stufe 5 (Szene aus `freeBodyPair.ts`): Stehleiter (glatter Boden, Gelenk oben, Seil, Person und Eimer) und zwei
+     Rohre in einer Kiste (glatte Walzen). Schritte: „Welches Modell passt?“ (falsch: ein Lager verwechselt, bei der Stehleiter auch
+     beide Füße festgehalten, das Gelenk als feste Ecke, das Seil vergessen, eine Last verschoben oder vergessen; nie gleichwertig,
+     ein Test rechnet jedes Modell mit eigenem Gleichgewicht aller Teile nach), dann freischneiden wie in den Stufen 4 und 5 (Ganzes,
+     getrennte Teile bzw. Teil für Teil), am Ergebnis „Lager lösen“. Neue Bildteile Rohr und Wind (`ThingFigure.tsx`), zwei neue
+     Fehler, Lernkarte „Echte Dinge aus mehreren Teilen“. Die Zange kommt hier nicht (siehe docs/ENTSCHEIDUNGEN.md, 29.11.2026).
+   - **2d-2b:** frei in allen Stufen des Bausteins: erst die Lager selbst wählen (an jeder Stelle des Dings), dann Pfeile setzen.
+     **Gebaut (29.11.2026):** `thingFree.ts`. Unter dem Bild des Dings je Stelle eine Reihe Kacheln, überall dieselben sechs mit kleinem
+     Bild (Festlager, Loslager, glatte Fläche, Einspannung, Seil oder Kette, Pendelstütze), ab Stufe 4 dazu je Verbindung zwischen den
+     Teilen vier (Gelenk, feste Ecke, Seil, glatte Berührung); Stufe 1 nur die gefragte Stelle. Richtig ist eine Kachel, wenn sie dasselbe
+     überträgt wie das Lager des Modells (Loslager und glatte Fläche beide, die glatte Fläche aber nur, wo die Kraft drückt: am oberen
+     Scharnier der Tür nur das Loslager); die Richtung kommt erst beim Pfeile setzen. Prüfen nennt je
+     falscher Stelle einen Fehler: zuerst die Verwechslung, die der geführte Modus an dieser Stelle kennt (gleiche Kachel, sonst gleich
+     viele Kräfte, etwa „Reibung“ am rauen Boden), sonst nach dem Vergleich der beiden Anschlüsse. Ist alles richtig: „Modell richtig.“ mit
+     Erklärung je Stelle, dann „Weiter: Pfeile setzen“ am Modell wie in Schritt 2b-2 bzw. 2c-3 (erst das löst die Aufgabe). Lösungsweg: das
+     Modell, dann die Kräfte. Die Lasten sind frei gegeben (ihre Fehler bleiben im geführten Modus). Ein neuer Fehler
+     `tm-frei-modell-einwertig` (Loslager, glatte Fläche, Seil und Pendelstütze verwechselt), auf der Karte „Vom echten Ding zum Modell“.
+   - **2d-3:** Die Lagerkraft-Aufgaben beginnen ab Stufe 3 mit dem Freischneiden (erst das Freikörperbild wählen, dann
+     rechnen). **Gebaut (30.11.2026):** `lagerFrei.ts`. In den Stufen 3, 4 und 5 ist der erste Schritt „Freischneiden“: „Erst
+     freischneiden, dann rechnen: Welches Freikörperbild des Balkens (Winkels, Rahmens) ist richtig?“ unter vier Bildern (am Handy
+     untereinander), danach geht es wie bisher weiter (Schätzen, Streckenlast ersetzen bzw. Lastfälle, Gleichungen). Falsche Bilder aus
+     denselben Fehlern wie beim Freischneiden (ein Lager falsch ersetzt, eine Last vergessen, Lager stehen gelassen, Seil über die Rolle
+     senkrecht oder auf Druck), zuerst einer am besonderen Lager; in Stufe 5 mit Steigungsdreiecken. Eigener Zufall: Die übrigen
+     Schritte jeder Nummer bleiben gleich. Frei weiter nur die Ergebnisse eintippen, der Lösungsweg zeigt das Freischneiden zuerst.
+     Keine neuen Fehler und Karten.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
    Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung. Dazu in Stufe 5 (seit
    Schritt 1b-2c mit Buchstaben) die mehrteiligen Aufgaben (Dreigelenkbogen, Gelenkrahmen mit schrägem Loslager, Stehleiter
-   mit Seil als Term) und der Ausnahmewinkel (Determinante null).
+   mit Seil als Term) und der Ausnahmewinkel (Determinante null). Dreigeteilt (Entscheidung 01.12.2026); die kurzen Fragen
+   für jeden Tag kommen mit der Wiederholung in Schritt 4.
+   - **3a:** Baustein „Statische Bestimmtheit“ (`bestimmt`, Gruppe „Tragwerke“) in allen fünf Stufen, geführt, mit dem Bild
+     „So wackelt es“. **Gebaut (01.12.2026):** `mech/kinematics.ts` (Abzählen $f = 3n - a - z$, Gleichgewichtsmatrix mit exakten
+     Brüchen, Rang, Bewegung als Lösung von $A^{\mathsf T} q = 0$, Art der Bewegung) und `mech/bestimmtTasks.ts`. Das Bild zeigt
+     nur Lager und Verbindungen, keine Lasten. Stufe 1: ein Balken, Winkel oder Rahmen, $a$ abzählen, dann $f = 3 - a$ deuten
+     (bestimmt, 1- oder 2-fach statisch unbestimmt, verschieblich). Stufe 2: ein Teil mit $f = 0$, etwa die Hälfte Ausnahmefälle
+     (alle Lagerkräfte parallel; alle Wirkungslinien durch einen Punkt: Loslager an der Wand auf Höhe des Festlagers, Seil oder
+     Stütze zeigt genau auf das Festlager, zwei schräge Stützen und ein Loslager genau unter ihrem Schnittpunkt, zum Vergleich auch
+     knapp daneben). Stufe 3: Gelenkträger, Dreigelenkrahmen und -bogen, $n$, $z$ und $a$ einzeln, dann $f = 3n - a - z$. Stufe 4:
+     $n$, $a$, $z$ zusammen, dann das Urteil, auch „Lager und Gelenk auf einer Geraden“ (zwei Festlager und ein Gelenk dazwischen),
+     „ein Teil nicht gehalten“ (alle Lager an einem Teil), Zugband als Pendelstab, drei Teile. Stufe 5: halb „Gelenkträger
+     entwerfen“ (nur im Lehrbuch: Lagerreaktionen, wie viele Gelenke, wohin unter vier Bildern; die falschen wackeln bei $f = 0$),
+     halb quer (drei Teile, beweglich trotz $f < 0$). Das Urteil rechnet immer der Rang, nie die Vorlage. Beim Ergebnis: „So wackelt
+     es“ (das Tragwerk bewegt sich übertrieben groß hin und her, Stützen und Seile kippen mit, am Ende gestrichelt; bei „Bewegung
+     reduzieren“ gleich gestrichelt), bei den Ausnahmefällen gestrichelte Wirkungslinien bzw. die Gerade. Frei geht es geführt
+     (abzählen ist Auswahl). 20 neue Fehler, Lernkarten „Statische Bestimmtheit: abzählen“, „Beweglich trotz genug Lagern“,
+     „Gelenkträger entwerfen (nur im Lehrbuch)“.
+   - **3b:** Baustein „Mehrteilig mit Gelenk“ in Stufe 4 mit Zahlen: Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen;
+     erst Bestimmtheit prüfen, im Gelenk trennen (zweiteiliges Freikörperbild), am Ganzen $\sum M$ um ein Lager, am Teil $\sum M$ um
+     das Gelenk, Gelenkkräfte, Probe am Ganzen mit erstarrtem Gelenk; frei mit Zahl und Einheit; „Extra hoch“.
+     **Gebaut (02.12.2026):** `mech/gelenkTasks.ts`, Baustein `mehrteilig` (Code 66, Gruppe „Tragwerke“, nur Stufe 4, immer allein).
+     Gestalten und Lage der Lasten wie beim Freischneiden in Stufe 4 (Gelenkträger auf drei Lagern, mit Einspannung, eingehängter Teil,
+     Dreigelenkrahmen, auch mit einem Festlager auf einem Absatz, Dreigelenkbogen, eingespannter Stiel mit Riegel oder schrägem Stab; als
+     besondere Lager Loslager auch schräg, Pendelstütze, Seil), Beträge wie in Stufe 4. Schritte: „Erst prüfen“ ($n$, $a$, $z$ und $f$
+     zusammen), „Im Gelenk trennen“ (vier Bilder der getrennten Teile), Streckenlast ersetzen, „Womit anfangen?“ (die Gleichung, die die
+     gesuchte Kraft in einem Schritt liefert), dann je Gleichung „Gleichung aufstellen“ und „Ausrechnen“, die Kräftesummen am Ganzen,
+     „Gelenkkräfte“ am Teil, an dem sie gegengleich wirken, „Probe“ am Teil, an dem noch keine Momentengleichung gerechnet ist (anders
+     als geplant nicht am Ganzen: Dort sind schon drei Gleichungen gerechnet, die Probe fände keinen Fehler am Teil). Die Reihenfolge sucht die Engine (immer die nächste
+     Gleichung mit einer Unbekannten: am Teil um das Gelenk, am Ganzen um ein Lager, Kräftesummen, Gelenkkräfte); liegen zwei Festlager auf
+     verschiedener Höhe, wählt man zwei Gleichungen und löst das Gleichungssystem. Bekannte Werte stehen gerundet in den nächsten
+     Gleichungen. Frei alle sechs Größen, Folgefehler aus allen schon gerechneten (`MechFollow` „sum“). Drei neue Fehler, Lernkarte
+     „Mehrteilige Tragwerke berechnen“. Streckenlast über dem Gelenk erst in Stufe 5 (Schritt 3c).
+   - **3c:** Stufe 5 mit Buchstaben: Dreigelenkbogen, Gelenkrahmen aus drei Teilen mit schrägem Loslager, Stehleiter mit Seil als
+     Term, Ausnahmewinkel (bei welchem Winkel ist die Determinante null?); „Extra hoch“. Aufgeteilt (04.12.2026) in:
+     - **3c-1:** zwei Teile mit Gelenk in Stufe 5 mit Buchstaben, alle Gestalten aus 3b (auch Dreigelenkbogen), dazu Streckenlast
+       über dem Gelenk. **Gebaut (04.12.2026):** `mech/gelenkLetters.ts`, Baustein `mehrteilig` jetzt in Stufen 4 und 5. Szene im
+       Raster wie in Stufe 5 sonst (Längen in $a$, Lasten $F$, $q_0$, $M_0$ mit Vielfachen, schräg nur mit Steigungsdreieck 3 : 4),
+       für Schritte und Bilder in die Zahlen-Szene aus 3b übersetzt ($F = q_0 = M_0 = 1$, $a = 1$) und mit Brüchen genau gelöst;
+       Schritte wie in 3b. Neu: Schritt „Streckenlast über dem Gelenk“ statt „Streckenlast ersetzen“ (je Teil das Stück links und
+       rechts vom Gelenk mit eigener Ersatzkraft in seiner Mitte; falsch sind die ganze Ersatzkraft an einem Teil oder zwei Hälften
+       davon, Fehler `tm-frei-strecke-gelenk`, die Stücke im Gelenk angreifend und $q_0$ ohne Länge).
+       Schon berechnete Größen stehen in späteren Momentengleichungen **beim Namen** (z. B. $3a\,F_{Ay}$), eingesetzt wird erst beim
+       Auflösen („Setze $F_{Ay} = \tfrac{3}{2}F$ ein.“): Mit dem Term in Klammern wurden die Gleichungen am Handy zu lang. Eine Kraft
+       darf $0$ sein, wenn man das sieht (die einzige waagrechte Kraft an einem Teil oder am Ganzen, ohne waagrechte Last dort), sonst
+       nur waagrechte Größen ohne jede waagrechte Last. Frei alle sechs Größen als Terme, Folgefehler auch mit Längen-Hochzahl.
+     - **3c-2:** drei Teile mit schrägem Loslager (Gelenkrahmen) und Stehleiter mit Seil als Term. Dabei in Stufe 5 der zwei Teile
+       schräge Einzelkräfte häufiger machen (in 3c-1 nur etwa 1 von 200 Aufgaben, die Prüfung vom 04.12.2026 hat es bemerkt).
+       Aufgeteilt (05.12.2026) in:
+       - **3c-2a:** Stehleiter mit Seil und häufigere schräge Kräfte. **Gebaut (05.12.2026):** `mech/leiterLetters.ts`, etwa jede
+         vierte Nummer der Stufe 5 im Baustein `mehrteilig` ist eine Stehleiter (eigener Zufall je Nummer, die übrigen Nummern
+         bleiben dieselben Aufgaben). Leiter im Raster: Füße $A$ und $B$ auf glattem Boden (nur senkrechte Kräfte), Gelenk $G$ oben,
+         waagrechtes Seil von $C$ nach $D$, eine oder zwei senkrechte Lasten $F$, $2F$, $3F$ an ganzen Vielfachen von $a$. Fünf
+         Unbekannte ($F_A$, $F_B$, $S$, $F_{Gx}$, $F_{Gy}$) für sechs Gleichungen: $\sum F_x = 0$ an der ganzen Leiter ist von selbst
+         erfüllt (steht unter „Bisher“). Schritte: ganze Leiter freischneiden (Bilder wie im Freischneiden 2c-2b), Womit anfangen
+         (Momente um einen Fuß an der ganzen Leiter), Momente und Wert, $\sum F_y = 0$ für den anderen Fuß, Schenkel freischneiden,
+         Momente um $G$ am Schenkel für $S$, Gelenkkräfte, Probe am anderen Schenkel. Texte sagen „Schenkel“ und „Leiter“ statt
+         „Teil“ und „Tragwerk“. Frei alle fünf Größen als Terme mit Folgefehlern. Schräge Einzelkräfte bei zwei Teilen jetzt auf
+         allen waagrechten Stäben ab $2a$ (etwa jede sechste Aufgabe statt 2 von 300).
+       - **3c-2b:** drei Teile mit schrägem Loslager (Gelenkrahmen) mit Buchstaben. **Gebaut (07.12.2026):** `mech/dreiLetters.ts`,
+         etwa 30 % der Nummern ohne Stehleiter (zusammen gut jede fünfte Nummer des Bausteins in Stufe 5) haben drei Teile (eigener
+         Zufall je Nummer, die übrigen bleiben dieselben Aufgaben). Kette aus drei Teilen mit den Gelenken $G$ und $H$: Der
+         eingehängte äußere Teil hängt im Gelenk $H$ am mittleren Teil und liegt sonst nur auf einem schrägen Loslager
+         (Steigungsdreieck 3 : 4 oder 4 : 3, Hebelarm um $H$ mindestens $a$); die beiden anderen Teile sind im Gelenk $G$ verbunden.
+         Gestalten: Gelenkträger mit zwei Gelenken (links Fest- und Loslager, Einspannung oder nur ein Festlager und der mittlere
+         Teil auf zwei Loslagern), eingespannter Mast mit Riegel, Dreigelenkrahmen (auch auf einem Absatz); der eingehängte Teil
+         waagrecht oder schräg bis zum Boden, links oder rechts. Zwei oder drei Lasten wie bei zwei Teilen, mindestens eine am
+         eingehängten Teil. Schritte: abzählen ($n = 3$, $a = 5$, $z = 4$), eingehängten Teil freischneiden, Streckenlast
+         ersetzen, Womit anfangen ($\sum M^{(H)} = 0$ am eingehängten Teil), Momente und Wert, Gelenkkräfte in $H$, „Wie geht es
+         weiter?“ und der Rest wie bei zwei Teilen (am mittleren Teil die Kräfte aus $H$ beim Namen, am Ganzen die Kraft im
+         schrägen Loslager), Gelenkkräfte in $G$, Probe. Frei alle neun Größen als Terme mit Folgefehlern. Lernkarte „Mehrere
+         Gelenke“ mit Satz zur Reihenfolge und Beispiel `mehrteilig.5-76`.
+     - **3c-3:** Ausnahmewinkel (bei welchem Winkel ist die Determinante null?).
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
    „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
 5. **Fachwerke**
@@ -468,6 +660,8 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
 - **Pfeile antippen** (seit Schritt 2b-1): Namen stehen manchmal auf einem anderen Pfeil; darum liegen die Flächen der Pfeile
   über denen der Namen, und dieselben Antworten gibt es als Knöpfe. Schräge Kräfte halten seit Schritt 2c-1 in allen Stufen
   1,5 m Abstand zu anderen Lasten (vorher kreuzten sie sich in den Stufen 1 und 2 manchmal).
+- **Drei Teile nebeneinander** (seit Schritt 2c-3 auch frei) sind am Handy nur seitlich wischbar ganz zu sehen; sonst wären die
+  Namen in den Lücken zu gedrängt. Kommt ein Hinweis, dass Wischen stört, Teile untereinander stellen.
 - **Zwei Teile in einem Bild** (seit Schritt 2c-1) sind klein, weil eine Lücke dazwischen liegt. Darum Lasten weiter weg von
   Gelenk und Lagern als in den Stufen 1 bis 3 und Antworten mit zwei Teilen größer; an einer Einspannung unten am Mast drängen
   sich die Namen trotzdem etwas.

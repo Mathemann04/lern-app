@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
@@ -13,6 +13,8 @@ import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 // eigenes (noch „kommt bald") nehmen das Bild ihres Gebiets
 export type AreaIcon =
   | 'basics'
+  // Grundlagen der Mathe (M14 Schritt 1): zwei Mengen, die sich überschneiden
+  | 'sets'
   | 'derivative'
   | 'integral'
   | 'units'
@@ -139,6 +141,23 @@ export type Course = {
   readonly tone?: Tone
   // Spielwiese zum Anfassen (M11 Schritt 1b-3, #/spielwiese/<id>): Kachel auf der Seite der Tätigkeit, reiner Text
   readonly playground?: { readonly title: string; readonly description: string }
+  // Thema, das noch kommt, dessen Aufgaben es aber schon anderswo gibt (M14): wo, als kurzer Text auf der blassen Kachel
+  readonly meanwhile?: string
+  // Unterthemen der Gliederung, die dem Thema noch fehlen (M14 Schritt 3), als kurzer Text: Zeile „Kommt noch: …“ auf seiner Seite
+  readonly later?: string
+  // Thema als Auswahl von Bausteinen einer bisherigen Tätigkeit (M14 Schritt 2, docs/PLAN-M14.md „Technik“): deren Rechenteil
+  // baut die Aufgaben, das Thema bietet nur diese Bausteine an. Ohne Angabe ist das Thema seine eigene Quelle mit allen Bausteinen.
+  readonly source?: CourseSource
+}
+
+// Quelle eines Themas (M14): Id der bisherigen Tätigkeit (Schlüssel in ui/courseEngines.ts) und die Bausteine, die das Thema
+// daraus anbietet. Bisher hat jedes Thema höchstens eine Quelle; mehrere kommen mit M14-5b.
+export type CourseSource = {
+  readonly activity: string
+  readonly blocks: readonly string[]
+  // Vorsilben der Aufgabennummern, die zu diesem Thema gehören, wenn sie nicht seine Bausteine sind (M14 Schritt 3: In „Funktion
+  // untersuchen“ trägt eine Nummer ihre erste Frage oder „diskussion“, und Fragen wie „luecken“ stehen in zwei Themen)
+  readonly numbers?: readonly string[]
 }
 
 // Ein Gebiet, z. B. „Differentialrechnung"
@@ -153,22 +172,31 @@ export type Area = {
   // Kachel „Klausuraufgabe N üben" (#/klausur/<fach>/aufgabe/<N>, engine/<fach>/exam/): Nummer der
   // Aufgabe in der Klausur und ihre Punkte (ein Test vergleicht mit der Engine)
   readonly exam?: { readonly task: number; readonly points: number }
+  // Klausur aus Bausteinen (Mathe, M14 Schritt 1): Nummern der Klausuraufgaben aus diesem Gebiet (examBlocks des Fachs), je eine
+  // Kachel „Klausuraufgabe N üben“ auf der Seite des Gebiets; eine Aufgabe über zwei Gebiete steht in beiden (Aufgabe 7)
+  readonly examTasks?: readonly number[]
+  // … ohne eigene Klausuraufgabe: ein Satz dazu (Algebra)
+  readonly examNote?: string
 }
 
 // Ein Baustein der Klausur (M13): wie oft er in den echten Klausuren vorkam und wie viele Punkte er brachte
-// (docs/AUFGABENARTEN.md, „Die Klausur: Aufbau und Gewicht"), wo man ihn übt und ob es die Klausuraufgabe schon gibt
+// (docs/AUFGABENARTEN.md, „Die Klausur: Aufbau und Gewicht"), wo man ihn übt und ob es die Klausuraufgabe schon gibt. Seit M5
+// Schritt 3c auch Klausuraufgaben eines geschätzten Bauplans (Werkstoffkunde: ohne count, Punkte geschätzt)
 export type ExamBlock = {
   // Nummer der Klausuraufgabe (Reihenfolge im Überblick: erst Analysis, dann lineare Algebra)
   readonly task: number
   // reiner Text ohne Formeln
   readonly title: string
-  // in so vielen der ausgewerteten Klausuren (ExamBlocks.of)
-  readonly count: number
+  // in so vielen der ausgewerteten Klausuren (ExamBlocks.of); ohne: Bauplan geschätzt
+  readonly count?: number
+  // Punkte von–bis; [0, 0]: noch offen (das Kapitel fehlt noch)
   readonly points: readonly [number, number]
   readonly tone: Tone
   readonly icon: AreaIcon
   // Tätigkeit zum Üben und ihre passenden Bausteine (leer: alle); null: Tätigkeit kommt noch
   readonly practice: { readonly course: string; readonly parts: readonly string[] } | null
+  // „Themen üben“ (Werkstoffkunde, M5 Schritt 3c): diese Themen mit diesen Unterthemen (leer: alle) gemischt auf der höchsten Stufe
+  readonly topics?: readonly { readonly course: string; readonly parts: readonly string[] }[]
   // wo es in der App geübt wird, als kurzer Text (auch, wenn es noch kommt)
   readonly where: string
   // Klausuraufgabe schon da
@@ -178,11 +206,16 @@ export type ExamBlock = {
 export type ExamBlocks = {
   readonly minutes: number
   readonly points: number
-  // Zahl der ausgewerteten Klausuren
-  readonly of: number
+  // Zahl der ausgewerteten Klausuren; ohne: Bauplan geschätzt, es liegen keine Altklausuren vor (Werkstoffkunde)
+  readonly of?: number
   readonly blocks: readonly ExamBlock[]
-  // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“); ein Test vergleicht mit der Engine
+  // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“, Schritt 8b-5: „Nur Analysis“, Schritt 9: „Ganze Klausur“, steht
+  // zuerst); ein Test vergleicht mit der Engine
   readonly mocks?: readonly MockSpec[]
+  // Satz unter dem Klausur-Überblick: welche Probeklausur wann kommt
+  readonly mockNote: string
+  // „Wiederholen“ über die falsch beantworteten Fragen aller Themen (wie Chemie) statt über Klausuraufgaben (Mathe)
+  readonly reviewQuestions?: boolean
 }
 
 // Eine Probeklausur aus Bausteinen: Schlüssel (#/probeklausur/<key>), kurzer Name, Zeit, Punkte, Bausteine in der
@@ -193,6 +226,11 @@ export type MockSpec = {
   readonly minutes: number
   readonly points: number
   readonly blocks: readonly number[]
+  // Teil-Probeklausur in Mathe: das Gebiet im Satz nach „zur“ bzw. „der“ („linearen Algebra“, „Analysis“)
+  readonly scope?: string
+  // Bausteine, die nicht in jeder Probeklausur kommen (ganze Probeklausur Mathe, M13 Schritt 9: so oft wie in den
+  // Altklausuren); ein Test vergleicht mit der Engine
+  readonly optional?: readonly number[]
 }
 
 // Ein Fach, z. B. „Mathematik MB1". Auf der Startseite stehen nur die Fächer als große Kacheln
@@ -211,6 +249,9 @@ export type Subject = {
   // Kachel „Themen mischen" auf der Startseite: Themen des Fachs ankreuzen, Fragen kommen gemischt
   // (#/mischen/<fach>, ui/mix.ts)
   readonly mix?: boolean
+  // … ohne Kachel auf der Seite des Fachs: Die Mischung gibt es nur über „Bausteine üben“ einer Klausuraufgabe über zwei Themen
+  // (Mathe seit M14 Schritt 3, Aufgabe 7; die Kachel kommt mit M14-6)
+  readonly mixHidden?: boolean
   // Kachel „Probeklausur" auf der Startseite (#/probeklausur/<fach>, S9): Zeit, Punkte und Zahl der Aufgaben,
   // Teil der Klausur (ein Test vergleicht mit der Engine)
   readonly mock?: { readonly minutes: number; readonly points: number; readonly tasks: number; readonly part: number }
@@ -225,6 +266,10 @@ export type Subject = {
   // Seite des Fachs mit Tätigkeiten nach Gebieten gegliedert (Physik, M10: Teile der Vorlesung als Überschriften), kommende
   // Tätigkeiten blass mit „kommt noch“ statt in „Demnächst“
   readonly byArea?: boolean
+  // Gliederung wie im Lehrbuch (M14, Mathe seit Schritt 1): alle Gebiete als Kacheln mit ihren Themen, „4 von 7 Themen“ und
+  // Klausuraufgaben, kommende blass mit „kommt noch“ an ihrem Platz; Seiten der Gebiete mit allen Themen der Gliederung
+  // (kommende blass, mit „bis dahin in …“) und Klausuraufgaben; „Zurück“ von einem Thema führt zu seinem Gebiet
+  readonly outline?: boolean
   readonly areas: readonly Area[]
 }
 
@@ -234,11 +279,26 @@ export const REARRANGE = 'umstellen'
 export const VECTORS = 'vektoren'
 export const LINES = 'geraden'
 export const MATRICES = 'matrizen'
+// Themen aus der Tätigkeit „Matrizen und Gleichungssysteme“ (M14 Schritt 2), ihre Aufgaben baut deren Rechenteil
+export const DETERMINANTS = 'determinanten'
+export const SYSTEMS = 'gleichungssysteme'
+// Tätigkeit „Grenzwerte“ (M13 Schritt 3a), seit M14 Schritt 3 das Thema „Grenzwerte von Funktionen“ und Quelle der Themen
+// „Einseitige Grenzwerte und Pole“ und „Regel von L’Hospital“
 export const LIMITS = 'grenzwerte'
-// Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen
+export const ONE_SIDED = 'einseitig'
+export const HOSPITAL = 'hospital'
+// Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen; seit M14 Schritt 4 das
+// Thema „Umkehrfunktionen“ und Quelle der Themen „Grundbegriffe“, „Exponential- und Logarithmusfunktionen“ und „Trigonometrische,
+// Arkus- und Hyperbelfunktionen“
 export const FUNCTIONS = 'funktionen'
-// Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): gebrochen-rationale Funktionen, Lücken, Pole und Nullstellen
+export const BASICS = 'grundbegriffe'
+export const EXP_LOG = 'exp-log'
+export const TRIG = 'trig-funktionen'
+// Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1), seit M14 Schritt 3 das Thema „Kurvendiskussion“ und Quelle der Themen
+// „Polynome und gebrochen-rationale Funktionen“ und „Tangenten und Linearisierung“
 export const CURVE = 'untersuchen'
+export const RATIONAL = 'rationale-funktionen'
+export const TANGENTS = 'tangenten'
 // Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
 export const MECH_LAGER = 'tm-lager'
 // seit Schritt 2a
@@ -249,10 +309,15 @@ export const PHYS_EINHEITEN = 'phys-einheiten'
 export const PHYS_BEWEGUNG = 'phys-bewegung'
 // seit Schritt 3a-1
 export const PHYS_KRAEFTE = 'phys-kraefte'
+export const PHYS_DIAGRAMME = 'phys-diagramme'
 // Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
 export const WK_GRUPPEN = 'wk-gruppen'
 // seit Schritt 2b-1
 export const WK_ZUSTAND = 'wk-zustandsdiagramme'
+export const WK_HEBEL = 'wk-hebelgesetz'
+export const WK_ZUG = 'wk-zugversuch'
+// seit Schritt 5a-1
+export const WK_EIGENSCHAFTEN = 'wk-eigenschaften'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -496,161 +561,519 @@ vert = 6,\; Q \in g`],
   },
 ]
 
-// Matrizen und Gleichungssysteme (M7 Schritt 8a): bisher der Baustein „Matrizen rechnen“
+// Matrizen (M7 Schritt 8a, seit M14 Schritt 2 ein Thema mit den Bausteinen „Matrizen rechnen“, „Inverse Matrix“ und
+// „Matrizengleichungen“ aus der Tätigkeit „Matrizen und Gleichungssysteme“)
 const matrixLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – Format, Summe, Vielfache, Transponierte, Determinante 2 × 2 und Sarrus, Gauß mit zwei Gleichungen, Cramer 2 × 2, Gauß mit Parameter',
-    examples: [String.raw`a_{ij} = 2i - j`, String.raw`2A - B`, String.raw`\det A`],
+    title: 'Einstieg – Format und Einträge, Summe und Vielfache, Transponierte, Inverse 2 × 2 mit der Formel, einfache Matrizengleichung nach X auflösen',
+    examples: [String.raw`a_{ij} = 2i - j`, String.raw`2A - B`, String.raw`AX = B`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – Produkt mit Falk-Schema, Matrix mal Vektor, Dreiecksmatrix, Entwickeln 3 × 3, Gauß mit drei Gleichungen, Cramer für eine Unbekannte, Parameter in drei Gleichungen',
-    examples: [String.raw`AB`, String.raw`A\vec x`],
+    title: 'Grundlagen – Produkt mit Falk-Schema, Matrix mal Vektor, Inverse mit Gauß-Jordan, nicht invertierbar, Matrizengleichung mit X ausklammern',
+    examples: [String.raw`AB`, String.raw`A\vec x`, String.raw`(A \mid E)`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – welcher Ausdruck ist definiert, Transponierte eines Produkts, Entwickeln 4 × 4, Umformungen, Regeln, Gauß mit Zeilentausch und überbestimmt, Cramer und Einsetzen, Sonderwerte mit Determinante und Rang',
-    examples: [String.raw`A^{\mathsf T} B \text{ oder } A B^{\mathsf T}?`, String.raw`(AB)^{\mathsf T}`],
+    title: 'Kombiniert – welcher Ausdruck ist definiert, Transponierte eines Produkts, Regeln für Inverse, Gleichungssystem über die Inverse, Transponierte und Inverse in der Gleichung auflösen',
+    examples: [String.raw`A^{\mathsf T} B \text{ oder } A B^{\mathsf T}?`, String.raw`(AB)^{\mathsf T}`, String.raw`(AB)^{-1}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – mit Parameter, Zeile mal Spalte und Spalte mal Zeile, Nullen erzeugen, Determinante mit Parameter, Gauß unterbestimmt, mit Kommazahlen, Lösung mit Parametern, Cramer mit Parameter, zweiter Parameter rechts, vorgegebener Wert',
+    title: 'Klausur – mit Parameter, Zeile mal Spalte und Spalte mal Zeile, Fallen bei nicht quadratischen Matrizen, Inverse mit Parameter, Matrizengleichungen mit der Inversen auf beiden Seiten und mit Parameter',
     examples: [String.raw`AB = BA \text{ für welches } a?`, String.raw`\vec u\,\vec v^{\mathsf T}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – längere Ausdrücke, 5 × 5 entwickeln, Gauß mit vier Unbekannten, Cramer mit Parameter und Wert, der wegfällt, alle Fälle mit Lösungsmenge, alles ineinander',
-    examples: [String.raw`A B^{\mathsf T} - 2C`, String.raw`A^{\mathsf T} A - 3E`, String.raw`\det(2A^{\mathsf T} B^{-1})`],
+    title: 'Profi – längere Ausdrücke, Inverse 3 × 3 mit Parameter, Matrizengleichungen mit Transponierten und Inversen ineinander',
+    examples: [String.raw`A B^{\mathsf T} - 2C`, String.raw`A^{\mathsf T} A - 3E`],
   },
 ]
 
-// Grenzwerte (M13 Schritt 3a): Stufe = Verschachtelung
-const limitLevels: LevelPreview[] = [
+// Determinanten (M7 Schritt 9a, seit M14 Schritt 2 ein eigenes Thema mit dem Baustein „Determinanten“)
+const determinantLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – einsetzen und die Art bestimmen, einmal kürzen oder einmal L’Hospital, Produkt mit ln, Pol von links und rechts',
-    examples: [String.raw`\lim_{x \to 2} \frac{x^2 - 4}{x - 2}`, String.raw`\lim_{x \to 0} \frac{\sin(3x)}{2x}`],
+    title: 'Einstieg – 2 × 2 und Regel von Sarrus, mit Fläche und Volumen',
+    examples: [String.raw`\det A`, String.raw`\begin{vmatrix} 3 & 1 \\ 2 & 4 \end{vmatrix}`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – beide Polynome zerlegen, Werte wie e hoch 0 und ln 1, Stelle ungleich 0 mit ln x und sin(πx), unendlich durch unendlich, unendlich mal null',
+    title: 'Grundlagen – Sarrus, Dreiecksmatrix, Entwickeln 3 × 3 nach einer Zeile oder Spalte',
+    examples: [String.raw`\det A`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Entwickeln 4 × 4, Zeilenumformungen, Regeln für Produkt, Transponierte, Inverse, Potenzen und Vielfache',
+    examples: [String.raw`\det(AB)`, String.raw`\det(2A^{\mathsf T})`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – erst Nullen erzeugen, dann entwickeln, Determinante mit Parameter, Regeln',
+    examples: [String.raw`\det A = 0 \text{ für welches } a?`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – 5 × 5 entwickeln, mit Parameter, Regeln und Umformungen ineinander',
+    examples: [String.raw`\det(2A^{\mathsf T} B^{-1})`],
+  },
+]
+
+// Lineare Gleichungssysteme (M7 Schritte 10 und 11, seit M14 Schritt 2 ein eigenes Thema mit den Bausteinen „Gauß-Verfahren“,
+// „Einsetzen, Gleichsetzen, Addieren“, „Cramersche Regel“ und „Gleichungssysteme mit Parameter“)
+const systemLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Gauß mit zwei Gleichungen, Einsetzen, Gleichsetzen und Addieren, Cramer 2 × 2, Gauß mit Parameter',
+    examples: [String.raw`\begin{aligned} 2x + 3y &= 7 \\ x - y &= 1 \end{aligned}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – Gauß mit drei Gleichungen, welches Schulverfahren passt, Cramer für eine Unbekannte, Parameter in drei Gleichungen',
+    examples: [String.raw`x = \frac{\det A_x}{\det A}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Gauß mit Zeilentausch und überbestimmt, Gleichungen erst ordnen, Cramer und Einsetzen, Sonderwerte mit Determinante und Rang',
+    examples: [String.raw`\operatorname{rg} A`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Gauß unterbestimmt, mit Kommazahlen, Lösung mit Parametern, drei Gleichungen einsetzen, Unbekannte im Nenner, Cramer mit Parameter, zweiter Parameter rechts, vorgegebener Wert',
+    examples: [String.raw`\vec x = \vec p + t\,\vec u`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Gauß mit vier Unbekannten, Schulverfahren mit Parameter, Cramer mit Parameter und Wert, der wegfällt, alle Fälle mit Lösungsmenge',
+    examples: [String.raw`a = ?`],
+  },
+]
+
+// Grenzwerte von Funktionen (M13 Schritt 3a als Tätigkeit „Grenzwerte“, seit M14 Schritt 3 ein Thema mit dem Baustein „Einsetzen
+// und Kürzen“; Arten je Stufe: LIMIT_KINDS in engine/analysis/limitTasks.ts): Stufe = Verschachtelung
+const limitLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – erst einsetzen und die Art bestimmen: Wert direkt (auch mit e, ln und cos) oder null durch null, einen linearen Faktor kürzen',
+    examples: [String.raw`\lim_{x \to 2} \frac{x^2 - 4}{x - 2}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – quadratische Polynome in Zähler und Nenner zerlegen und kürzen, Werte direkt einsetzen',
+    examples: [String.raw`\lim_{x \to 1} \frac{x^2 + 2x - 3}{x^2 - 1}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Wurzel im Zähler: mit dem Gegenstück erweitern; Polynome dritten Grades zerlegen',
+    examples: [String.raw`\lim_{x \to 0} \frac{\sqrt{4 + x} - 2}{x}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Wurzel im Nenner: mit dem Gegenstück erweitern; Polynome zweiten und dritten Grades zerlegen und kürzen',
+    examples: [String.raw`\lim_{x \to 0} \frac{x}{3 - \sqrt{9 - x}}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Parameter so wählen, dass der Grenzwert existiert, dann zerlegen und kürzen',
+    examples: [String.raw`\lim_{x \to 2} \frac{x^2 + ax - 6}{x - 2}`],
+  },
+]
+
+// Einseitige Grenzwerte und Pole (seit M14 Schritt 3 ein Thema mit dem Baustein „Einseitige Grenzwerte“ aus „Grenzwerte“)
+const oneSidedLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Pol von links und von rechts: Vorzeichen von Zähler und Nenner, existiert oder nicht',
+    examples: [String.raw`\lim_{x \to 2^{\pm}} \frac{3}{x - 2}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – quadratischer Nenner: Vorzeichen auf beiden Seiten, gleich oder verschieden',
+    examples: [String.raw`\lim_{x \to 1^{\pm}} \frac{x + 1}{x^2 - 1}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – e-Funktion an einer Polstelle, auch in einem Bruch',
+    examples: [String.raw`\lim_{x \to 0^{\pm}} e^{\frac{1}{x}}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Arkustangens an einer Polstelle, Brüche mit e-Funktion, quadratischer Nenner',
+    examples: [String.raw`\lim_{x \to 1^-} \arctan\frac{1}{x - 1}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – erst kürzen, dann Pol; Brüche mit e-Funktion an einer Polstelle',
+    examples: [String.raw`\lim_{x \to 1^{\pm}} \frac{x - 1}{(x - 1)^2 (x + 2)}`],
+  },
+]
+
+// Regel von L’Hospital (seit M14 Schritt 3 ein Thema mit den Bausteinen „L’Hospital“ und „Produkte, Differenzen, Potenzen“ aus
+// „Grenzwerte“)
+const hospitalLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – einmal L’Hospital bei null durch null; null mal unendlich als Bruch schreiben: Produkt mit ln oder mit e-Funktion',
+    examples: [String.raw`\lim_{x \to 0} \frac{\sin(3x)}{2x}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – an Stellen wie 1, 2 oder −1 (ln x, sin(πx)), unendlich durch unendlich mit ln, null mal unendlich',
     examples: [String.raw`\lim_{x \to 1} \frac{\ln x}{x - 1}`, String.raw`\lim_{x \to \infty} \frac{\ln x}{x}`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – mit dem Gegenstück erweitern, dritter Grad, zweimal L’Hospital, unendlich minus unendlich, e-Funktion an einer Polstelle',
+    title: 'Kombiniert – zweimal L’Hospital, unendlich durch unendlich mit e-Funktion, unendlich minus unendlich auf einen Nenner',
     examples: [String.raw`\lim_{x \to 0} \frac{1 - \cos(2x)}{x^2}`, String.raw`\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{\sin x}\right)`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – zwei- und dreimal L’Hospital mit gemischten Funktionen, Wurzel im Nenner, Arkustangens an einer Polstelle',
-    examples: [String.raw`\lim_{x \to 0} \frac{x - \sin x}{x - \arctan x}`, String.raw`\lim_{x \to 1^-} \arctan\frac{1}{x - 1}`],
+    title: 'Klausur – zwei- und dreimal L’Hospital mit gemischten Funktionen, unendlich minus unendlich, null mal unendlich',
+    examples: [String.raw`\lim_{x \to 0} \frac{x - \sin x}{x - \arctan x}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – Parameter so wählen, dass der Grenzwert existiert, eins hoch unendlich über die e-Funktion, erst kürzen, dann Pol',
+    title: 'Profi – dreimal L’Hospital, Parameter so wählen, dass der Grenzwert existiert, eins hoch unendlich über die e-Funktion',
     examples: [String.raw`\lim_{x \to 0} (1 + 2x)^{\frac{1}{x}}`, String.raw`\lim_{x \to 0} \frac{e^{2x} - 1 + ax}{x^2}`],
   },
 ]
 
-// Funktion untersuchen (M13 Schritt 6a-1, gebrochen-rationale Funktionen: Lücken, Pole und Nullstellen): Stufe = wie verschachtelt
-// Zähler und Nenner dastehen
-const curveLevels: LevelPreview[] = [
+// Polynome und gebrochen-rationale Funktionen (M13 Schritt 6a-1 in „Funktion untersuchen“, seit M14 Schritt 3 ein Thema im Gebiet
+// Funktionen): Stufe = wie verschachtelt Zähler und Nenner dastehen
+const rationalLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten; Tangente an einer Stelle, waagrechte Tangenten an Parabeln und kubischen Funktionen',
+    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten, passende Skizze',
     examples: [String.raw`f(x) = \frac{x + 3}{(x + 1)(x - 2)^{2}}`, String.raw`f(x) = \frac{4(x - 4)}{(x + 4)(x - 4)}`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – quadratische Zähler und Nenner zerlegen (x ausklammern, binomische Formeln, Vieta), kürzen, Ordnung nach dem Kürzen, Wert an einer hebbaren Lücke; Tangenten mit Produkt- und Quotientenregel',
+    title: 'Grundlagen – quadratische Zähler und Nenner zerlegen (x ausklammern, binomische Formeln, Vieta), kürzen, Ordnung nach dem Kürzen, Wert an einer hebbaren Lücke',
     examples: [String.raw`f(x) = \frac{2x^{2} + 12x + 16}{(x + 2)(x + 1)}`, String.raw`f(x) = \frac{(x - 3)^{2}}{x^{2} + 2x - 8}`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – dritten Grades mit x ausklammern, Zahl vor der höchsten Potenz, Faktor ohne Nullstelle, hebbare Lücke mit Wert 0; mehrere Fragen zusammen; Sattelpunkte bei waagrechten Tangenten',
+    title: 'Kombiniert – dritten Grades mit x ausklammern, Zahl vor der höchsten Potenz, Faktor ohne Nullstelle, hebbare Lücke mit Wert 0; mehrere Fragen zusammen',
     examples: [String.raw`f(x) = \frac{3x}{x^{3} - x^{2} - 2x}`, String.raw`f(x) = \frac{-3(x + 2)(x + 1)^{2}}{3x^{2} + 12x + 12}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – Nullstelle raten und Polynomdivision, ausmultiplizierte dritte Potenzen, teilweise zerlegt, (a − x) gegen (x − a) kürzen, Pole bis zur dritten Ordnung; e hoch x mal Sinus oder Kosinus mit unendlich vielen waagrechten Tangenten',
+    title: 'Klausur – Nullstelle raten und Polynomdivision, ausmultiplizierte dritte Potenzen, teilweise zerlegt, (a − x) gegen (x − a) kürzen, Pole bis zur dritten Ordnung',
     examples: [String.raw`f(x) = -\frac{x - 3}{x^{3} - 4x^{2} + x + 6}`, String.raw`f(x) = \frac{2(x + 2)(1 - x)(x - 3)}{(x + 3)(x^{2} + 3x - 4)}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – Zähler und Nenner bis vierten Grades, auch ungeordnet, zwei gemeinsame Faktoren: hebbare Lücke und Pol nach dem Kürzen in einer Funktion; Tangenten: Extremum trotz f″ = 0, alles in einer Aufgabe',
+    title: 'Profi – Zähler und Nenner bis vierten Grades, auch ungeordnet, zwei gemeinsame Faktoren: hebbare Lücke und Pol nach dem Kürzen in einer Funktion',
     examples: [String.raw`f(x) = \frac{(x - 1)^{3}(x - 2)}{x^{3} - 2x^{2} + x}`, String.raw`f(x) = \frac{2x^{3} + 12x^{2} + 24x + 16}{-x^{4} + 3x^{3}}`],
   },
 ]
 
-// Funktionen (M13 Schritt 5a-1, Bausteine „Umkehrfunktion“ und seit Schritt 5a-3 „Definitionsbereich und Wertemenge“):
-// Stufe = Verschachtelung
-const functionLevels: LevelPreview[] = [
+// Tangenten und Linearisierung (M13 Schritt 7 in „Funktion untersuchen“, seit M14 Schritt 3 ein Thema; Arten je Stufe:
+// KIND_WEIGHTS in engine/curve/tangentTasks.ts, Funktionen: TANGENT_SHAPES in tangentFns.ts)
+const tangentLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren; Definitionsbereich mit einer Bedingung, Wertemenge einer Wurzel; Ruhelage und Amplitude einer Schwingung ablesen',
+    title: 'Einstieg – Tangente an einer Stelle und waagrechte Tangenten an Parabeln, kubischen Funktionen und e-Funktionen (auch Polynom mal e hoch kx); Tangente an einem einfachen Bruch',
+    examples: [String.raw`f(x) = x^3 - 3x`, String.raw`f(x) = \frac{2x + 5}{x + 3}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – öfter Polynom mal e hoch kx, Polynome vierten Grades, Brüche mit quadratischem Zähler auch mit waagrechten Tangenten',
+    examples: [String.raw`f(x) = \frac{x^2 - 3}{x - 2}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Sattelpunkte bei waagrechten Tangenten, Punktprobe, Tangente durch einen Punkt außerhalb, mit Parameter, Stellen mit parallelen Tangenten an zwei Kurven, Brüche mit quadratischem Nenner',
+    examples: [String.raw`f(x) = x^4 - 4x^3`, String.raw`f(x) = \frac{x}{x^2 + 1}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – e hoch x mal Sinus oder Kosinus mit unendlich vielen waagrechten Tangenten, alle Arten auch an Brüchen, Tangente parallel zu einer Geraden',
+    examples: [String.raw`f(x) = e^{x} \sin x`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Polynome fünften Grades, Extremum trotz f″ = 0, Tangente an einer Stelle und waagrechte Tangenten in einer Aufgabe',
+    examples: [String.raw`f(x) = x^5 - 5x^4`],
+  },
+]
+
+// Kurvendiskussion (M13 Schritt 8 in „Funktion untersuchen“, seit M14 Schritt 3 das Thema mit der Id der Tätigkeit; Funktionen je
+// Stufe: DISC_SHAPES in engine/curve/discFns.ts, Fragen: discSetsAt in discTasks.ts)
+const curveLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – eine Frage je Aufgabe (Definitionsbereich nur mit den Nullstellen) mit e-Funktion oder ln: Nullstellen, Randverhalten, Monotonie und Extrema, Krümmung, Wertemenge oder Skizze; Ableitungen und Grenzwerte stehen dabei',
+    examples: [String.raw`f(x) = (x - 1)\, e^{-x}`, String.raw`f(x) = \frac{\ln x}{x}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – Ableitungen selbst bilden (Produkt-, Quotienten- und Kettenregel), Grenzwerte an den Rändern mit Begründung',
+    examples: [String.raw`f(x) = x \left(\ln x - 1\right)`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – mehrere Fragen nacheinander bis zur ganzen Untersuchung mit Skizze, öfter quadratisches Polynom mal e hoch x',
+    examples: [String.raw`f(x) = (x^2 - 3)\, e^{-x}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Ableitungen nachweisen wie in der Klausur, dazu e hoch kx durch (e hoch kx + 1)², x² mal (ln x − c) und x durch ln x',
+    examples: [String.raw`f(x) = \frac{x}{\ln x}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – vor allem quadratisches Polynom mal e hoch x (auch mit Sattelpunkt), x² mal (ln x − c) und x durch ln x; meist mehrere Fragen bis zur ganzen Untersuchung wie in der Klausur',
+    examples: [String.raw`f(x) = x^2 \left(\ln x - 1\right)`],
+  },
+]
+
+// Umkehrfunktionen (bis M14 Schritt 4 die Tätigkeit „Funktionen“, M13 Schritt 5a-1; Bausteine „Umkehrfunktion“ und
+// „Definitionsbereich und Wertemenge“): Stufe = Verschachtelung
+const inverseLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren; Definitionsbereich mit einer Bedingung, Wertemenge einer Wurzel',
     examples: [String.raw`f(x) = 3x - 2`, String.raw`f(x) = \sqrt{2x + 1} - 3`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion; zwei Bedingungen lösen und schneiden; Periode und Kreisfrequenz ablesen',
+    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion; zwei Bedingungen lösen und schneiden',
     examples: [String.raw`f(x) = 2e^{x - 1} + 3`, String.raw`f(x) = \ln(3 - x) + 1`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen; quadratische Ungleichungen, Vorzeichen von Brüchen; Laufzeitdifferenz und Phasenwinkel, Arkustangens mit Asymptoten',
+    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen; quadratische Ungleichungen, Vorzeichen von Brüchen',
     examples: [String.raw`f(x) = \frac{3}{x - 1} + 2`, String.raw`f(x) = \frac{2x + 1}{x - 3}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern; ganze Schwingung und Exponentialfunktion mit Basis 2 ablesen wie in der Klausur',
+    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern',
     examples: [String.raw`f(x) = \frac{4}{2 + e^{-x}}`, String.raw`f(x) = \frac{2}{\ln(x + 1)}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander; Sinus- und Kosinusform ineinander, Arkustangens mit Vorzeichen, Exponentialfunktion in die e-Funktion umrechnen',
+    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander',
     examples: [String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`, String.raw`f(x) = \ln\left(\frac{x + 1}{x - 2}\right)`],
+  },
+]
+
+// Grundbegriffe (M14 Schritt 4, bisher nur Baustein „Definitionsbereich und Wertemenge“)
+const basicsLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Definitionsbereich mit einer Bedingung (Wurzel, Logarithmus, Nenner); Wertemenge einer Wurzel oder e-Funktion',
+    examples: [String.raw`f(x) = \sqrt{2x - 4}`, String.raw`f(x) = \ln(3 - x)`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – zwei Bedingungen lösen und schneiden; Wertemenge mit e-Funktion, Kehrwert oder Wurzel',
+    examples: [String.raw`f(x) = \sqrt{x + 2} + \ln(5 - x)`, String.raw`f(x) = 2e^{x - 1} + 3`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – quadratische Ungleichungen, Vorzeichen von Brüchen; Wertemenge eines Bruchs mit ausgeschlossenem Wert',
+    examples: [String.raw`f(x) = \sqrt{x^2 - 4}`, String.raw`f(x) = \frac{3}{x - 1} + 2`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags; Wertemenge über die Grenzwerte an den Rändern',
+    examples: [String.raw`f(x) = \frac{2}{\ln(x + 1)}`, String.raw`f(x) = \frac{4}{2 + e^{-x}}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – verschachtelt mit e und ln, etwa die Wurzel aus 1 minus ln x; Wertemenge über die Umkehrfunktion',
+    examples: [String.raw`f(x) = \sqrt{1 - \ln x}`, String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`],
+  },
+]
+
+// Exponential- und Logarithmusfunktionen (M14 Schritt 4, bisher nur Baustein „Exponentialfunktion ablesen“)
+const expLogLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Asymptote und Wert bei x = 0 am Graphen ablesen; Graph über der Asymptote, steigend oder fallend',
+    examples: [String.raw`f(x) = 3 \cdot 2^{x} + 1`, String.raw`f(x) = 2 \cdot 2^{-x} - 1`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – dazu ablesen, wo sich der Abstand zur Asymptote verdoppelt oder halbiert',
+    examples: [String.raw`f(x) = 2 \cdot 2^{\frac{1}{2}x} - 3`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Graph auch unter der Asymptote, Faktor vor der Potenz negativ',
+    examples: [String.raw`f(x) = -2 \cdot 2^{x} + 3`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – wie in der Klausur: ablesen, dann den Exponenten in die e-Funktion umrechnen (k = a · ln 2) oder gleich die e-Form wählen',
+    examples: [String.raw`f(x) = 3 \cdot 2^{2x} - 1`, String.raw`f(x) = 3e^{2x\ln 2} - 1`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – beides, manchmal ohne eigene Frage zur Asymptote oder zum Startwert, öfter unter der Asymptote',
+    examples: [String.raw`f(x) = -\frac{1}{2} \cdot 2^{-2x} + 2`],
+  },
+]
+
+// Trigonometrische, Arkus- und Hyperbelfunktionen (M14 Schritt 4, bisher Bausteine „Schwingungen ablesen“ und
+// „Arkustangens ablesen“)
+const trigLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Ruhelage und Amplitude einer Schwingung am Graphen ablesen',
+    examples: [String.raw`f(x) = 2\sin(x) + 1`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – dazu Periode und Kreisfrequenz; x-Achse in Vielfachen von π oder ganzen Zahlen',
+    examples: [String.raw`f(x) = 3\cos(2x) - 1`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel; Arkustangens: Mitte und Verschiebung',
+    examples: [String.raw`f(x) = 2\sin\left(2x + \frac{\pi}{2}\right)`, String.raw`f(x) = \arctan(x - 1) + \frac{\pi}{2}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – ganze Schwingung ablesen wie in der Klausur; Arkustangens mit Faktor',
+    examples: [String.raw`f(x) = 4\cos\left(\frac{3}{2}x + \frac{\pi}{4}\right) - \frac{1}{2}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Sinus- und Kosinusform ineinander umrechnen, Kreisfrequenz aus der halben Periode; Arkustangens mit Vorzeichen und der passenden Formel',
+    examples: [String.raw`f(x) = \frac{5}{2}\sin\left(3x + \frac{\pi}{2}\right) - 2`],
   },
 ]
 
@@ -681,7 +1104,7 @@ const lagerLevels: LevelPreview[] = [
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung',
+    title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung; Gelenkträger und Dreigelenkrahmen',
     examples: [String.raw`4\,F_B\cos 30^\circ - 2\cdot 6 = 0`, String.raw`F_A = \sqrt{F_{Ax}^2 + F_{Ay}^2}`],
   },
   {
@@ -694,8 +1117,8 @@ const lagerLevels: LevelPreview[] = [
 ]
 
 // Freischneiden (M11 Schritt 2a): Stufen 1 und 2 geführt mit Bildern als Antworten; Stufe 3 mit „Welcher Pfeil ist falsch?“
-// und dem freien Modus „Pfeile setzen“ seit Schritt 2b; Stufe 4 (zwei Teile mit Gelenk) seit Schritt 2c-1, frei noch nicht
-// (kommt mit Schritt 2c-3); Stufe 5 mit Schritt 2c-2
+// und dem freien Modus „Pfeile setzen“ seit Schritt 2b; Stufe 4 (zwei Teile mit Gelenk) seit Schritt 2c-1, Stufe 5 (drei Teile,
+// Walzen, Stehleiter) seit Schritt 2c-2, beide frei seit Schritt 2c-3
 const freiLevels: LevelPreview[] = [
   {
     level: 1,
@@ -724,10 +1147,14 @@ const freiLevels: LevelPreview[] = [
     name: 'Klausur',
     title: 'Klausur – zwei Teile mit Gelenk: Freikörperbild des ganzen Tragwerks, gegengleiche Kräfte im Gelenk, die getrennten Teile',
     examples: [String.raw`F_{Gx},\ F_{Gy}\ \text{gegengleich}`, String.raw`\text{ganz: } F_{Ax},\ F_{Ay},\ F_{Bx},\ F_{By}`],
-    // Pfeile setzen an zwei Teilen kommt mit Schritt 2c-3
-    free: false,
   },
-  { level: 5, available: false, name: 'Profi', title: 'Profi – drei Teile, Walzen aufeinander, Leiter mit Seil (kommt noch)', examples: [] },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – drei Teile mit zwei Gelenken, Streckenlast über dem Gelenk: erst das Ganze, dann Teil für Teil, je Gelenk gegengleich; Walzen aufeinander und Stehleiter mit Seil',
+    examples: [String.raw`F_{Gx},\ F_{Gy},\ F_{Hx},\ F_{Hy}`, String.raw`q_0\ \text{je Teil sein Stück}`],
+  },
 ]
 
 // Chemie 1 (Plan M4): Atombau mit Wissensfragen in drei Stufen (S1)
@@ -1124,6 +1551,12 @@ const comingSoon = (id: string, title: string, description: string, icon: AreaIc
   ...(tone ? { tone } : {}),
 })
 
+// Mathe (M14 Schritt 1): Thema der Gliederung, das noch kommt; meanwhile: wo es die Aufgaben dazu bis dahin gibt
+const mathSoon = (id: string, title: string, description: string, icon: AreaIcon, meanwhile?: string): Course => ({
+  ...comingSoon(id, title, description, icon),
+  ...(meanwhile ? { meanwhile } : {}),
+})
+
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
 const gruppenLevels: LevelPreview[] = [
   {
@@ -1160,20 +1593,20 @@ const zustandLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Begriffe, Typ eines Diagramms erkennen, Feld im beschrifteten Diagramm ablesen, Kurznamen wie CuNi25',
+    title: 'Begriffe, Typ eines Diagramms erkennen, Feld im beschrifteten Diagramm ablesen, Kurznamen wie CuNi25, untereutektisch und übereutektisch',
     examples: [String.raw`F = K - P + 1`],
   },
   {
     level: 2,
     available: true,
-    title: 'Felder und Linien ohne Namen deuten, Konode ablesen, Abkühlkurve aus dem Diagramm, Phasenregel, Peritektikum',
+    title: 'Felder und Linien ohne Namen deuten, Konode ablesen, Abkühlkurve aus dem Diagramm und Diagramm aus Abkühlkurven, Erstarrungsweg, Phasenregel, Peritektikum, Aluminium-Kupfer',
     examples: [String.raw`S + \alpha \to \beta`],
   },
   {
     level: 3,
     available: true,
-    title: 'Unbeschriftetes Diagramm deuten wie auf dem Aufgabenblatt: Typ, Feld, Konode oder Abkühlkurve',
-    examples: [String.raw`c_0 = 30\,\%\ \mathrm{B}, \quad T = 600\,^\circ\mathrm{C}`],
+    title: 'Unbeschriftetes Diagramm deuten wie auf dem Aufgabenblatt: Typ, Feld, Konode oder Abkühlkurve; Erstarrungsintervall, Erstarrungsweg mit Ausscheidung, Atom- und Gewichtsprozent',
+    examples: [String.raw`c_0 = 30\,\%\ \mathrm{B}, \quad T = 600\,^\circ\mathrm{C}`, String.raw`\Delta T = T_\text{Liq} - T_\text{Sol}`],
   },
 ]
 
@@ -1185,6 +1618,103 @@ const zustandParts: CoursePart[] = [
   { id: 'zustand-konode', title: 'Zustand und Konode', levels: [1, 2, 3] },
   { id: 'abkuehlkurven', title: 'Abkühlkurven', levels: [2, 3] },
   { id: 'peritektikum', title: 'Peritektikum und intermetallische Phasen', levels: [1, 2, 3] },
+]
+
+// Werkstoffkunde, „Hebelgesetz und Gefüge“ (M5 Schritte 3a-1 und 3a-2): Hebel auf der Konode, Phasen- und Gefügeanteile, Massen,
+// Erstarrungsweg in Worten, Gewichts- und Atomprozent
+const hebelLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Hebelarme auf der Konode, Anteil einer Phase über Kreuz, was das Eutektikum im Gefüge ist, Stadien der Erstarrung, Mischkristallverfestigung',
+    examples: [String.raw`w_S = \frac{b}{a + b}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Verhältnis der Massen, Probe, Grenzfälle auf einer Linie, Anteile von α und β, Gefügeanteile ohne Löslichkeit im Festen, Erstarrungsweg mit Anteilen, Gewichts- in Atomprozent, Verlauf der Festigkeit zum Diagramm wählen',
+    examples: [String.raw`\frac{m_S}{m_\alpha} = \frac{b}{a}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Gefügeanteile mit Randlöslichkeit, Phase oder Gefüge, Grenze in % A umrechnen, Massen in kg, Konode im unbeschrifteten Diagramm ablesen und rechnen, Erstarrungsweg mit Ausscheidung und im Randfeld, Atomprozent in Gewichtsprozent, intermetallische Phasen, Festigkeit im unbeschrifteten Diagramm begründen',
+    examples: [String.raw`w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E - c_{\alpha,\max}}`],
+  },
+]
+
+// Unterthemen des Hebelgesetzes (Zuordnung der Fragen und Rechnungen, part); „Gewichts- und Atomprozent“ seit 3a-2 als eigenes
+const hebelParts: CoursePart[] = [
+  { id: 'hebel', title: 'Hebelgesetz', levels: [1, 2, 3] },
+  { id: 'phasen', title: 'Phasenanteile unter der eutektischen Temperatur', levels: [2, 3] },
+  { id: 'gefuege', title: 'Gefügeanteile', levels: [1, 2, 3] },
+  { id: 'massen', title: 'Massen der Phasen', levels: [3] },
+  { id: 'weg', title: 'Erstarrungsweg beschreiben', levels: [1, 2, 3] },
+  { id: 'prozent', title: 'Gewichts- und Atomprozent', levels: [2, 3] },
+  { id: 'festigkeit', title: 'Festigkeit über der Zusammensetzung', levels: [1, 2, 3] },
+]
+
+// Eigenschaften und Kennwerte (M5 Schritte 5a-1 und 5a-2): Wissensfragen mit dem Bild „Kennwert-Balken“, Rechnungen zu Dichte,
+// Wärmeausdehnung, Widerstand und Wärmeleitung mit den Bildern Stab, Leiter und Wand
+const eigenschaftenLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Eigenschaften den vier Gruppen zuordnen, Härte, Zähigkeit und Elastizität, Metalle nach Dichte, Wärmeausdehnung, elektrischer und Wärmeleitfähigkeit ordnen, Leicht- oder Schwermetall, was schwimmt, warum Metall beim Erwärmen wächst, Freileitung und Gleise, Isolatoren, freie Elektronen, Eiswürfel und Kochtopf; rechnen: Masse aus Dichte und Volumen, schwimmt es?, Längenänderung beim Erwärmen, Widerstand eines Drahts, Wärme durch eine Wand',
+    examples: [String.raw`\rho = \frac{m}{V}`, String.raw`\kappa = \frac{1}{\rho_\text{el}}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Fertigungsverfahren erkennen, Zahnrad mit hartem Rand und zähem Kern, Versagen und Festigkeit, Dichten quer durch Metall, Keramik und Kunststoff, Würfel aus Wolfram und Magnesium, Kunststoffe im Wasser trennen, doppelte Länge und Temperaturänderung in Kelvin, Invar, Querschnitt einer Aluminiumleitung, Widerstand eines Drahts, Wärmestrom durch eine Wand, Edelstahl gegen Eisen; rechnen: Ersparnis mit Umrechnen des Volumens, gleich schwere Teile, neue Länge nach dem Abkühlen, Querschnitt aus dem Durchmesser, Wärmestrom und Wärme über eine Zeit',
+    examples: [String.raw`\Delta l = l_0\,\alpha\,\Delta T`, String.raw`R = \rho_\text{el}\,\frac{l}{A}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Werkstoff für ein Bauteil wählen, Ersparnis beim Wechsel von Eisen zu Aluminium, Schiff aus Stahl, Titan im Flugzeug, Stahlbolzen in Aluminium, Fugen in Brücken, Freileitung montieren, Querschnitt und Masse beim Leiterwechsel, Einheit des spezifischen Widerstands, Wiedemann-Franz: wofür und mit welcher Temperatur; rechnen: Werkstoff tauschen, leichtester Werkstoff für ein Ziel, Spanne zwischen Sommer und Winter, wann ein Spalt sich schließt, Leiterwechsel mit Masse, Wanddicke rückwärts, gleich gut dämmende Wände, Wiedemann-Franz in beide Richtungen',
+    examples: [String.raw`\lambda = L\,\kappa\,T`, String.raw`Q = \lambda\,A\,\frac{\Delta T}{\Delta x}\,t`],
+  },
+]
+
+// Unterthemen von „Eigenschaften und Kennwerte“: die vier Gruppen von Eigenschaften und die vier physikalischen Größen
+const eigenschaftenParts: CoursePart[] = [
+  { id: 'gruppen', title: 'Gruppen von Eigenschaften', levels: [1, 2, 3] },
+  { id: 'dichte', title: 'Dichte und Leichtbau', levels: [1, 2, 3] },
+  { id: 'ausdehnung', title: 'Wärmeausdehnung', levels: [1, 2, 3] },
+  { id: 'elektrisch', title: 'Elektrische Leitfähigkeit', levels: [1, 2, 3] },
+  { id: 'waerme', title: 'Wärmeleitfähigkeit', levels: [1, 2, 3] },
+]
+
+// Zugversuch (M5 Schritt 4a-1): σ-ε-Kurve mit Lupe zum Antippen, Spannung, Dehnung und Hooke
+const zugLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Zugprüfmaschine beschriften und Teile antippen, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz mit einer Formel, Kennwerte in der σ-ε-Kurve antippen, Zugfestigkeit und Streckgrenze, Messlänge einer Rundprobe, Schraubenklasse lesen, Kraft oder Verlängerung einer anderen Probe, zwei Kurven: fester oder steifer?, Keramik, Metall und Thermoplast im Diagramm',
+    examples: [String.raw`\sigma = \frac{F}{S_0}`, String.raw`L_0 = 5\,d_0`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Sechs Teile der Maschine beschriften, Teil nach seiner Aufgabe finden, Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele, Streckgrenze, Zugfestigkeit, Bruchdehnung und Brucheinschnürung aus Messwerten, bleibende Dehnung nach dem Entlasten, Messlänge der Flachprobe, Schraubenklasse aus den Kennwerten, Streckgrenzenverhältnis, Kraft und Verlängerung einer Probe mit anderem Querschnitt und anderer Länge, zwei Werkstoffe vergleichen: fester, steifer, besser umformbar, zäher, Eigenschaften der drei Werkstoffklassen, Spröd- und Verformungsbruch',
+    examples: [String.raw`\varepsilon = \frac{\sigma}{E}`, String.raw`L_0 = 5{,}65\sqrt{S_0}`,String.raw`Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Acht Teile der Maschine beschriften, hervorgehobenes Teil und seine Aufgabe erkennen, Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade, ganze Messreihe auswerten, Beginn der Parallelen bei 0,2 % der Messlänge, Rückfederung beim Richten und Umformen, Bruchdehnung der Flachprobe, Breite für eine gewünschte Messlänge, größte Kraft einer Schraube, passende Schraubenklasse wählen, zwei Proportionalstäbe umrechnen, Vergleich mit Streckgrenzenverhältnis und Fläche, gleiche Last bei anderem Werkstoff, wahre Spannung in der Einschnürung und beim Bruch',
+    examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`, String.raw`\varepsilon_\text{ges} = \varepsilon_\text{bl} + \frac{\sigma}{E}`, String.raw`\sigma_w = \frac{F}{S}`],
+  },
+]
+
+// Unterthemen des Zugversuchs (Maschine und Ablauf seit 4a-2c, Proben und Schraubenklassen seit 4b-1, Werkstoffe vergleichen seit 4b-2)
+const zugParts: CoursePart[] = [
+  { id: 'maschine', title: 'Maschine und Ablauf', levels: [1, 2, 3] },
+  { id: 'hooke', title: 'Spannung, Dehnung und Hooke', levels: [1, 2, 3] },
+  { id: 'kennwerte', title: 'Kennwerte aus Kurve und Messwerten', levels: [1, 2, 3] },
+  { id: 'proben', title: 'Proben und Schraubenklassen', levels: [1, 2, 3] },
+  { id: 'vergleich', title: 'Werkstoffe vergleichen', levels: [1, 2, 3] },
 ]
 
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
@@ -1238,20 +1768,42 @@ const kraefteLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft; Kraft, Masse und Beschleunigung, zwei Kräfte längs der Fahrt',
+    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft; Kraft, Masse und Beschleunigung, zwei Kräfte längs der Fahrt; Masse und Gewichtskraft, Gravitationsgesetz; zwei Kräfte im rechten Winkel, Kraft in Komponenten zerlegen; Körper über eine Rolle, Seilkraft, Kette von Körpern am Seil; Hookesches Gesetz, Federn parallel und in Reihe; Hangabtrieb und Normalkraft, Grenzwinkel, Haftreibung auf der Schräge; Kraft zum Ziehen mit Gleit- oder Rollreibung, Losreißen, Reibungszahl messen, schräg gezogen oder gedrückt; Waage und Seilkraft im Aufzug, Trägheitskraft im Fahrzeug; Zentripetalbeschleunigung und -kraft, Zentrifugalkraft auf einen Fahrgast, Haftreibung in der Kurve',
     examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N}`, String.raw`\vec F_{1 \to 2} = -\vec F_{2 \to 1}`, String.raw`F = m\,a`],
   },
   {
     level: 2,
     available: true,
-    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft; Brems- und Antriebskraft aus Weg oder Zeit, Bremsweg aus der Kraft, Faktorfragen',
+    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft; Brems- und Antriebskraft aus Weg oder Zeit, Bremsweg aus der Kraft, Faktorfragen; Gewicht auf Mond und Planeten, g aus Masse und Radius, Satelliten in der Höhe; Kräfteparallelogramm unter beliebigem Winkel, Winkel gegen die Senkrechte, Last an zwei gleichen Seilen; Rolle mit Reibung, Seilkraft bei zwei hängenden Körpern, Fallzeit, Seilkraft als Anteil der Zugkraft; Feder mit Last, Länge der Feder, Kennlinie, an beiden Enden gezogen, mehrere gleiche Federn; Neigung aus Höhe und Länge oder Steigung in Prozent, glatt hinab, Rutscht er los?, Beschleunigung beim Gleiten; Reibung bei wachsender Zugkraft, Ausgleiten, beladener Rollwagen, schräg ziehen und beschleunigen; Beschleunigung aus der Anzeige der Waage, Aufzug fährt an oder bremst, Lot im Wagen, rutscht die Ladung?; Umlaufzeit und Drehzahl, größte Geschwindigkeit an der Schnur, Faktorfragen, größte Geschwindigkeit und kleinster Radius einer Kurve, nötige Haftreibungszahl',
     examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N},\ F_\mathrm{RH}`, String.raw`\textstyle\sum \vec F = \vec 0`],
   },
   {
     level: 3,
     available: true,
-    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen; Antrieb gegen Fahrwiderstand, Ausrollen, erst allgemein lösen und Grenzfall prüfen',
+    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen; Antrieb gegen Fahrwiderstand, Ausrollen, erst allgemein lösen und Grenzfall prüfen; g aus dem Fallversuch, Höhe für einen Bruchteil der Gewichtskraft, Masse eines Himmelskörpers; drei Kräfte und Gleichgewicht mit Quadrant, Umlenkrolle, Last an zwei verschiedenen Seilen, Seil mit Durchhang; Ansatz je Körper an der Rolle, nötige Masse, Haften oder Gleiten, größte Zugkraft einer Kette; Messreihe einer Feder, Kraftmesser zwischen zwei Lasten, gemischte Federn, Feder zerschneiden und auslegen; die schiefe Ebene hinaufziehen, waagerechte Kraft, hinaufrollen und angestoßen hinauf, Gleitreibungszahl messen; Beschleunigung beim Losreißen, Messung im Diagramm, Bremsweg mit und ohne ABS, günstigster Zugwinkel; Aufzug mit Gegengewicht, größte Beschleunigung am Seil, Fangvorrichtung, Bremsweg mit loser Ladung, Fadenkraft eines Lots; kürzeste Umlaufzeit, bevor die Schnur reißt, Zentrifugalkraft im Karussell mitbewegt, Körper auf der Drehscheibe, Kurve bei Nässe oder Schnee',
     examples: [String.raw`\textstyle\sum \vec F = m\,\vec a`, String.raw`F_\mathrm{N} = m\,(g + a)`, String.raw`t = \frac{m\,v}{F_\mathrm{A} - F_\mathrm{W}}`],
+  },
+]
+
+// Physik, „Diagramme“ (M10 Schritt 4a): drei Stufen wie Chemie, seit 4a-1 mit Steigung und Fläche
+const diagrammeLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Geschwindigkeit als Steigung im x-t-Diagramm, Beschleunigung als Steigung im v-t-Diagramm, Strecke als Fläche unter v(t), Änderung der Geschwindigkeit als Fläche unter a(t), an Kurven Sekante und Tangente',
+    examples: [String.raw`v = \frac{\Delta x}{\Delta t}`, String.raw`\Delta x = \tfrac{1}{2}\,v_1\,t_1`, String.raw`\bar v = \frac{x_2 - x_1}{t_2 - t_1}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Abschnitte mit Steigungsdreieck, Achsen in km und min oder km/h und s, ganze Strecke aus Teilflächen, mittlere Geschwindigkeit, Geschwindigkeit am Ende aus a(t) und dem Anfangswert, Sekante mit Umkehr, die richtige Tangente finden',
+    examples: [String.raw`\Delta x = A_1 + A_2 + A_3`, String.raw`\bar v = \frac{\Delta x}{\Delta t}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Flächen unter der Zeitachse, Verschiebung, Weg und Ort am Ende, wann ein Ziel erreicht ist, über das Diagramm hinaus rechnen bis zum Ziel oder Stillstand, Tangente parallel zur Sekante, Beschleunigung aus zwei Tangenten',
+    examples: [String.raw`s = |A_1| + |A_2|`, String.raw`0 = v_\mathrm{E} + a\,(t_\mathrm{S} - t_\mathrm{E})`],
   },
 ]
 
@@ -1269,46 +1821,98 @@ function blockParts(blocks: readonly Block[], combos: Readonly<Record<Level, rea
 const splitCombos = (combos: Readonly<Record<Level, readonly string[]>>) =>
   Object.fromEntries(LEVELS.map((level) => [level, combos[level].map((combo) => combo.split('+'))])) as Record<Level, string[][]>
 
+// Thema aus einem Teil der Bausteine einer Tätigkeit (M14 Schritt 2): Kästchen, Mengen je Stufe und Quelle. Eine Menge zählt nur,
+// wenn alle ihre Bausteine zum Thema gehören. Seit M14 Schritt 3 optional die Vorsilben der Nummern (numbers) und eigene Zusätze
+// unter den Kästchen (notes), wo ein Baustein in zwei Themen steht und der Zusatz der Tätigkeit beide Themen beschreibt.
+function fromSource(
+  activity: string,
+  blocks: readonly Block[],
+  combos: Readonly<Record<Level, readonly string[]>>,
+  chosen: readonly string[],
+  more: { readonly numbers?: readonly string[]; readonly notes?: Readonly<Record<string, string>> } = {},
+) {
+  const own = Object.fromEntries(LEVELS.map((level) => [level, combos[level].filter((combo) => combo.split('+').every((id) => chosen.includes(id)))])) as Record<Level, string[]>
+  const notes = more.notes ?? {}
+  const offered = blocks.filter((block) => chosen.includes(block.id)).map((block) => (notes[block.id] ? { ...block, note: notes[block.id] } : block))
+  return {
+    parts: blockParts(offered, own),
+    blockCombos: splitCombos(own),
+    source: { activity, blocks: chosen, ...(more.numbers ? { numbers: more.numbers } : {}) },
+  }
+}
+
 export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mathe',
     title: 'Mathematik MB1',
-    description: 'Terme umformen, Gleichungen lösen, Funktionen, Grenzwerte, Ableiten, Vektoren und Matrizen',
+    description: 'Algebra, Funktionen, Grenzwerte, Differentialrechnung, lineare Algebra und analytische Geometrie',
     icon: 'derivative',
     tone: 'blue',
-    activities: true,
-    soon: ['Mathe mischen', 'Integrieren'],
+    // seit M14 Schritt 1 nach Gebieten wie im Lehrbuch (bis dahin seit M6 Schritt 3 die Tätigkeiten direkt auf der Seite des Fachs)
+    outline: true,
+    soon: ['Themen mischen'],
+    // seit M14 Schritt 3 für Klausuraufgaben über zwei Themen (Aufgabe 7), Kachel „Themen mischen“ erst mit M14-6
+    mix: true,
+    mixHidden: true,
     examBlocks: {
       minutes: 90,
       points: 100,
       of: 16,
       blocks: [
-        // Aufgabe 1: Bausteine seit M13 Schritt 6a-1 in der Tätigkeit „Funktion untersuchen“, die Klausuraufgabe kommt mit 6b
-        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: CURVE, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'] }, where: 'Funktion untersuchen', ready: true },
-        { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['ablesen'] }, where: 'Funktionen, Graph ablesen', ready: true },
-        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
+        // Aufgabe 1: Bausteine seit M13 Schritt 6a-1 in der Tätigkeit „Funktion untersuchen“, seit M14 Schritt 3 im Thema „Polynome
+        // und gebrochen-rationale Funktionen“
+        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: RATIONAL, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'] }, where: 'Polynome und gebrochen-rationale Funktionen', ready: true },
+        { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'oscillation', practice: null, topics: [{ course: TRIG, parts: ['ablesen', 'arkustangens'] }, { course: EXP_LOG, parts: ['exponential'] }], where: 'Trigonometrische, Arkus- und Hyperbelfunktionen sowie Exponential- und Logarithmusfunktionen', ready: true },
+        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Umkehrfunktionen', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 16, points: [5, 11], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: ['potenzen', 'exp', 'log', 'winkel', 'arkus', 'produkt', 'quotient', 'kette'] }, where: 'Ableiten', ready: true },
-        { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: { course: CURVE, parts: ['polynome', 'gebrochen', 'efunktion', 'tangenten'] }, where: 'Funktion untersuchen, Tangenten', ready: true },
-        { task: 6, title: 'Kurvendiskussion mit e oder ln', count: 16, points: [11, 16], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
-        { task: 7, title: 'Grenzwert mit L’Hospital', count: 15, points: [3, 7], tone: 'sky', icon: 'limit', practice: { course: LIMITS, parts: ['kuerzen', 'hospital', 'umformen'] }, where: 'Grenzwerte', ready: true },
-        { task: 8, title: 'Inverse einer 3×3-Matrix', count: 16, points: [5, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen und Gleichungssysteme, Inverse Matrix', ready: true },
-        { task: 9, title: 'Vektoren mit Parameter', count: 15, points: [9, 12], tone: 'cyan', icon: 'vectors', practice: { course: VECTORS, parts: ['skalar', 'projektion', 'kreuz', 'spat'] }, where: 'Vektoren', ready: true },
-        { task: 10, title: 'Lineares Gleichungssystem mit Parameter', count: 15, points: [7, 13], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['gauss', 'cramer', 'lgsparam'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
+        { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: { course: TANGENTS, parts: ['polynome', 'gebrochen', 'efunktion', 'tangenten'] }, where: 'Tangenten und Linearisierung', ready: true },
+        // Aufgabe 6: Bausteine seit M13 Schritt 8a-1 in der Tätigkeit „Funktion untersuchen“, seit M14 Schritt 3 im Thema „Kurvendiskussion“
+        { task: 6, title: 'Kurvendiskussion mit e oder ln', count: 16, points: [11, 16], tone: 'violet', icon: 'derivative', practice: { course: CURVE, parts: ['efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung', 'wertemenge', 'skizze'] }, where: 'Kurvendiskussion', ready: true },
+        // Aufgabe 7 seit M14 Schritt 3 über zwei Themen (erst einsetzen und kürzen, dann L’Hospital): „Bausteine üben“ mischt sie wie in
+        // Werkstoffkunde (topics, Stufe 4)
+        { task: 7, title: 'Grenzwert mit L’Hospital', count: 15, points: [3, 7], tone: 'sky', icon: 'limit', practice: null, topics: [{ course: LIMITS, parts: ['kuerzen'] }, { course: HOSPITAL, parts: ['hospital', 'umformen'] }], where: 'Grenzwerte von Funktionen und Regel von L’Hospital', ready: true },
+        { task: 8, title: 'Inverse einer 3×3-Matrix', count: 16, points: [5, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen, Inverse Matrix', ready: true },
+        { task: 9, title: 'Vektoren mit Parameter', count: 15, points: [9, 12], tone: 'cyan', icon: 'vectors', practice: { course: VECTORS, parts: ['skalar', 'projektion', 'kreuz', 'spat'] }, where: 'Vektorrechnung', ready: true },
+        { task: 10, title: 'Lineares Gleichungssystem mit Parameter', count: 15, points: [7, 13], tone: 'rose', icon: 'matrices', practice: { course: SYSTEMS, parts: ['gauss', 'cramer', 'lgsparam'] }, where: 'Lineare Gleichungssysteme', ready: true },
         { task: 11, title: 'Geraden und Ebenen', count: 14, points: [5, 12], tone: 'emerald', icon: 'lines', practice: { course: LINES, parts: [] }, where: 'Geraden und Ebenen', ready: true },
-        { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 16, points: [5, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
-        { task: 13, title: 'Determinante mit Parameter', count: 16, points: [5, 8], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['determinante'] }, where: 'Matrizen und Gleichungssysteme, Determinanten', ready: true },
+        { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 16, points: [5, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen', ready: true },
+        { task: 13, title: 'Determinante mit Parameter', count: 16, points: [5, 8], tone: 'rose', icon: 'matrices', practice: { course: DETERMINANTS, parts: ['determinante'] }, where: 'Determinanten', ready: true },
       ],
-      mocks: [{ key: 'mathe-la', label: 'Nur lineare Algebra', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13] }],
+      mocks: [
+        // seit M13 Schritt 9: „Graph ablesen“ und „Umkehrfunktion“ kommen so oft wie in den Altklausuren (count von of)
+        { key: 'mathe-ganz', label: 'Ganze Klausur', minutes: 90, points: 100, blocks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], optional: [2, 3] },
+        { key: 'mathe-la', label: 'Nur lineare Algebra', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13], scope: 'linearen Algebra' },
+        { key: 'mathe-an', label: 'Nur Analysis', minutes: 45, points: 50, blocks: [1, 2, 3, 4, 5, 6, 7], scope: 'Analysis' },
+      ],
+      mockNote:
+        'Die ganze Probeklausur ist wie die echte: 90 Minuten, 100 Punkte, alle Bausteine. Die Teil-Probeklausuren üben je eine Hälfte in 45 Minuten.',
     },
+    // Gebiete und Themen in der Reihenfolge von Skript und Lehrbuch (M14, docs/PLAN-M14.md „Was wohin kommt“). Seit Schritt 1
+    // stehen die neun Tätigkeiten als Themen in ihren Gebieten, die übrigen Themen der Gliederung blass mit „kommt noch“ (mathSoon);
+    // die Schritte 2 bis 5b teilen die Tätigkeiten auf diese Themen auf.
     areas: [
+      {
+        // neues Gebiet (M14 Schritt 1); die Id `grundlagen` gehört seit M13 Schritt 5c-1 zur Algebra
+        id: 'mathe-grundlagen',
+        title: 'Grundlagen',
+        description: 'Mengen und Zahlenbereiche, Summen- und Produktzeichen, Trigonometrie',
+        icon: 'sets',
+        tone: 'indigo',
+        courses: [
+          mathSoon('mengen', 'Mengen und Zahlenbereiche', 'Mengen, Zahlenbereiche und Intervalle', 'sets'),
+          mathSoon('summen', 'Summen- und Produktzeichen, Fakultät', 'Summen und Produkte mit Laufindex, Index verschieben, Fakultät', 'sets', 'Teleskopsummen bis dahin in Terme umformen, Stufe 5'),
+          mathSoon('trigonometrie', 'Trigonometrie', 'Grad und Bogenmaß, Winkel im rechtwinkligen Dreieck, Einheitskreis', 'oscillation'),
+        ],
+      },
       {
         // Gebiet „Algebra“ (Name seit M13 Schritt 5c-1 wie in Skript und Lehrbuch, vorher „Grundlagen“; die Id bleibt)
         id: 'grundlagen',
         title: 'Algebra',
-        description: 'Terme umformen und Gleichungen lösen',
+        description: 'Bruchrechnung, Potenzen und Wurzeln, Logarithmen, Termumformungen, Gleichungen, Ungleichungen und Beträge, komplexe Zahlen',
         icon: 'basics',
         tone: 'orange',
+        examNote: 'Algebra hat keine eigene Klausuraufgabe, steckt aber in jeder: Kürzen, Umformen und Gleichungen lösen braucht jede der 13.',
         courses: [
           {
             id: FRACTIONS,
@@ -1328,6 +1932,9 @@ export const SUBJECTS: readonly Subject[] = [
             // und eigenen Nummern („potenzgesetze.2-4711“, „wurzelgesetze.2-4711“, „logarithmengesetze.2-4711“)
             numberBlocks: OWN_ENGINE_BLOCKS,
           },
+          mathSoon('potenzen-wurzeln', 'Potenzen und Wurzeln', 'Potenzgesetze, Wurzelgesetze, Brüche mit Wurzeln', 'powers', 'Bis dahin in Terme umformen'),
+          mathSoon('logarithmen', 'Logarithmen', 'Logarithmengesetze, Brüche mit e und ln', 'powers', 'Bis dahin in Terme umformen'),
+          mathSoon('termumformungen', 'Termumformungen', 'Ausmultiplizieren, binomische Formeln, Faktorisieren, Polynomdivision, Partialbruchzerlegung', 'basics', 'Partialbrüche bis dahin in Terme umformen, Stufe 5'),
           {
             id: REARRANGE,
             // bis M13 Schritt 5c-1 „Gleichungen umstellen“ (die Id bleibt)
@@ -1342,51 +1949,153 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(REARRANGE_BLOCKS, REARRANGE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(REARRANGE_PLAYABLE_COMBOS),
           },
+          mathSoon('ungleichungen', 'Ungleichungen und Beträge', 'Lineare und quadratische Ungleichungen, Bruchungleichungen, Beträge mit Fallunterscheidung', 'rearrange', 'Ungleichungen für Definitionsbereiche bis dahin in Grundbegriffe'),
+          mathSoon('komplexe-zahlen', 'Komplexe Zahlen', 'Normalform und Polarform, rechnen, Betrag und Winkel, Gleichungen', 'basics', 'Erste Aufgaben bis dahin in Terme umformen und Gleichungen lösen, Stufe 5'),
         ],
       },
       {
         // Gebiet „Funktionen“ (M13 Schritt 5a-1); die Id unterscheidet sich von der Tätigkeit
         id: 'funktionen-graphen',
         title: 'Funktionen',
-        description: 'Umkehrfunktion, Definitionsbereich und Wertemenge, Graphen ablesen',
+        description: 'Grundbegriffe, Umkehrfunktionen, Polynome und gebrochen-rationale Funktionen, Exponential- und Logarithmusfunktionen, trigonometrische Funktionen',
         icon: 'inverse',
         tone: 'pink',
+        // Aufgabe 1 seit M14 Schritt 3 im Thema „Polynome und gebrochen-rationale Funktionen“ (vorher in „Funktion untersuchen“)
+        examTasks: [1, 2, 3],
         courses: [
           {
-            id: FUNCTIONS,
-            title: 'Funktionen',
-            description: 'Umkehrfunktionen Schritt für Schritt, Definitionsbereich und Wertemenge: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern; Schwingungen, Arkustangens und Exponentialfunktionen am Graphen ablesen',
+            // M14 Schritt 4: aus der Tätigkeit „Funktionen“ der Baustein „Definitionsbereich und Wertemenge“ (auch in
+            // „Umkehrfunktionen“)
+            id: BASICS,
+            title: 'Grundbegriffe',
+            description: 'Definitionsbereich und Wertemenge Schritt für Schritt: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern',
             icon: 'inverse',
             tone: 'pink',
             cards: 'funktionen',
-            levels: functionLevels,
+            levels: basicsLevels,
+            free: false,
+            focus: false,
+            later: 'Monotonie, Symmetrie, Verkettung, Verschieben und Strecken',
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['bereiche']),
+          },
+          {
+            // bis M14 Schritt 4 die Tätigkeit „Funktionen“ (Id bleibt, Fortschritt und Adressen auch); Graph ablesen steht seitdem
+            // in „Exponential- und Logarithmusfunktionen“ und „Trigonometrische, Arkus- und Hyperbelfunktionen“
+            id: FUNCTIONS,
+            title: 'Umkehrfunktionen',
+            description: 'Umkehrfunktionen Schritt für Schritt: Definitionsbereich, Monotonie, Wertemenge, nach x auflösen, x und y tauschen; dazu Definitionsbereich und Wertemenge allein',
+            icon: 'inverse',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: inverseLevels,
             free: true,
             focus: false,
-            parts: blockParts(FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS),
-            blockCombos: splitCombos(FUNCTION_PLAYABLE_COMBOS),
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['umkehr', 'bereiche']),
+          },
+          {
+            // M14 Schritt 3: aus „Funktion untersuchen“ die gebrochen-rationalen Funktionen mit ihren Fragen (Nummern beginnen mit
+            // der ersten Frage, „luecken.3-4711“)
+            id: RATIONAL,
+            title: 'Polynome und gebrochen-rationale Funktionen',
+            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten mit Polynomdivision, Skizze',
+            icon: 'curve',
+            tone: 'fuchsia',
+            // Lernkarten bis M14-7 im gemeinsamen Ordner „Funktion untersuchen“
+            cards: 'untersuchen',
+            levels: rationalLevels,
+            free: false,
+            focus: false,
+            onlyInGroup: true,
+            later: 'Polynome allein: Horner-Schema und Linearfaktoren',
+            ...fromSource(CURVE, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze'], {
+              numbers: ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze'],
+              notes: {
+                luecken: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke',
+                nullstellen: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors',
+                asymptoten: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten',
+                skizze: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen',
+              },
+            }),
+          },
+          {
+            // M14 Schritt 4: aus der Tätigkeit „Funktionen“ der Baustein „Exponentialfunktion ablesen“ (Klausuraufgabe 2)
+            id: EXP_LOG,
+            title: 'Exponential- und Logarithmusfunktionen',
+            description: 'Exponentialfunktion am Graphen ablesen: Asymptote, Wert bei x = 0, Verdopplung oder Halbierung, Umrechnen in die e-Funktion',
+            icon: 'inverse',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: expLogLevels,
+            free: true,
+            focus: false,
+            later: 'weitere Aufgaben zur e- und ln-Funktion',
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['exponential']),
+          },
+          {
+            // M14 Schritt 4: aus der Tätigkeit „Funktionen“ die Bausteine „Schwingungen ablesen“ und „Arkustangens ablesen“
+            // (Klausuraufgabe 2)
+            id: TRIG,
+            title: 'Trigonometrische, Arkus- und Hyperbelfunktionen',
+            description: 'Schwingungen und Arkustangens am Graphen ablesen: Ruhelage, Amplitude, Periode, Kreisfrequenz, Phase, Asymptoten',
+            icon: 'oscillation',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: trigLevels,
+            free: true,
+            focus: false,
+            later: 'Terme und Gleichungen mit Winkel- und Hyperbelfunktionen (bis dahin in Terme umformen und Gleichungen lösen)',
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['ablesen', 'arkustangens']),
           },
         ],
       },
       {
-        id: 'differentialrechnung',
-        title: 'Differentialrechnung',
-        description: 'Grenzwerte, Ableiten und Funktionen untersuchen, vom Einstieg bis zum Profi',
-        icon: 'derivative',
-        tone: 'blue',
+        // neues Gebiet (M14 Schritt 1, Lehrbuch Kapitel 5): die Tätigkeit „Grenzwerte“ zieht aus der Differentialrechnung hierher
+        id: 'grenzwerte-stetigkeit',
+        title: 'Grenzwerte und Stetigkeit',
+        description: 'Grenzwerte von Funktionen, einseitige Grenzwerte und Pole, Stetigkeit',
+        icon: 'limit',
+        tone: 'sky',
+        // Aufgabe 7: erst einsetzen und kürzen, dann L’Hospital (steht auch in der Differentialrechnung)
+        examTasks: [7],
         courses: [
+          // M14 Schritt 3: Die Tätigkeit „Grenzwerte“ ist geteilt in Grenzwerte von Funktionen (behält Id, Fortschritt und Auswahl),
+          // Einseitige Grenzwerte und Pole und die Regel von L’Hospital (Differentialrechnung); alle rechnen mit ihrem Rechenteil
           {
             id: LIMITS,
-            title: 'Grenzwerte',
-            description: 'Einsetzen, kürzen und erweitern, L’Hospital Schritt für Schritt, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte an Polstellen',
+            title: 'Grenzwerte von Funktionen',
+            description: 'Erst einsetzen und die Art bestimmen, Polynome zerlegen und kürzen, mit dem Gegenstück erweitern, Parameter so wählen, dass der Grenzwert existiert',
             icon: 'limit',
             tone: 'sky',
             cards: 'grenzwerte',
             levels: limitLevels,
             free: true,
             focus: false,
-            parts: blockParts(LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS),
-            blockCombos: splitCombos(LIMIT_PLAYABLE_COMBOS),
+            ...fromSource(LIMITS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, ['kuerzen']),
           },
+          {
+            id: ONE_SIDED,
+            title: 'Einseitige Grenzwerte und Pole',
+            description: 'Grenzwerte von links und von rechts an Polstellen: Vorzeichen von Zähler und Nenner, e-Funktion und Arkustangens an einer Polstelle, existiert oder nicht',
+            icon: 'limit',
+            tone: 'sky',
+            // Lernkarten bis M14-7 im gemeinsamen Ordner „Grenzwerte“
+            cards: 'grenzwerte',
+            levels: oneSidedLevels,
+            free: true,
+            focus: false,
+            ...fromSource(LIMITS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, ['einseitig']),
+          },
+          mathSoon('stetigkeit', 'Stetigkeit', 'Stetigkeit stückweise definierter Funktionen; später Folgen und Reihen', 'limit'),
+        ],
+      },
+      {
+        id: 'differentialrechnung',
+        title: 'Differentialrechnung',
+        description: 'Ableitungsregeln, Regel von L’Hospital, Tangenten und Linearisierung, Kurvendiskussion',
+        icon: 'derivative',
+        tone: 'blue',
+        examTasks: [4, 5, 6, 7],
+        courses: [
           {
             id: DERIVATIVES,
             title: 'Ableiten',
@@ -1402,35 +2111,94 @@ export const SUBJECTS: readonly Subject[] = [
             onlyInGroup: true,
           },
           {
-            // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): bisher gebrochen-rationale Funktionen mit Lücken, Polen,
-            // Nullstellen, seit 6a-2 dem Vorzeichenschema und seit 6b-1 Asymptoten, seit 7a Tangenten (auch an Polynomen und
-            // e-Funktionen), nur geführt; Kurvendiskussion mit e und ln folgt
+            // M14 Schritt 3: aus der Tätigkeit „Grenzwerte“ die Bausteine „L’Hospital“ und „Produkte, Differenzen, Potenzen“
+            id: HOSPITAL,
+            title: 'Regel von L’Hospital',
+            description: 'Zähler und Nenner getrennt ableiten, auch mehrmals und mit Parameter; null mal unendlich, unendlich minus unendlich und eins hoch unendlich umformen',
+            icon: 'limit',
+            tone: 'sky',
+            cards: 'grenzwerte',
+            levels: hospitalLevels,
+            free: true,
+            focus: false,
+            ...fromSource(LIMITS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, ['hospital', 'umformen']),
+          },
+          {
+            // M14 Schritt 3: aus „Funktion untersuchen“ die Tangenten (Nummern „tangenten.3-4711“) mit ihren drei Arten von Funktionen
+            id: TANGENTS,
+            title: 'Tangenten und Linearisierung',
+            description: 'Tangenten an Polynome, Brüche und e-Funktionen: an einer Stelle, waagrecht mit Hoch-, Tief- und Sattelpunkten, durch einen Punkt, mit Parameter, parallel zu einer Geraden',
+            icon: 'curve',
+            tone: 'fuchsia',
+            cards: 'untersuchen',
+            levels: tangentLevels,
+            free: false,
+            focus: false,
+            onlyInGroup: true,
+            later: 'Linearisierung',
+            ...fromSource(CURVE, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, ['gebrochen', 'polynome', 'efunktion', 'tangenten'], {
+              numbers: ['tangenten'],
+              notes: {
+                gebrochen: 'Zähler und Nenner sind Polynome: Ableitung mit der Quotientenregel',
+                polynome: 'ganzrationale Funktionen bis zum fünften Grad: Potenzregel, Nullstellen der Ableitung durch Ausklammern und Zerlegen',
+                efunktion: 'Produkt- und Kettenregel mit e hoch kx, ab Stufe 4 auch mal Sinus oder Kosinus; e hoch etwas ist nie 0',
+              },
+            }),
+          },
+          {
+            // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1), seit M14 Schritt 3 geteilt: hier bleibt die Kurvendiskussion mit e
+            // und ln (Nummern „diskussion.3-4711“, M13 Schritt 8) mit Id, Fortschritt und Auswahl; nur geführt
             id: CURVE,
-            title: 'Funktion untersuchen',
-            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten mit Polynomdivision, Skizze; Tangenten an Polynomen, Brüchen und e-Funktionen mit Hoch-, Tief- und Sattelpunkten',
+            title: 'Kurvendiskussion',
+            description: 'Funktionen mit e und ln Schritt für Schritt: Definitionsbereich, Nullstellen, Randverhalten, Monotonie und Extrema, Krümmung und Wendepunkte, Wertemenge, Skizze',
             icon: 'curve',
             tone: 'fuchsia',
             cards: 'untersuchen',
             levels: curveLevels,
             free: false,
             focus: false,
-            parts: blockParts(CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS),
-            blockCombos: splitCombos(CURVE_PLAYABLE_COMBOS),
             onlyInGroup: true,
+            ...fromSource(CURVE, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, ['efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung', 'wertemenge', 'skizze'], {
+              numbers: ['diskussion'],
+              notes: {
+                efunktion: 'Polynom mal e hoch kx, e hoch quadratisch, e hoch kx durch (e hoch kx + 1)²: Produkt-, Quotienten- und Kettenregel, e hoch etwas ist nie 0',
+                luecken: 'Definitionsbereich: ln nur für positive Zahlen, Nenner nicht 0; kommt mit den Nullstellen zusammen',
+                nullstellen: 'Faktoren einzeln null setzen; e hoch etwas ist nie 0, ln x = c heißt x = e hoch c',
+                asymptoten: 'Grenzwerte an den Rändern des Definitionsbereichs mit Begründung (e-Funktion vor Potenz vor ln), waagrechte und senkrechte Asymptoten',
+                monotonie: 'Ableitung ausrechnen oder nachweisen, f′(x) = 0 lösen, Vorzeichen von f′: steigend, fallend, Hoch- und Tiefpunkte mit Höhe',
+                kruemmung: 'zweite Ableitung ausrechnen oder nachweisen, f″(x) = 0 lösen, Vorzeichen von f″: links- oder rechtsgekrümmt, Wendepunkte mit Höhe',
+                wertemenge: 'Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen: globales Maximum und Minimum, Wertemenge mit eckiger Klammer an angenommenen Werten und runder an Grenzwerten',
+                skizze: 'passenden Graphen aus vier Skizzen wählen: Nullstellen, Hoch- und Tiefpunkte und die Ränder',
+              },
+            }),
           },
+        ],
+      },
+      {
+        // kein Stoff der Klausur MB1; steht an seinem Platz zwischen Differentialrechnung und linearer Algebra (M14 Schritt 1)
+        id: 'integralrechnung',
+        title: 'Integralrechnung',
+        description: 'Stammfunktionen und Integrationsregeln, bestimmte Integrale und Flächen',
+        icon: 'integral',
+        tone: 'violet',
+        courses: [
+          mathSoon('stammfunktionen', 'Stammfunktionen und Integrationsregeln', 'Stammfunktionen, partielle Integration, Substitution', 'integral'),
+          mathSoon('integrale', 'Bestimmte Integrale und Flächen', 'Hauptsatz, Flächen zwischen Kurven', 'integral'),
         ],
       },
       {
         // bis M13 Schritt 5c-1 „Vektoren und Matrizen“ (die Id bleibt)
         id: 'lineare-algebra',
         title: 'Lineare Algebra und analytische Geometrie',
-        description: 'Vektoren, Geraden und Ebenen, Matrizen und Gleichungssysteme',
+        description: 'Vektorrechnung, Geraden und Ebenen, Matrizen, Determinanten, lineare Gleichungssysteme',
         icon: 'vectors',
         tone: 'cyan',
+        examTasks: [8, 9, 10, 11, 12, 13],
         courses: [
           {
+            // bis M14 Schritt 2 „Vektoren“ (die Id bleibt)
             id: VECTORS,
-            title: 'Vektoren',
+            title: 'Vektorrechnung',
             description: 'Mit Pfeilen rechnen, Längen, Skalarprodukt und Winkel, Projektion und Zerlegung, Kräfte, Kreuzprodukt und Fläche, Spatprodukt und Volumen, Linearkombination und Basis, mit Bildern zum Abspielen und Drehen',
             icon: 'vectors',
             tone: 'cyan',
@@ -1454,28 +2222,46 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(LINE_BLOCKS, LINE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(LINE_PLAYABLE_COMBOS),
           },
+          // M14 Schritt 2: Die Tätigkeit „Matrizen und Gleichungssysteme“ ist geteilt in Matrizen (behält Id, Fortschritt und Auswahl),
+          // Determinanten und Lineare Gleichungssysteme; alle drei rechnen mit ihrem Rechenteil (source)
           {
             id: MATRICES,
-            title: 'Matrizen und Gleichungssysteme',
-            description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor mit Bild, welcher Ausdruck ist definiert, Determinanten mit Fläche und Volumen, Gauß-Verfahren mit Lösung als Vektor, Cramersche Regel, Gleichungssysteme mit Parameter und Rang',
+            title: 'Matrizen',
+            description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor mit Bild, welcher Ausdruck ist definiert, Inverse mit Formel und Gauß-Jordan, Matrizengleichungen nach X auflösen',
             icon: 'matrices',
             tone: 'rose',
             cards: 'matrizen',
             levels: matrixLevels,
             free: true,
             focus: false,
-            parts: blockParts(MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS),
-            blockCombos: splitCombos(MATRIX_PLAYABLE_COMBOS),
+            ...fromSource(MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, ['matrix', 'inverse', 'matgleichung']),
+          },
+          {
+            id: DETERMINANTS,
+            title: 'Determinanten',
+            description: 'Determinanten 2 × 2 und mit Sarrus, Fläche und Volumen, Entwickeln mit dem Schachbrett, Umformungen und Regeln, mit Parameter',
+            icon: 'matrices',
+            tone: 'rose',
+            // Lernkarten bis M14-7 im gemeinsamen Ordner „Matrizen und Gleichungssysteme“
+            cards: 'matrizen',
+            levels: determinantLevels,
+            free: true,
+            focus: false,
+            ...fromSource(MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, ['determinante']),
+          },
+          {
+            id: SYSTEMS,
+            title: 'Lineare Gleichungssysteme',
+            description: 'Gauß-Verfahren mit Lösung als Vektor, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, mit Bildern der Geraden und Ebenen',
+            icon: 'matrices',
+            tone: 'rose',
+            cards: 'matrizen',
+            levels: systemLevels,
+            free: true,
+            focus: false,
+            ...fromSource(MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, ['gauss', 'einsetzen', 'cramer', 'lgsparam']),
           },
         ],
-      },
-      {
-        id: 'integralrechnung',
-        title: 'Integralrechnung',
-        description: 'Stammfunktionen und Flächen',
-        icon: 'integral',
-        tone: 'violet',
-        courses: [],
       },
     ],
   },
@@ -1713,11 +2499,75 @@ export const SUBJECTS: readonly Subject[] = [
     // spielbares Thema stehen auf der Seite des Fachs unter „Demnächst“
     id: 'werkstoffkunde',
     title: 'Werkstoffkunde',
-    description: 'Werkstoffgruppen und Zustandsdiagramme; bald Eigenschaften, Prüfung, Gefüge und Stahl',
+    description: 'Werkstoffgruppen, Eigenschaften, Zugversuch und Zustandsdiagramme; bald Prüfung, Gefüge und Stahl',
     icon: 'material',
     tone: 'cyan',
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
     mix: true,
+    // Klausur-Karte und Klausur-Überblick seit Schritt 3c: geschätzter Bauplan aus docs/PLAN-M5.md („Klausurmodus“), es gibt keine
+    // Altklausuren; 12 bis 17 kommen mit den Kapiteln 8 bis 14
+    examBlocks: {
+      minutes: 90,
+      points: 100,
+      reviewQuestions: true,
+      mockNote: 'Die Probeklausur „Kapitel 1 bis 7“ (45 Minuten, 50 Punkte) kommt, sobald ihre Klausuraufgaben da sind, die ganze (90 Minuten, 100 Punkte) mit den Kapiteln 8 bis 14.',
+      blocks: [
+        // Themen seit Schritt 5a-1; spielbar als Klausuraufgabe erst mit 5c
+        {
+          task: 1,
+          title: 'Werkstoffe einordnen und wählen',
+          points: [6, 6],
+          tone: 'cyan',
+          icon: 'materialTree',
+          practice: null,
+          topics: [
+            { course: WK_GRUPPEN, parts: [] },
+            { course: WK_EIGENSCHAFTEN, parts: ['gruppen'] },
+          ],
+          where: 'Kapitel 1 und 2: Werkstoffgruppen, Eigenschaften',
+          ready: false,
+        },
+        {
+          task: 2,
+          title: 'Kennwerte rechnen',
+          points: [8, 8],
+          tone: 'cyan',
+          icon: 'materialTree',
+          practice: null,
+          topics: [{ course: WK_EIGENSCHAFTEN, parts: ['dichte', 'ausdehnung', 'elektrisch', 'waerme'] }],
+          where: 'Kapitel 2: Eigenschaften und Kennwerte',
+          ready: false,
+        },
+        { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_ZUG, parts: ['hooke', 'kennwerte', 'proben'] }], where: 'Kapitel 2: Zugversuch', ready: true },
+        { task: 4, title: 'Härteprüfung', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Härteprüfung', ready: false },
+        { task: 5, title: 'Kerbschlagbiegeversuch', points: [8, 8], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Kerbschlagbiegeversuch', ready: false },
+        { task: 6, title: 'Schwingfestigkeit und Prüfplan', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Schwingfestigkeit, zerstörungsfreie Prüfung', ready: false },
+        { task: 7, title: 'Aufbau der Metalle', points: [8, 8], tone: 'violet', icon: 'material', practice: null, where: 'Kapitel 3: Kristallgitter, Gitterfehler, Diffusion', ready: false },
+        { task: 8, title: 'Erstarrung und Gussgefüge', points: [6, 6], tone: 'rose', icon: 'phaseDiagram', practice: null, where: 'Kapitel 4: Erstarrung', ready: false },
+        {
+          task: 9,
+          title: 'Zustandsdiagramm',
+          points: [12, 12],
+          tone: 'rose',
+          icon: 'phaseDiagram',
+          practice: null,
+          topics: [
+            { course: WK_ZUSTAND, parts: ['typen', 'felder-linien', 'zustand-konode', 'abkuehlkurven', 'peritektikum'] },
+            { course: WK_HEBEL, parts: ['hebel', 'phasen', 'gefuege', 'weg'] },
+          ],
+          where: 'Kapitel 5: Zustandsdiagramme lesen, Hebelgesetz und Gefüge',
+          ready: true,
+        },
+        { task: 10, title: 'Ver- und Entfestigung', points: [10, 10], tone: 'emerald', icon: 'grains', practice: null, where: 'Kapitel 6: Verfestigung, Glühen und Umformen', ready: false },
+        { task: 11, title: 'Stahlherstellung', points: [8, 8], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 7: Stahlherstellung', ready: false },
+        { task: 12, title: 'Eisen-Kohlenstoff-Diagramm', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 8, sobald das Skript da ist', ready: false },
+        { task: 13, title: 'Wärmebehandlung', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 9, sobald das Skript da ist', ready: false },
+        { task: 14, title: 'Stähle bezeichnen', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 10, sobald das Skript da ist', ready: false },
+        { task: 15, title: 'Stähle anwenden', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 11, sobald das Skript da ist', ready: false },
+        { task: 16, title: 'Gusseisen und Nichteisenmetalle', points: [0, 0], tone: 'sky', icon: 'polymer', practice: null, where: 'Kapitel 12 und 13, sobald die Skripte da sind', ready: false },
+        { task: 17, title: 'Kunststoffe', points: [0, 0], tone: 'sky', icon: 'polymer', practice: null, where: 'Kapitel 14, sobald das Skript da ist', ready: false },
+      ],
+    },
     areas: [
       {
         id: 'wk-werkstoffe',
@@ -1737,8 +2587,30 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: gruppenParts,
           },
-          comingSoon('wk-eigenschaften', 'Eigenschaften und Kennwerte', 'Dichte, Wärmeausdehnung, elektrische Leitfähigkeit, Wärmeleitung', 'materialTree'),
-          comingSoon('wk-zugversuch', 'Zugversuch', 'Spannung, Dehnung, Kennwerte aus der Kurve, Proben und Schrauben', 'materialTree'),
+          // spielbar seit Schritt 5a-1 (Wissensfragen), Rechnungen seit 5a-2
+          {
+            id: WK_EIGENSCHAFTEN,
+            title: 'Eigenschaften und Kennwerte',
+            description: 'Vier Gruppen von Eigenschaften, Festigkeit, Härte, Elastizität und Zähigkeit, Dichte, Wärmeausdehnung, elektrische Leitfähigkeit und Wärmeleitung mit ihren Reihenfolgen und Rechnungen',
+            icon: 'materialTree',
+            cards: WK_EIGENSCHAFTEN,
+            levels: eigenschaftenLevels,
+            free: false,
+            focus: true,
+            parts: eigenschaftenParts,
+          },
+          // spielbar seit Schritt 4a-1 (Maschine seit 4a-2c, Proben und Schrauben seit 4b-1, Werkstoffe vergleichen seit 4b-2)
+          {
+            id: WK_ZUG,
+            title: 'Zugversuch',
+            description: 'Zugprüfmaschine beschriften, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze, Proben und Schraubenklassen, Werkstoffe und Werkstoffklassen vergleichen, wahre Spannung',
+            icon: 'materialTree',
+            cards: WK_ZUG,
+            levels: zugLevels,
+            free: false,
+            focus: true,
+            parts: zugParts,
+          },
         ],
       },
       {
@@ -1785,7 +2657,18 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: zustandParts,
           },
-          comingSoon('wk-hebelgesetz', 'Hebelgesetz und Gefüge', 'Anteile von Phasen und Gefügen', 'phaseDiagram'),
+          // spielbar seit Schritt 3a-1
+          {
+            id: WK_HEBEL,
+            title: 'Hebelgesetz und Gefüge',
+            description: 'Hebelarme und Anteile der Phasen, α und β unter der eutektischen Temperatur, Primärkristalle und Eutektikum, Massen, Erstarrungsweg, Gewichts- und Atomprozent, Festigkeit über der Zusammensetzung',
+            icon: 'phaseDiagram',
+            cards: WK_HEBEL,
+            levels: hebelLevels,
+            free: false,
+            focus: true,
+            parts: hebelParts,
+          },
         ],
       },
       {
@@ -1880,7 +2763,20 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS),
             blockCombos: splitCombos(BEWEGUNG_PLAYABLE_COMBOS),
           },
-          comingSoon('phys-diagramme', 'Diagramme', 'Steigung, Fläche, Sekante und Tangente', 'diagram', 'sky'),
+          {
+            id: PHYS_DIAGRAMME,
+            title: 'Diagramme',
+            description: 'x-t-, v-t- und a-t-Diagramme lesen: Steigung als Geschwindigkeit oder Beschleunigung, Fläche als Strecke oder Änderung der Geschwindigkeit, mit Steigungsdreieck und Fläche zum Füllen; an gekrümmten Kurven mittlere Werte mit der Sekante und momentane mit der Tangente',
+            icon: 'diagram',
+            tone: 'sky',
+            cards: PHYS_DIAGRAMME,
+            levels: diagrammeLevels,
+            // frei seit Schritt 4a-1: Ergebnis als Zahl mit Einheit, Wissensfragen geführt
+            free: true,
+            focus: true,
+            parts: blockParts(DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(DIAGRAMME_PLAYABLE_COMBOS),
+          },
           comingSoon('phys-wurf', 'Würfe', 'waagerecht, schief, andere Landehöhe', 'throw', 'orange'),
           comingSoon('phys-drehung', 'Drehbewegungen', 'Bogenmaß, Drehzahl, Zahnräder, Bahnbeschleunigung', 'rotation', 'violet'),
         ],
@@ -1895,7 +2791,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_KRAEFTE,
             title: 'Kräfte',
-            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Gegenkraft, Kraft und Beschleunigung mit Brems- und Antriebskraft; bald Gewicht, schiefe Ebene, Reibung, Seile, Federn',
+            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Gegenkraft, Kraft und Beschleunigung mit Brems- und Antriebskraft, Gewicht und Gravitation, Kräfte addieren und zerlegen, Seile und Rollen, Federn, schiefe Ebene mit Neigungsregler, Reibung mit Zugkraft-Regler, Aufzug und Trägheitskräfte mit Fahrt zum Abspielen, Kreisbewegung mit Kurvenfahrt und Drehscheibe',
             icon: 'forces',
             tone: 'rose',
             cards: PHYS_KRAEFTE,
@@ -1940,12 +2836,12 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_FREI,
             title: 'Freischneiden',
-            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
+            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk und echte Dinge wie Leiter, Brücke oder Kran als Modell. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen und bei echten Dingen selbst gewählten Lagern',
             icon: 'freebody',
             tone: 'orange',
             cards: 'mechanik',
             levels: freiLevels,
-            // freier Modus seit Schritt 2b-2: Pfeile setzen (engine/mech/arrowFree.ts)
+            // freier Modus seit Schritt 2b-2: Pfeile setzen (engine/mech/arrowFree.ts); echte Dinge seit 2d-2b: erst Lager wählen (thingFree.ts)
             free: true,
             freeHint: 'Pfeile selbst setzen',
             focus: false,
@@ -1955,7 +2851,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_LAGER,
             title: 'Lagerkräfte',
-            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, auch allgemein mit Buchstaben, mit Bild',
+            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, auch allgemein mit Buchstaben, mit Bild. Dazu statische Bestimmtheit: abzählen und sehen, was trotzdem wackelt. Und Tragwerke aus zwei Teilen mit Gelenk: trennen, geschickt rechnen, Gelenkkräfte',
             icon: 'statics',
             tone: 'cyan',
             cards: 'mechanik',
@@ -2017,15 +2913,42 @@ export const AVAILABLE_COURSES: readonly Course[] = COURSES.map((entry) => entry
 
 // Thema und Gebiet, zu dem ein Lernkarten-Ordner gehört
 export function courseOfCards(folder: string): { area: Area; course: Course } | undefined {
-  return COURSES.find(({ course }) => course.cards === folder)
+  // Teilen sich mehrere Themen einen Ordner (M14 Schritt 2 und 3 bis M14-7), zuerst das Thema mit der Id der Tätigkeit
+  // („untersuchen“ ist die Kurvendiskussion, nicht das erste Thema im Gebiet Funktionen)
+  return COURSES.find(({ course }) => course.cards === folder && course.id === folder) ?? COURSES.find(({ course }) => course.cards === folder)
 }
 
 // Farbe eines Ordners der Lernkarten: die seines Themas; teilen sich mehrere Tätigkeiten einen Ordner (Technische Mechanik
-// seit M11 Schritt 2a), die des Gebiets
+// seit M11 Schritt 2a), die des Gebiets, außer sie haben alle dieselbe Farbe (Matrizen, Determinanten, Lineare
+// Gleichungssysteme seit M14 Schritt 2)
 export function cardsTone(folder: string): Tone | undefined {
   const all = COURSES.filter(({ course }) => course.cards === folder)
   if (all.length === 0) return undefined
-  return all.length > 1 ? all[0].area.tone : courseTone(all[0].course.id)
+  const tones = new Set(all.map(({ course }) => courseTone(course.id)))
+  return tones.size > 1 ? all[0].area.tone : courseTone(all[0].course.id)
+}
+
+// Tätigkeit, deren Rechenteil die Aufgaben eines Themas baut (M14 Schritt 2): seine Quelle, sonst das Thema selbst
+export const activityOf = (course: Course): string => course.source?.activity ?? course.id
+
+// Vorsilben der Aufgabennummern eines Themas: die seiner Quelle (numbers, M14 Schritt 3), sonst seine Bausteine
+const numberPrefixes = (course: Course): readonly string[] => course.source?.numbers ?? (course.parts ?? []).map((part) => part.id)
+
+// Thema zu einer Aufgabennummer mit Baustein (M14 Schritt 2, alte Adressen): gehört die Vorsilbe nicht zum Thema, aber zu einem
+// anderen Thema mit derselben Quelle („determinante.4-3“ unter Matrizen gehört seit der Teilung zu den Determinanten,
+// „luecken.3-7“ unter „untersuchen“ seit M14 Schritt 3 zu den gebrochen-rationalen Funktionen), dieses; sonst das Thema selbst
+export function courseForBlock(courseId: string, block: string): string {
+  const found = courseById(courseId)
+  if (!found || numberPrefixes(found.course).includes(block)) return courseId
+  const activity = activityOf(found.course)
+  const other = COURSES.find(({ course }) => activityOf(course) === activity && numberPrefixes(course).includes(block))
+  return other?.course.id ?? courseId
+}
+
+// Gemerkte Stufe eines Themas; ein neues Thema aus einer Tätigkeit mit anderer Id übernimmt deren Stufe, bis man selbst eine
+// wählt (M14 Schritt 2: Determinanten und Lineare Gleichungssysteme die von „Matrizen und Gleichungssysteme“)
+export function savedLevel(course: Course, levels: Readonly<Record<string, Level>>): Level | undefined {
+  return levels[course.id] ?? (course.source && course.source.activity !== course.id ? levels[course.source.activity] : undefined)
 }
 
 // Zahl der Stufen eines Fachs: bei Mathe fünf, bei Chemie drei
@@ -2072,8 +2995,13 @@ export function mixCourses(subject: Subject): readonly { readonly area: Area; re
   return subject.areas.flatMap((area) => area.courses.map((course) => ({ area, course })))
 }
 
-// Hat das Fach die Kachel „Themen mischen" (mix) und mindestens ein spielbares Thema?
+// Hat das Fach die Mischung (mix) und mindestens ein spielbares Thema?
 export const isMixAvailable = (subject: Subject): boolean => subject.mix === true && subject.areas.some(isAreaAvailable)
+// … und dazu die Kachel „Themen mischen" auf der Seite des Fachs (nicht bei mixHidden, Mathe bis M14-6)
+export const hasMixTile = (subject: Subject): boolean => isMixAvailable(subject) && !subject.mixHidden
+// Fach, dessen spielbare Themen alle aus Bausteinen bestehen (Mathe): in der Mischung „Aufgaben“ und „Bausteine“ statt „Fragen“
+// und „Unterthemen“, bei Klausuraufgaben „Bausteine üben“ statt „Themen üben“ (M14 Schritt 3)
+export const isBlockSubject = (subject: Subject): boolean => subject.areas.flatMap((area) => area.courses.filter(isCourseAvailable)).every(hasBlocks)
 
 // Gebiet mit der Kachel „Klausuraufgabe N üben" in diesem Fach
 export function examAreaOf(subjectId: string, task: number): { subject: Subject; area: Area } | undefined {
@@ -2116,6 +3044,22 @@ export function examTaskOf(subjectId: string, task: number): ExamTaskEntry | und
   const subject = subjectById(subjectId)
   const block = subject?.examBlocks?.blocks.find((b) => b.task === task && b.ready)
   return subject && block ? { subject, title: block.title, tone: block.tone, block } : undefined
+}
+
+// Klausuraufgaben aus einem Gebiet (examTasks, M14 Schritt 1) mit ihren Bausteinen der Klausur, in der Reihenfolge der Nummern
+export function areaExamBlocks(subject: Subject, area: Area): readonly ExamBlock[] {
+  const blocks = subject.examBlocks?.blocks ?? []
+  return [...(area.examTasks ?? [])].sort((a, b) => a - b).flatMap((task) => blocks.filter((b) => b.task === task))
+}
+
+// „Klausuraufgabe 7“, „Klausuraufgaben 1 bis 3“, „Klausuraufgaben 1, 4 und 7“ (Kachel eines Gebiets); leer ohne Aufgaben
+export function examTasksText(tasks: readonly number[]): string {
+  const sorted = [...tasks].sort((a, b) => a - b)
+  if (sorted.length === 0) return ''
+  if (sorted.length === 1) return `Klausuraufgabe ${sorted[0]}`
+  const consecutive = sorted.every((task, i) => i === 0 || task === sorted[i - 1] + 1)
+  if (consecutive && sorted.length > 2) return `Klausuraufgaben ${sorted[0]} bis ${sorted[sorted.length - 1]}`
+  return `Klausuraufgaben ${sorted.slice(0, -1).join(', ')} und ${sorted[sorted.length - 1]}`
 }
 
 // Spielbare Themen eines Fachs (Ids), z. B. für „Wiederholen" über alle Themen (S11)

@@ -39,11 +39,11 @@ async function solveWholeTask(page: Page) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Mathe-Seite zeigt die Kachel „Vektoren", die Seite der Tätigkeit hat Baustein und Stufen', async ({ page }) => {
+test('Gebiet zeigt die Kachel „Vektorrechnung" (bis M14 Schritt 2 „Vektoren"), die Seite des Themas hat Bausteine und Stufen', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
-  await page.getByRole('link', { name: /Vektoren/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'Vektoren', level: 1 })).toBeVisible()
+  await page.goto('./#/gebiet/lineare-algebra')
+  await page.getByRole('link', { name: /^Vektorrechnung/ }).click()
+  await expect(page.getByRole('heading', { name: 'Vektorrechnung', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Rechnen und Länge', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Skalarprodukt und Winkel', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Projektion und Zerlegung', exact: true })).toBeChecked()
@@ -226,10 +226,13 @@ test('Pfeil ziehen: Prüfen ohne Ziehen zählt nicht, typischer Fehler, dann ric
   await expect(page.getByText('So geht es nicht.')).toBeVisible()
   // parallel ziehen: q = p (im Bild auf die Spitze von p tippen)
   const surface = page.getByTestId('drag-surface')
+  // erst messen, wenn das Bild ruhig steht: Die Rückmeldung darüber schob es unter Last noch, der Klick traf dann (−3 | 0)
+  await surface.hover({ trial: true })
   const box = (await surface.boundingBox())!
   // Ausschnitt −5,6 bis 5,6: die Stelle (−3 | 2) liegt bei (2,6 / 11,2; 3,6 / 11,2)
   await page.mouse.click(box.x + (box.width * 2.6) / 11.2, box.y + (box.height * 3.6) / 11.2)
   await expect(page.getByLabel('1. Eintrag', { exact: true })).toHaveValue('−3')
+  await expect(page.getByLabel('2. Eintrag', { exact: true })).toHaveValue('2')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Senkrecht falsch erkannt')).toBeVisible()
   // mit den Knöpfen: q = (2, 3)

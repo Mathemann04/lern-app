@@ -1,13 +1,16 @@
 import type { Explanation } from '../explain/texts.ts'
 import type { Choice, GuidedStep } from '../guided/types.ts'
 import type { Rng } from '../random/rng.ts'
-import { type Rational, ZERO, rat, ratAdd, ratMul } from '../rational.ts'
+import { type Rational, rat } from '../rational.ts'
 import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
-import { type EVal, type TFn, type TTerm, evAdd, evEq, evIsZero, evLatex, evNumber, evOf, evRecip, evScale, evSub, evNeg, lineLatex, termExact, termValue } from './tangentFns.ts'
+import { ratLatex } from './rationalFn.ts'
+import { type EVal, type TFn, type TTerm, evAdd, evEq, evIsZero, evLatex, evNeg, evNumber, evRecip, evScale, evSub, lineLatex, listText, termValue } from './tangentFns.ts'
 
-// Gemeinsame Schritte der Frage „Tangenten“ (M13 Schritt 7a, seit 7b ausgelagert): Auswahl mit falschen Antworten aus typischen
-// Fehlern, Ableitung, Berührpunkt und Steigung, Tangentengleichung. Benutzt von tangentTasks.ts (Tangente an einer Stelle,
-// waagrechte Tangenten) und tangentKinds.ts (Punkt außerhalb, parallele Tangenten, Parameter, Punkt auf der Tangente).
+// Bausteine der Schritte zur Frage „Tangenten“ (M13 Schritt 7a, seit 7b auch für die weiteren Arten in tangentKinds.ts):
+// Auswahl mit falschen Antworten aus typischen Fehlern, Ableitung und Tangentengleichung.
+
+export type Wrong = { readonly content: string; readonly rule: string }
+export const math = (s: string) => `$${s}$`
 
 export function weighted<T>(rng: Rng, items: readonly (readonly [T, number])[]): T {
   const total = items.reduce((s, [, w]) => s + w, 0)
@@ -19,11 +22,10 @@ export function weighted<T>(rng: Rng, items: readonly (readonly [T, number])[]):
   return items[items.length - 1][0]
 }
 
-export type Wrong = { readonly content: string; readonly rule: string }
-export const math = (s: string) => `$${s}$`
+export type ChoiceInput = { id: string; title: string; question: string; correct: string; wrongs: readonly Wrong[]; hint: string; explanation: Explanation; established: readonly string[]; card: string }
 
 // verschiedene Fehler zuerst, höchstens drei falsche Antworten; Karten der Fehler dazu; mischt die Reihenfolge
-export function choiceStep(rng: Rng, s: { id: string; title: string; question: string; correct: string; wrongs: readonly Wrong[]; hint: string; explanation: Explanation; established: readonly string[]; card: string }): GuidedStep {
+export function choiceStep(rng: Rng, s: ChoiceInput): GuidedStep {
   const seen = new Set([s.correct])
   const shuffled = rng.shuffle(s.wrongs)
   const ordered = [...shuffled.filter((w, i) => shuffled.findIndex((v) => v.rule === w.rule) === i), ...shuffled.filter((w, i) => shuffled.findIndex((v) => v.rule === w.rule) !== i)]
@@ -42,7 +44,7 @@ export function choiceStep(rng: Rng, s: { id: string; title: string; question: s
 }
 
 // gleich an Stellen, an denen beide definiert sind
-export const SAMPLES = [-2.37, -1.41, -0.53, 0.29, 0.83, 1.62, 2.71, 3.33]
+const SAMPLES = [-2.37, -1.41, -0.53, 0.29, 0.83, 1.62, 2.71, 3.33]
 export function sameTerm(a: TTerm, b: TTerm): boolean {
   let compared = 0
   for (const x of SAMPLES) {
@@ -69,67 +71,34 @@ export function derivStep(rng: Rng, fn: TFn): GuidedStep {
   })
 }
 
-// Wert mit dem Fehler x^n = n · x (nur Polynome, Stellen außer 0 und 1)
-export function powerTimes(fn: TFn, x0: number, deriv: boolean): EVal | null {
-  if (!fn.polyF || x0 === 0 || x0 === 1) return null
-  const p = deriv ? fn.d.parts[0].poly : fn.polyF
-  let v: Rational = ZERO
-  p.forEach((c, k) => {
-    v = ratAdd(v, ratMul(c, k >= 2 ? rat(k * x0) : k === 1 ? rat(x0) : rat(1)))
-  })
-  return evOf(v)
-}
-
 export const paren = (l: string) => (l.startsWith('-') || l.includes(' ') ? `\\left(${l}\\right)` : l)
 export const pointLatex = (name: string, x: number | string, y: EVal) => `${name}\\left(${x} \\mid ${evLatex(y)}\\right)`
 export const linX = (r: number) => (r === 0 ? 'x' : r > 0 ? `x - ${r}` : `x + ${-r}`)
 
-export function pointStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): GuidedStep {
-  const content = (y: EVal, mm: EVal) => math(`${pointLatex('B', x0, y)},\\quad m = ${evLatex(mm)}`)
-  const wrongs: Wrong[] = []
-  if (!evEq(y0, m)) wrongs.push({ content: content(m, y0), rule: 'unt-tan-swap' })
-  for (const w of fn.dWrongs) {
-    const wm = termExact(w.term, x0)
-    if (wm && !evEq(wm, m) && !sameTerm(w.term, fn.d)) wrongs.push({ content: content(y0, wm), rule: w.rule })
-  }
+// Achsenabschnitt der Tangente an der Stelle x0 mit Höhe y0 und Steigung m
+export const interceptOf = (x0: number, y0: EVal, m: EVal): EVal => evSub(y0, evScale(m, rat(x0)))
+
+// Antwort „Tangentengleichung“ und ihre falschen Antworten mit Steigung und Achsenabschnitt (seit 7c auch für die Folgefehler der
+// Klausuraufgabe)
+export const lineContent = (m: EVal, b: EVal) => math(`t(x) = ${lineLatex(m, b)}`)
+export type LineCandidate = Wrong & { readonly m: EVal; readonly b: EVal }
+export function equationCandidates(x0: number, y0: EVal, m: EVal): LineCandidate[] {
+  const out: LineCandidate[] = []
+  const push = (mm: EVal, bb: EVal, rule: string) => out.push({ content: lineContent(mm, bb), rule, m: mm, b: bb })
   if (x0 !== 0) {
-    const [y, mm] = [termExact(fn.f, -x0), termExact(fn.d, -x0)]
-    if (y && mm) wrongs.push({ content: content(y, mm), rule: 'unt-tan-y-minus' })
+    push(m, evAdd(y0, evScale(m, rat(x0))), 'unt-tan-eq-sign')
+    push(m, y0, 'unt-tan-eq-intercept')
   }
-  if (x0 === 0 && fn.family === 'efunktion')
-    for (const mode of ['zero', 'e'] as const) {
-      const [y, mm] = [termExact(fn.f, 0, mode), termExact(fn.d, 0, mode)]
-      if (y && mm) wrongs.push({ content: content(y, mm), rule: 'unt-tan-e0' })
-    }
-  const [py, pm] = [powerTimes(fn, x0, false), powerTimes(fn, x0, true)]
-  if (py && pm) wrongs.push({ content: content(py, pm), rule: 'unt-tan-power-times' })
-  return choiceStep(rng, {
-    id: 'punkt',
-    title: 'Berührpunkt und Steigung',
-    question: `Berechne den Berührpunkt $B$ und die Steigung $m$ der Tangente an der Stelle $x_0 = ${x0}$.`,
-    correct: content(y0, m),
-    wrongs,
-    hint: 'Die Höhe des Berührpunkts ist $f(x_0)$, die Steigung der Tangente ist $f\'(x_0)$: einmal in $f$, einmal in $f\'$ einsetzen.',
-    explanation: {
-      detailed: `Höhe: $f(${x0}) = ${evLatex(y0)}$, also $${pointLatex('B', x0, y0)}$. Steigung: $m = f'(${x0}) = ${evLatex(m)}$.`,
-      short: 'Höhe aus $f$, Steigung aus $f\'$.',
-    },
-    established: [`${pointLatex('B', x0, y0)},\\quad m = ${evLatex(m)}`],
-    card: CURVE_CARD.tangente,
-  })
+  if (!evEq(y0, m)) push(y0, evSub(m, evScale(y0, rat(x0))), 'unt-tan-swap')
+  const inv = evRecip(m)
+  if (inv) push(evNeg(inv), evAdd(y0, evScale(inv, rat(x0))), 'unt-tan-eq-normal')
+  return out
 }
 
 export function equationStep(rng: Rng, x0: number, y0: EVal, m: EVal): GuidedStep {
-  const b = evSub(y0, evScale(m, rat(x0)))
-  const content = (mm: EVal, bb: EVal) => math(`t(x) = ${lineLatex(mm, bb)}`)
-  const wrongs: Wrong[] = []
-  if (x0 !== 0) {
-    wrongs.push({ content: content(m, evAdd(y0, evScale(m, rat(x0)))), rule: 'unt-tan-eq-sign' })
-    wrongs.push({ content: content(m, y0), rule: 'unt-tan-eq-intercept' })
-  }
-  if (!evEq(y0, m)) wrongs.push({ content: content(y0, evSub(m, evScale(y0, rat(x0)))), rule: 'unt-tan-swap' })
-  const inv = evRecip(m)
-  if (inv) wrongs.push({ content: content(evNeg(inv), evAdd(y0, evScale(inv, rat(x0)))), rule: 'unt-tan-eq-normal' })
+  const b = interceptOf(x0, y0, m)
+  const content = lineContent
+  const wrongs = equationCandidates(x0, y0, m)
   // m · (x − x₀) + f(x₀) ohne „1 ·“ und „+ 0“
   const ml = evLatex(m)
   const factor = ml === '1' ? '' : ml === '-1' ? '-' : `${paren(ml)} \\cdot `
@@ -151,6 +120,26 @@ export function equationStep(rng: Rng, x0: number, y0: EVal, m: EVal): GuidedSte
   })
 }
 
-export const MAX_VALUE = 400
+// Zahlen, die in Aufgaben vorkommen dürfen (Betrag, Nenner, höchstens zwei Glieder, e hoch höchstens 3)
+const MAX_VALUE = 400
 export const evOk = (v: EVal | null): v is EVal => v !== null && Math.abs(evNumber(v)) <= MAX_VALUE && v.length <= 2 && v.every((t) => t.c.d <= 12n && Math.abs(t.n) <= 3)
 
+// Stellen als Text „$x = 1$ und $x = 3$“, aufsteigend; name: Name der Unbekannten
+export const xsText = (xs: readonly Rational[], name = 'x') => listText([...xs].sort((a, b) => Number(a.n * b.d - b.n * a.d)).map((x) => `$${name} = ${ratLatex(x)}$`))
+export const sameSet = (a: readonly Rational[], b: readonly Rational[]) => a.length === b.length && a.every((x) => b.some((y) => x.n === y.n && x.d === y.d))
+
+// zwei andere ganze Zahlen mit demselben Produkt, aber anderer Summe (falsch zerlegt)
+export function vietaWrong(rng: Rng, r1: number, r2: number): Rational[] | null {
+  const prod = r1 * r2
+  if (prod === 0) return null
+  const pairs: [number, number][] = []
+  for (let a = -12; a <= 12; a++) {
+    if (a === 0 || prod % a !== 0) continue
+    const b = prod / a
+    if (a < b && a + b !== r1 + r2 && Math.abs(b) <= 12) pairs.push([a, b])
+  }
+  // nicht die Gegenzahlen (das ist schon der Vorzeichenfehler)
+  const others = pairs.filter(([a, b]) => !(a === -Math.max(r1, r2) && b === -Math.min(r1, r2)))
+  const pick = others.length > 0 ? rng.pick(others) : null
+  return pick ? pick.map((v) => rat(v)) : null
+}

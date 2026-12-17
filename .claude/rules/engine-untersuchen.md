@@ -4,15 +4,21 @@ paths:
   - "src/engine/explain/curveCards.ts"
   - "e2e/curve.spec.ts"
   - "e2e/tangents.spec.ts"
-  - "src/ui/draw/TouchGraph.tsx"
+  - "e2e/discussion.spec.ts"
+  - "src/ui/draw/CurveSketch.tsx"
+  - "src/ui/draw/CurveChoice.tsx"
+  - "src/ui/draw/DiscChoice.tsx"
 ---
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
-6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“
-fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“ fertig), Einzelheiten unter „… : so gebaut“.
+6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
+und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
+8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 Klausuraufgabe, 8b-4 Bild f, f′, f″ fertig, 8b-5 offen),
+Einzelheiten unter „… : so gebaut“.
 
+- Seit M14-3 drei Themen daraus (`gliederung.md`): `rationale-funktionen`, `tangenten`, `untersuchen` (Kurvendiskussion).
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
   `unt-funktionen` (`gebrochen`, ohne Nummern) und `unt-fragen` (`luecken` Code 86, `nullstellen` Code 87, `vorzeichen` Code 88; 85
@@ -102,21 +108,115 @@ fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle zie
   (`tangentGraph`: Kurve, Tangente `t`, kurze waagrechte Striche, Punkte B/H/T/S, Fehler (x + x₀) bzw. Normale nur, wenn im Bild). Form mit Art,
   Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (34) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
   (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
-  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, seit 7c `ready: true` (Klausuraufgabe in `mathExam/tangents.ts`, Notizen in `klausur.md`).
-- Tangenten, weitere Arten (7b): `TangentKind` dazu `durch`, `parallel`, `parameter`, `liegt` (`NewKind`, `NEW_KINDS`, `isNewKind`), nur ab Stufe 3
-  (`kindPossible`), jede Funktion. `curve/tangentSteps.ts` (aus 7a ausgelagert): `choiceStep`, `derivStep`, `pointStep`, `equationStep`, `weighted`,
-  `evOk`, `powerTimes`, `sameTerm`. `curve/tangentKinds.ts`: `buildNewKind` → `KindBuilt` (Schritte, Ergebnis, Bild, `fn`, `g`, `point` mit Name P/Q,
-  `shape`, `pattern`, `formLatex`), in `tangentTasks.ts` `fromNew` (Form `…:tan:<Art>:<Funktion>:<shape>:<pattern>:…`). `durch`: `touchPoly` (Gleichung
-  in u als Polynom: N·D + Z·(x_P − u) − y_P·D², mit e nur bei y_P = Zahl ohne x, `eConst`), `throughSetup` (rückwärts über eine ganze Stelle u₁, `intRoots`,
-  Rest konstant oder quadratisch ohne Nullstelle), Schritte `ansatz` (Terme in u über `inU`, Klammern `factorParen`), `beruehrstellen`, `tangenten-p`
-  (`t_{1}`, `t_{2}`; falsche ohne doppelte Gerade). Funktionen `throughFn` (Parabel, kubisch, q1, q2, `expPlusC` aus `tangentFns.ts`, quadratisch mal e).
-  `parallel`: `parallelSetup` (f = g + h), Schritte `ableitungen`, `stellen-par`, `steigung`; Bild mit `second` in `tangentGraph`. `parameter`: `paramFn`
-  (`ParamFn` mit u, du, v, dv, Schreibweisen mit a, `at(a)` → `TFn`), Schritte `ableitung-a`, `punkt-a`, `parameter`, dann `gleichung`. `liegt`: Schritte
-  wie „stelle“ plus `liegt`. In `tangentFns.ts` dazu `polyTFn`, `polyExpTFn`, `quot1Of`, `expPlusC`, `evDiv`, `lineLatex(m, b, v)`. 14 Fehler (Karten
-  `unt-tan-durch`, `unt-tan-parallel`, `unt-tan-parameter`, zwei auf `unt-tangente`). Tests `curve/tangentKinds.test.ts`.
-- Berührstelle ziehen (7d): `curve/touchDrag.ts`. `touchInput(graph, f, d, p, tangents)` aus dem Bild zum Ergebnis von `buildThrough` (Ausschnitt,
-  Kurve, Pole = gestrichelte Linien, Fehler; je Tangente `TouchTangent` mit u, y, m, b, Namen und Gleichung, `line` = Strecke mit gleichem Namen) →
-  `KindBuilt.resultTouch` → `TangentTask`/`GuidedTaskBase.resultTouch` und `ExamTask.resultTouch`; die Oberfläche zeigt es statt `resultGraph`.
-  `touchFigure` (erst beim Zeigen): Spur `TouchState` (u, y, m, `miss` = t_u(x_P) − y_P, `hit`), `TOUCH_STEPS` 240, nur B im Bild, Berührstellen exakt
-  eingefügt, `start`; `nearestIndex`, `snapIndex` (`TOUCH_SNAP` 4, nur beim Ziehen), `touchMoment`/`touchDuration` (`TOUCH_TRAVEL_MS`, `TOUCH_PAUSE_MS`).
-  Tests `curve/touchDrag.test.ts`.
+  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, seit 7c `ready: true` (Klausuraufgabe in `mathExam/tangents.ts`, Notizen in `klausur.md`; dafür
+  exportiert: `pointContent`, `pointCandidates`, `horizontalText`, `probeClaim`, `lineContent`, `equationCandidates`, `tangentAt`, `linesText`, `pairText`).
+- Weitere Tangenten (7b): Arten `probe` (in `tangentTasks.ts`, Schritt `probe` nach `gleichung`, Q auf der Tangente, auf dem Graphen oder
+  daneben) und `durch`, `parameter`, `parallel` (`curve/tangentKinds.ts`, `buildMore`, `hasMoreKind` mit `FROM_LEVEL`). `TangentKind` umfasst alle;
+  `KIND_WEIGHTS` ab Stufe 3, `tangentKindOf` zieht nur unter den Arten, die es mit der Funktion gibt (`tangentKindsAt`, Stufe 1 und 2 unverändert).
+  Gemeinsame Schritte in `curve/tangentSteps.ts` (`choiceStep`, `derivStep`, `equationStep`, `evOk`, `xsText`, `vietaWrong`). In `tangentFns.ts`
+  `polyBasics`, `polyExpBasics`, `plainFn`, `expLineFn` (a·e^{kx} + m·x + c). Schritte: durch `ableitung`, `ansatz`, `beruehrstellen` (`x_0`),
+  `tangenten` (`t_1`, `t_2`); parameter `ableitung` (mit a: `ParFn` = g + a·h, `linALatex`, `parPolyLatex`), `werte`, `parameter`, `gleichung`;
+  parallel `ableitungen` (bzw. `ableitung` bei der Geraden), `stellen`, `paar` (`t_f`, `t_g` an der größten Stelle, nie 0) bzw. `tangenten`.
+  `functionLatex` bei parallel als `gathered` mit f und g. `TangentTask` hat dazu `g`, `point` (P bzw. Q), `param`, `touch`. 7 Fehler
+  (`unt-tan-point-p`, `-point-graph`, `-no-prime`, `-param-solve` auf Karte `unt-tan-durch`; `-param-lost` auf `unt-tan-ableiten`;
+  `-parallel-fg`, `-parallel-height` auf `unt-tan-parallel`). Bild: `tangentGraph(…, second)` zeichnet g orange, Punkte mit `color`.
+  Tests `curve/tangentKinds.test.ts`, Punktprobe in `tangentTasks.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
+- Berührstelle ziehen (7d): nur bei `durch` (`buildDurch` gibt `tangentGraph` als achtes Argument `SweepSpec`: P, Lösungen mit Namen und Satz,
+  `intro`, `done`; Linien und Punkte der Lösungen mit `hit`). `touchSweep` in `tangentGraph.ts` (Raster `SWEEP_STEPS_PER_UNIT` 20, Stellen nur
+  mit Berührpunkt im Bild, `start` nächste Stelle bei x_P ohne Lösung, null ohne Stelle für eine Lösung; kein Zufall, die Aufgaben bleiben
+  gleich) → `GraphFigure.sweep`. `analysis/touchSweep.ts`: `sweepAt` (Tangente, Strecke zu P, Satz), `snapSweep` (überquerte Lösung hält an; beim Annähern bis `SNAP` 3;
+  mit `drag` bleibt er auf einer Lösung bis mehr als SNAP weiter),
+  `foundAfter`, `decimalLatex`. Tests `curve/touchSweep.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
+- Kurvendiskussion mit e und ln (8a-1, docs/PLAN-M13.md „Kurvendiskussion: so gebaut“): Bausteine `lnfunktion` (Funktion)
+  und `monotonie` (Frage), beide ohne eigene Nummern; Nummern `diskussion.3-4711` (Code 92, `DISC_NUMBER`). `curve/discTasks.ts`: `discPlan(level, s)`
+  (eigener Zufall `untersuchen-diskussion:…`: Funktion e/ln und Fragen aus `SETS` N, DN, M, NM, DNM mit `PLAN_WEIGHTS`), `discSetsAt` (in `blocks.ts`
+  als `DISC_SINGLE`/`DISC_MIXED` von Hand nachgebaut, `blocks.ts` lädt keine Engine; Test vergleicht), `buildDiscTask(ref, family?, questions?)`.
+  Schritte `definition`, `nullstellen`, `ableitung` (ab Stufe 2; ab Stufe 4 „$f'$ nachweisen“, Stufe 1 `note` mit $f'$), `stellen`, `monotonie`
+  (`monoOf` → `Mono` mit Schnitten crit/gap und Richtungen je Stück über `dValue`, `piecesOf` fasst am Sattelpunkt zusammen, `monoWrongs`), `extrema`.
+  Ergebnis `discGraph` (Stücke `a` steigend, `b` fallend, Punkte N, H, T, S, Pol bei x/ln x). Form `Stufe:disk:Fragen:Familie:Form:Muster:formOfLatex`. Intervalle seit M13 Schritt 10 mit nach außen gedrehten Klammern wie in „Funktionen“.
+  `curve/discFns.ts`: `XPoint` (r·e^q, q halb erlaubt), `qeLatex` (EVal mit √e), `DFn` je Form mit LaTeX, `expr`, `value`, `dValue`, Domain R/pos/pos1,
+  falschen Antworten je Schritt als `Opt` (Wert + Fehler), `finish` prüft Stellen und Höhen mit Kommazahlen und bestimmt die Art. Formen `DISC_SHAPES`:
+  elin, equad (Varianten d doppelte Nullstelle, q aus f' gebaut ohne schöne Nullstellen, s Sattel), egauss, elogi, lquot, lxlog, lx2log, lsqrt,
+  lsqrtlog, lpoly, linv. `nextCurveSeed`: Schlüssel `disk:<Frage>` je angekreuzter Frage mit e oder ln. 21 Fehler `unt-disk-…`, Karten
+  `unt-disk-bereich`, `unt-disk-ableiten`, `unt-disk-monotonie` (Beispiele `{ disk: { level, seed, family?, questions? } }`, `isDiscExample`,
+  `DiscExample` in `CardBody.tsx`). Tests in `curve/discTestKit.ts` (seit 8b-2a je Stufe eine Datei `discTasks.l12|l3|l4|l5.test.ts`, die laufen gleichzeitig;
+  Bausteine, Ziehen, Fehler und Karten in `discTasks.test.ts`; Gegenprobe mit Parser und Raster, Vorzeichenwechsel mit Schwelle 1e-10),
+  Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher (seit 8a-2 auch mit `asymptoten`), seit 8b-3 `ready: true` (`mathExam/curveDiscussion.ts`, Notizen in `klausur.md`; dafür exportiert: `buildDiscFor`, `pairVariants`, `extremaVariants`, `curvVariants`, `monoOf`, `monoWrongs`, `piecesOf`).
+- Randverhalten (8a-2, docs/PLAN-M13.md „Randverhalten: so gebaut“): `DiscQuestion` mit `asymptoten` (vor `monotonie` in `DISC_QUESTIONS`).
+  `discPlan` zieht danach eigens (`EDGE_SHARE`, `EDGE_ALONE`, `withEdges`; die alten Nummern bleiben), `discSetsAt` hängt `EDGES_ONLY` und ab
+  Stufe 3 die Mengen mit Randverhalten an (in `blocks.ts` `DISC_BASE`/`DISC_WITH_EDGES` von Hand nachgebaut). `curve/discEdges.ts`: `DEdges`
+  (`left`, `right` je `DEdge` mit `at` minus/zero/plus, `value` als Zahl oder ±Infinity, `how`, `faults`; `gap` nur bei x/ln x; `reason` am
+  Rand mit unbestimmter Form mit `correct`, `wrongs`, `how` (L'Hospital), `summary`; `slow` für Herauszoomen), Bauer `polyExpEdges`,
+  `gaussEdges`, `logisticEdges`, `lnOverPowerEdges`, `powerLnEdges`, `lnPolyEdges`, `xOverLnEdges`; jede Form in discFns.ts setzt `edges`.
+  Schritte in `discTasks.ts`: `rand` (`pairContent`: zwei Formeln je in Klammern `braced`, sonst bricht KaTeX nach „=“ um; `pairWrongs` wie in
+  analysis/edges.ts), ab Stufe 2 `begruendung` (nur mit `reason`), `luecke` (`gapStep`); `edgeAsymptotes` (kurz, passt in den Ergebniskasten).
+  Bild: `discGraph(…, edges)` mit `edgeMarks` (y = 0 violett gestrichelt nur auf der Seite mit Grenzwert 0, x = 0 bzw. x = 1, Kringel `hollow`
+  bei (0 | 0)), zweiter Ausschnitt `WIDE` (kleinste Breite, bei der |f| am Rand halbiert bzw. verdoppelt ist) mit `zoomedCaption` und
+  `playLabel` „Herauszoomen“; mit Randverhalten Ausschnitt nach allen Nullstellen und Extremstellen. 14 Fehler `unt-disk-lim-…`, Karte
+  `unt-disk-rand`. Tests: `limProblem`/`limitsProblem` (Prüfstellen ±8, ±16 bei e, 10⁻⁶, 10⁻¹² und 10⁶, 10¹² bei ln, 1 ± 10⁻⁶, 10⁻⁹),
+  `edgePictureCheck`.
+- Krümmung und Wendepunkte (8b-1, docs/PLAN-M13.md „Krümmung und Wendepunkte: so gebaut“): `DiscQuestion` mit `kruemmung` (hinten in
+  `DISC_QUESTIONS`, Baustein ohne eigene Nummern). `discPlan` zieht nach dem Randverhalten eigens (`CURV_SHARE`, `CURV_ALONE`, ab Stufe 3 nur
+  zu Mengen mit `monotonie`), `discSetsAt` hängt `CURV_ONLY` und ab Stufe 3 die Mengen mit Monotonie plus `kruemmung` an (in `blocks.ts`
+  `DISC_WITH_CURV` von Hand). Mit Krümmung eigene Gewichte der Formen `CURV_SHAPES` (die Nummern sind neu). `curve/discCurv.ts`: `XVal`
+  (LaTeX und Kommazahl, auch $x_0 \pm \frac{\sqrt{2}}{2}$, $\frac{1}{k}\ln(2 \pm \sqrt{3})$, $e^{\frac{8}{3}}$), `DInfl` (Punkt), `DCurv` (`ddLatex`,
+  `ddValue`, `ansatz`/`ansatzWrongs`, `zeros` mit Höhe, `solveWrongs`, `inflWrongs`, `infl`), Bauer `polyExpCurv`, `gaussCurv`, `logisticCurv`,
+  `lnQuotCurv`, `lxLogCurv`, `lx2LogCurv`, `lnSqrtCurv`, `sqrtLogCurv`, `lnPolyCurv`, `lnInvCurv` (ziehen keinen Zufall); `finishCurv` prüft mit
+  Kommazahlen und bestimmt die Wendepunkte, sonst `DFn.curv = null` (dann fragt die Nummer mit einer anderen Form). discCurv.ts und discFns.ts
+  importieren sich gegenseitig (nur Funktionen, keine Werte beim Laden). Schritte in `discTasks.ts`: `ableitung2` (ab Stufe 2, ab 4 nachweisen),
+  `wendestellen`, `kruemmung` (`partsOf`, `CPart`, `curvText`, `curvWrongs`: vertauscht, $f'$ statt $f''$, Rand, Lücke, verschobene Stellen),
+  `wendepunkte` (nur mit Wendepunkten). `curvLatex` setzt lange Intervalle in eine eigene Zeile (dazu verkleinert der Ergebniskasten in `ui/guided/TaskScreen.tsx` seit 8b-1 bis 0,6). Bild: `discGraph(…, curv)` färbt nach der
+  Krümmung, Punkte `W` (nicht auf H, T, S; N darunter weg). 9 Fehler `unt-disk-curv-…`/`unt-disk-infl-height` (Nenner gleich 0 als `unt-disk-curv-den` statt `unt-tan-den-root`), Karte `unt-disk-kruemmung`.
+  Tests: `deriv2`, `ddPointsProblem`, `curvProblem`, `inflProblem`, `curvChecks` (auch Farben); Browser-Test in `e2e/discussion.spec.ts`.
+- Wertemenge und globale Extrema (8b-2a, docs/PLAN-M13.md „Wertemenge und globale Extrema: so gebaut“): `DiscQuestion` mit `wertemenge`
+  (hinten in `DISC_QUESTIONS`, Baustein ohne eigene Nummern). `discPlan` zieht nach der Krümmung eigens (`RANGE_SHARE`, `RANGE_ALONE`, ab
+  Stufe 3 zu Mengen mit `monotonie`), `discSetsAt` hängt `RANGE_ONLY` und ab Stufe 3 alle Mengen mit Monotonie plus `wertemenge` an (in
+  `blocks.ts` `DISC_WITH_RANGE` von Hand). `curve/discRange.ts`: `rangeOf(fn)` (null ohne Hoch- oder Tiefpunkt) → `DRange` (`parts` als
+  `RInterval` mit `RBound` num/latex/closed, `global` mit `GExt` (x null = Grenzwert, nur in falschen Antworten), `extrema`, `globalHow`,
+  `rangeHow`, `globalWrongs`, `rangeWrongs`); Kandidaten je Stück (`piecesOf`: bei pos1 zwei Stücke mit den Grenzwerten der Lücke),
+  `merge`, `globalText`/`globalLatex` (immer erst das Maximum), `rangeLatex`/`rangeText`, `extremaFacts`. `same` vergleicht ±∞ nur mit
+  sich selbst (sonst hielt es 0 und ∞ für gleich). Schritte in `discTasks.ts`: `global`, `wertemenge` (zuletzt); ohne `asymptoten` ab Stufe 2
+  `rand` (und `luecke`) ohne Begründung (`ownLimits`), in Stufe 1 die Grenzwerte im Auftrag (`limitsFacts`), ohne `monotonie` die Extrema.
+  Bild: `discGraph(…, range)` mit `rangeMarks` (Balken `GraphLine.bar` in `c` an der y-Achse, bei ln bei `x0 / 2` links daneben, damit der Kringel
+  bei (0 | 0) nicht darauf liegt; Punkte `GraphPoint.bar`, nicht doppelt zu einem Punkt dort; gestrichelte Höhen `muted`), mit Wertemenge immer mit den Rändern (`edges ?? fn.edges`) und allen Extrema. 7 Fehler
+  `unt-disk-range-…`/`unt-disk-global-…`, Karte `unt-disk-wertemenge`. Tests: `numericRange` (Raster, Dreiteilung, `PROBES` an den Rändern,
+  NaN weit draußen zählt als ∞), `rangeProblem`, `globalProblem`, `rangePictureCheck` (kein leerer Punkt im Inneren des Balkens),
+  Zuordnung von `unt-disk-range-limit` (nur am echten Supremum bzw. Infimum, sonst `unt-disk-range-one-edge`); `countOf` (ein Drittel der Aufgaben bei Mengen mit
+  Wertemenge außer ihr allein).
+- Skizze bei e und ln (8b-2b, docs/PLAN-M13.md „Skizze wählen bei e und ln: so gebaut“): `DiscQuestion` mit `skizze` (zuletzt in
+  `DISC_QUESTIONS`, Baustein `skizze` wie bei 6b-3). `discPlan` zieht nach der Wertemenge eigens (`SKETCH_SHARE`, `SKETCH_ALONE`; ab Stufe 3
+  sonst zum Schluss einer ganzen Untersuchung: `fullStudy` bzw. `withEdges(SETS.DNM)`), `discSetsAt` hängt `SKETCH_ONLY` und ab Stufe 3 alle
+  Mengen mit `fullStudy` plus `skizze` an (in `blocks.ts` `DISC_WITH_SKETCH` von Hand). `buildDisc`: Grenzwerte ab Stufe 2 selbst, wenn
+  Wertemenge oder Skizze sie brauchen (`ownLimits` gemeinsam), Fakten im Auftrag (`zerosFacts`, `critFacts`, `limitsFacts`), Ergebnisbild mit
+  `monoOf(fn)`. `curve/discSketch.ts`: `DiscSketchVariant` (right, mirror, order mit `at`/`order`/`side`/`eps`, edge mit `end`, `value`,
+  `from`, `start`, `slope`, `scale`, `to` nur zum Zeichnen), `discSketchValue` (order wie `flipFactor` in sketchChoice.ts; edge: bis `from`
+  genau f, dann `tail` mit gleichem Wert und gleicher Steigung), `discSketchView` (symmetrisch, höher für falsche endliche Grenzwerte,
+  flacher bei kleinen Extrema: höchstes auf etwa halber Höhe; bei pos1 bis 2,6-mal die größte Stelle), `TURN_DEPTH`/`TURN_GAP` (neue Umkehr
+  sichtbar; f mit fast gleich hohen Extrema fragt nicht nach der Skizze),
+  `discSketchCandidates` (Fehler aus `fn.edges.*.faults`, je Wert einmal; `edgeOk`: kein Vorzeichenwechsel bis weit draußen, so viele
+  Umkehrungen wie `edgeDirs` sagt, Umkehr im Bild; `differs`), `pickDiscSketchWrongs`, `discSketchFeatures`/`describeDiscSketch` (Ereignisse
+  zero/turn/pole von links nach rechts, Ränder `SketchEnd`), `discChoiceFigure` (Kurve, Asymptoten, Kringel, falscher Bereich),
+  `discSketchStep`. `DiscSketch` = `{ disc, view, variant }` steht in `Choice.curveSketch`/`ExamOption.curveSketch` (Typ `SketchChoice |
+  DiscSketch`, `isDiscSketch`); `ui/draw/CurveChoice.tsx` gibt sie an `DiscChoice.tsx`. `sketchLabel` kennt seit 8b-2b auch `\to`, `\infty`,
+  `\sqrt` und Hochzahlen. Fehler `unt-disk-sketch-sign`, `-order` (Karte `unt-disk-skizze`), dazu die `unt-disk-lim-…`. Tests:
+  `sketchProblem`, `sketchCheck` in `discTestKit.ts` (Mengen mit Skizze ab Stufe 3: ein Viertel der Aufgaben).
+- Bild f, f′, f″ untereinander (8b-4, PLAN-M13.md „f, f′ und f″ untereinander: so gebaut“): `GraphFigure.stack` (`DerivStack` in
+  `analysis/graph.ts`) aus `discStack` (`curve/discStack.ts`, über `discGraph(…, stackOf)` bei Monotonie oder Krümmung; `heightOf` mit `WIDE`,
+  `CAP`, `VISIBLE`; f′/f″ mit `clamp`, damit die Fläche nicht mitten im Bild beginnt), `stackAt`/`snapStack` in `analysis/derivStack.ts`.
+  Oberfläche `ui/draw/DerivStack.tsx` unter `FunctionGraph`: `data-testid="deriv-stack"` mit `data-panels` und `data-state` idle/run/on,
+  `data-guide` extremum/saddle/inflection mit `data-to`, `data-curve` f/d1/d2 mit `data-sign`, `data-pole`, `stack-slider`, `stack-readout`
+  mit `data-special`. Tests `curve/discStack.test.ts`, Browser-Tests in `e2e/discussion.spec.ts`.
+- Oberfläche (aus ui.md hierher verschoben, 27.11.2026; die Datei war an der Grenze von 30 000 Zeichen):
+  - Seit M13 Schritt 6a-3 das Bild „Graph entsteht mit“ `ui/draw/CurveSketch.tsx` (SVG 320 × 250: Bild 200 hoch, darunter das Schema als Streifen;
+    `step.sketch` in der grünen Rückmeldung nach „Richtig!“ über „Weiter“, `task.resultSketch` beim Ergebnis, Lernkarten unter dem Rechenweg).
+    `data-testid="curve-sketch"` mit `data-state` run/done, Merkmale `data-mark` excluded/pole/hole/zero (`data-at`, beim Kringel `data-value`),
+    Felder `data-field` plus/minus/mistake, Kurve `data-curve="f"`, Streifen `data-testid="sketch-scheme"` mit `data-label` (N1, P2, H), verdeckter
+    Ast `data-hidden-branch`, Fehler `data-mistake="pole"`; Knöpfe „Nachzeichnen“ (Ausschnitt wächst von links, 2,6 s) und „Typischen Fehler zeigen“
+    (`data-rule`). Plus und Minus als gezeichnete Kreise (`SignGlyph`), nicht als Schriftzeichen. Browser-Tests in `e2e/curve.spec.ts`. Seit 6b-1 dazu
+    Asymptote (`data-asymptote`), Enden der Kurve (`data-curve="ends"`), Fehler `data-mistake="asymptote"` (Notizen in `engine-untersuchen.md`).
+  - Seit M13 Schritt 6b-3: Skizzen als Antworten `ui/draw/CurveChoice.tsx` (`Choice.curveSketch`, `ExamOption.curveSketch`; SVG 240 breit, Stellen darunter,
+    `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
+    (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).
+  - Seit M13 Schritt 8b-2b Skizzen bei e und ln als Antworten `ui/draw/DiscChoice.tsx` (über `CurveChoice`, wenn `curveSketch` ein `DiscSketch` ist;
+    gleiche Größe und Farben, `data-testid="curve-choice"`, `data-variant` right/mirror/order/edge, unter dem Bild die Zahlen der x-Achse,
+    Asymptoten `data-asymptote`, Kringel `data-hole`, falsch gewählt `data-wrong-range`).

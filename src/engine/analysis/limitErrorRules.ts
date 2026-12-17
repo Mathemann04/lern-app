@@ -211,7 +211,7 @@ export const LIMIT_ERROR_RULES: readonly LimitErrorRule[] = [
   {
     id: 'lim-zero-times-inf',
     name: '$0 \\cdot \\infty$ als 0 gerechnet',
-    wrongFormula: String.raw`\lim_{x \to 0^+} x \ln x = 0 \cdot (-\infty) = 0`,
+    wrongFormula: String.raw`\lim_{x \to \infty} x \sin\frac{2}{x} = \infty \cdot 0 = 0`,
     why: {
       detailed: String.raw`$0 \cdot \infty$ ist unbestimmt: Ein Faktor zieht gegen 0, der andere über alle Grenzen. Schreibe das Produkt als Bruch, $f \cdot g = \frac{f}{1/g}$, damit $\frac{0}{0}$ oder $\frac{\infty}{\infty}$ dasteht, dann L'Hospital.`,
       short: String.raw`$0 \cdot \infty$ ist unbestimmt: erst als Bruch schreiben.`,
@@ -238,7 +238,7 @@ export const LIMIT_ERROR_RULES: readonly LimitErrorRule[] = [
   {
     id: 'lim-inf-minus-inf',
     name: '$\\infty - \\infty$ als 0 gerechnet',
-    wrongFormula: String.raw`\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{\sin x}\right) = \infty - \infty = 0`,
+    wrongFormula: String.raw`\lim_{x \to 0^+} \left(\frac{1}{x} - \frac{1}{e^{x} - 1}\right) = \infty - \infty = 0`,
     why: {
       detailed: String.raw`$\infty - \infty$ ist unbestimmt: Beide Glieder wachsen, aber unterschiedlich schnell. Bringe die Brüche auf einen Nenner; dann steht meist $\frac{0}{0}$ da.`,
       short: String.raw`$\infty - \infty$ ist unbestimmt: auf einen Nenner bringen.`,

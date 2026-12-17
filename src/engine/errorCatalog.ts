@@ -18,16 +18,20 @@ import { EQS_ERROR_RULES } from './linalg/eqsErrorRules.ts'
 import { INV_ERROR_RULES } from './linalg/invErrorRules.ts'
 import { MGL_ERROR_RULES } from './linalg/mglErrorRules.ts'
 import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
-import { FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
+import { EDGE_LIMIT_IDS, FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
 import { CURVE_ERROR_RULES } from './curve/curveErrorRules.ts'
-import { MECH_ERROR_RULES } from './mech/errorRules.ts'
+import { LAGER_CUT_RULES, LEITER5_CUT_RULES, MECH_ERROR_RULES, MEHRTEILIG5_CUT_RULES, MEHRTEILIG_CUT_RULES } from './mech/errorRules.ts'
 import { KRAEFTE_BORROWED, PHYS_ERROR_RULES } from './phys/errorRules.ts'
 import { BEWEGUNG_MISCONCEPTIONS } from './phys/misconceptions/bewegung.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 import { KRAEFTE_MISCONCEPTIONS } from './phys/misconceptions/kraefte.ts'
+import { DIAGRAMME_MISCONCEPTIONS } from './phys/misconceptions/diagramme.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
+import { HEBEL_MISCONCEPTIONS } from './wk/misconceptions/hebel.ts'
+import { ZUG_MISCONCEPTIONS } from './wk/misconceptions/zug.ts'
+import { EIGENSCHAFTEN_MISCONCEPTIONS } from './wk/misconceptions/eigenschaften.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -44,6 +48,20 @@ export type NamedError = {
   readonly wrongText?: string
 }
 
+// Fehler der Tätigkeit „Matrizen und Gleichungssysteme“ (M7 ab Schritt 8a), seit M14 Schritt 2 der Themen Matrizen, Determinanten
+// und Lineare Gleichungssysteme
+const MATRIX_TOPIC_ERRORS: readonly NamedError[] = [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+
+// Fehler der Tätigkeit „Grenzwerte“ (M13 Schritt 3a, Vorsilbe „lim-“), seit M14 Schritt 3 der Themen Grenzwerte von Funktionen,
+// Einseitige Grenzwerte und Pole, Regel von L’Hospital; nur bei L’Hospital dazu die beim Ableiten von Zähler und Nenner
+const LIMIT_TOPIC_ERRORS: readonly NamedError[] = LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+// Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorsilbe „unt-“), seit M14 Schritt 3 der Themen Polynome und
+// gebrochen-rationale Funktionen, Tangenten und Linearisierung, Kurvendiskussion
+const CURVE_TOPIC_ERRORS: readonly NamedError[] = CURVE_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+const FUNCTION_TOPIC_ERRORS: readonly NamedError[] = FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+// Umkehrfunktionen und Grundbegriffe: alle „fkt-“ außer Graph ablesen, dazu die Fehler aus „Grenzwerte“ beim Verhalten am Rand
+const INVERSE_TOPIC_ERRORS: readonly NamedError[] = [...FUNCTION_TOPIC_ERRORS.filter((e) => !e.id.startsWith('fkt-gr-')), ...LIMIT_TOPIC_ERRORS.filter((e) => EDGE_LIMIT_IDS.has(e.id))]
+
 // Je Thema (Id aus ui/catalog.ts)
 export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> = {
   // seit M13 Schritt 4a-3 dazu die Fehler beim Umformen vor dem Ableiten (Vorsilbe „umf-“)
@@ -55,15 +73,31 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // Geraden und Ebenen (M7 Schritt 6): eigene Fehler und die aus „Vektoren“, die dort mitrechnen (Verbindungsvektor, Kreuzprodukt, Länge)
   geraden: [...LINE_ERROR_RULES, ...VECTOR_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Matrizen und Gleichungssysteme (M7 Schritt 8a): eigene Fehler mit Vorsilbe „mat-“, seit Schritt 9a die Determinanten mit „det-“, seit 10a Gauß mit „gauss-“, seit 11a Cramer mit „cramer-“, seit 11b Gleichungssysteme mit Parameter mit „lgsp-“, seit 10c Einsetzen, Gleichsetzen, Addieren mit „eqs-“, seit 12a die Inverse mit „inv-“, seit 12b Matrizengleichungen mit „mgl-“
-  matrizen: [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
-  // Grenzwerte (M13 Schritt 3a): eigene Fehler mit Vorsilbe „lim-“ und die Fehler beim Ableiten von Zähler und Nenner
-  grenzwerte: [...LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })), ...ERROR_RULES],
-  // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“
-  funktionen: FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
-  // Funktion untersuchen (M13 Schritt 6a-1): Fehler mit Vorsilbe „unt-“
-  untersuchen: CURVE_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
-  // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“
-  'tm-lager': MECH_ERROR_RULES.filter((r) => !r.id.startsWith('tm-frei-')).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  matrizen: MATRIX_TOPIC_ERRORS,
+  // seit M14 Schritt 2 eigene Themen aus derselben Tätigkeit: dieselbe Liste, weil die Rechenwege die Fehler der anderen Bausteine
+  // mitbenutzen (Determinanten bei Cramer und der Inversen, Gauß beim Gauß-Jordan-Verfahren); genauer mit M14-7
+  determinanten: MATRIX_TOPIC_ERRORS,
+  gleichungssysteme: MATRIX_TOPIC_ERRORS,
+  // Grenzwerte (M13 Schritt 3a), seit M14 Schritt 3 drei Themen mit derselben Liste „lim-“ (genauer mit M14-7); abgeleitet wird
+  // nur bei L’Hospital
+  grenzwerte: LIMIT_TOPIC_ERRORS,
+  einseitig: LIMIT_TOPIC_ERRORS,
+  hospital: [...LIMIT_TOPIC_ERRORS, ...ERROR_RULES],
+  // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“; seit M14 Schritt 4 vier Themen, getrennt nach Vorsilben: Graph
+  // ablesen („fkt-gr-“) in Trigonometrische, Arkus- und Hyperbelfunktionen, davon die Exponentialfunktion („fkt-gr-ex-“) in Exponential-
+  // und Logarithmusfunktionen, alle übrigen in Umkehrfunktionen (Id `funktionen`) und Grundbegriffe (gemeinsamer Baustein „bereiche“),
+  // dort dazu die Fehler aus „Grenzwerte“ beim Verhalten am Rand
+  funktionen: INVERSE_TOPIC_ERRORS,
+  grundbegriffe: INVERSE_TOPIC_ERRORS,
+  'exp-log': FUNCTION_TOPIC_ERRORS.filter((e) => e.id.startsWith('fkt-gr-ex-')),
+  'trig-funktionen': FUNCTION_TOPIC_ERRORS.filter((e) => e.id.startsWith('fkt-gr-') && !e.id.startsWith('fkt-gr-ex-')),
+  // Funktion untersuchen (M13 Schritt 6a-1), seit M14 Schritt 3 drei Themen mit derselben Liste (genauer mit M14-7)
+  untersuchen: CURVE_TOPIC_ERRORS,
+  'rationale-funktionen': CURVE_TOPIC_ERRORS,
+  tangenten: CURVE_TOPIC_ERRORS,
+  // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“; seit Schritt 2d-3 dazu die Fehler beim Freischneiden, die im ersten
+  // Schritt ab Stufe 3 vorkommen, seit Schritt 3b die beim Trennen im Gelenk (Baustein „Mehrteilig mit Gelenk“)
+  'tm-lager': MECH_ERROR_RULES.filter((r) => !r.id.startsWith('tm-frei-') || LAGER_CUT_RULES.includes(r.id) || MEHRTEILIG_CUT_RULES.includes(r.id) || MEHRTEILIG5_CUT_RULES.includes(r.id) || LEITER5_CUT_RULES.includes(r.id)).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Freischneiden (M11 Schritt 2a): Fehler mit Vorsilbe „tm-frei-“
   'tm-frei': MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-')).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   umstellen: [...REARRANGE_ERROR_RULES, ...FRACTION_ERROR_RULES.filter((r) => r.step === 'combine' || r.step === 'expand')],
@@ -83,6 +117,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
     // seit 3a-2 dazu die Fehler aus den Bewegungen und Einheiten, die in „Kraft und Beschleunigung“ vorkommen
     ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-kraefte' || KRAEFTE_BORROWED.includes(r.id)).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
+  // seit Schritt 4a-1
+  'phys-diagramme': [
+    ...DIAGRAMME_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-diagramme').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [
     ...GRUPPEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
@@ -91,6 +130,19 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'wk-zustandsdiagramme': [
     ...ZUSTAND_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...WK_ERROR_RULES.filter((r) => r.course === 'wk-zustandsdiagramme').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'wk-hebelgesetz': [
+    ...HEBEL_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...WK_ERROR_RULES.filter((r) => r.course === 'wk-hebelgesetz').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'wk-zugversuch': [
+    ...ZUG_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...WK_ERROR_RULES.filter((r) => r.course === 'wk-zugversuch').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  // Eigenschaften und Kennwerte (Schritt 5a-1, Rechnungen seit 5a-2)
+  'wk-eigenschaften': [
+    ...EIGENSCHAFTEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...WK_ERROR_RULES.filter((r) => r.course === 'wk-eigenschaften').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(

@@ -16,11 +16,11 @@ import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
+import type { DiscSketch } from '../../engine/curve/discSketch.ts'
 import { type SketchChoice, sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
-import { TouchGraph } from '../draw/TouchGraph.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { NumberAnswer } from '../numeric/NumberAnswer.tsx'
@@ -29,6 +29,8 @@ import { points, pointsOf, typedContent } from './examText.ts'
 
 // Eingabe in Kästchen (Mathe, M13) erst bei Bedarf laden: Sie bringt die Mathe-Tastatur mit
 const EntryEditor = lazy(() => import('./EntryEditor.tsx'))
+// Bilder der Werkstoffkunde auf dem Aufgabenblatt (M5 Schritt 3c) erst bei Bedarf laden
+const FigureById = lazy(() => import('../FigureById.tsx').then((m) => ({ default: m.FigureById })))
 
 // Ausgangslage einer Klausuraufgabe auf dem Aufgabenblatt: Text, Angabe als Formel, Hinweise und (M13 Schritt 5b-2a, „Graph
 // ablesen“) der Graph, nach der Abgabe mit den abgelesenen Maßen
@@ -43,10 +45,23 @@ export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean })
         </FitWidth>
       )}
       <RichText text={task.note} className="text-sm text-zinc-600" />
-      {/* Tangente durch einen Punkt (M13 Schritt 7d): nach der Abgabe „Berührstelle ziehen“ statt des festen Bilds */}
-      {solved && task.resultTouch ? <TouchGraph input={task.resultTouch} /> : graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
+      {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
       {/* nach der Abgabe die ganze Kurve (gebrochen-rationale Funktion, M13 Schritt 6b-2) */}
       {solved && task.resultSketch && <CurveSketch input={task.resultSketch} />}
+      {/* Bild auf dem Blatt und nach der Abgabe die Lösung im Bild (Werkstoffkunde, M5 Schritt 3c: Zustandsdiagramm) */}
+      {(task.figure || (solved && task.resultFigures)) && (
+        <Suspense fallback={null}>
+          {task.figure && <FigureById id={task.figure} />}
+          {solved && task.resultFigures && (
+            <div className="space-y-3" data-testid="result-figures">
+              <p className="text-sm font-semibold text-zinc-700">Lösung im Bild</p>
+              {task.resultFigures.map((id) => (
+                <FigureById key={id} id={id} />
+              ))}
+            </div>
+          )}
+        </Suspense>
+      )}
     </section>
   )
 }
@@ -306,7 +321,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
 }
 
 // Antwort mit Namen davor; eine einzelne Formel (Tabelle, Matrix) steht darunter und setzt sich kleiner, bis sie passt
-function LabeledAnswer({ label, text, sketch, marked = false }: { label: string; text: string; sketch?: SketchChoice; marked?: boolean }) {
+function LabeledAnswer({ label, text, sketch, marked = false }: { label: string; text: string; sketch?: SketchChoice | DiscSketch; marked?: boolean }) {
   // Skizze eines Graphen (M13 Schritt 6b-3): das Bild statt der Beschreibung, falsch mit dem falschen Bereich rot
   if (sketch)
     return (

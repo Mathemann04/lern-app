@@ -9,6 +9,7 @@ import {
   type Course,
   type Subject,
   isAreaAvailable,
+  isBlockSubject,
   isCourseAvailable,
   isLevelAvailable,
   subjectById,
@@ -27,6 +28,7 @@ import {
   mixBlockedHint,
   mixChoiceOf,
   mixedCourses,
+  partWords,
 } from './selection.ts'
 
 // „Themen mischen" eines Fachs (#/mischen/chemie, S1b): Stufe wählen, Themen ankreuzen (je Thema
@@ -40,6 +42,8 @@ export function MixScreen({ id }: { id: string }) {
   const courses = mixedCourses(subject, settings, level)
   const levelTitle = subjectLevelName(subject, level)
   const label = `${levelTitle} gemischt üben`
+  // Mathe (M14 Schritt 3): Aufgaben aus Bausteinen statt Wissensfragen
+  const items = isBlockSubject(subject) ? 'Aufgaben' : 'Fragen'
   const playableAreas = subject.areas.filter(isAreaAvailable)
   const comingAreas = subject.areas.filter((area) => !isAreaAvailable(area))
   return (
@@ -53,7 +57,7 @@ export function MixScreen({ id }: { id: string }) {
             <h1 className="text-3xl font-semibold tracking-tight">Themen mischen</h1>
           </div>
         </div>
-        <p className="text-zinc-600 text-pretty">Kreuze an, was drankommen soll. Die Fragen kommen dann bunt gemischt aus allen angekreuzten Themen.</p>
+        <p className="text-zinc-600 text-pretty">Kreuze an, was drankommen soll. Die {items} kommen dann bunt gemischt aus allen angekreuzten Themen.</p>
       </div>
 
       <section aria-label="Üben" className="rounded-2xl border border-zinc-200">
@@ -77,7 +81,7 @@ export function MixScreen({ id }: { id: string }) {
           )}
           <p id="mix-summary" className="text-sm text-pretty text-zinc-600">
             {courses.length > 0
-              ? `Fragen aus ${joinTitles(courses.map((course) => courseSummary(course, settings, level)))}`
+              ? `${items} aus ${joinTitles(courses.map((course) => courseSummary(course, settings, level)))}`
               : mixBlockedHint(subject, settings, level, true)}
           </p>
         </div>
@@ -216,11 +220,12 @@ function CourseRow({ subject, course, level, settings }: RowProps) {
     if (partsBlocked) setOpen(true)
   }
   const levelTitle = subjectLevelName(subject, level)
+  const words = partWords(course)
   // Warum ein angekreuztes Thema in dieser Stufe nicht drankommt
   const note = !isLevelAvailable(course, level)
     ? `${levelTitle} gibt es hier noch nicht`
     : partsBlocked
-      ? `Keins der angekreuzten Unterthemen gibt es in ${levelTitle}`
+      ? `Zu den angekreuzten ${words.dative} gibt es in ${levelTitle} keine ${course.blockCombos ? 'Aufgabe' : 'Fragen'}`
       : null
   const parts = course.parts
   return (
@@ -253,7 +258,7 @@ function CourseRow({ subject, course, level, settings }: RowProps) {
             onClick={() => setOpen((value) => !value)}
             className="flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium text-accent-700 hover:bg-accent-50"
           >
-            Unterthemen: {allPartsChecked(course, settings) ? 'alle' : `${checkedParts(course, settings).length} von ${parts.length}`}
+            {words.many}: {allPartsChecked(course, settings) ? 'alle' : `${checkedParts(course, settings).length} von ${parts.length}`}
             <svg
               aria-hidden
               viewBox="0 0 24 24"
@@ -269,7 +274,9 @@ function CourseRow({ subject, course, level, settings }: RowProps) {
           </button>
           {/* Immer vorhanden (aria-controls zeigt darauf), zugeklappt versteckt */}
           <fieldset id={`${id}-parts`} hidden={!open} className="animate-step-in">
-            <legend className="sr-only">Unterthemen von {course.title}</legend>
+            <legend className="sr-only">
+              {words.many} von {course.title}
+            </legend>
             <PartPicker course={course} level={level} settings={settings} selectAll />
             <p className="pt-1 pr-3 pb-2 pl-12 text-sm text-pretty text-zinc-500">Diese Auswahl gilt auch, wenn du {course.title} allein übst.</p>
           </fieldset>

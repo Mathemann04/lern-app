@@ -59,7 +59,7 @@ export const LIMIT_CARD_LIST: readonly Card[] = [
     title: 'Unendlich durch unendlich: Wer wächst schneller?',
     level: 2,
     rules: [],
-    formulas: [String.raw`\lim_{x \to \infty} \frac{\ln x}{x^k} = 0`, String.raw`\lim_{x \to \infty} \frac{x^n}{e^{kx}} = 0 \quad (k > 0)`],
+    formulas: [String.raw`\lim_{x \to \infty} \frac{\ln x}{x^k} = 0 \quad (k > 0)`, String.raw`\lim_{x \to \infty} \frac{x^n}{e^{kx}} = 0 \quad (k > 0)`],
     memo: 'Für $x \\to \\infty$ wächst die e-Funktion schneller als jede Potenz und jede Potenz schneller als der Logarithmus. Was im Nenner schneller wächst, zieht den Bruch gegen 0.',
     note: 'Mit L’Hospital sieht man es: $\\ln x$ wird abgeleitet zu $\\frac{1}{x}$, eine Potenz verliert bei jedem Ableiten einen Grad, $e^{kx}$ bleibt $e^{kx}$ (mal $k$). $\\frac{\\infty}{\\infty}$ ist unbestimmt, nicht 1.',
     when: 'Bei Grenzwerten für $x \\to \\infty$ mit e-Funktion, Potenzen und Logarithmus.',

@@ -13,6 +13,10 @@ import { WK_CALCS, WK_TOPICS, wkCourseEngine, wkGenerators } from './engine.ts'
 import { WK_ERROR_RULES } from './errorRules.ts'
 import { wkFigureById } from './figures.ts'
 import { findWkTaskWithError } from './focus.ts'
+import { coolingCurve } from './coolingCurve.ts'
+import { fieldMixup, pieceKey, pieceMixup } from './generators/zustandTippen.ts'
+import { LABEL_SYSTEMS, LINE_LABEL_SYSTEMS, coolingLabelStep, fieldLabelStep, lineLabelStep, lineMixup } from './generators/zustandBeschriften.ts'
+import { isRightTarget } from '../guided/match.ts'
 import {
   ALLOY_NAMES,
   READING_SYSTEMS,
@@ -21,6 +25,8 @@ import {
   coolingAlloys,
   coolingText,
   coolingWrongs,
+  endLineWrongs,
+  intervalWrongs,
   lineWrongs,
   locateWrongs,
   readingSpots,
@@ -35,17 +41,23 @@ import {
   type Pt,
   coolingEvents,
   diagramOf,
+  fieldOrder,
   fieldOutline,
   isCurveLine,
+  PHASE_PLOT,
+  distanceToPolyline,
+  labelSpots,
+  lineMarks,
+  linePoints,
   phaseSystemById,
   stateAt,
   temperatureStep,
 } from './phaseDiagram.ts'
 
-// Prüfung des Themas „Zustandsdiagramme lesen“ (M5 Schritt 2b-1): Fragensammlung nach den Regeln von Chemie, Ableseaufgaben
-// mit Gegenprobe am Diagramm (Punkt im Umriss des Felds, Enden der Konode an der Feldgrenze, Abkühlkurve durch Abtasten der
-// Senkrechten), Katalogbeispiele je Ablesefehler, jeder Fehler auf einer Karte, gezieltes Üben, Abwechslung und verbotene
-// richtige Antworten (docs/REGELN-WERKSTOFFKUNDE.md §7).
+// Prüfung des Themas „Zustandsdiagramme lesen“ (M5 Schritte 2b-1 bis 2c-2): Fragensammlung nach den Regeln von Chemie,
+// Ableseaufgaben mit Gegenprobe am Diagramm (Punkt im Umriss des Felds, Enden der Konode an der Feldgrenze, Abkühlkurve,
+// Ende der Erstarrung und Erstarrungsintervall durch Abtasten der Senkrechten), Katalogbeispiele je Ablesefehler, jeder
+// Fehler auf einer Karte, gezieltes Üben, Abwechslung und verbotene richtige Antworten (docs/REGELN-WERKSTOFFKUNDE.md §7).
 
 const COURSE = 'wk-zustandsdiagramme'
 const topic = WK_TOPICS.find((t) => t.bank.course === COURSE)!
@@ -54,8 +66,8 @@ const known = new Set(misconceptions.map((m) => m.id))
 const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
 const RULES = WK_ERROR_RULES.filter((r) => r.course === COURSE)
 
-// Schritt 2b-1: mindestens acht Wissensfragen je Stufe; Schritt 2b-2 ergänzt auf 15 (docs/PLAN-M5.md)
-const MIN_PER_LEVEL = 8
+// Seit Schritt 2b-2 mindestens 15 Wissensfragen je Stufe (docs/PLAN-M5.md)
+const MIN_PER_LEVEL = 15
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
@@ -186,6 +198,12 @@ const FORBIDDEN: readonly RegExp[] = [
   /(Eisen und Blei|unmischbare Stoffe) bilden eine gemeinsame Schmelze/i,
   /peritektische Waagrechte liegt unter beiden Schmelztemperaturen/i,
   /Ausscheidungen machen[^.]*weicher/i,
+  // seit Schritt 2b-2
+  /Blei(schmelze)? schwimmt oben/i,
+  /untereutektisch heißt[^.]*unter der eutektischen Temperatur/i,
+  /Anteil an den Atomen ist gleich dem Anteil an der Masse/i,
+  /in festen Metallen wandern keine Atome/i,
+  /Eutektikum besteht immer aus zwei Mischkristallen/i,
 ]
 
 describe('Zustandsdiagramme: verbotene richtige Antworten', () => {
@@ -287,9 +305,160 @@ function checkStep(task: GuidedTaskBase, step: GuidedStep) {
     expect(Math.abs(value(correct.content) - expected), `${context}: ${correct.content} statt ${expected}`).toBeLessThanOrEqual(6)
     const values = step.choices.map((ch) => value(ch.content))
     for (const [i, a] of values.entries()) for (const b of values.slice(i + 1)) expect(Math.abs(a - b), `${context}: Antworten zu nah`).toBeGreaterThanOrEqual(temperatureStep(system!))
+  } else if (step.id === 'ende' || step.id === 'intervall') {
+    const c0 = Number(/c_0 = (\d+)/.exec(step.question)![1])
+    const d = diagramOf(system!)
+    const events = scanned(d, c0)
+    const end = events.find((e) => !e.liquidBelow)!
+    if (step.id === 'ende') {
+      // Ende auf einer Waagrechten nur, wenn dort die letzte Schmelze verschwindet; sonst an der Solidus
+      const line = end.kind === 'halt' ? d.lines.find((l) => !isCurveLine(l) && Math.abs(l.t - end.t) < (d.system.tMax - d.system.tMin) / 500)!.kind : 'solidus'
+      expect(correct.content.toLowerCase(), context).toBe(LINE_NAMES[line].toLowerCase())
+      if (line !== 'solidus') expect(step.choices.map((ch) => ch.content), `${context}: Waagrechte darf Soliduslinie heißen`).not.toContain('Soliduslinie')
+    } else {
+      const value = (content: string) => Number(/(-?\d+)\\,\\mathrm\{K\}/.exec(content)![1])
+      const expected = events[0].t - end.t
+      expect(Math.abs(value(correct.content) - expected), `${context}: ${correct.content} statt ${expected}`).toBeLessThanOrEqual(12)
+      expect(expected, `${context}: Intervall zu klein zum Ablesen`).toBeGreaterThanOrEqual(temperatureStep(system!) / 2 - 12)
+      const values = step.choices.map((ch) => value(ch.content))
+      for (const [i, a] of values.entries()) for (const b of values.slice(i + 1)) expect(Math.abs(a - b), `${context}: Antworten zu nah`).toBeGreaterThanOrEqual(temperatureStep(system!))
+      // nicht ohne Ablesen lösbar: mindestens ein falscher Wert, der weder negativ noch „273 dazu“ ist
+      const easy = ['wk-zd-intervall-kelvin', 'wk-zd-liquidus-solidus']
+      expect(step.choices.some((ch) => !ch.correct && !easy.includes(ch.errorRuleId!)), `${context}: nur leicht erkennbare falsche Werte`).toBe(true)
+    }
   } else if (step.id === 'kurzname') {
     const [, base, add, x] = /legierung ([A-Z][a-z]?)([A-Z][a-z]?)(\d+)/i.exec(step.question)!
     expect(correct.content, context).toBe(String.raw`$${100 - Number(x)}\,\%$ ${base} und $${x}\,\%$ ${add} (Gew.-%)`)
+  } else if (step.id === 'tippen-feld') {
+    // Gegenprobe: Die Nummer der richtigen Antwort steht im Bild in dem Feld, dessen Phasen die Frage nennt (Nummer am Platz
+    // des Namens, Feld über den Umriss bestimmt, nicht über fieldOrder)
+    const fig = wkFigureById(step.figure!)!
+    expect(fig.kind === 'phase' && fig.numbered && !fig.labeled, context).toBe(true)
+    const d = diagramOf(system!)
+    expect(step.choices.map((c) => c.spot), context).toEqual(d.fields.map((_, i) => String(i + 1)))
+    const name = /in dem (?:nur )?(.+?) (?:nebeneinander )?vorlieg/.exec(step.question)![1]
+    const asked = d.fields.find((f) => f.name === name)!
+    expect(asked, `${context}: ${name}`).toBeDefined()
+    const spots = labelSpots(d)
+    const numbered = fieldOrder(d).map((id) => spots[id])
+    const owner = (n: number) => d.fields.filter((f) => inside(fieldOutline(f, 40), numbered[n - 1]))
+    expect(owner(Number(correct.spot)).map((f) => f.id), context).toEqual([asked.id])
+    for (const c of step.choices.filter((x) => !x.correct)) expect(owner(Number(c.spot)).map((f) => f.id), context).not.toEqual([asked.id])
+  } else if (step.id === 'tippen-abkuehlkurve') {
+    // Gegenprobe: Abschnitte aus der abgetasteten Senkrechten (Felder zwischen den Wechseln, Haltepunkte als eigene Abschnitte)
+    const fig = wkFigureById(step.figure!)!
+    if (fig.kind !== 'cooling') throw new Error(context)
+    expect(fig.numbered, context).toBe(true)
+    const d = diagramOf(system!)
+    const events = scanned(d, fig.c0)
+    const bounds = [d.system.tMax, ...events.map((e) => e.t), d.system.tMin]
+    const pieces: { kind: 'field' | 'halt'; field?: Field }[] = []
+    bounds.slice(1).forEach((t, i) => {
+      pieces.push({ kind: 'field', field: stateAt(d, fig.c0, (bounds[i] + t) / 2)!.field })
+      if (events[i]?.kind === 'halt') pieces.push({ kind: 'halt' })
+    })
+    expect(step.choices.length, context).toBe(pieces.length)
+    const piece = pieces[Number(correct.spot) - 1]
+    const halt = /Eutektikum erstarrt|β-Mischkristalle bilden|[AB] erstarrt\.$/.test(step.question)
+    if (halt) expect(piece.kind, context).toBe('halt')
+    else {
+      const name = /in dem nur (.+?) vorlieg/.exec(step.question)![1]
+      expect(piece.field?.name, context).toBe(name)
+      // derselbe Inhalt kommt in keinem anderen Abschnitt vor
+      expect(pieces.filter((x) => x.field?.name === name).length, context).toBe(1)
+    }
+    expect(Number(correct.spot), `${context}: nie der erste Abschnitt`).toBeGreaterThan(1)
+  } else throw new Error(`Unbekannter Schritt ${step.id}`)
+}
+
+// Abschnitte der Abkühlkurve aus der abgetasteten Senkrechten (Felder zwischen den Wechseln, Haltepunkte als eigene Abschnitte
+// mit der Waagrechten, auf der sie liegen, und dem Feld darunter)
+type ScannedPiece = { kind: 'field' | 'halt'; field?: Field; line?: string; below?: Field }
+function scannedPieces(d: Diagram, c0: number): ScannedPiece[] {
+  const events = scanned(d, c0)
+  const bounds = [d.system.tMax, ...events.map((e) => e.t), d.system.tMin]
+  const range = d.system.tMax - d.system.tMin
+  const pieces: ScannedPiece[] = []
+  bounds.slice(1).forEach((t, i) => {
+    pieces.push({ kind: 'field', field: stateAt(d, c0, (bounds[i] + t) / 2)!.field })
+    const e = events[i]
+    if (e?.kind === 'halt') {
+      const line = d.lines.find((l) => !isCurveLine(l) && Math.abs(l.t - e.t) < range / 500 && c0 > l.c1 && c0 < l.c2)!
+      pieces.push({ kind: 'halt', line: line.kind, below: stateAt(d, c0, e.t - range / 100)!.field })
+    }
+  })
+  return pieces
+}
+
+// Beschriften (Schritt 2c-2): Zeilen sind die Nummern des Bilds (1 bis n), jede falsche Zuordnung ist ein typischer Fehler,
+// Gegenprobe der richtigen Namen unabhängig von den Generatoren
+function checkLabelStep(task: GuidedTaskBase, step: GuidedStep) {
+  const context = `${task.ref.level}-${task.ref.seed}/${step.id}`
+  const match = step.match!
+  expect(step.choices, context).toEqual([])
+  expect(match.rows.map((r) => r.spot), context).toEqual(match.rows.map((_, i) => String(i + 1)))
+  expect(match.rows.length, context).toBeGreaterThanOrEqual(3)
+  expect(new Set(match.targets.map((t) => t.content)).size, context).toBe(match.targets.length)
+  for (const t of match.targets) expectRenderable(t.content, context)
+  for (const row of match.rows) {
+    expectRenderable(row.content, context)
+    expect(match.targets.some((t) => t.id === row.answer), `${context}: ${row.id}`).toBe(true)
+    // jedes andere Ziel ist ein typischer Fehler oder ausdrücklich auch richtig
+    for (const t of match.targets.filter((x) => x.id !== row.answer)) {
+      const isTrap = row.traps.some((x) => x.target === t.id)
+      expect(isTrap !== isRightTarget(row, t.id), `${context}: ${row.id} → ${t.id}`).toBe(true)
+    }
+    for (const x of row.traps) {
+      expect(x.errorRuleId, context).toMatch(/^wk-zd-/)
+      expectExplanation(x.whyWrong, context)
+    }
+    for (const a of row.alsoRight ?? []) expectRenderable(a.note, context)
+  }
+  const fig = wkFigureById(step.figure!)!
+  if (step.id === 'beschriften-felder') {
+    if (fig.kind !== 'phase') throw new Error(context)
+    expect(fig.numbered && !fig.labeled && !fig.colored, context).toBe(true)
+    const d = diagramOf(phaseSystemById(fig.systems[0])!)
+    // Nummer i steht im Umriss des Felds, dessen Namen Zeile i verlangt
+    const spots = labelSpots(d)
+    const numbered = fieldOrder(d).map((id) => spots[id])
+    expect(match.rows.length, context).toBe(d.fields.length)
+    for (const row of match.rows) {
+      const owners = d.fields.filter((f) => inside(fieldOutline(f, 40), numbered[Number(row.spot) - 1]))
+      expect(owners.map((f) => f.id), `${context}: ${row.id}`).toEqual([row.answer])
+    }
+  } else if (step.id === 'beschriften-linien') {
+    if (fig.kind !== 'phase') throw new Error(context)
+    expect(fig.lineNumbers && !fig.labeled && !fig.colored && !fig.numbered, context).toBe(true)
+    const d = diagramOf(phaseSystemById(fig.systems[0])!)
+    const s = d.system
+    const px = (p: Pt) => ({ x: (p.c / 100) * PHASE_PLOT.width, y: ((s.tMax - p.t) / (s.tMax - s.tMin)) * PHASE_PLOT.height })
+    const marks = lineMarks(d)!
+    expect(match.rows.length, context).toBe(d.lines.length)
+    for (const row of match.rows) {
+      // Die Nummer liegt auf einer Linie mit dem verlangten Namen, alle anderen Linien sind weit weg
+      const at = px(marks[Number(row.spot) - 1])
+      const near = d.lines.filter((l) => distanceToPolyline(at, linePoints(l, 200).map(px)) < 1)
+      expect(near.map((l) => l.kind), `${context}: ${row.id}`).toEqual([row.answer])
+      // die Waagrechte darf Soliduslinie heißen, wenn es diesen Namen gibt (Regeln §4)
+      const horizontal = row.answer === 'eutectic' || row.answer === 'peritectic'
+      if (row.answer !== 'solidus') expect(isRightTarget(row, 'solidus'), context).toBe(horizontal && match.targets.some((t) => t.id === 'solidus'))
+    }
+  } else if (step.id === 'beschriften-abkuehlkurve') {
+    if (fig.kind !== 'cooling') throw new Error(context)
+    expect(fig.numbered && fig.labeled === (task.ref.level === 2), context).toBe(true)
+    const d = diagramOf(phaseSystemById(fig.system)!)
+    const pieces = scannedPieces(d, fig.c0)
+    expect(match.rows.length, context).toBe(pieces.length)
+    for (const [i, row] of match.rows.entries()) {
+      const name = match.targets.find((t) => t.id === row.answer)!.content
+      const piece = pieces[i]
+      if (piece.kind === 'field') expect(name, `${context}: ${row.id}`).toBe(`$${piece.field!.latex}$`)
+      // Haltepunkt: die Umsetzung auf der Waagrechten, die die Senkrechte trifft (eutektisch in die Phasen darunter)
+      else if (piece.line === 'eutectic') expect(name, `${context}: ${row.id}`).toBe(String.raw`Haltepunkt: $S \to ${piece.below!.latex}$`)
+      else if (piece.line === 'peritectic') expect(name, `${context}: ${row.id}`).toBe(String.raw`Haltepunkt: $S + \alpha \to \beta$`)
+      else expect(name, `${context}: ${row.id}`).toMatch(/^Haltepunkt: [AB] erstarrt$/)
+    }
   } else throw new Error(`Unbekannter Schritt ${step.id}`)
 }
 
@@ -302,9 +471,16 @@ describe('Zustandsdiagramme: Ableseaufgaben', () => {
       if (task.functionLatex) expect(latexProblem(task.functionLatex, { checkUgly: false })).toBeNull()
       for (const step of task.steps) {
         const context = `${level}-${task.ref.seed}/${step.id}`
+        if (step.match) {
+          for (const text of [step.title, step.question, step.hint]) expectRenderable(text, context)
+          expectExplanation(step.explanation, context)
+          checkLabelStep(task, step)
+          continue
+        }
         expect(step.choices.filter((c) => c.correct).length, context).toBe(1)
         expect(step.choices.length, context).toBeGreaterThanOrEqual(3)
-        expect(step.choices.length, context).toBeLessThanOrEqual(4)
+        // „Im Bild antippen“ (Schritt 2c-1): jede Stelle des Bilds ist eine Antwort
+        expect(step.choices.length, context).toBeLessThanOrEqual(step.choices.every((c) => c.spot) ? 8 : 4)
         expect(new Set(step.choices.map((c) => c.content)).size, context).toBe(step.choices.length)
         for (const c of step.choices.filter((x) => !x.correct)) {
           expect(c.errorRuleId, context).toMatch(/^wk-zd-/)
@@ -340,7 +516,12 @@ describe('Zustandsdiagramme: Ableseaufgaben', () => {
 
   it('jede Fehlerregel kommt in Aufgaben vor, steht auf einer Lernkarte, und Name, Formel und Text lassen sich setzen', () => {
     const seen = new Set<string>()
-    for (const level of [1, 2, 3] as const) for (const calc of calcsAt(level, 600)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
+    for (const level of [1, 2, 3] as const)
+      for (const calc of calcsAt(level, 600))
+        for (const step of calc.task.steps) {
+          for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
+          for (const row of step.match?.rows ?? []) for (const t of row.traps) seen.add(t.errorRuleId)
+        }
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
     for (const rule of RULES) {
       expect(seen.has(rule.id), `${rule.id} kommt nie vor`).toBe(true)
@@ -411,6 +592,38 @@ describe('Zustandsdiagramme: Katalogbeispiele der Ablesefehler', () => {
     expect(keys(conceptWrongs(lens, 50, solid), 'wk-zd-zwei-statt-eine')).toContain(String.raw`\mathrm{A} + \mathrm{B}`)
   })
 
+  it('Im Bild antippen: das angetippte Feld bzw. der angetippte Abschnitt bestimmt den Fehler (Schritt 2c-1)', () => {
+    const rand = d('ab-rand-1')
+    const f = (c: number, t: number) => stateAt(rand, c, t)!.field
+    const [s, sAlpha, alpha, beta, sBeta, alphaBeta] = [f(61, 754), f(26, 629), f(6, 384), f(95, 316), f(80, 555), f(50, 249)]
+    expect([s, sAlpha, alpha, beta, sBeta, alphaBeta].map((x) => x.latex)).toEqual(['S', String.raw`S + \alpha`, String.raw`\alpha`, String.raw`\beta`, String.raw`S + \beta`, String.raw`\alpha + \beta`])
+    // gesucht S + α: S oder α allein angetippt heißt, im Einphasenfeld eine zweite Phase gesehen
+    expect(fieldMixup(rand, sAlpha, s)).toBe('wk-zd-zwei-statt-eine')
+    expect(fieldMixup(rand, sAlpha, alpha)).toBe('wk-zd-zwei-statt-eine')
+    expect(fieldMixup(rand, sAlpha, sBeta)).toBe('wk-zd-seite')
+    expect(fieldMixup(rand, sAlpha, alphaBeta)).toBe('wk-zd-waagrechte')
+    expect(fieldMixup(rand, sAlpha, beta)).toBe('wk-zd-feld-verwechselt')
+    // gesucht α: S + α oder α + β angetippt heißt, im Zweiphasenfeld nur eine Phase gesehen
+    expect(fieldMixup(rand, alpha, sAlpha)).toBe('wk-zd-nur-eine-phase')
+    expect(fieldMixup(rand, alpha, alphaBeta)).toBe('wk-zd-nur-eine-phase')
+    expect(fieldMixup(rand, alpha, beta)).toBe('wk-zd-seite')
+    expect(fieldMixup(rand, alpha, s)).toBe('wk-zd-feld-verwechselt')
+    // Abkühlkurve untereutektisch (A-B eutektisch 1 bei 20 % B): S, S + A, Haltepunkt, A + B
+    const eu = d('ab-eutektisch-1')
+    const curve = coolingCurve(eu, 20)
+    expect(curve.pieces.map((p) => (p.kind === 'field' ? p.field.latex : 'halt'))).toEqual(['S', String.raw`S + \mathrm{A}`, 'halt', String.raw`\mathrm{A} + \mathrm{B}`])
+    const [melt, primary, halt, solid] = curve.pieces
+    for (const labeled of [false, true]) {
+      expect(pieceMixup(eu, primary, halt, labeled)).toBe('wk-zd-ak-halt-im-intervall')
+      expect(pieceMixup(eu, halt, primary, labeled)).toBe('wk-zd-ak-abschnitt')
+      expect(pieceMixup(eu, halt, solid, labeled)).toBe('wk-zd-ak-abschnitt')
+      expect(pieceMixup(eu, primary, solid, labeled)).toBe('wk-zd-waagrechte')
+    }
+    // ohne Namen im Diagramm: die Phasen des Felds verkannt; mit Namen: Abschnitt und Feld falsch zugeordnet
+    expect(pieceMixup(eu, primary, melt, false)).toBe('wk-zd-zwei-statt-eine')
+    expect(pieceMixup(eu, primary, melt, true)).toBe('wk-zd-ak-abschnitt')
+  })
+
   it('Gemeinsame Schmelze bei Unmischbarkeit: S statt zweier Schmelzen, zwei Knicke statt zweier Haltepunkte', () => {
     const fePbLike = d('ab-unmischbar-1')
     const top = stateAt(fePbLike, 50, 1200)!.field
@@ -427,6 +640,57 @@ describe('Zustandsdiagramme: Katalogbeispiele der Ablesefehler', () => {
     )
   })
 
+  it('Beschriften: falscher Name einer Linie, gebogene Linie als Waagrechte, Felder und Abschnitte wie beim Antippen (Schritt 2c-2)', () => {
+    expect(lineMixup('solidus', 'liquidus')).toBe('wk-zd-linie-liquidus')
+    expect(lineMixup('liquidus', 'solidus')).toBe('wk-zd-linie-solidus')
+    expect(lineMixup('eutectic', 'solvus')).toBe('wk-zd-linie-solvus')
+    expect(lineMixup('solvus', 'eutectic')).toBe('wk-zd-linie-waagrechte')
+    expect(lineMixup('liquidus', 'peritectic')).toBe('wk-zd-linie-waagrechte')
+    const rng = createRng('beschriften')
+    // Randlöslichkeit: das Feld S + α nur „S“ genannt ist „nur eine Phase“ (umgekehrt wie beim Antippen), „α + β“ die
+    // Waagrechte, „S + β“ die Seite; das Feld S „S + α“ genannt ist „zwei statt einer“
+    const d = diagramOf(phaseSystemById('ab-rand-1')!)
+    const step = fieldLabelStep(rng, d)
+    const row = step.match!.rows.find((r) => r.answer === 'S+alpha')!
+    expect(row.traps.find((t) => t.target === 'S')!.errorRuleId).toBe('wk-zd-nur-eine-phase')
+    expect(row.traps.find((t) => t.target === 'alpha')!.errorRuleId).toBe('wk-zd-nur-eine-phase')
+    expect(row.traps.find((t) => t.target === 'alpha+beta')!.errorRuleId).toBe('wk-zd-waagrechte')
+    expect(row.traps.find((t) => t.target === 'S+beta')!.errorRuleId).toBe('wk-zd-seite')
+    const melt = step.match!.rows.find((r) => r.answer === 'S')!
+    expect(melt.traps.find((t) => t.target === 'S+alpha')!.errorRuleId).toBe('wk-zd-zwei-statt-eine')
+    expect(step.match!.rows.find((r) => r.answer === 'alpha')!.traps.find((t) => t.target === 'alpha+beta')!.errorRuleId).toBe('wk-zd-zwei-statt-eine')
+    // Linien: Die eutektische Waagrechte darf „Soliduslinie“ heißen, eine Solvus nicht
+    const lines = lineLabelStep(rng, d)!.match!.rows
+    const horizontal = lines.find((r) => r.answer === 'eutectic')!
+    expect(isRightTarget(horizontal, 'solidus')).toBe(true)
+    expect(horizontal.traps.map((t) => t.target)).not.toContain('solidus')
+    const solvus = lines.find((r) => r.answer === 'solvus')!
+    expect(isRightTarget(solvus, 'solidus')).toBe(false)
+    expect(solvus.traps.find((t) => t.target === 'eutectic')!.errorRuleId).toBe('wk-zd-linie-waagrechte')
+    // Abkühlkurve: den Haltepunkt mit Schmelze und Kristallen beschriftet (dort erstarre sie über einen Bereich)
+    const e = diagramOf(phaseSystemById('ab-eutektisch-1')!)
+    const c0 = coolingAlloys(e.system).find((c) => coolingCurve(e, c).pieces.some((p) => p.kind === 'halt') && coolingCurve(e, c).pieces.length >= 4)!
+    const cooling = coolingLabelStep(rng, e, c0, false)!.match!
+    const curve = coolingCurve(e, c0)
+    const meltPiece = curve.pieces.find((p) => p.kind === 'field' && p.field.phases.length === 2 && p.field.phases.some((x) => x.id === 'S'))!
+    const haltRow = cooling.rows[curve.pieces.findIndex((p) => p.kind === 'halt')]
+    expect(haltRow.traps.find((t) => t.target === pieceKey(meltPiece))!.errorRuleId).toBe('wk-zd-ak-halt-im-intervall')
+    // nur Systeme mit mindestens vier Feldern; Linien nur, wenn es Solidus und Solvus gibt (sonst verriete die Waagrechte alles)
+    for (const s of LABEL_SYSTEMS) expect(diagramOf(s).fields.length, s.id).toBeGreaterThanOrEqual(4)
+    for (const s of LINE_LABEL_SYSTEMS) expect(new Set(diagramOf(s).lines.map((l) => l.kind)).size, s.id).toBe(4)
+    for (const level of [2, 3] as const)
+      for (const calc of calcsAt(level, 300))
+        if (calc.task.steps.some((x) => x.id === 'beschriften-linien'))
+          expect(LINE_LABEL_SYSTEMS.map((x) => x.id), calc.form).toContain(calc.substance)
+    // Die Nummer der peritektischen Waagrechten liegt auf dem Stück zwischen α und β: Dort ist sie zugleich die Solidus, und so
+    // passt der Hinweis zu „Soliduslinie“ (Regeln §4)
+    for (const s of LINE_LABEL_SYSTEMS) {
+      if (s.type !== 'peritectic') continue
+      const mark = lineMarks(diagramOf(s))!.find((m) => m.line === 'peritektikale')!
+      expect(mark.c > s.alphaP && mark.c < s.betaP, s.id).toBe(true)
+    }
+  })
+
   it('Linie: falsche Namen, nie „Soliduslinie“ für eine Waagrechte', () => {
     expect(lineWrongs('solidus').map((w) => w.rule)).toEqual(['wk-zd-linie-liquidus', 'wk-zd-linie-solvus'])
     expect(lineWrongs('eutectic').map((w) => w.rule)).toEqual(['wk-zd-eu-peri', 'wk-zd-linie-liquidus', 'wk-zd-linie-solvus'])
@@ -441,6 +705,30 @@ describe('Zustandsdiagramme: Katalogbeispiele der Ablesefehler', () => {
     ])
     // zu nah an der Lösung fällt weg
     expect(tieWrongs(20, 15, 30).map((w) => w.rule)).toEqual(['wk-zd-konode-vertauscht', 'wk-zd-achse-a'])
+  })
+
+  it('Erstarrungsintervall: Ende an der falschen Linie und typische Fehler bei ΔT, alle einen Strich auseinander', () => {
+    // Ende auf der eutektischen Waagrechten: Liquidus, Solvus und die andere Waagrechte, nie „Soliduslinie“
+    expect(endLineWrongs(phaseSystemById('ab-eutektisch-1')!, 'eutectic').map((w) => [w.rule, w.content])).toEqual([
+      ['wk-zd-ende-liquidus', 'Liquiduslinie'],
+      ['wk-zd-ende-solvus', 'Solvuslinie'],
+      ['wk-zd-eu-peri', 'Peritektische Waagrechte'],
+    ])
+    // Ende an der Solidus: die Waagrechte des Systems als falsches Ende
+    expect(endLineWrongs(phaseSystemById('ab-peritektisch-1')!, 'solidus').find((w) => w.rule === 'wk-zd-ende-waagrechte')?.content).toBe('Peritektische Waagrechte')
+    // A-B eutektisch 1 (T_A = 700 °C, T_E = 300 °C): bei 30 % B Beginn etwa 510 °C, Ende 300 °C, ΔT = 210 K. Null wegen des
+    // Haltepunkts, T_A statt der Liquidus (700 − 300), T_Liq statt der Differenz, Liquidus und Solidus vertauscht; T_Sol
+    // (300 K) läge zu nah an 210 K, „273 dazu“ (483 K) zu nah an 510 K
+    expect(intervalWrongs(d('ab-eutektisch-1'), 30)).toEqual([
+      { rule: 'wk-zd-intervall-null', value: 0 },
+      { rule: 'wk-zd-schmelzpunkt-rein', value: 400 },
+      { rule: 'wk-zd-intervall-temperatur', value: 510 },
+      { rule: 'wk-zd-liquidus-solidus', value: -210 },
+    ])
+    // A-B mit Randlöslichkeit 3 bei 10 % B: Solidus etwa 780 °C, Solvus deutlich tiefer; bis zur Solvus gerechnet 570 K statt 150 K
+    expect(intervalWrongs(d('ab-rand-3'), 10).find((w) => w.rule === 'wk-zd-ende-solvus')?.value).toBe(570)
+    // A-B peritektisch 2 bei 50 % B (ΔT = 130 K): die Differenz in Kelvin um 273 verschoben
+    expect(intervalWrongs(d('ab-peritektisch-2'), 50).find((w) => w.rule === 'wk-zd-intervall-kelvin')?.value).toBe(130 + 273)
   })
 
   it('Kurzname: Zahl beim Grundmetall und Atomprozent', () => {
@@ -505,7 +793,7 @@ describe('Zustandsdiagramme: Engine und Lernkarten', () => {
 
   it('Karten im Ordner des Themas, Beispiele lassen sich setzen', () => {
     const cards = cardsInTopic(COURSE)
-    expect(cards.map((c) => c.id).sort()).toEqual(['wk-zd-abkuehlkurve', 'wk-zd-begriffe', 'wk-zd-felder', 'wk-zd-konode', 'wk-zd-peritektikum', 'wk-zd-typen'])
+    expect(cards.map((c) => c.id).sort()).toEqual(['wk-zd-abkuehlkurve', 'wk-zd-begriffe', 'wk-zd-erstarrung', 'wk-zd-felder', 'wk-zd-konode', 'wk-zd-peritektikum', 'wk-zd-typen'])
     for (const card of cards) {
       for (const figure of card.figures ?? []) expect(wkFigureById(figure), `${card.id}: ${figure}`).toBeDefined()
       expect(`${card.memo} ${card.note ?? ''}`, card.id).not.toMatch(/\*\*/)

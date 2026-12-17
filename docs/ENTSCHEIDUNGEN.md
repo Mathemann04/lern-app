@@ -2985,42 +2985,6 @@ Neue Entscheidungen unten anfügen.
     Berührung); beim Wagen „Rollreibung“. Neue Tests: Richtung der richtigen Antwort zur resultierenden Kraft gegen die Beschleunigung der
     Szene, Vergleich gegen die Beträge, Lage und Betrag jedes falschen Pfeils nach seinem Fehler, Gegenkraft vertauscht die Körper,
     Katalogbeispiele.
-- 20.11.2026: M13 Schritt 7b (weitere Arten der Frage „Tangenten“, Spur A). Entscheidungen:
-  - **Vier neue Arten ab Stufe 3** (wie im Plan), mit jeder Funktion; Stufe 1 und 2 bleiben bei „an einer Stelle“ und „waagrecht“. Die Nummern der
-    Stufen 3 bis 5 bauen dadurch zum Teil andere Aufgaben als vorher (die Art steht je Nummer fest und ist neu verteilt).
-  - **Tangente durch einen Punkt außerhalb mit Berührstelle $u$** (Schreibweise der Vorlesung $t(x) = f'(u)(x - u) + f(u)$): eigener Schritt für die
-    Bedingung, dann die Gleichung in $u$, dann alle Tangenten. Rückwärts gebaut, damit die Gleichung nur ganze Lösungen hat; bei kubischen auch eine
-    ganze Lösung und ein Faktor ohne Nullstelle (dann nur eine Tangente). Mit $e$ geht das nur, wenn $P$ auf der Asymptote liegt ($A\,e^{kx} + c$ durch
-    $P(x_P \mid c)$, genau eine Tangente) oder bei $(ax^2 + bx + c)\,e^{kx}$ durch einen Punkt der $x$-Achse; sonst wäre die Gleichung nicht
-    algebraisch lösbar. Bei linearem $P(x)$ mal $e^{kx}$ hat sie nachweislich nie zwei ganze Lösungen.
-  - **Parallele Tangenten** als $f = g + h$ mit $h'$ aus ganzen Nullstellen; in Stufe 3 ist $g$ oft eine Gerade („parallel zur Geraden $g$“), bei
-    gebrochen-rationalen immer. Ein Schritt für beide Ableitungen (Fehler in $f'$ oder in $g'$).
-  - **Funktionenschar:** $a$ steht linear in $f_a$, so ist „$P$ liegt auf der Tangente“ eine lineare Gleichung für $a$ (wie in der Klausur). Erst wird
-    $a$ gewählt, dann $P$ auf die Tangente gelegt.
-  - **„Liegt $Q$ auf der Tangente?“** als eigene Art mit der Tangente an einer Stelle davor; $Q$ liegt entweder auf $t$ oder auf dem Graphen, so ist die
-    Probe mit $f$ statt $t$ immer eine echte falsche Antwort. Die Antworten nennen den Wert ($t(2) = 5$ bzw. $t(2) = 3 \ne 5$).
-  - **Gemeinsame Schritte ausgelagert** (`curve/tangentSteps.ts`), die neuen Arten in `curve/tangentKinds.ts`; `tangentGraph` zeichnet jetzt auch eine
-    zweite Funktion $g$.
-  - **Nach der unabhängigen Prüfung** (10 800 Aufgaben nachgerechnet, Mathematik der richtigen Antworten ohne Befund): Eine falsche Antwort muss an
-    mindestens einer richtigen Stelle scheitern (sonst ist sie gleichwertig und fällt weg); die rote Gerade im Bild nur, wenn sie wirklich keine
-    Tangente ist. Wiederverwendete Fehler brauchen einen Text, der in der neuen Lage stimmt: Bei parallelen Tangenten gibt es darum eigene Fehler
-    statt der aus 7a (die von $f'(x) = 0$ sprachen), und der Text zu „Klammer vertauscht“ nennt jetzt $u$ bzw. $x_0$.
-- 20.11.2026: M13 Schritt 7c (Klausuraufgabe 5 „Tangenten“, Spur A). Entscheidungen:
-  - **Eine Art je Aufgabe** aus der Tätigkeit (Stufe 4, „beides“ und ein Teil der übrigen Stufe 5), waagrechte Tangenten (mit „beides“) in fast der
-    Hälfte, weil die Altklausuren sie am häufigsten fragen („Extremum ja oder nein?“). Keine zwei verschiedenen Funktionen in einer Aufgabe: „beides“
-    deckt die Klausuraufgaben mit zwei Fragen zur selben Funktion ab.
-  - **Punkte 3 bis 7** (die Spanne der Altklausuren ist 2 bis 9): je Schritt 1 oder 1,5 Punkte, mehr für die Schritte mit eigener Rechnung (Stellen,
-    Art, Bedingung in $u$, Berührstellen, $a$).
-  - **Ergebnis des Teils zählt voll:** Tangentengleichung, Stellen, Berührstellen und $a$ geben richtig die Punkte des ganzen Teils, wie bei den anderen
-    Klausuraufgaben. Folgefehler (eine Tangente aus einem eigenen falschen Berührpunkt) rechnet die Aufgabe noch nicht mit: Die falschen Antworten
-    der Tangente kommen aus eigenen typischen Fehlern, nicht aus den falschen Berührpunkten.
-  - **Fragen neutral:** Die Frage nach der Art nennt keine Stelle, die nach den Tangenten durch $P$ nicht, wie viele es sind (sonst verriete sie die
-    Antwort davor, alle Fragen stehen gleichzeitig da).
-  - **Eintippen** bei Ableitung, Stellen, Berührstellen, Tangente und $a$ (dort, wo man in der Klausur ein Ergebnis hinschreibt); Art, Höhen der
-    waagrechten Tangenten, Bedingung in $u$, Steigungen und Punktprobe nur zum Auswählen. Die Ableitung zählt in jeder gleichwertigen Form.
-  - **Nach der unabhängigen Prüfung** (1 500 Aufgaben nachgerechnet, Mathematik ohne Befund): Eine falsche Antwort zu waagrechten Tangenten, die
-    dieselben Geraden nennt (nur anderen Stellen zugeordnet), fällt weg, weil nach den Geraden gefragt ist. „Eine Lösung vergessen“ bei den
-    Berührstellen lässt genau eine Stelle weg; die Nummern ziehen dabei gleich viele Zufallszahlen wie vorher, damit sie dieselben Aufgaben bauen.
 - 20.11.2026: M10 Schritt 3a-2 (Baustein „Kraft und Beschleunigung“ in „Kräfte“, Spur B). Entscheidungen:
   - **Ein Baustein, zwei Rechenarten:** „kraft-beschleunigung“ (Grundlagen eine Formel aus $F = m\,a$ in SI bzw. zwei Kräfte längs der Fahrt;
     Vertiefung Kraft und Bewegung in beide Richtungen mit Umrechnen; Klausurniveau mehrere Kräfte mit Ansatz, allgemeiner Lösung, Grenzfall,
@@ -3045,64 +3009,1410 @@ Neue Entscheidungen unten anfügen.
     Beschleunigung“ statt „weniger Verzögerung“ beim Anfahren; jede falsche Antwort der neuen Wissensfragen hat eine eigene Begründung mit einer
     Frage (die allgemeinen Texte der Denkfehler hätten Antworten verraten); Anschieben mit kleinen Beschleunigungen; Flugzeuge ohne Ausrollen;
     Akkusativ in den Antworten zum Ausrollen; Hinweis zur Einheitenprobe passend zur gesuchten Größe.
-- 20.11.2026: M10 Schritt 3a-3 (Baustein „Gewicht und Gravitation“ in „Kräfte“, Spur B). Entscheidungen:
-  - **Zwei Rechenarten statt einer je Thema:** „gewicht“ (Masse und Gewichtskraft bis $g = G\,\frac{M}{R^2}$) und „gravitationsgesetz“ (Kraft
-    zwischen zwei Körpern bis Gewicht in der Höhe). So hat jede Stufe beide Seiten: das Alltägliche ($F_\mathrm{G} = m\,g$) und das Gesetz dahinter.
-    Die Höhe $g\left(\frac{R}{R + h}\right)^2$ war in PHYSIK.md nur „vorgemerkt“; sie gehört aber zum Abstand der Mittelpunkte, den der Plan
-    ausdrücklich nennt, und ist der typische Klausurfall (Satellit, Raumstation). Satellitenbahnen, Fluchtgeschwindigkeit und der Punkt zwischen
-    Erde und Mond, an dem sich die Anziehung aufhebt, bleiben draußen (nicht in der Vorlesung).
-  - **Daten der Himmelskörper** nach den frei zugänglichen Faktenblättern der NASA, auf drei Ziffern gerundet; Radien als mittlere Radien. Jede
-    Aufgabe nennt die Werte, mit denen sie rechnet, auch $G = 6{,}67 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$ (so wie in PHYSIK.md); gerechnet
-    wird mit genau diesen Werten. Gewichtskräfte als Angabe auf drei gültige Ziffern gerundet, die Masse daraus kommt dann leicht krumm heraus
-    (wie in einer echten Messung).
-  - **Falsche Formeln bleiben stehen, auch wenn sie zufällig fast dasselbe ergeben:** $G\,\frac{m_1 + m_2}{r^2}$ gibt bei winzigem $m$ fast den
-    richtigen Wert, $\frac{1}{r}$ bei $r = 1\,\mathrm{m}$ genau ihn. Als Formel sind sie trotzdem falsch (Einheit, Hochzahl); in den Zahlen-Schritten
-    danach fallen solche Werte weg (6 % Abstand wie immer).
-  - **Fehler wiederverwenden:** Einheiten nicht umgerechnet (km, cm) ist `phys-vorsatz-nicht-umgerechnet`, Tonnen und Gramm `phys-kb-masse-nicht-kg`;
-    beide stehen schon in „Kräfte“. Neu sind nur die 18 Fehler, die es erst mit Gewicht und Gravitation gibt (`phys-grav-…`).
-  - **Bilder ohne neues Bauteil:** Das Freikörperbild aus 3a-1 bekommt eine Maßlinie mit Namen (`span`) und frei stehende Namen (`label`); Kugeln
-    dürfen einen Namen tragen. Damit zeichnet es Kraftmesser auf zwei Himmelskörpern (gleiche Masse, Pfeile im Verhältnis der $g$), den
-    Himmelskörper mit Radius und zwei Körper mit gleich langen Kräften und den Abständen. Bahnen sind maßstäblich, wenn der Körper sichtbar über der
-    Oberfläche liegt (sonst ein Mindestabstand und der Hinweis „nicht maßstäblich“, der unter dem Ergebnis steht, wie bei allen Bildern mit
-    erfundenen Abständen).
-  - **Freier Modus zeigt Kräftebilder:** Bisher erschien im freien Modus nur „Bewegung abspielen“; jetzt auch das Kräftebild beim Ergebnis (nach
-    „Richtig!“ und am Ende des Lösungswegs). Das gilt auch für „Kraft und Beschleunigung“.
-  - **Sehr große und sehr kleine Zahlen:** Kräfte zwischen Sonne und Planeten liegen über $10^{21}\,\mathrm{N}$, zwischen Kugeln im Labor um
-    $10^{-8}\,\mathrm{N}$. `valueLatex` (Anzeige mit drei gültigen Ziffern) und `toRat` (Toleranz, freier Modus) rechnen dafür jetzt über die
-    Zehnerpotenz (`preciseRat` in `phys/motion.ts`); vorher scheiterte die Umwandlung ab $10^{21}$, und sehr kleine Werte verloren Ziffern. Für alle
-    übrigen Werte bleibt alles gleich.
-  - **Wissensfragen:** jede falsche Antwort mit eigener Begründung als Frage (die allgemeinen Texte der Denkfehler verrieten sonst die Antwort,
-    etwa bei der Raumstation oder den zwei Waagen). Der bekannte Denkfehler „der schwerere Körper übt die größere Kraft aus“ aus 3a-1 zählt auch
-    beim Apfel, der die Erde anzieht.
-  - **Nach der unabhängigen Prüfung** (Daten der Himmelskörper, alle Ergebnisse, Folgefehler und die Zahlen der Wissensfragen nachgerechnet:
-    richtig): Drehwaage mit Abständen ab $20\,\mathrm{cm}$ (bei $10\,\mathrm{cm}$ hätten sich die Bleikugeln durchdrungen; ein Test prüft jetzt die
-    Radien aus Masse und Dichte); $g = G\,\frac{m + M}{R^2}$ zählt als „Masse des Körpers in $g$ stehen gelassen“ (der Text zur Summe der Massen
-    sprach von der falschen Einheit, die es dort nicht gibt); $F_\mathrm{G} = \frac{g}{m}$ zählt als „mal und geteilt verwechselt“, nicht als
-    „falsch herum umgestellt“; der Rat „neuer Wert oben“ beim umgedrehten Verhältnis ist gestrichen (er führte beim Heben in den Fehler); Texte zu
-    $g$ statt $G$, zum fehlenden Quadrat und zu nicht umgerechneten Vorsätzen (auch Zenti) allgemeiner; Dativ in den Bildbeschreibungen („über dem
-    Mond“); „Welcher Anteil bleibt?“ statt „Um welchen Faktor kleiner?“ (doppeldeutig); $\sqrt{k}$ mit drei Nachkommastellen, damit man damit
-    weiterrechnen kann; drei neue Denkfehler, wo eine Antwort einen unpassenden trug; beim Satelliten als dritte falsche Antwort „Durchmesser statt
-    Radius“ ($r = 2R + h$), sonst kamen niedrige Bahnen (ISS bei 400 km, Mondfähre) nie dran. Der Test ordnet jetzt jeden falschen Wert jedes
-    Schritts mit eigener Rechnung seinem Fehler zu und wertet die richtigen Formeln mit Zahlen aus.
 - 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
   kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
   dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.
-- 20.11.2026: M13 Schritt 7d (Bild „Berührstelle ziehen“, Spur A). Entscheidungen:
-  - **Statt des festen Bilds, nicht darunter:** Bei der Tangente durch einen Punkt außerhalb ersetzt das neue Bild das feste Bild zum Ergebnis (auch
-    auf der Lernkarte und nach der Abgabe der Klausuraufgabe 5). Es zeigt dasselbe (Graph, $P$, die Tangenten mit $B_1$, $B_2$, den typischen Fehler),
-    sobald die Tangenten gefunden sind; zwei Bilder untereinander wären am Handy zu lang. Nur beim Ergebnis, nie vorher: Es verriete die Berührstellen.
-  - **Selbst finden:** Die Tangenten durch $P$ erscheinen erst, wenn man sie trifft, und bleiben dann stehen (wie bei Brilliant). Der Zähler nennt, wie
-    viele es gibt („1 von 2“), das steht beim Ergebnis ohnehin da.
-  - **Abstand an $P$ statt eines zweiten Graphen:** Eine gestrichelte Strecke senkrecht über bzw. unter $P$ zeigt, wie weit die Tangente $P$ verfehlt,
-    und wechselt an jeder Berührstelle die Seite. Ein zweiter Graph darunter (Abstand als Funktion von $u$) wäre die Gleichung in $u$ als Bild, machte
-    das Bild am Handy aber doppelt so hoch; die Strecke zeigt denselben Seitenwechsel direkt.
-  - **Einrasten nur beim Ziehen:** Im Bild und beim Ziehen am Regler rastet $B$ an einer Berührstelle ein (4 von 240 Schritten), mit den Pfeiltasten
-    nicht (sonst bliebe der Regler an der Berührstelle hängen).
-  - **Abfahren** endet am rechten Rand, nicht an der letzten Berührstelle: So sieht man, dass danach keine weitere Tangente kommt.
-  - Die Hilfen für Zahlen mit Dezimalkomma in Bildern (`decimal`, `spoken`, `unbroken`) stehen jetzt in `ui/draw/graphAxes.ts` (beide Tangenten-Bilder
-    nutzen sie).
-  - **Startbild:** möglichst weit weg von den Berührstellen und von allen Rändern (sonst lag $B$ manchmal dicht an einem Pol am oberen Rand), die Tangente
-    mindestens ein Zwanzigstel der Höhe neben $P$ (ein Zehntel schloss bei $P$ auf der Asymptote ganze Äste aus).
-  - **Nach der unabhängigen Prüfung** (2 250 Aufgaben nachgerechnet, Mathematik ohne Befund): Bei nur einer Tangente bleibt der bewegliche Punkt ohne Namen,
-    sobald die Tangente gefunden ist (sonst hießen zwei Punkte $B$). Dass $B$ beim Antippen des Bilds sofort an diese Stelle springt (auch beim Wischen zum
-    Scrollen), bleibt wie bei der Spielwiese der Mechanik.
+- 22.11.2026: GitHub-Konto des Nutzers seit 20.11.2026 gesperrt (Einspruch läuft). Nutzer: bis zur Freischaltung auf
+  seinem Windows-PC weiterbauen, damit der Max-Plan nicht ungenutzt verfällt; danach den ganzen Stand in **einem** Pull
+  Request zurück zu GitHub. Aufbau: eine Zentrale auf dem PC statt GitHub, volle Prüfung lokal statt auf GitHub, nach
+  jedem Schritt eine Sicherung in OneDrive, Fernsteuerung vom Handy mit eigenem Arbeitsordner je Sitzung
+  ([LOKAL.md](LOKAL.md)). Kein neues GitHub-Konto (könnte als Umgehung der Sperre gelten).
+- 22.11.2026 (M5 Schritt 2b-2, Spur D): Das **Erstarrungsintervall** auf Klausurniveau fragt in zwei Schritten: erst die
+  Linie, an der die Erstarrung endet (Namen von Linien, also ohne Ablesetoleranz), dann $\Delta T$ in K. Getrennte
+  Temperaturfragen nach Beginn und Ende gingen nicht: Bei Achsen mit Strichen alle 100 oder 200 °C lagen die falschen
+  Temperaturen fast nie einen ganzen Strich von der richtigen entfernt (Regeln §6). Leicht erkennbare falsche Werte (negativ,
+  „273 dazu“, Endziffer 3) füllen nur auf; jede Aufgabe hat mindestens einen falschen Wert aus einem Ablesefehler (vorher war
+  die Lösung in gut der Hälfte der Aufgaben ohne Ablesen zu erraten). Aus der inhaltlichen Prüfung: Al₂Cu, das sich beim
+  langsamen Abkühlen ausscheidet, macht kaum fester (wenige große Teilchen, Kapitel 6), deshalb nennt die richtige Antwort
+  keine Festigkeit mehr; drei Texte „Warum ist das falsch?“ verrieten die Antwort (eigene Texte, neue Regel
+  `wk-zd-ende-liquidus`); „übereutektisch“ in der Frage auf Legierungen eingeschränkt, deren Senkrechte die eutektische
+  Waagrechte trifft (sonst kein Eutektikum); Eisen und Blei bei 1600 °C statt „über 1538 °C“ (Blei siedet bei etwa 1749 °C);
+  die Erklärung zum Ende der Erstarrung nennt keine Temperaturen (sie wichen von den gerundeten Werten im nächsten Schritt ab).
+- 22.11.2026 (M5 Schritt 2c-1, Spur D): **Schritt 2c geteilt** in 2c-1 („Im Bild antippen“ und Abkühlkurve als Bild) und 2c-2
+  („Beschriften“), damit jeder Teil sicher in eine Sitzung passt. „Beschriften“ baut auf den Nummern im Bild aus 2c-1 auf.
+  - **Antippen allgemein:** Eine Antwort ist eine nummerierte Stelle im Bild (`Choice.spot`); das Bild zeichnet Flächen
+    (Felder) oder Streifen entlang einer Kurve (Abschnitte) zum Antippen und die Nummern. Dieselben Antworten stehen als Knöpfe
+    „Feld 3“ darunter (Tastatur, Vorlesehilfe, sehr schmale Felder am Rand), wie beim Antippen von Pfeilen in der Mechanik.
+    Nummern statt Namen, weil Namen im Bild die Antwort verrieten; jede Stelle des Bilds ist eine Antwort (keine Stelle, die
+    beim Antippen nichts tut), darum bis sechs Antworten statt vier.
+  - **Abkühlkurve als Bild** neben dem Diagramm auf derselben Temperaturachse (Konstruktionsansicht aus WERKSTOFFKUNDE.md),
+    schematisch: Abschnitte mit Schmelze und Kristallen flacher (Kristallisationswärme), zwei feste Phasen etwas flacher (damit
+    der schwache Knick an der Solvus sichtbar wird), Haltepunkte waagrecht mit fester Dauer (keine Aussage über die Menge des
+    Eutektikums). Namen der Knicke stehen als Liste unter dem Bild statt an der Kurve (dort fehlte am Handy der Platz).
+  - **Fehler beim Antippen** folgen dem, was man verwechselt hat: gesucht $S + \alpha$, getippt $\alpha$ heißt „zweite Phase im
+    Einphasenfeld gesehen“ (umgekehrt wie beim Ablesen eines Punkts). Unmischbare Systeme gibt es bei „Feld antippen“ nicht
+    (jedes Feld hat dort zwei Phasen, die Texte über Ein- und Zweiphasenfelder passen nicht); bei der Abkühlkurve hat dort jede
+    Verwechslung den neuen allgemeinen Fehler `wk-zd-ak-abschnitt`. Fragen nach Abschnitten sagen „in dem nur Schmelze und
+    α-Mischkristalle vorliegen“: Auf einem Haltepunkt liegen drei Phasen vor, „nur“ schließt ihn aus. Nie gefragt: der erste
+    Abschnitt (nur Schmelze, zu leicht); Abkühlkurven mit Nummern nur, wenn jeder Abschnitt im Bild mindestens 22 Einheiten lang
+    ist (sonst lägen die Nummern übereinander).
+  - **Nach der unabhängigen Prüfung:** Bei manchen Kurven lagen zwei Nummern so dicht, dass ein Tipp auf die falsche Nummer
+    die richtige traf; jetzt rechnet die Engine die Lage der Nummern (`pieceMarks`), Kurven mit Nummern unter 26 Einheiten
+    Abstand gibt es nicht, und jede Nummer liegt näher an ihrem Abschnitt als an jedem anderen (Test). Nummern in Feldern
+    lassen den Tipp an das Feld darunter durch (vorher ragte ihre Tippfläche in schmale Nachbarfelder). Tipp und Fehlertext
+    sagten „rechts β“ auch bei der Linse (dort gibt es nur α): jetzt „Gibt es zwei Arten von Kristallen, …“; ein Feld mit zwei
+    Phasen liegt auch am Rand des reinen Stoffs. Auf Vertiefung (Diagramm mit Namen) heißt ein falsch angetippter Abschnitt
+    „Abschnitt verwechselt“ statt eines Fehlers beim Lesen von Feldern (außer über und unter der eutektischen Waagrechten).
+    Bei genau eutektischer Legierung erstarrt in der Erklärung „die ganze Schmelze“. Reine Kristalle A + B kühlen wie eine
+    Phase ab (etwas flacher nur bei zwei Arten von Mischkristallen, wo sich etwas ausscheidet).
+- 22.11.2026 (M13 Schritt 7b, Sitzung entschieden): Die weiteren Tangenten-Arten kommen je Funktion ab der Stufe, ab der sie sich
+  sauber rückwärts bauen lassen: durch einen Punkt mit Polynomen nur als Parabel (bei kubischen Funktionen gibt es fast nie drei ganze
+  Berührstellen), mit e-Funktion nur mit P auf der Geraden $y = mx + c$ (sonst nur näherungsweise lösbar, also eine Berührstelle);
+  Parameter mit e-Funktion nur an der Stelle 0 (sonst stünde $e$ in $a$). Die Punktprobe ist leicht und kommt nur in Stufe 3 und 4.
+  Fehlt einer Nummer die gewählte Art, zieht sie nur unter den Arten, die es mit ihrer Funktion gibt (Stufe 1 und 2 unverändert).
+  `FunctionGraph` zeigt jetzt die Namen der Punkte (bisher nannte der Bildtext B, H, T, ohne dass sie im Bild standen).
+- 22.11.2026 (M5 Schritt 2c-2, Spur D, Sitzung entschieden): Frageart „Beschriften“.
+  - **Aussehen:** Bild oben, darunter ein Kasten mit der gewählten Nummer und den Namen als Knöpfe, darunter alle Nummern mit
+    ihrem Namen (zwei Spalten am Handy) und „Prüfen“. Nach einem Namen springt die Wahl zur nächsten Nummer ohne Namen; eine
+    Nummer wählt man auch im Bild (Feld, Linie oder Abschnitt antippen) oder in der Liste. Die gewählte Stelle ist im Bild
+    in der Farbe des Gebiets hervorgehoben. So bleiben Bild und Namen am Handy nah beieinander; die Liste mit aufklappbaren
+    Zeilen von „Zuordnen“ hätte das Bild beim Wählen weit nach oben geschoben. Geprüft wird einmal wie beim Zuordnen.
+  - **Linien:** eigene Nummern auf der Linie (`lineMarks`), nur im Diagramm ohne Namen und ohne Farben (die Farben verrieten,
+    welche Linien gleich heißen); jede Linie einzeln, also beide Äste der Liquidus. Felder und Linien nie im selben Bild
+    nummeriert (zwei Arten von Nummern verwirren); auf Klausurniveau erst die Felder, dann die Linien in zwei Schritten.
+  - **Waagrechte als „Soliduslinie“:** zählt als richtig (Regeln §4), mit dem Hinweis auf ihren eigenen Namen; dafür
+    `MatchRow.alsoRight`. Bei der peritektischen Waagrechten auch (wie bei „Linie benennen“: dort ist „Soliduslinie“ nie
+    eine falsche Antwort), der Hinweis sagt, dass das nur für das Stück zwischen α und β gilt.
+  - **Richtung der Fehler:** Wer Feld F den Namen G gibt, hält F für G, wie wer beim Antippen nach G gefragt F antippt; die
+    Fehler sind also die des Antippens mit vertauschten Rollen (Feld S + α nur „S“ genannt: „nur eine Phase genannt“). Neu ist
+    nur „gebogene Linie für die Waagrechte gehalten“.
+  - **Auswahl:** nur erfundene Systeme mit mindestens vier Feldern (eutektisch, Randlöslichkeit, peritektisch); Linse und
+    Unmischbarkeit hätten drei Felder und zwei Linien. Abkühlkurve beschriften auf Klausurniveau nur mit mindestens vier
+    Abschnitten. Namen gemischt, nie in der Reihenfolge der Nummern; rechts nur Namen, die im Bild vorkommen (wie beim Zuordnen).
+  - **Nummern der Aufgaben:** Die neuen Aufgabenarten verschieben, welche Aufgabe hinter einer Nummer der Stufen 2 und 3
+    steht (Anteile je Art); die Browser-Tests nehmen neue Nummern mit denselben Eigenschaften. „Die Frage kommt später noch
+    einmal“ steht nur noch bei Wissensfragen (erzeugte Aufgaben kommen nicht wieder).
+  - **Browser-Tests am PC:** Port über `E2E_PORT` wählbar (Standard 4173), weil mehrere Sitzungen gleichzeitig testen.
+  - **Nach der unabhängigen Prüfung:** Linien beschriften nur noch bei Randlöslichkeit und Peritektikum (eutektisch ohne
+    Löslichkeit: drei Linien, zwei Namen, die einzige Waagrechte verriet alles); der Test vergleicht beim Haltepunkt jetzt auch
+    die genannte Umsetzung mit der Waagrechten, die die Senkrechte trifft; die peritektische Waagrechte steht mit ihrer Regel in
+    REGELN-WERKSTOFFKUNDE.md §4, und ein Test hält ihre Nummer auf dem Stück zwischen α und β; Vorlesehilfen hören nach dem
+    Prüfen „richtig“ oder „falsch“ je Nummer.
+- 22.11.2026 (M13 Schritt 7c, Sitzung entschieden): Die Klausuraufgabe „Tangenten“ nimmt die Aufgaben der Tätigkeit in Stufe 4 oder 5
+  und teilt sie wie die Altklausuren in Teile (waagrecht mit Art etwa die Hälfte, die anderen Arten je etwa ein Zwanzigstel bis Zehntel).
+  Punkte 3,5 bis 7,5 statt der ganzen Spanne 2 bis 9: Die kleinsten Klausuraufgaben fragten nur eine Tangente ohne Ableitung mit
+  Kettenregel, die größten hatten einen Grenzwert dabei (der eigene Baustein ist). Folgefehler dort, wo die spätere Frage sich mit dem
+  eigenen Wert sauber neu rechnen lässt; die Tangente nach einem falschen Parameter rechnet mit dem richtigen (wie ein Kontrollwert, nur
+  ohne ihn zu zeigen). Kästchen ohne eigenen Wert bekommen `valueOf: () => null`: Sonst nimmt `grade.ts` die geerbte Funktion
+  `Object.prototype.valueOf` und damit das Kästchen-Objekt als Wert (trat beim Eintippen der Tangente auf).
+- 22.11.2026 (M5 Schritt 3a-1, Sitzung entschieden): Schritt 3 „Hebelgesetz und Gefüge“ ist geteilt in 3a-1 (Thema mit
+  Rechnungen, Bild „Hebel“, erste Wissensfragen), 3a-2 (Wissensfragen auf 15 je Stufe, Erstarrungsweg, Gewichts- und
+  Atomprozent), 3b (Gefügekreise an der Abkühlkurve, $R_m$ über der Zusammensetzung) und 3c (Klausur-Karte, Überblick,
+  Klausuraufgabe 9), damit jeder Teil sicher in eine Sitzung passt. Dazu:
+  - **Werte wie abgelesen:** Die Enden der Konode rechnet die Diagramm-Engine; die Aufgabe nennt sie auf ganze Prozent
+    gerundet, und alle Antworten rechnen genau mit diesen Zahlen (Regeln §6: Rechnungen nennen die abgelesenen Werte). Nur
+    Lagen mit Armen von mindestens 3 Prozentpunkten (nahe einer Linie reagiert der Hebel stark auf Ablesefehler). Knapp unter
+    der eutektischen bzw. peritektischen Waagrechten stehen die Eckwerte an den Enden.
+  - **Anteil der Rechnungen 2/3:** Das Thema ist vor allem Rechnen; bei „Zustandsdiagramme lesen“ ist es die Hälfte, sonst ein
+    Viertel.
+  - **Gefügeanteile schon in der Vertiefung,** dort nur ohne Löslichkeit im Festen (der Hebel endet an der Achse). Die
+    Hauptfalle „Phase statt Gefüge“ kommt so früh als falsche Antwort; Randlöslichkeit erst auf Klausurniveau.
+  - **Bild „Hebel“:** eigene, einfache Ansicht statt des ganzen Diagramms: Konode als waagrechter Hebel mit Drehpunkt $c_0$,
+    Klammern für die Arme, im Ergebnis ein Anteilsbalken und gestrichelte Linien vom Arm zum Anteil der Phase gegenüber („über
+    Kreuz“). Unter der Frage ohne Anteile und ohne Längen der Arme (sie wären die Antwort); bei der Frage nach den
+    Primärkristallen und nach der Grenze von β in % B gar kein Bild (der Hebel zeigte die Antwort an seinem Ende).
+  - **Abwechslung:** Lagen werden nach System und Feld gleich oft gewählt, nicht nach Zahl der Lagen (große Felder wie
+    A + B kamen sonst zu oft dran).
+  - **Unterlagen:** Zahlen der Rechenaufgaben auf den Folien 13, 14 und 23 sind nicht bekannt; alle Rechnungen nutzen nur die
+    erfundenen Systeme A–B, ihre Zahlen kommen aus der Engine.
+  - **Nach der unabhängigen Prüfung:** Texte zu „Warum ist das falsch?“, die die Antwort verrieten, sind neutraler oder stehen
+    als eigener Text an der Antwort; „β liegt nahe am reinen B“ ist weg (beim Peritektikum liegt β in der Mitte); Fragen zu
+    untereutektischen Legierungen mit Randlöslichkeit sagen, dass die Senkrechte die eutektische Waagrechte trifft (im
+    Randfeld gibt es kein Eutektikum); Fragen zur Solidus nennen die Linse (die eutektische Waagrechte heißt auch
+    Soliduslinie); nahe einer Linie reagiert vor allem das Verhältnis der Massen stark auf Ablesefehler (der Anteil ändert sich
+    höchstens um den Ablesefehler geteilt durch die Konode); bei den Primärkristallen eigener Fehler „unter- und übereutektisch
+    verwechselt“ statt „Seite verwechselt“ (die Lage zu $c_E$ zählt, nicht die zur Mitte der Achse).
+- 22.11.2026 (M13 Schritt 7d, Sitzung entschieden): Das Bild „Berührstelle ziehen“ steht nur beim Ergebnis (und in der
+  Klausuraufgabe nach der Abgabe, auf der Lernkarte), nicht bei den Fragen: Vorher verriete es die Berührstellen. Bis zum ersten
+  Ziehen zeigt es das fertige Bild mit beiden Tangenten; beim Ziehen erscheinen die Tangenten der Lösungen erst, wenn der Regler auf
+  ihnen stand. Der Regler startet an der Stelle unter bzw. über P (typischer Fehler „P ist der Berührpunkt“). Stellen im Abstand
+  1/20, damit die ganzen Berührstellen genau auf einer Stelle liegen; der Regler rastet nur beim Annähern ein (bis 3 Stellen davor),
+  sonst käme man mit den Pfeiltasten nicht mehr von einer Lösung weg; mit Finger oder Maus bleibt er auf der Lösung, bis der Finger
+  mehr als 3 Stellen weiter ist, und wer über eine Lösung hinwegzieht, hält dort an (nach der unabhängigen Prüfung). „Berührstelle wandern lassen“ läuft in 7 s über alle Stellen,
+  hält an jeder Lösung 1,2 s und bleibt zum Schluss auf der letzten Lösung stehen. Kein zweites Bild mit dem Abstand als Funktion von
+  $x_0$: Die gestrichelte Strecke bei $x = x_P$ und der Satz darunter zeigen dasselbe einfacher.
+- 22.11.2026 (M13 Schritt 8a, Sitzung entschieden): 8a geteilt in 8a-1 (Definitionsbereich, Nullstellen, Ableitung, Monotonie,
+  Extrema mit e und ln) und 8a-2 (Randverhalten mit Begründung), weil der Schritt für eine Sitzung zu groß ist und das Randverhalten
+  die meiste neue Rechenarbeit braucht. Die Kurvendiskussion nutzt die vorhandenen Fragen „Definitionsbereich und Lücken“ und
+  „Nullstellen mit Ordnung“ mit, dazu die neue Frage „Monotonie und Extrema“ (bisher nur mit e und ln) und die neue Funktion „Mit ln“.
+  Eigene Nummern „diskussion.3-4711“ (Funktion und Fragen aus der Nummer), damit die Nummern der gebrochen-rationalen Aufgaben
+  gleich bleiben. Der Definitionsbereich kommt bei e und ln nur zusammen mit den Nullstellen (allein wäre er bei e fast immer ℝ).
+  „f' nachweisen“ ab Stufe 4: Der Auftrag nennt f', gefragt ist der Ansatz, der dorthin führt (die falschen Ansätze sind typische
+  Fehler und führen nicht zu f'); in Stufe 1 steht f' zur Kontrolle unter der Aufgabe, ab Stufe 2 wählt man den Ansatz ohne Vorgabe.
+  Monotonie-Intervalle schließen die Stellen mit f' = 0 ein, eine Lücke im Definitionsbereich trennt zwei Intervalle („fallend auf
+  (0, 1) und auf (1, e]“), ein Sattelpunkt nicht. Bei (x² + bx + c)·e^{±x} haben f und f' nur bei einer doppelten Nullstelle von f
+  beide ganze Nullstellen; die aus f' gebaute Form (zwei Extrema) kommt darum nur ohne die Frage nach Nullstellen.
+- 25.11.2026 (M13 Schritt 8a-2, Sitzung entschieden): Randverhalten in zwei Fragen statt einer: erst die Grenzwerte beider Ränder
+  zusammen (falsche Paare aus typischen Fehlern an einem oder beiden Rändern, wie bei der Umkehrfunktion), ab Stufe 2 dann
+  „Begründung“ für den Rand mit unbestimmter Form ($0 \cdot \infty$, $\frac{\infty}{\infty}$). Falsche Begründungen sind Fehlschlüsse,
+  die oft sogar den richtigen Grenzwert liefern („0 mal etwas ist 0“, „der Nenner wächst, also gegen 0“, „ln x ist beschränkt“,
+  L'Hospital auf ein Produkt) oder das Wachstum falsch herum vergleichen. Die richtige Begründung ist der Vergleich des Wachstums
+  (e-Funktion vor jeder Potenz, jede Potenz vor ln x); die Rechnung mit L'Hospital steht in der Erklärung. Bei x/ln x kommt die Lücke
+  bei 1 als dritte Frage dazu. Ohne unbestimmte Form (c·e^{quadratisch}, Polynome in ln x) gibt es keine Begründungsfrage, der Grund
+  steht in der Erklärung. Nummern: Ob eine Nummer das Randverhalten fragt, zieht ein eigener Zufall nach den alten (Anteil 25 % in Stufe
+  1 und 2, dort allein; 30 % bzw. 45 % ab Stufe 3, dort meist zu den anderen Fragen dazu, zu 20 % allein); alle anderen Nummern bauen
+  dieselbe Aufgabe wie vorher (an 475 Nummern geprüft). Im Bild Asymptoten violett gestrichelt, ein Kringel bei (0 | 0), wohin die
+  Kurve läuft, ohne dass der Punkt dazugehört, und „Herauszoomen“, wo die Annäherung so langsam ist, dass man sie im ersten Ausschnitt
+  nicht sieht (ln x gegen eine Potenz): so weit hinaus, bis der Abstand zur Achse höchstens halb so groß ist. Mit Randverhalten richtet
+  sich der Ausschnitt nach allen Nullstellen und Extremstellen der Funktion, auch wenn nicht nach ihnen gefragt ist.
+- 22.11.2026 (M5 Schritt 3a-2, Sitzung entschieden): „Gewichts- und Atomprozent“ ist ein eigenes Unterthema (ab Vertiefung) statt
+  ein Teil von „Massen der Phasen“: Es rechnet mit Molmassen, nicht mit dem Hebel, und lässt sich so gezielt ankreuzen. Gerechnet wird
+  mit den Molmassen des PSE der App (eine Nachkommastelle), genannt in der Aufgabe; nur Paare, deren Gewichts- und Atomprozent mindestens
+  8 % auseinander liegen (sonst fiele die Hauptfalle „beides gleich“ weg, etwa bei Cu-Ni und Cu-Zn), intermetallische Phasen nie 1 : 1
+  und ohne Fe₃C (ein Carbid, keine intermetallische Phase; Fe-C kommt mit Kapitel 8, Hinweis der unabhängigen Prüfung).
+  Beim Erstarrungsweg stehen die Gefügeanteile im Satz auf ganze Prozent gerundet, der genaue Wert in der Erklärung: Mit drei Ziffern war
+  die richtige Antwort fast immer die längste, weil die Werte typischer Fehler oft glatt sind (Ratefallen-Test). Liegen Knick und
+  Haltepunkt der Abkühlkurve zu eng (Legierung nahe an $c_E$), zeigt das Ergebnis statt der Abkühlkurve den Hebel mit den Anteilen. In
+  der Vertiefung hat jede zweite Aufgabe den Schritt „Was geschieht danach?“ (sonst zu wenig Abwechslung mit nur drei Systemen).
+- 25.11.2026 (M13 Schritt 8b-1, Sitzung entschieden): Schritt 8b ist geteilt wie 8a (8b-1 Krümmung und Wendepunkte, 8b-2 Wertemenge,
+  globale Extrema und Skizze, 8b-3 Klausuraufgabe, 8b-4 Bild f, f', f'' untereinander, 8b-5 Probeklausur „Nur Analysis“); die Klausuraufgabe
+  kommt vor dem neuen Bild, weil der Klausurmodus Vorrang hat. Wendestellen stehen exakt da, auch wenn sie keine Zahl r·e^q sind (x₀ ± √2/2 bei
+  der Glocke, ln(2 ± √3) über u = e^{kx}, e^{8/3} bei ln x/√x); wo das nicht geht, fragt die Nummer nicht nach der Krümmung: bei
+  (x² + bx + c)e^{±x} ohne Sattelpunkt (die Wendestellen sind dort irrational, mit irrationaler Hochzahl in der Höhe) und bei x(ln x − c) ab
+  Stufe 2 (f'' = a/x hat nur einen typischen Fehler beim Ableiten). Wendestellen weiter draußen als |x| = 5 bzw. x = 25 kommen nicht vor
+  (das Bild würde unbrauchbar). Krümmungsintervalle sind wie die Monotonie-Intervalle an den Wendestellen geschlossen. Im Bild färbt
+  mit Krümmung die Krümmung die Kurve (blau links-, orange rechtsgekrümmt), auch wenn die Monotonie mitgefragt ist; ihre Farben erklärt
+  der Satz darunter. Der Ergebniskasten verkleinert Formeln jetzt bis 0,6 wie Antworten und die Gleichung oben (bei 0,7 ragten
+  Wendepunkte mit ln(2 ± √3) am Handy heraus).
+- 25.11.2026 (M5 Schritt 3b-1, Sitzung entschieden): Schritt 3b ist geteilt in 3b-1 (Gefügekreise an der Abkühlkurve und die Aufgabe
+  „Welches Gefügebild passt?“) und 3b-2 ($R_m$ über der Zusammensetzung), damit jeder Teil sicher in eine Sitzung passt. Dazu:
+  - **Gefüge als Flächen:** Ein Kreis ist in acht Körner geteilt (Voronoi um feste Keime, drei Anordnungen je nach System und
+    Legierung). Jede Schicht eines Korns ist eine verkleinerte Kopie um seinen Keim, so wachsen die Kristalle aus ihrem Keim, und die
+    Flächen haben genau die Anteile aus dem Hebel (Massenanteile als Flächenanteile, schematisch; ein Test misst die Flächen). Das
+    Eutektikum zeigt Streifen beider Phasen im Verhältnis seiner Zusammensetzung, je Korn anders gedreht (Kolonien); Ausscheidungen
+    sind gleich große Punkte mit zusammen dem Anteil aus dem Hebel, unter 0,5 % zeichnet das Bild keine.
+  - **Ein Kreis je Abschnitt der Abkühlkurve** statt je Knick: Nummern wie beim Antippen an der Kurve, darunter die Kreise und eine
+    Liste in Worten. Der Kreis zeigt das Ende des Abschnitts (die meisten Primärkristalle kurz vor dem Haltepunkt), bei einem Haltepunkt
+    dessen Mitte (halb umgesetzt), bei Schmelze und Kristallen, die an der Solidus enden, die Mitte (am Ende wäre fast alles fest).
+    Unmischbare Stoffe haben kein Gefügebild (dort lägen Schichten übereinander, kein Schliffbild).
+  - **Aufgabe:** nur erfundene eutektische Systeme; Vertiefung eine Frage (fest unlöslich, beschriftet), Klausurniveau zwei Fragen
+    nacheinander (in der Schmelze, dann im Festen; jede dritte Aufgabe im Randfeld). Im Kreis stehen die Namen (S, E, die Kristalle),
+    die Antworten haben die Beschreibung in Worten für Vorlesehilfen. Die falschen Bilder nutzen vorhandene Fehlerregeln, deren Texte
+    auch zum Bild passen; neu ist nur „Eutektikum als einzelne Körner“ (Phasenanteile statt Gefüge im Bild). „Anteile vertauscht“
+    nur, wenn die beiden Teile mindestens 30 Prozentpunkte auseinander liegen (sonst sähe das Bild fast gleich aus).
+  - Das Ergebnis des Erstarrungswegs zeigt seither die Abkühlkurve mit Gefügekreisen, wenn ihre Nummern Platz haben.
+  - Weil die neue Aufgabe zum Thema gehört, haben sich Aufgabennummern verschoben (Browser-Test: 2-10020, 3-10050 statt 2-10000,
+    3-10018).
+  - **Nach der unabhängigen Prüfung:** Im Randfeld heißt das falsche Bild „Eutektikum statt Kristallen“ (und im Erstarrungsweg der Satz
+    „erstarrt auf einmal als Eutektikum“) „Eutektikum im Randfeld“: Der Text von „Eutektikum zuerst“ lässt die Restschmelze zu $c_E$
+    wandern, das gibt es dort nicht. Für fehlende Ausscheidungen in den Primärkristallen ein eigener Fehler (die Senkrechte selbst schneidet
+    unter $T_E$ keine Linie mehr, nur die Grenze der Primärkristalle sinkt). Die Erklärung in der Schmelze nennt den Anteil des Bilds statt
+    einer Rechnung mit gerundeten Enden. Beim Peritektikum bleibt der α-Kern so groß wie direkt unter $T_P$; was sich im Festen ändert,
+    zeigt das Bild als Ausscheidung (sonst wuchs der Kern beim Abkühlen). Tests prüfen jetzt jedes falsche Bild auf seinen Fehler, die Zahl
+    der Erklärung gegen das Bild und die Texte im Randfeld.
+- 26.11.2026: M11 Schritt 2c-2a (Freischneiden Stufe 5: drei Teile mit zwei Gelenken, Spur C, lokal ohne GitHub). Entscheidungen:
+  - **Schritt 2c-2 geteilt:** 2c-2a drei Teile mit zwei Gelenken und die Streckenlast über dem Gelenk, 2c-2b Walzen aufeinander
+    und Stehleiter mit Seil. Walzen und Seil zwischen zwei Teilen brauchen neue Verbindungen (Berührung, Seil) und ein neues
+    Bild (Kreis); zusammen wäre das für eine Sitzung zu groß gewesen.
+  - **Teil für Teil statt eines Bilds der drei getrennten Teile:** Drei Teile mit zwei Lücken passen am Handy nur klein in eine
+    Antwort (die Lücken brauchen je 90 Bildpunkte). Darum fragt Stufe 5 nach dem ganzen Tragwerk und dann nach jedem Teil allein
+    (vier Schritte); über der Frage steht das Gelenkstück des Teils davor, damit „gegengleich“ entscheidbar ist. Die drei
+    getrennten Teile zeigt das Ergebnis in einem breiteren Bild mit demselben Maßstab wie das Tragwerk (`PlanarFigure.width`).
+  - **Namen:** Gelenke $G$ (links) und $H$ (rechts), Gelenkkräfte $F_{Gx}$, $F_{Gy}$ und $F_{Hx}$, $F_{Hy}$: zwei verschiedene
+    Wechselwirkungen, darum zwei Namen. Lager A bis D von links nach rechts.
+  - **Streckenlast über dem Gelenk:** nur rechteckig (gleiche Höhe $q_0$ auf beiden Stücken), links und rechts verschieden lang,
+    damit ihre Ersatzkraft nie genau im Gelenk sitzt. Der neue Fehler `tm-frei-strecke-gelenk` zeigt die Ersatzkraft $F_q$ der
+    ganzen Streckenlast an dem Teil, auf dem ihre Mitte liegt; am anderen Teil fehlt dann sein Stück. Er ist bei beiden
+    Nachbarn sicher unter den falschen Bildern, ebenso „gleich gerichtet“ bei jedem Teil nach dem ersten.
+  - **Bestimmtheit:** immer fünf Lagergrößen und vier Gelenkkräfte für neun Gleichungen. Gemessen an 4000 Szenen liegt das Maß
+    „nicht beinahe beweglich“ (Determinante nach Normieren) bei Gelenkträgern auf senkrechten Lagern ab 0,0006, sonst ab 0,003;
+    Grenze 0,0003.
+- 26.11.2026 (M5 Schritt 3b-2, Sitzung entschieden): Festigkeit $R_m$ über der Zusammensetzung.
+  - **Form der Kurve aus den Feldern am unteren Rand** (Legierungen nach langsamem Abkühlen), schematisch und ohne Zahlen: im
+    Mischkristall Gerade zwischen den reinen Metallen plus Verfestigung mit $\sqrt{x(1-x)}$ (steigt mit dem gelösten Anteil, gleich zu
+    Beginn steil; bei der Linse Maximum zwischen den reinen Metallen, „jedes Metall verfestigt das andere“). Im Feld mit zwei festen
+    Phasen die Gerade zwischen den Werten an den Grenzen; mit Eutektikum liegt der Wert bei $c_E$ darüber, und daneben verbinden Geraden
+    Grenze und $c_E$ (die Gefügeanteile wechseln linear zwischen Primärkristallen und Eutektikum). Das reine Metall mit der höheren
+    Schmelztemperatur ist etwas fester, nur damit die Gerade nicht waagrecht liegt; keine Aufgabe fragt danach. Die Höhe im Bild ist für
+    den richtigen und alle falschen Verläufe eines Systems gleich, damit die Antworten vergleichbar sind.
+  - **Nur, was WERKSTOFFKUNDE.md sagt, wird abgefragt:** Randfelder steigen mit dem gelösten Anteil, zwei Phasen etwa auf einer Geraden,
+    das Eutektikum darüber (feines Gefüge), Cu-Ni mit Maximum dazwischen, Festigkeit und Härte steigen, Bruchdehnung und Leitfähigkeit
+    sinken. Keine Frage behauptet, das Eutektikum sei der größte Wert des ganzen Systems oder wo genau das Maximum der Linse liegt.
+  - **Aufgabe „Welcher Verlauf passt?“** nur mit erfundenen Linsen und eutektischen Systemen. Falsche Verläufe bei Randlöslichkeit nur
+    Tal, Gerade und Bogen: Die Randfelder sind unten so schmal (4 bis 6 %), dass „Mischkristall wird weicher“ oder „ohne Verfestigung“ im
+    kleinen Bild kaum anders aussähe. Die Linse hat deshalb nur drei Antworten. Auf Klausurniveau „etwas mehr B“ nur an Legierungen, wo das
+    Eutektikum wirklich entsteht (zwischen den Enden der eutektischen Waagrechten), bei der Linse nur nahe den reinen Metallen (bis 15 %
+    bzw. ab 85 %; die Vorlesung sagt nur „Maximum dazwischen“, nahe den reinen Metallen ist die Richtung sicher); markiert mit einer Senkrechten (neuer Zusatz `s<c>` am Zustandsdiagramm), nicht mit der Kurve, die die Antwort zeigte.
+  - Die Beschreibung der Antwortbilder ist einfacher Text ohne Formeln (nur für Vorlesehilfen). Die Bänder unter der Kurve heißen in
+    Texten „grau hinterlegt“ bzw. ohne Farbe: Im dunklen Design ist der Grund schwarz, „weiß“ stimmte dort nicht.
+  - Weil die neue Aufgabe zum Thema gehört, haben sich die Nummern der Stufen 2 und 3 wieder verschoben (Browser-Tests: 3-10012,
+    2-11476, 3-10004, 3-10005, 2-10105, 3-10025).
+  - **Nach der unabhängigen Prüfung:** Drei „Warum ist das falsch?“-Texte verrieten die Antwort ihrer Frage (Größe der Bestandteile beim
+    Eutektikum, „im β-Mischkristall ist A gelöst“, „Fremdatome verzerren das Gitter“ wörtlich wie die richtige Antwort); sie fragen jetzt
+    nur noch zurück. Kein Text sagt mehr allgemein, die Schmelztemperatur habe nichts mit der Festigkeit zu tun (stimmt so nicht), nur, dass
+    die tiefe Schmelztemperatur des Eutektikums seine Festigkeit nicht erklärt. `wk-hebel-rm-geloest` heißt „Grundmetall und gelösten Stoff
+    vertauscht“ und passt auf beide Seiten. Linse nur bis 15 % bzw. ab 85 %. Sechs neue verbotene richtige Antworten (Regeln §7), der Test
+    für „das Eutektikum entsteht dort“ prüft den Haltepunkt auf der Senkrechten.
+- 26.11.2026 (M10 Schritt 3a-3, Sitzung entschieden, Plan freigegeben): Baustein „Gewicht und Gravitation“ in „Kräfte“ statt einer eigenen
+  Tätigkeit (passt zu Masse und Gewicht, Freikörperbild und $F = m\,a$). Dazu:
+  - **Daten:** Masse und Radius der Himmelskörper aus frei zugänglichen Tabellen, so gewählt, dass $g = G\,\frac{M}{R^2}$ die üblichen Werte
+    ergibt (Mond 1,62, Mars 3,71 mit dem Äquatorradius 3397 km, Jupiter 24,8 mit dem Radius bis zur Wolkenobergrenze am Äquator). Die App rechnet
+    $g$ anderer Himmelskörper immer aus diesen Daten, damit Aufgaben zueinander passen; nur die Erde hat überall 9,81 (aus den Daten kämen 9,82,
+    die Drehung der Erde fehlt darin; die Aufgabe „Mensch auf der Erde“ sagt das als Unterschied in Prozent). $G = 6{,}674 \cdot 10^{-11}$ steht in
+    jeder Aufgabe.
+  - **Abstand der Mittelpunkte** als eigener Schritt („Welcher Abstand gehört ins Gravitationsgesetz?“), ohne Bild in diesem Schritt (die
+    Maßlinien verrieten die Antwort), mit Bild im nächsten. Die Höhe, in der die Gewichtskraft auf einen Bruchteil sinkt, kommt in drei Schritten
+    (Zusammenhang $\sim \frac{1}{r^2}$, $r$, dann $h = r - R$). Kein Punkt, an dem sich zwei Anziehungen aufheben, keine Satellitenbahnen (laut
+    PHYSIK.md nicht in der Vorlesung; die Kreisbewegung kommt in 3d).
+  - **Bilder** als Freikörperbild (keine neue Bildart): derselbe Körper am Kraftmesser auf der Erde und am anderen Ort, der Pfeil beginnt am
+    unteren Rand auf der Wirkungslinie durch den Schwerpunkt (sonst verschwänden kurze Pfeile im Körper), Länge genau im Verhältnis der $g$;
+    zwei Kugeln mit Maßlinien, beide Gravitationskräfte aus den Mittelpunkten, gleich lang (3. Axiom), „nicht maßstäblich“. Die Bildunterschrift
+    steht im Zusatz zum Ergebnis. Der freie Modus zeigt das Freikörperbild jetzt auch (vorher nur „Bewegung abspielen“); das gilt auch für
+    „Kraft und Beschleunigung“.
+  - **Fehler:** $F_\mathrm{G} = m\,g$ nutzt die Fehler von $F = m\,a$ (mal und geteilt, Kehrwert, Masse nicht in kg); Fallversuch und
+    Faktorfragen nutzen die der Bewegungen. Werte über viele Zehnerpotenzen (Kräfte zwischen $10^{-8}$ und $10^{22}\,\mathrm{N}$, Massen bis
+    $10^{24}\,\mathrm{kg}$) zeigt eine eigene Zahlenschreibweise, weil die bisherige unter $10^{-9}$ zu 0 rundete und über $10^{21}$ scheiterte.
+- 26.11.2026 (M13 Schritt 8b-2a, Sitzung entschieden): Schritt 8b-2 ist geteilt in 8b-2a (Wertemenge und globale Extrema) und 8b-2b
+  (Skizze wählen), weil die Skizzen für e und ln neue Bilder brauchen (die aus 6b-3 sind für gebrochen-rationale Funktionen gebaut) und
+  beides zusammen nicht sicher in eine Sitzung passt. Dazu: Globale Extrema und Wertemenge beziehen sich auf ganz $D_f$ (wie in den
+  Altklausuren); die „Randwerte“ sind dort die Grenzwerte an den Rändern, ein abgeschlossenes Intervall kommt nicht vor. Die Wertemenge
+  fragt nur bei Funktionen mit Hoch- oder Tiefpunkt (sonst gäbe es nichts zu vergleichen). Fehlende Angaben stehen im Auftrag (Extrema
+  ohne die Monotonie, Grenzwerte nur in Stufe 1); ab Stufe 2 kommen die Grenzwerte als eigener Schritt ohne Begründung, auch wenn der
+  Baustein „Asymptoten und Randverhalten“ nicht angekreuzt ist (die Wertemenge kommt ohne sie nicht aus). Im Bild ist $W_f$ blaugrün statt
+  orange wie bei der Umkehrfunktion, weil Orange hier schon fallende bzw. rechtsgekrümmte Stücke färbt. Die Tests nehmen für die Mengen
+  mit Wertemenge ab Stufe 3 nur ein Drittel der Aufgaben (die Datei dauerte sonst doppelt so lang); die Wertemenge allein die volle Zahl.
+  Neue Nummern mit der Frage: im Browser-Test 4-11, 5-16, 3-24 und 5-68 statt 4-3, 5-1, 3-21 und 5-3.
+  Die Tests der Kurvendiskussion stehen je Stufe in einer eigenen Datei (am Stück 11 Minuten, aufgeteilt etwa 5). Im vollen Lauf auf dem
+  Windows-PC überschritten danach zwei schwere Tests anderer Teile ihre eigene Zeitgrenze (allein deutlich darunter): „Gleichungen lösen“
+  Stufe 5 jetzt 120 s wie alle Tests, die Fallen beim Ableiten 300 s.
+- 27.11.2026 (M5 Schritt 3c, Sitzung entschieden): Klausurmodus der Werkstoffkunde.
+  - **Aufbau wie Mathe** (`examBlocks` am Fach statt `exam` an den Gebieten wie Chemie): ein Überblick mit allen Klausuraufgaben des
+    geschätzten Bauplans, auch denen, die noch kommen. `ExamBlock.count` und `ExamBlocks.of` sind dafür freiwillig (ohne: „Bauplan geschätzt:
+    Es liegen keine Altklausuren vor“), Punkte $[0, 0]$ heißen „Punkte offen“ (Aufgaben 12 bis 17 zu den Kapiteln 8 bis 14), der Satz zur
+    Probeklausur steht im Katalog (`mockNote`). Mathe sieht genau aus wie vorher.
+  - **„Wiederholen“ über Fragen** (`reviewQuestions`): Werkstoffkunde besteht vor allem aus Wissensfragen wie Chemie; die Karte zählt die heute
+    fälligen Fragen aller Themen und führt zu `#/wiederholen/werkstoffkunde`. Ganze Klausuraufgaben kommen nicht in die Wiederholung (bei Mathe
+    schon); sonst gäbe es zwei Wiederholungen, von denen die Karte nur eine zeigt.
+  - **„Themen üben“ statt „Bausteine üben“** (`ExamBlock.topics`): Eine Klausuraufgabe der Werkstoffkunde gehört zu mehreren Themen. Der Knopf
+    stellt die Mischung des Fachs auf Klausurniveau und kreuzt nur die passenden Themen und Unterthemen an (Aufgabe 9: Diagrammtypen, Felder und
+    Linien, Zustand und Konode, Abkühlkurven, Peritektikum; Hebelgesetz, Phasenanteile, Gefügeanteile, Erstarrungsweg).
+  - **Klausuraufgabe 9 „Zustandsdiagramm“, 12 Punkte** in fünf Teilen auf einem unbeschrifteten Diagramm mit nummerierten Feldern (wie das
+    Aufgabenblatt der Vorlesung): Typ 1 und Merkmal 1, zwei Felder je 1, Abkühlkurve von $c_0$ 2, im markierten Punkt (Legierung $c_1$ bei $T$)
+    Feld, linkes und rechtes Ende der Konode und ein Anteil je 1, Teil e) für $c_0$ 2. Alle Fragen erst „auf Papier“; kein `final`, jede Frage
+    zählt für sich.
+  - **Eigener Punkt für d) (nach der unabhängigen Prüfung):** Zuerst nahmen c) bis e) dieselbe Legierung wie der Hebel. Weil sich über die
+    Achsen fast nur Punkte im großen Feld α + β bzw. A + B sicher ablesen lassen, war die Abkühlkurve in allen Aufgaben „Knick → Haltepunkt“,
+    das Feld in d) zu 90 % fest, und Teil e) verriet den Typ (Erstarrungsintervall genau bei den peritektischen Systemen). Jetzt markiert ein
+    Punkt im Diagramm die Legierung $c_1$ von d) (wie in der Vertiefung, Abstand zu den Linien wie dort und nicht auf der Nummer eines Felds); das
+    Feld wird zuerst gewählt, gleich wahrscheinlich unter allen Zweiphasenfeldern. $c_0$ für c) und e) wird nach der Art seiner Abkühlkurve
+    gewählt (Knick → Haltepunkt, Knick → Knick, mit schwachem Knick, Knick → Haltepunkt → Knick). Die Texte der Schritte nennen die Legierung
+    von d) $c_1$. Unter 1000 Aufgaben: vier Arten von Abkühlkurven (die häufigste 58 %), in d) 62 % Felder mit Schmelze, Teil e) bei
+    eutektischen Systemen beides.
+  - Der Auftrag von d) („lies die Enden der Konode ab“) zeigt, dass dort zwei Phasen liegen; so steht es auch in echten Aufgaben. Die Antworten
+    „nur eine Phase“ bleiben trotzdem, sie prüfen den Denkfehler.
+  - **Nur eutektische (mit und ohne Randlöslichkeit) und peritektische Systeme** (40 : 30 : 30): Beim unmischbaren Typ gibt es keine Konode, und
+    das Zweiphasenfeld der Linse ist so schmal, dass sich über die Achsen kaum ein Punkt sicher ablesen lässt (eine Legierung in zwei von drei
+    Systemen). Als falsche Antwort beim Typ bleiben beide.
+  - **Teil e) je nach Legierung:** Trifft $c_0$ das Eutektikum, meist (65 %) Primärkristalle und ihr Anteil „sobald die Legierung ganz erstarrt
+    ist“ (direkt unter $T_E$, Werte selbst ablesen), sonst Ende der Erstarrung und Erstarrungsintervall (auch peritektisch und im Randfeld). Die
+    Gefügeanteile rechnen ohne Folgefehler: $c_E$ und die Löslichkeitsgrenze sind keine eigenen Fragen. Wiederholung: Aufgabe 9 hat keine
+    Wissensfragen, falsche Antworten zählen nur in die Fehlerstatistik.
+  - **Fragen verraten nichts:** Keine Frage und kein Auftrag nennt eine Phase, eine Linie außer der Liquidus oder den Typ; die Konode heißt
+    „linkes“ und „rechtes Ende“, der Anteil „der Phase am linken Ende“. Ein Test prüft das für 200 Aufgaben.
+  - **Folgefehler beim Hebel:** Der Anteil rechnet mit den eigenen Enden, wenn sie beiderseits von $c_1$ liegen; dann stehen das eigene Ergebnis,
+    seine typischen Fehler und das ganz richtige zur Wahl (mindestens vier Antworten, aufgefüllt mit Fehlern der richtigen Rechnung). Liegt ein
+    eigenes Ende auf der falschen Seite (anderes Ende, $c_1$ selbst), gibt es keinen sinnvollen Hebel, und die Frage rechnet mit den richtigen
+    Enden weiter.
+  - Nach der Abgabe zeigt das Blatt die Lösung im Bild (`ExamTask.figure` und `resultFigures`, allgemein): beschriftetes Diagramm mit Punkt und
+    Konode, Abkühlkurve mit Gefügekreisen. Die Bilder lädt `ExamParts.tsx` erst bei Bedarf. `#/wiederholen/<fach>` verweist jetzt bei allen Fächern
+    mit Klausur-Überblick dorthin (vorher nur Chemie).
+- 27.11.2026: M11 Schritt 2c-2b (Freischneiden Stufe 5: Walzen aufeinander, Stehleiter mit Seil, Spur C, lokal ohne GitHub).
+  Entscheidungen:
+  - **In Stufe 5 statt eigener Stufe:** Walzen und Stehleiter sind etwa jede dritte Aufgabe der Stufe 5 (eigener Zufall je Nummer,
+    `PAIR_SHARE` 35 %); die übrigen Nummern bleiben dieselben Ketten aus drei Teilen (auch die Nummern der Browser-Tests und der
+    Lernkarte „Mehrere Gelenke“). Mit dem Baustein „Lager“ kommt immer die Kette (Walzen und Leiter haben keine Lager davon). Neue
+    Menge der Bausteine in Stufe 5: „Seile“ und „Glatte Berührung“ zusammen (Walzen am Seil, Stehleiter).
+  - **Walzen:** die untere auf dem Boden und an einer Wand oder einer schrägen Fläche (Rinne), die obere darauf und an einer Wand, an
+    einer schrägen Fläche oder an einem Seil an ihrem Mittelpunkt; Radien 0,6 bis 1 m, Mittelpunkte unter 30° bis 60°; an einer
+    schrägen Fläche rechts nur 30° bis 40°, sonst schnitte die Fläche die untere Walze. Namen nach der Rolle, nicht von links nach
+    rechts: $A$ Boden, $B$ seitlich an der unteren, $C$ zwischen den Walzen, $D$ an der oberen; die Kraft der Berührung heißt nach dem
+    Punkt ($F_C$), die Gewichte $G_1$, $G_2$ (wie $G$ in Stufe 3). Nur Gewichte als Lasten: Alle Kräfte gehen durch die Mittelpunkte,
+    die Momentenbedingung ist von selbst erfüllt (darauf baut die Lernkarte).
+  - **Bild der Walzen:** Kreise mit Mittelpunkt, Boden, Wände und schräge Flächen als lange Flächen mit Schraffur (neu
+    `face` an der glatten Berührung), damit eine Kiste oder Rinne wie im Lehrbuch aussieht; „glatt“ nur unter dem Boden, der Winkel
+    einer schrägen Fläche an ihrem Fuß. Die Namen der Berührpunkte stehen innen neben dem Punkt: Außen ist zwischen Kreis und Fläche
+    kein Platz, und dort stehen die Pfeile. Im Ergebnis rückt die obere Walze von der unteren weg (nach dem Spiegeln nach links), 120
+    statt 90 Bildpunkte, weil die schrägen Berührkräfte mehr Platz brauchen.
+  - **Stehleiter:** Füße auf glattem Boden, Gelenk $G$ oben, Seil waagrecht in 1 bis 1,5 m Höhe, eine oder zwei senkrechte Lasten $F$
+    auf den Schenkeln, mindestens 0,5 m weg von Füßen, Seil und Gelenk; das Gewicht der Leiter wird vernachlässigt. Fünf Unbekannte für
+    sechs Gleichungen: Mit nur senkrechten Lasten ist $\sum F_x = 0$ am Ganzen von selbst erfüllt (die Lernkarte sagt das, und dass eine
+    waagrechte Last die Leiter wegrutschen ließe). Darum keine waagrechten Lasten. Die Rechnung (`solvePair`) löst sechs Gleichungen für
+    vier bzw. fünf Unbekannte und verlangt, dass die übrigen aufgehen.
+  - **Rundung:** Die Koordinaten sind auf sechs Stellen gerundet; die übrigen Gleichungen gehen darum nur bis auf etwa ein Millionstel
+    auf. Grenze 10⁻⁴ (ein echter Widerspruch wäre so groß wie eine Last); mit der ersten Grenze 10⁻⁷ fielen zwei Drittel der Walzen
+    weg. Maß „nicht beinahe beweglich“ an 4000 Szenen: Walzen ab 0,19, Stehleitern ab 0,053; Grenze 0,02.
+  - **Schritte:** das Ganze, dann die untere Walze bzw. der linke Schenkel, dann der andere Teil; über der Frage nach dem zweiten Teil
+    das ganze Freikörperbild des ersten (beim Seil und bei der Berührung braucht man mehr als das Gelenkstück aus Schritt 2c-2a).
+    Am ersten Teil gibt es noch kein „gleich gerichtet“: Ein Seil, das drückt, ist dort `tm-frei-seil-druck`, eine Berührung, die
+    zieht, `tm-frei-eigene`; am zweiten Teil heißt dasselbe Bild „gleich gerichtet“, weil der erste Teil dann schon dasteht.
+  - **Ein neuer Fehler** `tm-frei-walze` (Berührkraft zweier Walzen senkrecht oder waagrecht statt auf der Linie durch die
+    Mittelpunkte), bei Walzen an beiden Teilen sicher unter den falschen Bildern. Statt drei weiterer Fehler für Seil und Berührung
+    gelten die Texte von „innere Kräfte“, „gleich gerichtet“ und „nur an einem Teil“ jetzt für jede Verbindung zweier Teile (Gelenk,
+    Seil, Berührung); ihre Namen sind entsprechend allgemeiner.
+- 27.11.2026 (M10 Schritt 3b-1, Sitzung entschieden): Schritt 3b ist geteilt in 3b-1 (Kräfte addieren und zerlegen), 3b-2 (Seile und
+  Rollen) und 3b-3 (Federn); jeder Teil bringt eigene Bilder und passt so in eine Sitzung. Dazu für 3b-1:
+  - **Schreibweise** wie die Formelsammlung: resultierende Kraft $F_\mathrm{R}$, Winkel $\varphi$ zwischen zwei Kräften, Richtung $\gamma$
+    gegen $F_1$ bzw. gegen die $x$-Achse (gegen den Uhrzeigersinn, $0^\circ$ bis $360^\circ$), Winkel der Kräfte $\alpha_i$, Seile links unter
+    $\alpha$, rechts unter $\beta$ gegen die Waagerechte, Seilkraft $F_\mathrm{S}$, Ablenkwinkel $\delta$ an der Umlenkrolle, Kraft auf die Achse
+    $F_\mathrm{A}$. Gerechnet wird wie mit dem Taschenrechner mit beliebigen ganzen Winkeln (anders als in Mathe M7 mit besonderen Winkeln und
+    Wurzeln); darum der eigene Fehler „Taschenrechner im Bogenmaß“.
+  - **Bilder** als Vektor-Bild aus Mathe (Pfeile, Winkelbögen, gestrichelte Hilfslinien, „Abspielen“, „Typischen Fehler zeigen“), nicht als
+    Freikörperbild: Das Kräfteparallelogramm und das Krafteck brauchen gleitende Pfeile. Im gemeinsamen Vektor-Bild ist dafür nur die
+    Möglichkeit dazugekommen, den Namen eines Pfeils rechts statt links zu setzen (sonst stand $F_1$ über der Resultierenden).
+  - **Nichts verraten:** In den Schritten zeigen die Bilder nur das Gegebene; die Seilkräfte erscheinen erst beim Ergebnis (ihre Länge im
+    Verhältnis zur Gewichtskraft verriete sonst die Antwort). Beim Durchhang ist das Bild eine Skizze mit stark überhöhtem Durchhang; das
+    Verhältnis der Kräfte steht dann in Worten darunter.
+  - **Umlenkrolle** in der Grundstufe als zwei gleich große Kräfte im rechten Winkel, auf Klausurniveau mit dem Ablenkwinkel (der Winkel
+    zwischen den Seilkräften ist $180^\circ - \delta$; das ist der eigentliche Fehler, den die Aufgabe übt). Hängt eine Last am Seil, hängt
+    das Seilstück zur Last senkrecht, und der Ablenkwinkel liegt über $90^\circ$ (darunter käme das andere Seil von oben); kleinere Winkel nur
+    bei der Schot am Umlenkblock, wo das Seil im Bild waagerecht ankommt (nach der unabhängigen Prüfung).
+  - **Seilbahn:** Das Gehänge ist mit einer Klemme fest am Tragseil (ein frei rollender Wagen stünde bei verschieden steilen Seilen nicht
+    still); statt einer Öse im Beton, die ohnehin in Ruhe bleibt, hält die dritte Kraft eine Boje, einen Ponton oder eine Rettungsinsel.
+  - **Richtungen** werden auf dem Kreis verglichen: $-45^\circ$ und $315^\circ$ sind dieselbe Richtung und stehen nie als richtige und
+    falsche Antwort nebeneinander; frei zählt die eine wie die andere. Im Gleichgewicht zeigen „Vorzeichen vergessen“ und „Quadrant übersehen“
+    oft in dieselbe falsche Richtung, dann steht nur einer der beiden da (beim gezielten Üben der geübte).
+  - **Abwechslung:** Jede Situation hat zwei bis vier Gegenstände oder Personen (Tanker oder Containerschiff, Ampel oder Laterne), die zur
+    Form zählen, wie die Körper in „Gewicht und Gravitation“.
+  - **Falsche Zahlen** stehen mindestens 6 % neben der Lösung und 3 % auseinander, bei Beträgen gemessen am größeren der beiden Werte (falsche
+    Werte liegen oft Zehnerpotenzen daneben), bei Komponenten an der größten Kraft und bei Richtungen an $100^\circ$.
+  - **Zeitgrenze:** Der Test „mit einem Fehler im Fokus“ in `phys/fall.test.ts` (allein etwa 35 s) überschritt im vollen Lauf auf dem PC
+    zweimal die 120 s; er hat jetzt 300 s wie die Fallen beim Ableiten. Ebenfalls nur unter Last rot und einzeln grün: die Browser-Tests
+    „Linearkombination“, „Probeklausur Nur lineare Algebra“ und der Offline-Test der Startseite.
+- 27.11.2026 (M13 Schritt 8b-2b, Sitzung entschieden): Skizze wählen bei e und ln. Die falschen Skizzen behalten die Nullstellen von $f$
+  und haben genau einen typischen Fehler: überall gespiegelt, an der äußersten Nullstelle berührt statt durchgeht (oder umgekehrt), oder an
+  einem Rand ein falscher Grenzwert aus den typischen Fehlern beim Randverhalten (dieselben Fehler wie im Schritt „Grenzwerte an den
+  Rändern“, damit „Warum ist das falsch?“ die Regel nennt). Ein falscher Grenzwert zwingt die Kurve hinter dem äußersten Hoch- oder
+  Tiefpunkt zu einer Umkehr; diese Skizzen zeigen das (ein Hoch- oder Tiefpunkt mehr), weil man genau so zeichnet, wenn man die berechneten
+  Punkte verbindet und dann zum falschen Grenzwert läuft. Ein falscher Grenzwert auf der anderen Seite der $x$-Achse käme nur mit einer
+  Nullstelle mehr aus und fällt weg. Der Schwanz schließt ohne Knick an $f$ an (ein Mischen über ein Stück gab spitze Zacken, wo $f$ schnell
+  wächst). Unter den Skizzen stehen die Zahlen der $x$-Achse, nicht die Stellen wie bei 6b-3 (Stellen wie $e^{-2}$ ließen sich im kleinen
+  Bild nicht sauber setzen). Ab Stufe 3 steht die Skizze meist am Schluss einer ganzen Untersuchung (wie in der Klausur), sonst wäre sie dort
+  zu leicht; bis Stufe 2 allein. Passt eine falsche waagrechte Asymptote $y = c$ nicht ins Bild, wird der Ausschnitt höher (bis zum
+  Fünffachen); ohne das gäbe es bei $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ keine drei falschen Skizzen. Sieben ältere Nummern im Browser-Test
+  fragen jetzt nach der Skizze und sind durch Nummern mit derselben Form ersetzt (2-374, 5-2120, 3-30, 5-391, 2-641, 4-370, 5-514).
+- 27.11.2026 (M5 Schritt 4a-1, Spur D, Sitzung entschieden): Zugversuch, erster Teil.
+  - **Schritt 4 geteilt** in 4a-1 (Kurve mit Lupe, Antippen, Spannung, Dehnung und Hooke), 4a-2 (Kennwerte aus Messwerten und aus der
+    Kurve ablesen, bleibende Dehnung, Zugprüfmaschine beschriften), 4b (Proben und Schraubenklassen, Werkstoffklassen vergleichen, wahre
+    Spannung, Bruchbilder) und 4c (Klausuraufgabe 3). Grund wie bei 2 und 3: Jeder Teil soll sicher in eine Sitzung passen; die Kurve mit
+    Lupe ist das größte neue Stück und trägt alle späteren Teile.
+  - **Kennwerte erfunden, aber typisch** (wie die erfundenen Zweistoffsysteme): vier Gruppen, unlegierter Baustahl mit ausgeprägter
+    Streckgrenze, Vergütungsstahl, Aluminium- und Titanlegierung ohne. Die App nennt keine Werkstoffnummern oder Normwerte, nur die
+    Gruppe; so muss kein Kennwert aus einer Norm stimmen. Die E-Moduln (Stahl 210, Aluminium 70, Titan 110 GPa) stehen mit Quelle in der
+    Kennwerttabelle; jede Aufgabe nennt die Werte, mit denen sie rechnet.
+  - **Form der Kurve** aus den Kennwerten nach Regeln §8 (Gesamtdehnung, Maximum bei $A_g + R_m/E$, Bruch bei $A + \sigma_\text{Bruch}/E$):
+    Hookesche Gerade, bei ausgeprägter Streckgrenze kurzer Abfall von $R_{eH}$ auf $R_{eL}$ und Lüdersbereich; sonst ein stetiger Übergang,
+    der bei $R_{p0,2}$ genau 0,2 % bleibende Dehnung hat (Ramberg-Osgood), damit die Parallele die Kurve wirklich dort schneidet.
+    Verfestigung bis $R_m$ mit waagrechter Tangente genau bei $A_g$; ohne ausgeprägte Streckgrenze eine Mischung aus steilem und
+    quadratischem Anstieg, weil ein glatter Anschluss allein die Kurve schon lange vor $A_g$ fast waagrecht machte (fand der Test).
+  - **Lupe statt verzerrter Achse:** Maßstäblich steht die Hookesche Gerade fast senkrecht. Ein Kasten rechts unten unter der Kurve zeigt
+    den Anfang gedehnt (gestrichelter Streifen an der σ-Achse mit Verbindungslinie); dort stehen Streckgrenzen, $R_{p0,2}$ und die
+    Parallele. Damit der Kasten frei bleibt, liegen Streckgrenze und Bruch mindestens bei 60 % von $R_m$, und die Engine verwirft die
+    seltenen Kennwerte, bei denen die Kurve ihm zu nahe käme. $A_g$ neben $A_{gt}$ lässt sich maßstäblich nicht antippen (sie liegen
+    fast übereinander); das sagt die Lernkarte, Fragen dazu kommen als Wissensfragen.
+  - **Bereiche antippen nur mit ausgeprägter Streckgrenze** (elastisch, Lüdersbereich, gleichmäßige Dehnung, Einschnürung): Ohne
+    ausgeprägte Streckgrenze gibt es keine scharfe Grenze zwischen elastisch und plastisch.
+  - **Abwechslung:** Abweichung von den Kennzahlen aus M2b, mindestens 24 Formen unter 200 Aufgaben je Stufe, keine öfter als 20-mal
+    (gemessen 33, 24, 33, höchstens 16). Das Thema hat erst zwei Aufgabenarten; 4a-2 und 4b bringen weitere.
+  - **Nach der unabhängigen Prüfung:** Dehnung und Verlängerung „an der Grenze“ nur noch bei Baustahl (an $R_{eH}$ endet die Hookesche
+    Gerade); bei Aluminium und Titan bleiben an $R_{p0,2}$ schon 0,2 %, dort fragt die Aufgabe nur Kraft bzw. Durchmesser mit der
+    Dehngrenze als Grenze, und elastisch belastete Stäbe liegen höchstens bei 70 % der Grenze. „Gilt Hooke?“ hat Antworten mit „Ja“ und
+    „Nein“ in beiden Fällen (neuer Fehler `wk-zv-vergleich`); vorher war die richtige oft die einzige mit „Nein“. Falsche Werte nur aus
+    Fehlern, die im Schritt selbst entstehen können (kein „$\pi d^2$ ohne /4“ in der Spannung, wenn $S_0$ schon feststeht). Texte der
+    Ablesefehler als Prüffragen ohne die gesuchte Stelle; vier Wissensfragen mit eigener Erklärung, weil die allgemeine die Lösung verriet.
+- 27.11.2026: M11 Schritt 2c-3 (Freischneiden frei an mehreren Teilen: Stufen 4 und 5, Spur C, lokal ohne GitHub).
+  Entscheidungen:
+  - **Die Teile stehen schon getrennt im Bild** (wie das Ergebnis des geführten Modus), die Lasten schon an ihrem Teil, die
+    Streckenlast über einem Gelenk schon geteilt. Gefragt ist, welche Kräfte an jedem Teil wirken, nicht wo man trennt; den Fehler
+    „Streckenlast vor dem Trennen ersetzt“ übt der geführte Modus. Das Freikörperbild des Ganzen gibt es frei nicht (es ist das
+    leichtere Bild), es steht im Lösungsweg: Der zeigt die Schritte des geführten Modus, erst das Ganze, dann Teil für Teil.
+  - **Leiste je Teil:** eine Überschrift je Teil („Linker Teil“, „Untere Walze“, „Rechter Schenkel“), darunter seine Lager und je
+    Verbindung zu einem anderen Teil eine Gruppe für dieses Schnittufer („$G$: Gelenk zum rechten Teil“). Alle Gruppen haben
+    waagrecht, senkrecht und Moment, dazu die schrägen Linien ihrer Art (Berührung zweier Walzen ⊥ und ∥ Berührfläche, Seil ∥ und ⊥ Seil),
+    damit die Leiste nichts verrät. Am Gelenk zeigt der erste Pfeil in Achsrichtung, an Berührung und Seil je Aufgabe zufällig.
+  - **Nur an einem Teil:** Ein leeres Schnittufer heißt wie in den Stufen 1 bis 3 „Bisher richtig, hier fehlt noch etwas“, außer wenn
+    sonst alles gesetzt ist und nur das Gegenstück einer Verbindung fehlt: Dann ist es der typische Fehler „nur an einem Teil“ (so
+    vergisst man in der Klausur die Gelenkkräfte am eingehängten Träger). Wer Teil für Teil arbeitet und zwischendurch prüft, bekommt
+    keinen Fehler angestrichen, solange an einem anderen Teil noch etwas fehlt.
+  - **Gleich gerichtet:** Im Gelenk müssen waagrecht und senkrecht je entgegengesetzt sein; sonst sind beide Schnittufer markiert
+    („Er steckt in $G$ an beiden Teilen“). Bei Berührung und Seil liegt die Kraft auf einer Linie: Eine falsche Richtung an einem Ufer bei
+    richtigem Gegenüber heißt „gleich gerichtet“, sonst „Berührung zieht“ bzw. „Seil drückt“. An einer Walze heißt jede falsche Linie
+    der Berührkraft „nicht durch die Mittelpunkte“, an einer Fläche unter einer Walze „falsche Richtung“ (eine Ecke gibt es dort nicht).
+  - **Breite Bilder am Handy wischbar:** Drei Teile nebeneinander schrumpften am Handy so, dass die Namen der Gelenkkräfte in den Lücken
+    aneinanderstießen (die Namen behalten ihre Größe). Bilder mit eigener Breite (Stufe 5) bleiben darum mindestens 460 px breit und
+    lassen sich unter `sm` seitlich wischen, mit dem Satz „Das Bild lässt sich seitlich wischen.“ Das gilt auch für das Ergebnisbild des
+    geführten Modus.
+  - Keine neuen Fehler und Lernkarten; die Texte der Fehler an Verbindungen passten schon für Seil und Berührung (Schritt 2c-2b).
+- 28.11.2026: M11 Schritt 2d (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Dreigeteilt:** 2d-1 „Vom echten Ding zum Modell“ in den Stufen 1 bis 3 (geführt), 2d-2 Dinge aus mehreren Teilen in den Stufen 4
+    und 5 und der freie Modus, 2d-3 Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden zuerst. So kommen die neuen Bilder zuerst und
+    einzeln zum Ausprobieren.
+  - **Eigener Baustein** `modell` (Code 64, eigene Gruppe „Modellieren“), immer allein in einer Aufgabe; in den Stufen 4 und 5 bis 2d-2
+    „nicht in …“. Frei geht er vorerst geführt weiter (`hasFreeTask`); der Browser-Test „Pfeile selbst setzen“ von der Seite der Tätigkeit
+    wählt ihn darum ab.
+  - **Elf Dinge statt der sechs im Plan:** Leiter, Brücke, Tür, Balkon, Schranke (als Hebel), Turmkran in den Stufen 1 und 2; Leiter mit
+    Seil, Zugbrücke, Klappregal, Konsole und Wandkran in Stufe 3. Balkon statt eines eingemauerten Regalbretts (das ist am echten Regal
+    selten); das Regal kommt als Klappregal mit Kette und als Konsole mit Strebe.
+  - **Was am Ding steht, sagt auch der Text:** rau oder glatt, lose aufgelegt, einbetoniert, „im oberen Scharnier kann sie nach oben
+    gleiten“. Das Bild allein kann Reibung nicht zeigen; der Schritt vom Wort zum Lager ist die Übung.
+  - **Tür:** unteres Scharnier Festlager, oberes Loslager mit waagrechter Kraft (wie in den Lehrbüchern); die Tür als Rahmen aus vier
+    Stäben, ihr Gewicht in der Mitte. Ein Festlager an einer Wand (Scharnier, Bolzen an der Wand) liegt im Bild seitlich
+    (`PlanarSupport.toward`), ein Loslager an einer Wand ohne Winkelangabe.
+  - **Falsche Modelle nie gleichwertig:** Verschobene Lasten wechseln immer ihre Wirkungslinie (eine senkrechte Last nur nach oben oder
+    unten zu schieben, änderte nichts); Loslager und glatte Berührung mit derselben Linie kommen nie zusammen unter den Antworten vor. Eine
+    Kette als Pendelstütze ist keine falsche Antwort: Sie zieht hier, eine als Zug angesetzte Pendelstütze gäbe dieselben Kräfte (Hinweis der
+    unabhängigen Prüfung). Falsch ist stattdessen die Kette als Festlager (zu viele Lagergrößen). Ein Test rechnet jedes falsche Modell
+    nach: Ist es statisch bestimmt, hält es die Regeln (Seil zieht, glatte Fläche, Rollen und Gabel drücken) und gibt es dieselben
+    Lagerkräfte, wäre es gleichwertig und fällt durch.
+  - **Modelle als Antworten größer** (`large`, bis 200 px hoch, untereinander): An der hohen, schmalen Tür drängten sich sonst die Namen.
+- 28.11.2026 (M5 Schritt 4a-2a, Spur D, Sitzung entschieden): Kennwerte aus Messwerten und bleibende Dehnung.
+  - **Schritt 4a-2 geteilt** in 4a-2a (Rechnungen aus Messwerten, bleibende Dehnung), 4a-2b (Kennwerte aus der Kurve ablesen mit
+    Raster) und 4a-2c (Zugprüfmaschine beschriften, Ablauf ordnen, Wissensfragen auf 15 je Stufe). Grund wie bei 2, 3 und 4: Jeder Teil
+    soll sicher in eine Sitzung passen; jeder bringt etwas Neues (Rechenart, Bild-Zusatz, neues Bild). In der Lupe abzulesen ginge am
+    Handy nicht genau genug (50 N/mm² sind dort nur wenige Pixel); darum zeigt 4a-2b den Anfang der Kurve groß mit Raster.
+  - **Kein neues Unterthema:** Kennwerte aus Messwerten gehören zum Unterthema „Kennwerte aus der Kurve“, das jetzt „Kennwerte aus
+    Kurve und Messwerten“ heißt; ebenso die bleibende Dehnung (Rückfederungsgerade). Der Plan nennt kein eigenes Unterthema dafür.
+  - **Messwerte aus den erfundenen Kennwerten der Kurve** (`randomSpec`), Rundprobe mit $L_0 = 5\,d_0$, Kräfte auf drei Ziffern, Längen
+    auf Zehntelmillimeter; gerechnet wird mit den gezeigten Werten, und die Angabe zeigt sie ungerundet (beim ersten Versuch stand
+    $L_u = 101{,}6\,\mathrm{mm}$ als „102“ da, fand der Test mit der Gegenrechnung).
+  - **Kraft beim Bruch in jeder Messreihe**, damit „$R_m$ aus der Kraft beim Bruch“ (Denkfehler der Vorlesung: $R_m$ sei die Spannung beim
+    Bruch) als falsche Antwort möglich ist; ebenso $d_u$, damit „$R_m$ durch $S_u$“ vorkommt.
+  - **Streckgrenzenverhältnis:** Ohne ausgeprägte Streckgrenze lagen die falschen Werte (umgedreht, mit der Kraft beim Bruch) meist über 1,
+    die richtige wäre die einzige unter 1 gewesen. Dazu kommt „mit $S_u$ gerechnet“ als falscher Wert unter 1; ein Test prüft das.
+  - **Bleibende Dehnung (Schema 13) nur in Bereichen, wo der elastische Anteil zählt:** bleibende Dehnung 0,2 bis 1,2 %, beim Baustahl im
+    Lüdersbereich bei $R_{eL}$. Mit der Bruchdehnung (über 10 %) läge $\sigma/E$ unter der Toleranz von 6 %, „gesamt statt bleibend“ wäre
+    keine erkennbar falsche Antwort. Der Fehler „Prozent und Zahl gemischt“ aus Schema 13 fällt deshalb ebenfalls weg (er läge unter 1 %
+    neben „gesamt statt bleibend“); dafür „elastischen Anteil statt der gesuchten Dehnung“.
+  - **„0,2 statt 0,002“** beim Beginn der Parallelen ist der vorhandene Fehler „Prozent direkt eingesetzt“ (`wk-zv-dehnung-prozent`), kein
+    eigener.
+  - **Grundlagen ohne Messwerte:** Der Plan nennt Kennwerte aus Messwerten erst ab Vertiefung; in Grundlagen kommen drei Wissensfragen
+    dazu (Brucheinschnürung, große und kleine Einschnürung, Streckgrenzenverhältnis).
+  - **Abwechslung:** gemessen 33, 47 und 60 Formen unter 200 (vorher 33, 24, 33); der Test verlangt jetzt 30 statt 24.
+- 28.11.2026 (M13 Schritt 8b-3, Spur A, Sitzung entschieden): Klausuraufgabe 6 „Kurvendiskussion“.
+  - **$f'$ und $f''$ stehen immer da** („Zeige, dass …“ oder „Zur Kontrolle“, je Nummer und Ableitung gezogen), wie in den Altklausuren. Gefragt
+    ist der Ansatz (erste Zeile mit Produkt-, Quotienten- oder Kettenregel). Darum gibt es keine Folgefehler aus einer falschen Ableitung; eine
+    App-eigene Rechnung „mit deinem falschen $f'$“ wäre bei e und ln oft nicht exakt möglich.
+  - **Folgefehler nur, wo die Antwort wirklich aus der eigenen folgt und sich exakt angeben lässt:** Extrema aus der eigenen Monotonie,
+    Wendepunkte aus der eigenen Krümmung, globale Extrema und Wertemenge aus den eigenen Grenzwerten und Extrema. Die Monotonie folgt aus dem
+    Vorzeichen des angegebenen $f'$, nicht aus den eigenen Stellen: Wer falsche Stellen hat, prüft das Vorzeichen in Testpunkten und kommt nicht
+    auf die falsche Antwort mit derselben Stelle; dort also kein Folgefehler (ebenso bei der Krümmung). Liegt ein eigener Wechsel an einer
+    Stelle, deren Höhe die App nicht exakt kennt (etwa $x = -\frac{3}{2}$ statt $\frac{3}{2}$), zählt die richtige Antwort.
+  - **Formen wie in den Altklausuren**, aber $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ vorerst nicht: Zur Monotonie gibt es dort nur einen typischen
+    Fehler, eine Frage braucht drei Antworten. Statt dessen $(x^2 + bx + c)\,e^{\pm x}$ aus den Übungen (gleiche Art wie $(x + c)\,e^{kx}$). Ein
+    zweiter typischer Fehler zur Monotonie dieser Form (mit Text, Katalog und Karte) wäre ein eigener kleiner Schritt.
+  - **Nichts verraten über die Teile hinweg:** Antworten, die eine frühere Antwort zeigen (z. B. „$f = 0$ statt $f' = 0$“ nennt die Nullstellen,
+    die Grenzwerte nennen die Ränder von $D_f$), kommen erst, wenn die frühere Frage beantwortet ist. Die Frage zum Randverhalten heißt darum
+    „Wohin geht $f(x)$ an den Rändern von $D_f$?“, die Begründung nennt den Grenzwert nicht. Man bearbeitet die Aufgabe dadurch weitgehend in der
+    Reihenfolge der Klausur.
+  - **Punkte** (geschätzt wie bei den anderen Aufgaben): Definitionsbereich, Nullstellen, Grenzwerte, Begründung, Stellen, Monotonie je 1,
+    $f'$ und Extrema je 1,5, Krümmungsteil je Frage 1, globale Extrema, Wertemenge, Skizze je 1; zusammen 11 bis 16 wie in den Altklausuren.
+  - **Eintippen** nur bei Listen von Stellen (Nullstellen mit Vielfachheit, $f'(x) = 0$, $f''(x) = 0$) mit neuer Tastatur (Semikolon, e hoch, ln,
+    Wurzel); Intervalle, Grenzwerte und Punkte nur zum Auswählen (eine Eingabe von Intervallen gibt es in der App noch nicht).
+  - Nicht gebaut: Schnittpunkt mit der $y$-Achse (bei ln nie gefragt, bei e nur $f(0)$; die Skizze zeigt ihn), Symmetrie, größte Intervalle
+    der Umkehrbarkeit (selten).
+- 28.11.2026: M10 Schritt 3b-2 (Seile und Rollen, Spur B, lokal ohne GitHub).
+  Entscheidungen:
+  - **Bild „Körper über eine Rolle“ als Freikörperbild mit Abspielen** (`ForceFigure.play`), nicht als eigenes Bild: Es erscheint damit
+    überall, wo das Freikörperbild beim Ergebnis schon steht (geführt, frei nach „Richtig!“, Lernkarten), und das Abspielen ist allgemein
+    gebaut (jeder Teil der Szene gehört zu einem Körper oder steht still), also auch für die schiefe Ebene in 3c nutzbar. Der Weg im Bild
+    ist geschönt (immer gleich weit, 3 Sekunden), Zeit, Geschwindigkeit und Weg der Anzeige sind echt.
+  - **In den Schritten nur das Gegebene:** Gewichtskräfte (bzw. die Zugkraft der Kette), keine Seilkraft, keine Reibung; sonst verriete die
+    Länge des Seilkraft-Pfeils den Vergleich mit der Gewichtskraft. Beim Ergebnis alle Kräfte, auch Normalkraft und Reibung.
+  - **Ein Name je Seil in der Kette,** mittig über der Lücke: Mit zwei Namen je Seil drängten sie sich am Handy (das Bild wird verkleinert,
+    die Namen nicht). Am Tisch und bei zwei Körpern stehen die Namen der Seilkraft neben der Mitte ihres Pfeils, sonst stand einer an der
+    Rolle.
+  - **„Läuft er los?“ fragt in beiden Fällen nach der Reibungskraft:** Beim Rutschen $\mu_\mathrm{G}\,m_1\,g$, beim Haften so groß wie der
+    Zug $m_2\,g$. So verrät die Frage im freien Modus die Entscheidung nicht, und der typische Fehler „Haftreibung immer
+    $\mu_\mathrm{H}\,F_\mathrm{N}$“ aus PHYSIK.md kommt dran. Haften und Gleiten nur mit deutlichem Abstand (mindestens 12 %), sonst
+    entschiede die Rundung.
+  - **Kette mit gleicher Reibungszahl für alle:** Dann fällt die Reibungszahl aus dem Anteil der Seilkraft heraus; der Grenzfall auf
+    Klausurniveau fragt genau das. Lastkähne statt Grubenloren, damit Kräfte in kN und Massen in t vorkommen (beim Anfahren ist der
+    Widerstand des Wassers klein); Experimentierwagen hängen an Fäden, die Texte sagen dort „Faden“.
+  - **Masse gesucht** nur auf Unterlagen, deren Gegenstand man frei wählen kann (nicht am Gletscher), und nur, wenn die nötige Masse zu den
+    üblichen Massen der Situation passt.
+  - **Nach der unabhängigen Prüfung:** Die Bilder in den Schritten verrieten das Gesuchte über ihre Maße (Lücken der Kette aus den
+    Seilkräften, Länge der Seile, Größe des Körpers bei gesuchter Masse); jetzt sind diese Maße fest, bei gesuchter Masse fehlt
+    $F_{\mathrm{G},2}$. Bei „Rutscht es los?“ ließ sich die Entscheidung an der Mehrheit der Antworten erraten; jetzt stehen immer zwei mit „Ja“
+    und zwei mit „Nein“, und beide Fälle kommen gleich oft (der Fall wird vor den Versuchen ausgelost). Zwei neue Fehler statt unpassender
+    geliehener: „Verhältnis der Massen umgedreht“ (statt „Kehrwert“, dessen Text von einer Kraft im Nenner spricht) und „Haftreibung ohne
+    Höchstwert“; der verlorene Faktor 2 bei zwei Körpern folgt aus dem Ansatz ohne Gewichtskraft und heißt so. Der Text zu „Richtung der
+    Beschleunigung vertauscht“ nennt nur noch die Regel, nicht die Gleichung; bei „Welches Seil reißt zuerst?“ stehen eigene Rückfragen.
+    Ein Test prüft jetzt auch umgekehrt, dass jeder Fehler, der in einer Stufe vorkommt, in ihrer Liste steht.
+- 29.11.2026: M10 Schritt 3b-3 (Federn, Spur B, lokal ohne GitHub).
+  Entscheidungen:
+  - **Zeichen:** Federkonstante $D$ (wie im Plan und in den Folien zur Energie; die Lernkarte nennt auch $k$), Federkraft $F_\mathrm{F}$,
+    Auslenkung $x$ als Längenänderung, Länge ohne Last $l_0$, Ersatzfeder $D_\mathrm{ges}$. Technische Federn in N/cm oder N/mm, damit das
+    Umrechnen als typischer Fehler drankommt.
+  - **Bild „Ersatzfeder“ als Freikörperbild** (wie „Körper über eine Rolle“), damit es überall erscheint, wo das Freikörperbild schon steht.
+    Neu: Feder als Zickzack (`spring`) und „Last anhängen“ (`ForcePlay.load`): Die Last wird langsam angehängt, Federn dehnen sich
+    gleichmäßig, die Pfeile wachsen mit der Kraft, die Anzeige zeigt $F$ und $x$. Beim Ergebnis steht zuerst das fertige (gedehnte) Bild,
+    „Last anhängen“ spielt es von vorn ab; die Ersatzfeder rechts sinkt genauso weit wie die Anordnung. Der Weg im Bild ist geschönt
+    (ein fester Weg für die ganze Auslenkung), die Anteile der Federn in Reihe stimmen.
+  - **Kennlinie als Diagramm** über das Bild der Mathe-Graphen (`FunctionGraph`), ergänzt um Namen der Achsen („$x$ in mm“, „$F$ in N“),
+    statt eines eigenen Bilds. In der Aufgabe steht der gesuchte Punkt nicht im Diagramm (er liegt außerhalb), bei der Messreihe erst
+    beim Ergebnis (sonst läse man $l_0$ ab).
+  - **Druckfedern:** Die Last steht obenauf; der Name der Feder steht rechts, damit die Gewichtskraft links an ihr vorbeiläuft. Drückt
+    eine Kraft von oben, zeigt sie von oben auf den Griff und die Federkraft von unten (Spitze an der Berührstelle), sonst lägen beide
+    Pfeile übereinander.
+  - **Grundlagen „Ersatzfeder“ ohne Last im Text:** Das Bild zeigt dann eine runde Beispielkraft und sagt „Zum Beispiel mit $F = …$“,
+    statt einer Zahl, die in der Aufgabe nicht vorkommt.
+  - **Fragen ab Nummer 1101** (Tausender 1, Hunderter = Stufe) wie bei „Signifikante Stellen“: Im Teil „Kräfte“ waren die Nummern bis 99
+    je Stufe fast aufgebraucht (Seile und Rollen ab 81).
+  - **Gewichtskraft mit drei Antworten auch bei Kilogramm:** Neben „Masse statt Gewicht“ steht „$m\,g$ mal und geteilt verwechselt“
+    ($\frac{m}{g}$); sonst fielen alle Aufgaben mit Massen in kg weg (so fehlten im ersten Probelauf alle Druckfedern).
+  - **Abwechslung** über Situationen und Wörter (Gerät, Federart, Fahrzeug), nicht über Zahlen: je Stufe 93, 156 und 95 Formen in 600
+    Aufgaben, keine öfter als 4 %.
+  - **Nach der unabhängigen Prüfung** (keine falsche Physik; über 2000 Zwischenergebnisse nachgerechnet): Zwei Texte widersprachen der
+    Rechnung mit gleicher Auslenkung paralleler Federn („an der Mitte der Stange“ bei verschieden harten Federn, Federgabel „gleichmäßig
+    über beide Holme“); jetzt bleibt die Stange bzw. Gabelbrücke ausdrücklich waagerecht. Bei „Mit welcher Kraft ist sie gespannt?“ und
+    „Was zeigt der Kraftmesser?“ nannten die allgemeinen Erklärungen der Fehler die Antwort; dort stehen jetzt eigene Rückfragen. Die
+    falschen Werte zu „Kehrwert“ und „mal und geteilt verwechselt“ sind mit den Zahlen der Aufgabe in ihren Einheiten gerechnet (so
+    verrechnet man sich wirklich), statt in SI (das gab Werte wie $2{,}5 \cdot 10^{-8}\,\mathrm{N/mm}$). Beim Auslegen hieß der Fehler
+    $D_2 = D_1 - D_\mathrm{ges}$ „wie parallel“, ohne dass es dazu passte; dafür gibt es jetzt den eigenen Fehler „Vorzeichen beim
+    Umstellen vergessen“. „Meter und Zentimeter nicht umgerechnet“ gilt jetzt in beide Richtungen, „Stück einer Feder“ auch für drei
+    Stücke; „Feder 1“ heißt in den Fragen wie im Text (das Polster, die Fahrwerksfeder …); die Schraubenfeder wird verdrillt, nicht
+    gedehnt (Wissensfrage und Erklärungen); Grammatik beim Zerschneiden, Halterung „Zaunpfahl“ statt „Wand“. Neuer Test: auch die
+    Zwischenschritte (Gewichtskraft, Ersatzfeder, abgelesene Federkonstanten, Länge ohne Last, ein Stück) werden aus den Angaben
+    nachgerechnet; ein Test sucht in allen Texten nach `mathrm{` ohne Rückstrich (so fiel ein verlorener Rückstrich auf).
+- 29.11.2026 (M13 Schritt 8b-4, Spur A, Sitzung entschieden): Bild „f, f′ und f″ untereinander“.
+  - **Eigenes Bild unter dem Ergebnisbild**, nur beim Ergebnis (bei den Fragen verriete es die Stellen) und nur, wenn nach der Monotonie oder
+    der Krümmung gefragt war; $f''$ nur mit der Krümmung. Gestrichelt nur, was gefragt war (Hoch- und Tiefpunkte bzw. Wendepunkte).
+  - **$f$ in der Farbe des Texts, $f'$ und $f''$ blau über und orange unter der Achse:** eine Regel für beide Bilder darunter („blau = positiv“).
+    Färbte man $f$ selbst, müsste es zugleich nach der Monotonie (passend zu $f'$) und nach der Krümmung (passend zu $f''$) gefärbt sein; das
+    Ergebnisbild darüber färbt $f$ schon so.
+  - **Höhe von $f'$ und $f''$ nicht nach allen Werten**, sondern so, dass jedes breite Stück zwischen zwei Nullstellen zu sehen ist und kleine
+    Buckel nicht flach auf der Achse liegen (bei e und ln reichen die Werte über viele Zehnerpotenzen). Kein verzerrter Maßstab (etwa
+    logarithmisch): $f''$ soll die Steigung von $f'$ bleiben.
+  - **Regler wie bei „Berührstelle ziehen“** (Einrasten an Hoch-, Tief-, Sattel- und Wendepunkten, Sätze mit gerundeten Werten, an den
+    besonderen Stellen exakt); bei „Bewegung reduzieren“ springt „Stelle wandern lassen“ zur nächsten besonderen Stelle, statt nichts zu tun.
+- 29.11.2026 (M5, Spur D, Entscheidung des Nutzers): **Mindestens 25 Wissensfragen je Thema und Stufe** in Werkstoffkunde statt 15
+  (Antwort „Ja, 25 je Stufe“ auf die Frage, ob 15 nicht etwas wenig seien; der Nutzer will vor allem das Verständnis üben).
+  - **Grund:** Eine Runde hat 10 Aufgaben; in Themen mit vielen Rechnungen sind davon nur 3 bis 5 Wissensfragen. Mit 15 je Stufe kennt
+    man nach drei, vier Runden alle und erkennt die Antwort am Wortlaut. Chemie hat etwa 20 je Stufe. Der Preis: Die Schritte werden
+    etwas größer.
+  - **Verständnis:** In Vertiefung und Klausurniveau ist mindestens die Hälfte echte Verständnisfragen („Warum …?“, „Was passiert,
+    wenn …?“, vergleichen, begründen). Jeder wichtige Punkt eines Kapitels aus docs/WERKSTOFFKUNDE.md kommt in mindestens zwei Fragen
+    aus verschiedenen Blickwinkeln vor.
+  - **Umsetzung:** Neue Themen und die neuen Kapitel starten gleich mit 25 je Stufe, ihre Tests verlangen 25; Schritt 4a-2c bringt den
+    Zugversuch auf 25. Der neue Schritt 15 „Wissensfragen auffüllen“ (vor der Probeklausur, die dadurch Schritt 16 wird; der Abschluss
+    wird 17) bringt Werkstoffgruppen (16 je Stufe), Zustandsdiagramme lesen (15) und Hebelgesetz und Gefüge (18) auf 25; erst dann
+    steigt `MIN_PER_LEVEL` in deren Tests. Die Reihenfolge des Plans bleibt (Entscheidung des Nutzers: „Plan beibehalten“).
+- 29.11.2026 (M5, Spur D, Sitzung entschieden): **Kapitel 8 und 9 gesichtet und zugeschnitten** (docs/WERKSTOFFKUNDE.md, docs/PLAN-M5.md
+  unter „Zuschnitt der neuen Kapitel“, Festlegungen in docs/REGELN-WERKSTOFFKUNDE.md §4 und §5).
+  - **Neuer Teil je Kapitel „Zusammenhänge für Verständnisfragen“** (Wunsch des Nutzers: Verständnis vor Auswendiglernen): Ketten Ursache
+    → Wirkung und Gefüge → Eigenschaften → Anwendung, je mit Frageart und Denkfehler. Für Kapitel 1 bis 7 kommt er mit Schritt 15.
+  - **Eckwerte des Fe-C-Diagramms wie die Vorlesung** (723 °C, 0,8 %, 2,06 %, 6,67 % usw.), weil die Klausur sie erwartet und sie auch in
+    frei zugänglichen Tabellen stehen; im freien Modus gelten die internationalen Werte (727 °C, 0,77 %, 2,11 %) ebenfalls als richtig, und
+    beide stehen nie als richtig und falsch gegeneinander. Ausnahme zu „es gilt die Tabelle“ (Regeln §3), weil hier zwei Tabellen
+    verschiedene Werte nennen.
+  - **Gefüge- und Phasenanteile im Fe-C-Diagramm ab Vertiefung**, obwohl Kapitel 8 nichts rechnet: Sie folgen direkt aus dem Hebel in
+    Kapitel 5 und sind eine typische Klausuraufgabe; gekennzeichnet als Ergänzung.
+  - **Kapitel 8: zwei Themen** („Eisen-Kohlenstoff-Diagramm“, „Stahlgefüge“) wie Kapitel 5; **Kapitel 9: drei Themen** („Glühverfahren für
+    Stahl“, „Härten und Anlassen“, „ZTU-Schaubild und Härtbarkeit“) statt des einen geplanten Themas „Wärmebehandlung“: 47 Folien, und das
+    ZTU-Schaubild braucht wie das Zustandsdiagramm eine eigene Engine mit vielen Ableseaufgaben. Das Allgemeine zum Glühen bleibt bei
+    „Glühen und Umformen“ (Kapitel 6), keine Frage doppelt.
+  - **„Härten (niedrig angelassen)“ und „Vergüten (hoch angelassen)“**: Das Skript nutzt „Härten“ in drei Bedeutungen; keine davon gilt in
+    der App als falsch.
+  - **Nur erfundene Stähle im ZTU-Schaubild und bei Stirnabschreckkurven**; abgelesene Werte der Folien und des Aufgabenblatts stehen nicht
+    in der Doku (Urheberrecht, und die App braucht sie nicht).
+  - **Gebaut als Schritte 18 und 19** nach Schritt 17, weil die Reihenfolge des Plans bleibt; die neuen Bildarten legt die Spur vorher mit
+    einem Entwurf zur Freigabe vor (PLAN-M5, Frage 7). Klausuraufgaben 12 (12 Punkte) und 13 (10 Punkte) geschätzt; die Punkte werden mit
+    der ganzen Probeklausur neu verteilt.
+- 29.11.2026: M11 Schritt 2d-2a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **2d-2 geteilt** in 2d-2a (Dinge aus mehreren Teilen in den Stufen 4 und 5, geführt, neue Bilder) und 2d-2b (frei: Lager
+    selbst wählen, dann Pfeile setzen). Grund wie bei 2c-2 und 2d: Jeder Teil soll sicher in eine Sitzung passen.
+  - **Sechs Dinge:** Stufe 4 Brücke über zwei Felder mit Gelenk (Gelenkträger), Klappbrücke, Rahmen einer Halle, Satteldach; Stufe 5
+    Stehleiter und zwei Rohre in einer Kiste. Die **Klappbrücke** ist ein festes, in die Ufermauer einbetoniertes Stück mit der Klappe im
+    Gelenk, die am anderen Ufer auf Rollen liegt: Zwei Klappen, die sich nur in der Mitte im Gelenk treffen und je auf einem Bolzen
+    sitzen, wären ein gerader Dreigelenkträger und damit beweglich, kein gutes Beispiel. Die **Zange** kommt hier nicht: Sie hat keine
+    Lager, nur die Hand und das Werkstück halten sie; das passt zum Rechnen mit mehrteiligen Tragwerken (Schritt 3) bzw. zu Kräften und
+    Momenten (Schritt 9). Halle und Satteldach kamen dafür dazu (Dreigelenkrahmen und -bogen, wie in den Stufen 4 der Tätigkeit).
+  - **Modell aus den vorhandenen Szenen:** Die Dinge bauen ihr Modell als Szene von `freeBodyParts.ts` (Stufe 4) bzw. `freeBodyPair.ts`
+    (Stufe 5, Plan Stehleiter bzw. Walzen); danach laufen dieselben Schritte wie beim Freischneiden in diesen Stufen. Die Rohre heißen
+    im Modell Walzen („Im Modell ist jedes Rohr eine glatte Walze“).
+  - **Falsche Modelle:** dazu das Gelenk als feste Ecke (`tm-frei-modell-starr`) und bei der Stehleiter das vergessene Seil
+    (`tm-frei-modell-verbindung`); mit Gelenk ist immer eins davon unter den Antworten. Bei der Stehleiter heißt „Boden rau“ beide Füße
+    festgehalten: nur ein Fuß als Festlager gäbe unter senkrechten Lasten dieselben Kräfte. Bei den Rohren gibt es kein Festlager am
+    Boden oder an einer Wand als falsche Antwort (an einer Walze legt die Momentengleichung die zusätzliche Kraft auf null, das Modell wäre
+    gleichwertig) und keine Berührung als Gelenk (die Kraft ginge trotzdem durch beide Mittelpunkte); falsch sind dort die Kraft einer
+    Fläche in falscher Richtung und ein Gewicht neben dem Mittelpunkt. Ein bewegliches Modell ist falsch, auch wenn die Zahlen unter
+    senkrechten Lasten zufällig passen (wie in Schritt 2d-1); der Test vergleicht dazu, wie viele Gleichungen frei bleiben.
+  - **Bild:** Autos auf der Brücke halten 3,5 m Abstand zu Pfeiler und Gelenk, deren Namen sonst an das Auto stießen; die Namen der
+    Lasten am Haken der Halle stehen zur Mitte hin. „Bisher“ zeigt Lager und Verbindungen in zwei kurzen Zeilen (am Handy sonst
+    abgeschnitten).
+  - **Hinweise der unabhängigen Prüfung (übernommen):** Die Lernkarte sagt nicht mehr „Gehen beide Zahlen auf, ist das Modell statisch
+    bestimmt“: Gleiche Zahlen reichen nicht (ein Loslager mit waagrechter Kraft am Gelenkträger zählt richtig und ist doch beweglich), und
+    Stehleiter und Rohre sind Ausnahmen unter senkrechten Lasten. Der Text „Gelenk als feste Ecke“ nennt jetzt das Moment, das es am Ding
+    nicht gibt, und die unbestimmte Seilkraft der Stehleiter. Verschobene Lasten liegen nie auf einem Lager (vorher an der Klappbrücke
+    manchmal genau auf der Einspannung); bei den Rohren sagt der Text, welches Rohr welches Gewicht hat.
+- 29.11.2026: M11 Schritt 2d-2b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Frei in zwei Teilen:** erst „Lager wählen“ unter dem Bild des Dings, dann „Pfeile setzen“ am richtigen Modell wie in den Schritten
+    2b-2 und 2c-3. Stimmt das Modell, kommt „Modell richtig.“ mit der Erklärung je Stelle und der Knopf „Weiter: Pfeile setzen“; gelöst
+    ist die Aufgabe erst mit den Pfeilen, Fehler beim Wählen zählen wie Fehler beim Pfeile setzen. Die Lasten sind gegeben: Last an
+    falscher Stelle und Last vergessen bleiben Fehler des geführten Modus (frei bräuchte das ein Ziehen von Lasten, das es noch nicht gibt).
+  - **Überall dieselben Kacheln,** damit die Leiste nichts verrät: sechs Lager mit kleinem Bild (Festlager, Loslager, glatte Fläche,
+    Einspannung, Seil oder Kette, Pendelstütze), ab Stufe 4 je Verbindung vier (Gelenk, feste Ecke, Seil, glatte Berührung). Die Titel
+    nennen die Stelle in Worten wie im geführten Modus („der Fuß auf dem rauen Boden“), nie das Lager. Stufe 1 fragt nur die eine Stelle.
+  - **Richtig ist, was dasselbe überträgt** wie das Lager des Modells: Loslager und glatte Fläche beide (eine Kraft senkrecht zur Fläche,
+    wie schon `jointModelKey`); die Richtung der Kraft kommt erst beim Pfeile setzen. Verglichen wird das Bauteil, nicht das Ergebnis der
+    Rechnung: Ein Festlager an einer glatten Fläche ist falsch, auch wo die zusätzliche Kraft unter diesen Lasten null herauskäme (an den
+    Rohren, an einem Fuß der Stehleiter); ebenso eine Pendelstütze statt einer Kette oder statt Rollen. Am echten Ding gibt es dort weder
+    Reibung noch einen Stab, und genau das soll die Aufgabe üben. Der geführte Modus nimmt solche Modelle weiter nicht unter die vier
+    Antworten (dort entscheidet das ganze Modell).
+  - **Welcher Fehler:** zuerst die Verwechslung, die der geführte Modus an dieser Stelle kennt (gleiche Kachel; sonst eine mit gleich
+    vielen Kräften, damit am rauen Boden jede Kachel mit einer Kraft „Reibung“ heißt), sonst nach einer Tabelle (zu wenig Kräfte am
+    Bolzen: Bolzen; zu viele an einer glatten Fläche: Gleiten; Einspannung an einer drehbaren Stelle; einbetoniert ohne Moment; Kette mit
+    mehr als einer Kraft; Strebe als Seil; Strebe mit zu vielen Größen: zu viele Lagergrößen). Neu ist nur `tm-frei-modell-einwertig` für
+    verwechselte Anschlüsse mit einer Kraft (Rollen oder glatte Fläche, Seil oder Kette, Pendelstütze). „Verbindung vergessen“ gibt es frei
+    nicht, weil jede Verbindung eine eigene Reihe Kacheln hat.
+  - **Gemeinsame Teile, klein und ergänzend:** `FreeTask.picks`/`checkPicks` und `ui/draw/PickPalette.tsx` sind allgemein gebaut (Kacheln
+    mit Bild, je Gruppe eine Wahl); `FreeTaskScreen.tsx` zeigt sie vor den Pfeilen. `arrowFree.ts` und `arrowParts.ts` nehmen statt einer
+    ganzen Aufgabe nur Nummer und Szene; ihre Texte beugen den Namen des Teils („die Leiter“), bei Balken, Winkel und Mast bleibt alles
+    gleich. `hasFreiFreeTask` fällt weg, weil jetzt jede Aufgabe des Freischneidens frei geht.
+  - **Hinweise der unabhängigen Prüfung (übernommen):** Am oberen Scharnier der Tür galt die glatte Fläche als richtig, obwohl das
+    Scharnier die Tür zum Pfosten ziehen muss und eine glatte Fläche nur drückt. Jetzt rechnet die Engine je Loslager nach, ob das Modell
+    mit einer drückenden Berührung an seiner Stelle gültig bleibt (`losPushes`); nur dann gilt auch die glatte Fläche (in den Stufen 4 und
+    5 tragen alle Rollen, `rollersPush`). Der Test rechnet dasselbe unabhängig nach. Der Text von `tm-frei-modell-einwertig` sagt jetzt,
+    dass ein Loslager im Modell in beide Richtungen hält und eine glatte Fläche nur drückt. Zwei Namen passen jetzt auch zu den Kacheln:
+    „Rauer Boden mit nur einer Kraft modelliert“ (vorher „wie glatt“, falsch, wenn jemand ein Seil wählt) und „Kette oder Seil, als hielte
+    es in jeder Richtung“ (vorher „wie ein Festlager“, falsch bei Einspannung oder fester Ecke). „Dein Modell“ heißt „Das Modell“, weil es
+    das Modell der Lösung zeigt; wer die gleichwertige Kachel wählt, liest dazu „In $B$ gilt Loslager wie glatte Fläche …“. Der Vorlesetext
+    „senkrecht zur Leiter“ ist gebeugt. Tests dazu: Meldungen mit falschen, leeren und richtigen Stellen zugleich, Vorlesetexte, die Tür.
+- 29.11.2026 (M5 Schritt 4a-2b, Spur D, Sitzung entschieden): Kennwerte aus der Kurve ablesen.
+  - **Raster:** Jede beschriftete Teilung wird halbiert (große Kurve z. B. 1 % und 25 N/mm², großer Anfang z. B. 0,05 % und 25 N/mm²),
+    höchstens 22 Linien je Achse; feiner stünden die Linien am Handy enger als etwa 10 Pixel. Im großen Anfang Striche alle 50 N/mm² bis
+    500, alle 100 bis 1000, sonst alle 200.
+  - **Großer Anfang als eigener Bild-Zusatz** („anfang“) statt der Lupe, mit denselben Dehnungen wie die Lupe (die Stellen liegen bei
+    denselben Werten); die Lupe bleibt fürs Antippen. Kennwerte mit Namen und die Parallele zeichnet er selbst.
+  - **Richtig ist der Wert der Kurve** (die erfundenen Kennwerte, nicht auf eine Rasterlinie gerundet). Jede falsche Antwort liegt
+    mindestens einen ganzen Rasterschritt von der richtigen und von den anderen entfernt; so ist die richtige mit einem halben
+    Rasterschritt Toleranz eindeutig die nächste (Regeln §6). Bei $A$ und $A_g$ liegt zusätzlich keine falsche Antwort näher als einen
+    Rasterschritt an der Gesamtdehnung unter der Stelle: Wer senkrecht unter dem Bruch abliest, landet sonst bei einer falschen.
+  - **Falsch gezählte Linien** eine oder zwei Linien daneben, nach oben oder unten gemischt, damit die richtige Antwort nicht immer in der
+    Mitte steht. $R_{eL}$ als falsche Antwort für $R_{eH}$ fällt oft weg (die beiden liegen 20 bis 40 N/mm² auseinander, das Raster ist 25
+    oder 50); dann stehen nur falsch gezählte Linien da.
+  - **Hilfen je Stufe:** Grundlagen mit Namen der Kennwerte und gestrichelten Ablesehilfen zur σ-Achse, Dehnungen mit den
+    Rückfederungsgeraden; die Liste der Werte erst im Ergebnis (Zusatz „werte“). Vertiefung ohne Namen, die Dehngrenze mit Parallele;
+    Klausurniveau ohne Parallele und ohne Rückfederungsgeraden.
+  - **E-Modul** an einem beschrifteten Strich der ε-Achse (sonst an einer Rasterlinie) mit σ zwischen 35 und 70 % der Streckgrenze. Bei 75 %
+    wich die Kurve einer Aluminiumlegierung schon um 1,03 % von der Geraden ab (Test). Auf Klausurniveau folgt die Gesamtdehnung an der
+    Streckgrenze ($0{,}2\,\% + R_{p0,2}/E$ bzw. $R_{eH}/E$): Sie verbindet das Ablesen mit Rechenschema 13 und der Lage der Stelle im Bild.
+  - **Texte von `wk-zv-reh-rel` und `wk-zv-rm-streckgrenze`** sprechen nicht mehr von der Lupe, weil sie jetzt auch beim Ablesen im großen
+    Anfang stehen; der Kern („zwei Kennwerte dicht beieinander“) bleibt.
+  - **Nummern der Browser-Tests verschoben** durch die neue Rechenart (gleiche Art Aufgabe): 2-10039 → 2-10038, 3-10002 → 3-10053,
+    2-10015 → 2-10000.
+  - **Hinweise der unabhängigen Prüfung (übernommen):** Falsch gezählte Linien landeten in 232 von 1231 Schritten genau an der Stelle
+    eines anderen Kennwerts, der als typischer Fehler weggefallen war (z. B. „Linien falsch gezählt“ für den Wert von $R_{eH}$, wenn $R_{eL}$
+    gefragt war); jetzt halten sie von allen Stellen typischer Fehler einen Rasterschritt Abstand (gemessen: 0 von 1092). $R_{eH}$ und $R_{eL}$
+    werden nur noch gefragt, wenn sie mindestens einen Rasterschritt auseinanderliegen; sonst läge die Verwechslung noch in der Toleranz
+    (bei $R_{eH}$ über etwa 385 N/mm² ist das Raster 50, der Abfall nur 20 bis 40). An der Dehngrenze war die richtige Gesamtdehnung immer
+    die größte Antwort; dazu kommt „E in GPa eingesetzt“ als zu großer Wert. Eigene Erklärungen bei zwei falschen Antworten, deren
+    allgemeiner Text die Lösung verriet; Frage 312 fragt „Wie liegt sein Wert, und warum?“ (die falsche Antwort „zu tief, weil 0,2 % von
+    $R_m$“ hatte die Richtung richtig); Formeln in drei Texten als KaTeX.
+  - **Nicht übernommen:** Beim E-Modul liegt die richtige Antwort weiter zwischen den beiden typischen Fehlern (hundertmal zu klein,
+    tausendmal zu groß). Ein dritter echter Fehler mit einer einzigen Ursache fehlt; wer den E-Modul der Werkstoffgruppe kennt, erkennt
+    die Antwort ohnehin, die Aufgabe übt das Umrechnen.
+- 29.11.2026 (M13 Schritt 8b-5, Spur A, Sitzung entschieden): **Probeklausur „Nur Analysis“.**
+  - **Alle sieben Bausteine der Analysis** (auch „Graph ablesen“ und „Umkehrfunktion“, die in 7 bzw. 5 von 9 Altklausuren kommen):
+    Die Teil-Probeklausur soll die ganze Analysis üben; die Häufigkeiten der Altklausuren bekommt die ganze Probeklausur in Schritt 9.
+    45 Minuten und genau 50 Punkte wie „Nur lineare Algebra“.
+  - **Zufällige unter den passenden Wahlen:** Die sieben Aufgaben haben im Schnitt etwa 54 Punkte; mit der ersten passenden Wahl wären
+    fast immer die letzten Bausteine gekürzt worden. „Nur lineare Algebra“ bleibt bei der ersten Wahl, damit geschriebene Nummern gleich
+    bleiben.
+  - **Tempo:** „Ableitungen“ zieht in den ersten vier Runden nur eine Aufgabe (Bauen etwa 0,1 s), und der Verlauf speichert die groben
+    Formen der Aufgaben, damit eine neue Nummer die letzten drei Probeklausuren nicht neu bauen muss (sonst am Handy mehrere Sekunden).
+  - **Formelsammlung** nur mit Formeln (Ableitungen, Regeln, Logarithmengesetze, L’Hospital, Wachstum, e und ln umkehren, Tangente),
+    ohne Rechenwege, wie bei der linearen Algebra.
+  - **Klausur-Karte:** je Probeklausur eine eigene Kachel statt einer Kachel mit zwei Links (jede Kachel bleibt ein großer Knopf). Weil
+    nur eine laufende Probeklausur gespeichert wird, warnt das Deckblatt vor dem Abbrechen einer anderen (vorher verschwand eine laufende
+    Probeklausur „Nur lineare Algebra“ oder in Chemie still, wenn man eine andere begann).
+- 29.11.2026: M10 Schritt 3c-1 (Schiefe Ebene, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Schritt 3c geteilt** wie 3a und 3b: 3c-1 „Schiefe Ebene“ (Zerlegung, Neigung aus Maßen, Haften und Gleiten auf der Schräge,
+    zusätzliche Kraft am Hang, Bild mit Neigungsregler), 3c-2 „Reibung“ (Reibung bei wachsender Zugkraft mit Bild „Reibungskraft gegen
+    Zugkraft“, Haft-, Gleit- und Rollreibung auf waagerechter Unterlage, schräg gezogen, Wissensfragen zu Fläche, Verformung,
+    Stick-Slip und Stribeck-Kurve). Jeder Teil bringt ein eigenes Bild und passt in eine Sitzung. Reibung auf der Schräge gehört zu
+    3c-1, weil PHYSIK.md sie bei der schiefen Ebene führt (Grenzwinkel, $a = g\,(\sin\alpha - \mu_\mathrm{G}\cos\alpha)$).
+  - **Zeichen wie in der Vorlesung:** $F_\mathrm{H}$ ist der Hangabtrieb, $F_{\mathrm{G},\perp}$ der Teil senkrecht zur Ebene, Reibung
+    $F_\mathrm{RH}$ und $F_\mathrm{RG}$ mit $\mu_\mathrm{H}$ und $\mu_\mathrm{G}$, Grenzwinkel $\alpha_\mathrm{grenz}$ (im Lehrbuch heißt
+    $F_\mathrm{H}$ die Haftreibung; „Seile und Rollen“ nutzt $F_\mathrm{H}$ für die Haftreibung am Tisch, dort gibt es keinen Hangabtrieb).
+  - **Bild „Schiefe Ebene“ als Freikörperbild** (Keil mit Winkel am Fuß, Körper auf 60 % der Ebene): Komponenten der Gewichtskraft dünn
+    und gestrichelt in ihrer Farbe mit gestrichelten Hilfslinien zur Spitze von $F_\mathrm{G}$ (sie sind keine zusätzlichen Kräfte; neu
+    `ForceArrow.component`). In den Schritten nur Körper und $F_\mathrm{G}$, bei der Neigung aus Maßen die Maßlinien $h$ und $l$ bzw. $b$
+    und der Winkel als $\alpha$. Beim Ergebnis (geführt, frei, Lernkarte) der **Regler „Neigung verändern“** (`ForceFigure.tilt`): ohne
+    Raster, Bereich von etwa $5^\circ$ bis $50^\circ$ (waagerechte Kraft bis $45^\circ$), Start beim Winkel der Aufgabe, „Zurück auf …“;
+    zu jedem Winkel rechnet die Engine Bild und Anzeige neu, der Ausschnitt ist fest (alle Winkel und das Ende des Rutschens), damit
+    nichts springt. Mit Reibung haftet der Körper bis zum Grenzwinkel (Haftreibung so lang wie der Hangabtrieb), darüber rutscht er
+    (Gleitreibung, Pfeil $a$); „Loslassen“ lässt ihn dann ein Stück hinabgleiten (gleichmäßig beschleunigt, 1,4 s, bei „Bewegung
+    reduzieren“ sofort), haftet er, ist der Knopf grau mit „Haftet“. Die Anzeige nennt $\alpha$, $F_\mathrm{H}$, $F_\mathrm{N}$ und je nach
+    Fall $\tan\alpha$ gegen $\mu_\mathrm{H}$, $a$, die Seilkraft, die waagerechte Kraft oder den Weg hinauf. Die Messung der
+    Gleitreibungszahl zeigt das fertige Bild ohne Regler (die Haftreibungszahl ist dort nicht bekannt). Echte Kräfte sind im Bild
+    mindestens 16 Bildpunkte lang (eine kleine Reibung wie Kufen auf Schnee verschwände sonst), die Komponenten bleiben genau.
+  - **Zwei Rechenarten statt einer pro Thema:** „hangabtrieb“ (ohne Reibung) und „rutschen“ (mit Reibung), je acht Arten über drei
+    Stufen; auf Klausurniveau Ansatz längs der Ebene, allgemein lösen, Grenzfall, einsetzen. Die Neigung kommt als Winkel, als Höhe und
+    Länge, als Höhe und waagerechte Strecke oder als Steigung in Prozent (Straße, Standseilbahn, Slipanlage, Rollstuhlrampe).
+  - **Glaubhafte Situationen:** „liegt ruhig“ nur, wenn $\tan\alpha$ höchstens 85 % von $\mu_\mathrm{H}$ ist; „rutscht hinab“ nur bei
+    mindestens 10 % darüber (sonst entschiede die Rundung); Reibungszahlen im üblichen Bereich (Holz auf Holz, Kufen auf Schnee …), immer
+    beide genannt, damit „Haftreibungszahl beim Gleiten“ und umgekehrt als Fehler dastehen. Die Messung nimmt nur Werte mit
+    $\mu_\mathrm{G}$ mindestens 35 % von $\tan\alpha$, sonst hinge das Ergebnis zu stark an der Rundung von $a$.
+  - **Fehler aus „Seile und Rollen“ übernommen**, wo ihr Text allgemein passt (Haftreibung immer am Höchstwert, Haft- und
+    Gleitreibungszahl verwechselt, Haftreibung ohne Höchstwert, Gleitreibung gleich der ziehenden Kraft, Reibung vergessen), dazu
+    Bogenmaß und „ganze Kraft statt Komponente“ aus 3b-1; 16 eigene Fehler `phys-se-…`. Masse in Gramm oder Tonnen wird nicht in einen
+    späteren Schritt weitergerechnet (das gäbe einen halb falschen Wert, den niemand so ausrechnet).
+  - **Fragen ab Nummer 1111** (wie Federn ab 1101): zehn Fragen, 16 neue Denkfehler, dazu „Hangabtrieb als eigene Kraft“ und „Normalkraft
+    immer gleich der Gewichtskraft“ aus 3a-1.
+  - **Nach der unabhängigen Prüfung** (keine falsche Physik; alle Formeln, Grenzfälle und Bedingungen für Haften und Rutschen stimmen):
+    Beim gleichförmigen Hinablassen am Seil zeigte der Pfeil v im Bild die Ebene hinauf und die Anzeige sagte „zieht hinauf“; jetzt
+    `SlopeSpec.down` mit Pfeil hinab. Vier Fehlertexte verrieten die Antwort oder führten zum nächsten Fehler: „Normalkraft $m\,g$“ nannte
+    $m\,g\cos\alpha$ und bei der Haftreibung $\mu\,F_\mathrm{N}$ (jetzt allgemein ohne Formel, bei der Haftreibung eine eigene Rückfrage),
+    „Höhe und Strecke verwechselt“ nannte die Formel der Steighöhe, „sin und cos“, „tan“, „Prozent als Grad“ und „Normalkraft nicht
+    angepasst“ sind als Probe oder Regel ohne die gesuchte Formel geschrieben. Vertauschte Seiten bei der Neigung aus Maßen
+    ($\tan\alpha = \frac{b}{h}$, $\cos\alpha = \frac{h}{l}$, $\tan\alpha = \frac{100\,\%}{p}$) haben den eigenen Fehler „Höhe und
+    Seite am Winkel vertauscht“ statt „sin und cos“. Glaubhafte Zahlen: Die steilste Neigung liegt im Bereich der Situation (keine
+    Bergstraße mit $37^\circ$), beim Hinaufziehen aus $v$ und $s$ passen die Strecken zur Situation (kein $3\,\mathrm{m}$ langes
+    Laborbrett). Beschleunigt hinaufziehen ohne „aus der Ruhe“ (eine gleichbleibende Seilkraft löste den Körper oft nicht aus dem
+    Haften). Grammatik: „…dass die Haftreibung ihn hält“, „Rutscht sie los?“, „der Faden“ statt „das Seil“ in Fragen. Neue Tests: Alle
+    Formeln der Formel- und Ansatzschritte werden mit dem Formel-Leser an den wahren Werten ausgewertet (die richtige stimmt, keine
+    falsche; falsche Formeln geben den Wert, mit dem der nächste Zahlenschritt weiterrechnet), die Pfeile v und a zeigen in die
+    Bewegungsrichtung, „rutscht nicht“ steht nur bei $\tan\alpha \le \mu_\mathrm{H}$.
+- 30.11.2026 (M5 Schritt 4a-2c, Spur D, lokal ohne GitHub, Sitzung entschieden): Maschine und Ablauf.
+  - **Eigene Zeichnung der Maschine**, schematisch von vorn, kein Folienbild: oben fährt die Fahrtraverse, die Kraftmesszelle sitzt
+    zwischen ihr und dem oberen Spannzeug, unten steht die untere Traverse fest; Motor im Sockel, daneben Steuerung (Kasten mit Lampen),
+    Bildschirm der Software, Handbedienung mit zwei Pfeiltasten, offene Schutztür links. Es gibt Maschinen, bei denen die untere Traverse
+    fährt; deshalb fragt keine Aufgabe, ob oben oder unten gezogen wird, nur welcher Querbalken fährt.
+  - **Nummern ohne Hinweis:** von oben nach unten, auf gleicher Höhe von links nach rechts; die Nummer eines Teils liegt neben ihm mit Strich
+    oder (Steuerung, Bildschirm, Schutztür) auf ihm. Antippen geht über die Fläche des Teils oder seine Nummer.
+  - **Fehler je Verwechslung** statt je Teil: sieben typische Fehler (Traversen, Kraftmesszelle und Extensometer, Spannzeug mit Messgerät,
+    Rahmen mit Traverse, Motor und Steuerung, die drei Teile zum Bedienen, sonst allgemein). Jede Aufgabe enthält mindestens ein Paar, das
+    man leicht verwechselt; die Probe nur in den Grundlagen (sonst zu leicht).
+  - **Ablauf ordnen als Wissensfragen** (Art „order“, je Stufe eine: Ablauf an der Maschine, mit dem Verhalten der Probe, vom Messwert zum
+    Kennwert) statt als eigene Rechenart: Die Fragen ziehen ohnehin je Fassung vier oder fünf Schritte, und die Fehler der Reihenfolge
+    sind Denkfehler.
+  - **Ergänzungen** ab Vertiefung (`ref: Ergänzung`): Extensometer statt Weg der Traverse (Köpfe, Spannzeug und Rahmen geben nach),
+    Schäden vorher prüfen (Kerbe bricht zu früh), Schutztür (gespeicherte elastische Energie beim Bruch), Einschnürung erst nach $R_m$
+    (Verfestigung gleicht bis dahin aus), $A_{10} < A_5$ (Einschnürung örtlich), festerer Stahl nicht steifer (gleicher E-Modul),
+    Vermessen vorher und Bruchstücke nachher beim Auswerten.
+  - **Ablauf auf Knopfdruck** auf der Lernkarte: 5 s, Einschnürung beginnt genau, wenn der Bildschirm das Maximum der Kurve erreicht, Bruch
+    in der Messlänge zwischen den Schneiden; bei „Bewegung reduzieren“ sofort der Endzustand.
+  - **Unabhängige Prüfung** (10 Befunde, alle behoben): „Warum ist das falsch?“ verriet bei vielen neuen Antworten die Lösung (jetzt
+    eigene Prüffragen bzw. neutrale allgemeine Texte); Fehlertexte der Maschine nennen weder Lage noch Aussehen eines Teils; Ordnen-Frage
+    313 hatte zwei richtige Reihenfolgen (Umrechnen gehört jetzt zum Ziehen); „elastisch unter einem halben Prozent“ galt nicht für alle
+    Metalle (jetzt „meist unter einem Prozent“); Frage 217 ist eine Ergänzung; die Antwort zu „Was bewegt sich?“ nennt die Kraftmesszelle
+    nicht mehr (hängt von der Bauart ab); der Lastrahmen trägt Traversen und Antrieb, nicht alle Teile; „Maximum bei $A_g$“ war ungenau
+    (Regeln §8: bleibend $A_g$, im Bild $A_g + R_m/E$); unpassende Denkfehler an einzelnen Antworten ersetzt.
+- 30.11.2026: M11 Schritt 2d-3 (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Freischneiden als erster Schritt** der Lagerkraft-Aufgaben in den Stufen 3, 4 und 5 (vor dem Schätzen bzw. dem Ersetzen der
+    Streckenlast, beim Überlagern vor dem ersten Lastfall): „Erst freischneiden, dann rechnen: Welches Freikörperbild des Balkens ist
+    richtig?“ unter vier Bildern wie in Stufe 2 des Freischneidens. Die Stufen 1 und 2 bleiben ohne: Dort geht es zuerst ums Rechnen.
+  - **Dieselben falschen Bilder wie beim Freischneiden** (`wrongVariants` aus `freeBody.ts`): ein Lager falsch ersetzt, eine Last
+    vergessen, die Lager stehen gelassen, beim Seil über die Rolle $G$ senkrecht oder auf Druck. Ein Fehler kommt sicher vom besonderen
+    Lager (Einspannung, schräges Loslager, Pendelstütze, Seil, Seil über die Rolle), gibt es keins, von einem zufälligen. Keine neuen
+    Fehler und Karten; die acht Fehler des Schritts (`LAGER_CUT_RULES`) stehen zusätzlich im Katalog der Lagerkräfte, damit der
+    Fortschritt sie dort zeigt (wie bei anderen Themen, die Fehler eines Nachbarthemas mitbenutzen).
+  - **Eigener Zufall** (`tm-lager-frei:Stufe:Nummer`); der Schritt kommt erst zur fertigen Aufgabe dazu. So bleiben alle übrigen
+    Schritte, Ergebnisse und typischen Fehler einer Nummer genau wie vorher.
+  - **Frei nicht:** Im freien Modus tippt man weiter nur die Ergebnisse ein, der Lösungsweg zeigt das Freischneiden als ersten Schritt.
+    Pfeile setzen vor dem Eintippen wäre ein eigener Ausbau; die Tätigkeit „Freischneiden“ übt das schon frei.
+  - Stufe 3 rechnet am Balken der Stufen 1 bis 3; für die Bilder wird er als ebenes Tragwerk gezeichnet wie beim Freischneiden, die
+    Kraft im Loslager drückt dort von unten.
+- 30.11.2026 (M13 Schritt 9, Spur A, lokal ohne GitHub, Sitzung entschieden): **Ganze Probeklausur.**
+  - Name „Ganze Klausur“, Schlüssel `mathe-ganz`, auf der Klausur-Karte und im Überblick vor den beiden Hälften (sie ist die Probe für
+    die echte Klausur).
+  - Häufigkeit von „Graph ablesen“ und „Umkehrfunktion“ aus der Zählung aller 16 Altklausuren im Katalog (13 bzw. 8 von 16) statt der
+    älteren Schätzung im Plan (7 bzw. 5 von 9); ein Test vergleicht Engine und Katalog.
+  - Kleine Bausteine werden nicht zu einer Aufgabe zusammengelegt (der Plan erlaubte es, z. B. die Inverse in der Matrizen-Aufgabe): Jede
+    Aufgabe bleibt ein Baustein, damit Auswertung, „wie sicher“ und Wiederholung je Baustein genau bleiben. Darum 11 bis 13 statt 10 bis
+    12 Aufgaben.
+  - „Klausur beginnen“ probiert bei der ganzen Probeklausur drei statt sechs neue Nummern, um Formen der letzten drei zu meiden (jede
+    Nummer wird ganz gebaut, etwa 0,3 s am PC), und zeigt dabei „Wird vorbereitet …“.
+  - Keine zweite, unabhängige Prüfung: Der Schritt setzt fertige, geprüfte Klausuraufgaben neu zusammen und rechnet nichts Neues; die
+    Tests prüfen genau 100 Punkte, Reihenfolge, Häufigkeit, alles richtig = alle Punkte.
+  - Nebenbei: Die Determinanten-Aufgabe bekommt bis zu 2000 statt 200 Versuche (bei etwa 2 von 1000 Nummern fand sie keine Aufgabe, dann
+    brach auch die Probeklausur ab); alle übrigen Klausuraufgaben bauten bei je 500 bis 3000 Nummern ohne Fehler.
+- 30.11.2026: M10 Schritt 3c-2 (Reibung, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Bild „Reibungskraft gegen Zugkraft“ als Freikörperbild mit Diagramm darunter** (`ForceFigure.pull`, `phys/friction.ts`): Das
+    Diagramm ist ein `FunctionGraph` (Gitter, Zahlen, Namen der Achsen wie bei der Kennlinie der Federn), die Engine rechnet zu jeder Kraft
+    Bild, Diagramm mit Punkt und Anzeige neu, der Ausschnitt des Freikörperbilds ist fest. Es gilt für eine Kraft, **die aus der Ruhe
+    langsam wächst** (das steht unter dem Bild): bis $\mu_\mathrm{H}\,F_\mathrm{N}$ haftet der Körper, darüber gleitet er. Darum steht der
+    Regler nur bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird (Losreißen, Messung, „Rutscht er los?“, Beschleunigen, Losreißen mit gleichbleibender Kraft,
+    Diagramm); beim gleichförmigen Gleiten stünde der Regler sonst auf „haftet“, obwohl der Körper gleitet. Gleichförmiges Gleiten,
+    Ausgleiten und Bremsen zeigen das fertige Bild mit Pfeilen für $v$ und $a$. Schräge Kräfte im selben Bild: Winkelbogen (neu
+    `SceneProp` `arc`), Seil nach oben bzw. Stange von oben, Normalkraft $m\,g \mp F\sin\beta$; das Diagramm zeigt dann
+    $F_\mathrm{RH} = F\cos\beta$ und die schräge Gleitreibung. „Kraft langsam steigern“ lässt die Kraft in 3,5 s von $0$ bis zum Ende wachsen,
+    bei „Bewegung reduzieren“ steht sie sofort am Ende. Rollende Wagen haben nur die Rollreibung (kein Sprung).
+  - **Zwei Rechenarten:** „reibungskraft“ (waagerecht, mit Rollreibung und Bremsen) und „schraeg“, je drei Stufen; Bremsen mit und ohne
+    ABS gehört zur Reibung, nicht zu den Bewegungen (Haft- gegen Gleitreibung am Rad). Die Messung im Diagramm hat ihre Werte auf dem
+    Gitter, damit man sie ablesen kann; an der waagerechten Achse höchstens fünf vierstellige Zahlen (sonst zu eng am Handy).
+  - **Glaubhafte Zahlen:** „haftet“ nur mit dem Zug zwischen 108 % der Gleitreibung und 90 % der größten Haftreibung (so steht „größer als
+    $\mu_\mathrm{G}\,m\,g$“ als falscher Schluss da), „gleitet“ ab 112 %; gedrückt nur, solange $\cos\beta - \mu_\mathrm{H}\sin\beta$
+    deutlich über $0$ liegt (sonst hemmt der Körper sich selbst). Reibungszahlen im üblichen Bereich, Gummi auf Beton auch über 1.
+  - **Fehler übernommen**, wo ihr Text allgemein passt (aus „Seile und Rollen“ die Fehler der Haft- und Gleitreibung, aus „Kräfte
+    addieren und zerlegen“ sin und cos, ganze Kraft und Bogenmaß, aus den Bewegungen Faktor 2, Quadrat und Umrechnen); eigener Fehler
+    „Normalkraft beim schrägen Ziehen nicht angepasst“ statt des Fehlers der schiefen Ebene (dessen Text spricht von der Ebene).
+  - **Fragen in eigener Datei** `phys/bank/reibung.ts` (die Datei der Kräfte wurde zu groß), Nummern ab 1121; Notizen in der neuen
+    Regeldatei `.claude/rules/physik-reibung.md` (`physik-kraefte.md` ist nahe an der Grenze von 30 000 Zeichen).
+  - **Nach der unabhängigen Prüfung** (alle Ergebnisse und falschen Werte stimmten): Die Antwort „Nein: $F$ ist kleiner als die
+    Gewichtskraft“ stand auch da, wenn $F$ größer war (Gummimatte mit $\mu > 1$); jetzt nur, wo der Vergleich stimmt, sonst ein anderer
+    falscher Schluss. Schräg gezogen „gleitet“ der Körper nur noch mit einer Kraft, die mindestens für gleichförmiges Gleiten reicht
+    (vorher oft weit darunter); dieselbe Kraft auch bei der Normalkraft, deren Ergebnisbild jetzt die Reibung zeigt. Beim Ausgleiten und
+    Bremsen zeigt das Bild kein Seil mehr. Bildunterschrift und Vorlesesatz sagen bei schräger Kraft „so groß wie der Teil der Kraft längs
+    des Bodens“ statt „so groß wie der Zug“, bei geschobenen Körpern überall „Kraft“ statt „Zug“; Regler „Kraft verändern“, Knopf „Kraft
+    langsam steigern“. Sechs Fehlertexte verrieten die Antwort ihres Schritts (günstigster Winkel, ABS, Messung vertauscht, Kehrwert der
+    Reibungszahl, Wagen und Ladung, Vorzeichen quer zum Boden): jetzt als Probe oder Rückfrage. Neuer Fehler „günstigster Winkel mit
+    $\sin\beta = \mu$“ statt „sin und cos vertauscht“ (dessen Text spricht von Komponenten). „Ruck“ heißt in den Bewegungen die Änderung der
+    Beschleunigung; die Aufgabe heißt darum „Beschleunigung beim Losreißen“. Neue Tests: Einheitenfehler in der richtigen Richtung, falsche
+    Werte auch in Zwischenschritten, jeder Vergleich in einer Antwort stimmt mit den Zahlen, „gleitet“ nur bei genug Kraft, keine Erklärung
+    einer falschen Antwort enthält die richtige.
+- 01.12.2026: M10 Schritt 3d-1 (Aufzug und Trägheitskräfte, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Schritt 3d geteilt** wie 3a bis 3c: 3d-1 „Aufzug und Trägheitskräfte“ (senkrecht im Aufzug und waagerecht im Fahrzeug, d'Alembert),
+    3d-2 „Kreisbewegung“ (Zentripetal- und Zentrifugalkraft, Kurvenfahrt, Drehscheibe). Jeder Teil bringt ein eigenes Bild und passt in
+    eine Sitzung; die Zentrifugalkraft als Trägheitskraft im mitbewegten System baut auf der Trägheitskraft aus 3d-1 auf.
+  - **Erst die Richtung der Beschleunigung:** Jede Aufzugsaufgabe der Grundlagen beginnt mit „Wohin zeigt die Beschleunigung?“; im Text
+    steht immer der Betrag $a$, das Vorzeichen kommt aus der Formel $m\,(g \pm a)$. So wird der häufigste Fehler (nach der Fahrtrichtung
+    geurteilt, PHYSIK.md) zuerst geübt. Er gilt nur beim Bremsen; beim Anfahren heißt die falsche Richtung „mit der Richtung verwechselt, in
+    die man gedrückt wird“, ein falsches Vorzeichen in der Formel „Vorzeichen falsch“.
+  - **Bild „Aufzug und Trägheitskraft“ mit zwei Sichten** (`ForceFigure.accel`, `phys/inertia.ts`): „Von außen“ nur echte Kräfte (ihre
+    Summe ist $m\,a$), „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Mitbewegt“ dazu die Trägheitskraft gestrichelt (neu
+    `ForceArrow.inertial`), dann heben sich alle auf. Der Aufzug ist ein Schacht mit Seil über zwei Rollen und Gegengewicht wie ein echter
+    Aufzug; die Person ist eine Strichfigur (neu `SceneProp` `person`), die Anzeige der Waage steht erst beim Ergebnis im Bild. „Fahrt
+    abspielen“ zeigt eine ganze Fahrt in 5,6 s (anfahren, gleichförmig, bremsen) mit dem Betrag der Aufgabe; die Anzeige ändert sich nur
+    beim Anfahren und Bremsen. Regler „Beschleunigung verändern“ im Aufzug bis $a = g$ nach unten (freier Fall, Waage zeigt $0$).
+  - **Fahrgäste im Bild als Person im Wagen**, Gegenstände als Kiste; die waagerechte Kraft heißt $F$ (Lehne, Gurt, Bügel oder Haltestange), nicht
+    Reibung. Die Kiste auf dem Lkw hat Haft- und Gleitreibung wie im Baustein „Reibung“ und rutscht ab $\mu_\mathrm{H}\,g$.
+  - **Glaubhafte Zahlen:** Personenaufzüge 0,5 bis 1,6 m/s², Förderkörbe bis 2 m/s², Achterbahn bis 12 m/s²; Fangvorrichtung 2 m/s² bis $g$; am Seil
+    höchstens 3,3 m/s² (sonst reicht der Platz über der Kabine im Bild nicht); schnelle Aufzüge (Fernsehturm, Wolkenkratzer) mit km/h und
+    längeren Wegen. Ladung „haftet“ und „rutscht“ mit denselben Abständen zur Grenze wie in der Reibung.
+  - **Fehler übernommen**, wo ihr Text allgemein passt (Einheiten, Bewegungen, Kraft und Beschleunigung, Seile und Rollen, Reibung,
+    Zerlegen); wo der allgemeine Text die Antwort nennt („mal und geteilt verwechselt“ zitiert $F = m\,a$), eine eigene Rückfrage. Fragen und
+    Notizen in eigenen Dateien (`phys/bank/aufzug.ts`, `.claude/rules/physik-aufzug.md`), weil die Dateien der Kräfte nahe an ihren
+    Grenzen sind.
+  - Antworten der Grenzfälle kürzer gefasst: Auf Klausurniveau war die richtige Antwort sonst zu oft die längste (Ratefallen-Test, 41 %).
+  - **Nach der unabhängigen Prüfung** (alle Rechnungen, Vorzeichen, Richtungen und Entscheidungen stimmten, keine falsche Antwort war
+    gleichwertig): Kran, Hubschrauber, Winde und Kettenzug haben ein eigenes Bild „Last am Seil“ ohne Aufzugsschacht (Knopf
+    „Mitbewegt“); bei der Ladung heißt der Knopf „Im Fahrzeug“, auch Kombi und Gabelstapler zeigen dasselbe vereinfachte Fahrzeug mit
+    Ladefläche. Beim Bremsen hält je Fahrzeug, was es dort gibt (Haltestange in Bus, Bahn und Zug, Gurt in Auto, Flugzeug und Rennwagen,
+    Bügel in der Achterbahn, bei Gegenständen auf dem Sitz die Lehne des Vordersitzes). Personenaufzüge höchstens 1,6 m/s², die
+    Fangvorrichtung höchstens $g$; beim Lot aus dem Winkel passt die Beschleunigung zum Fahrzeug. Das Lot hat eine Masse im Text (die
+    Anzeige zeigt sonst erfundene Kräfte) und heißt je nach Gegenstand Faden, Kabel, Riemen oder Schnur. „Fahrt abspielen“ steht nur
+    in Bildunterschriften mit diesem Knopf (neuer Test). Fehlertexte für beide Richtungen formuliert („um $m\,a$ größer oder kleiner“),
+    „mit der Richtung verwechselt, in die man gedrückt wird“ gilt auch für das Anfahren nach unten (man fühlt sich leichter).
+    Beim Anfahren aus dem Stand statt „Faktor 2 vergessen“ (passt nicht zu $v = a\,t$) der Fehler „Kehrwert“. Satzbau der Bausteine
+    geglättet (Fürwort der Kabine, „vor dem Halt“ statt Erdgeschoss, „Der Bremsweg bliebe gleich“), die Frage zum Gegengewicht sagt
+    jetzt: Der Motor hebt den Unterschied der Gewichtskräfte und beschleunigt beide Massen.
+- 01.12.2026 (M13 Schritt 10, Spur A, lokal ohne GitHub, Sitzung entschieden): **Abschluss von M13.** Befunde und Umfang der
+  Prüfung in docs/PLAN-M13.md unter „Abschluss: so gebaut“.
+  - **Intervalle auch in der Kurvendiskussion nach außen gedreht** (wie seit 5a-1 bei „Funktionen“), weil in der ganzen Probeklausur
+    sonst beide Schreibweisen nebeneinander standen und „(0, 1)“ leicht mit einem Punkt zu verwechseln ist. Die Texte sagen jetzt
+    „Klammer nach innen“ (Wert gehört dazu) und „Klammer nach außen“, weil „eckig“ und „rund“ nicht mehr passen.
+  - **Stufenform ohne Lösung:** Wie am 13.11.2026 entschieden, zählt dort der Rechenfehler selbst; neu fällt aber jede falsche
+    Tabelle weg, deren Zeilen nur Vielfache der richtigen sind (das ist keine falsche Rechnung). Gilt für das Gauß-Verfahren und die
+    Gleichungssysteme mit Parameter, also auch in der Tätigkeit.
+  - **Gleichungen nach dem Einsetzen:** Eine falsche Gleichung mit derselben Lösung fällt weg; fällt der Parameter weg (Widerspruch),
+    zählt der Rechenfehler selbst, wie beim Gauß-Verfahren.
+  - **Spitz oder stumpf mit Parameter (Aufgabe 9):** Aufgaben, bei denen im Lösungsbereich ein Wert mit $0°$ oder $180°$ liegt,
+    werden verworfen, statt festzulegen, ob $0°$ „spitz“ heißt.
+  - **Nicht geändert:** Name und Zeichen im Vorzeichen-Streifen stehen in sehr schmalen Feldern dicht beieinander (sie überdecken
+    sich nicht); „ungeschickt als Bruch“ bleibt eine gleichwertige Antwort als Irrweg; Folgefehler wie geplant (Aufgabe 6 ohne
+    Folgefehler bei der Monotonie, Aufgabe 13 nach $\det A = 0$ mit dem richtigen Wert).
+  - **Andere Aufgaben unter alten Nummern:** Wo eine Aufgabe ohne den behobenen Fehler so nicht mehr gebaut wird, baut die
+    Nummer jetzt eine andere (Aufgaben 9 bis 11 und Tätigkeiten der linearen Algebra; Probeklausur „Nur lineare Algebra“ Nr. 1 an
+    zweiter Stelle). Richtige Mathematik geht vor; eine gerade laufende Probeklausur mit so einer Aufgabe ist sehr selten.
+  - **Angehalten nach M13** (docs/SPUREN.md): Wie es mit Spur A weitergeht, entscheidet der Nutzer (Frage in PLAN-M13.md).
+- 01.12.2026: M11 Schritt 3a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Schritt 3 dreigeteilt:** 3a „Statische Bestimmtheit“, 3b mehrteilige Tragwerke mit Zahlen (Stufe 4), 3c Stufe 5 mit Buchstaben
+    und Ausnahmewinkel. Die Bestimmtheit zuerst, weil jede mehrteilige Aufgabe mit dem Abzählen beginnt und 3b dieselbe Rechnung
+    (`kinematics.ts`) nutzt. Die kurzen Fragen für jeden Tag kommen mit der Wiederholung in Schritt 4 (Klausurmodus), wo die
+    Wiederholung für die Mechanik ohnehin gebaut wird.
+  - **Baustein bei den Lagerkräften** (Gruppe „Tragwerke“, wie im Plan), in allen fünf Stufen, immer allein. Das Bild zeigt keine
+    Lasten: Die Bestimmtheit hängt nur von Lagern und Verbindungen ab (der Hinweis unter der Aufgabe sagt das).
+  - **Das Urteil rechnet der Rang** der Gleichgewichtsmatrix mit exakten Brüchen, nie die Vorlage: Die Vorlagen zielen nur auf einen
+    Fall, gezählt wird, was herauskommt. Tragwerke mit mehr als einer möglichen Bewegung kommen nicht vor (die Beschreibung der
+    Bewegung wäre sonst nicht eindeutig). Wörter wie in docs/MECHANIK.md: „statisch unbestimmt“ nur bei f < 0, sonst „verschieblich“
+    bzw. „kinematisch unbestimmt“ mit dem Grund (parallel, durch einen Punkt, auf einer Geraden, ein Teil nicht gehalten).
+  - **„So wackelt es“ beim Ergebnis:** Die Bewegung kommt aus dem Gleichungssystem (eine Lösung von A-transponiert mal q gleich 0), je
+    Teil als genaue Drehung um seinen Drehpunkt bzw. Verschiebung, übertrieben groß (höchstens 12 % der Größe, 0,6 m, gut 11°),
+    zweieinviertel Schwingungen, am Ende gestrichelt stehen bleibend, bei „Bewegung reduzieren“ gleich gestrichelt. Vorher kein
+    Hinweis im Bild (es verriete das Urteil); bei den Ausnahmefällen dazu gestrichelte Wirkungslinien bzw. die Gerade.
+  - **Gelenkträger entwerfen** in Stufe 5 als „nur im Lehrbuch“ (Hinweis unter der Aufgabe), etwa 40 % der Stufe; Gelenke auf vollen
+    Metern, mindestens 1 m vom Lager und 2 m voneinander, damit die Namen in den Bildern nicht zusammenstoßen; die falschen Entwürfe
+    haben dieselbe Zahl Gelenke und wackeln.
+  - **Frei geht es geführt** (`hasFreeTask`): Abzählen und Urteilen sind Auswahl, Eintippen von drei kleinen Zahlen brächte nichts.
+  - **Nach der unabhängigen Prüfung** (die Rechnung stimmte überall): „Lager und Gelenk auf einer Geraden“ war zu ungenau, denn bei jedem
+    Gelenkträger liegt alles auf einer Geraden; jetzt „Zwei Teile hängen nur an Festlagern und Gelenken auf einer Geraden“, und ein Test
+    prüft, dass jeder genannte Ausnahmefall im Tragwerk wörtlich erfüllt ist bzw. als falsche Antwort nicht. Die Karte zum Gelenkträger
+    sagt nicht mehr pauschal „zwei Gelenke im selben Endfeld wackeln“ (am eingespannten Ende gehen sie; ein Test prüft beides an den
+    Entwürfen). Bei drei Teilen nennt die Bewegung das Gelenk, das wirklich ausweicht. Kein Seil mehr an den Füßen eines Rahmens (die
+    Decke lag auf oder in ihm); ein Test prüft, dass Seile über dem Tragwerk hängen und Stützen keinen Stab kreuzen. Die Texte zu den
+    Fehlern beim Abzählen nennen keine Zahlen mehr (sie verrieten sonst bei einem einzigen Lager die Antwort), die beim Deuten fragen
+    nach dem Vorzeichen von $f$, statt das Urteil zu nennen. „Es fehlt eine Reaktion“ statt „Es fehlen eine Reaktion“.
+- 01.12.2026 (M5 Schritt 4b-1, Spur D, lokal ohne GitHub, Sitzung entschieden): Proben und Schraubenklassen.
+  - **Schritt 4b geteilt** in 4b-1 (Proben, Schraubenklassen, Kraft-Verlängerung umrechnen; Schemata 8, 9, 12) und 4b-2 (Werkstoffklassen
+    vergleichen, gleiche Last bei anderem Werkstoff, Nenn- und wahre Spannung, Spröd- und Verformungsbruch; Schemata 10, 14). Grund wie bei
+    2, 3 und 4a: Beide Teile bringen eigene Bilder, zusammen passten sie nicht sicher in eine Sitzung.
+  - **Drei Rechenarten mit Gewicht 0,5** statt einer mit Gewicht 1: Das Unterthema bekommt etwa ein Viertel der Rechnungen des Themas, ohne
+    die älteren Unterthemen zu verdrängen; Lernkarten zeigen jede Art einzeln. Ältere Browser-Tests bekamen neue Nummern derselben Form.
+  - **Festigkeitsklassen** 4.6, 4.8, 5.6, 5.8, 6.8, 8.8, 9.8, 10.9, 12.9 (übliche Klassen der frei zugänglichen Norm für Schrauben aus Stahl);
+    gerechnet nur mit den Formeln der Vorlesung (R_m = 100 · x, R_e = 10 · x · y). Die Klasse steht mit Punkt da (Kennzeichen, keine
+    Kommazahl). Der Querschnitt einer Schraube heißt „tragender Querschnitt S_0“ mit glatten, erfundenen Werten, ohne Gewindegrößen.
+  - **„Klasse wählen“**: Unter den Antworten ist genau eine ausreichende Klasse, die schwächste; alle anderen haben eine kleinere
+    Streckgrenze. Fehler je falscher Klasse in fester Reihenfolge: erst „nach der Zugfestigkeit gewählt“ (R_m reicht), dann „Klasse als
+    Kommazahl“ (x.y mal 100 reicht), sonst „Streckgrenze knapp darunter“. Die Spannung liegt mindestens 3 % von jeder Grenze entfernt.
+  - **Flachproben**: A_5 heißt die Bruchdehnung beim kurzen (5,65 · √S_0), A_10 beim langen Proportionalstab (11,3 · √S_0), wie bei
+    Rundproben. Gerechnet wird mit der gezeigten Messlänge (drei Ziffern); L_u steht ungerundet in der Angabe.
+  - **Umrechnen nur bis zur Höchstkraft** (Folie 27 zeigt es bis zum Bruch; die Einschnürung ist örtlich, Unklar in WERKSTOFFKUNDE.md): Die
+    Aufgaben fragen die Höchstkraft oder den Beginn des Fließens, das Bild zeichnet jede Probe bis zu ihrer Höchstkraft. Was danach
+    geschieht (A_10 < A_5), fragen zwei Wissensfragen als Ergänzung (230, 331).
+  - **Neuer Fehler „Faktor quadriert“** (`wk-zv-kv-quadrat`): Ohne ihn wäre in den Grundlagen die richtige Kraft immer die größte bzw. kleinste
+    Zahl gewesen; er ist auch ein echter Fehler, wenn man das Quadrat des Durchmessers auf gegebene Querschnitte überträgt.
+  - **Bilder**: Probe schematisch und nicht maßstäblich (Köpfe, Übergänge, Prüfbereich, Marken der Messlänge, Querschnitt daneben); Kraft-
+    Verlängerungs-Kurven aus der σ-ε-Kurve der Engine mit Umschalter „Spannung und Dehnung“ (1,2 s Gleiten, bei „Bewegung reduzieren“ sofort);
+    B gestrichelt, C gepunktet, damit man sieht, dass sie sich decken. Unter der Frage zeigt das Bild nur Probe A, sonst verriete es die Antwort.
+  - **Ergänzungen** ab Vertiefung: wozu Proportionalstäbe (226), Bruchdehnung bei doppelter Messlänge (230), welche Schraube sich vor dem
+    Bruch stärker verformt (327), Verlängerung nach der Höchstkraft (331).
+  - **Unabhängige Prüfung** (10 Befunde, alle behoben; Rechnungen, Schraubenwerte nach der Norm, „Klasse wählen“ und das Umrechnen
+    stimmten): Auf Klausurniveau fragte die Messlänge nicht ausdrücklich nach Probe B, und die Messlänge von A stand als „falsche“ Antwort da
+    (jetzt „von Probe B“, die von A nie als Antwort). Frage 230 sagte ohne Einschränkung, beide σ-ε-Kurven lägen aufeinander (jetzt „bis zur
+    Höchstkraft“). Drei Fehlertexte passten nur in eine Richtung (Wurzel vergessen, umgestellt, Radius; jetzt für vorwärts und rückwärts).
+    Frage 331: eine falsche Antwort mit falscher Zahl, fehlendes $d_0$, Zahlen von Hand (jetzt aus wenigen Angaben gerechnet, mit Test).
+    Frage 327: eine falsche Antwort widersprach sich selbst. Mehrere „Warum ist das falsch?“ verrieten die Lösung (127, 129, 228, 229, 230;
+    jetzt eigene, neutrale Texte, auch die allgemeinen Texte zweier Denkfehler). Bei festen Schrauben ist R_e eine Dehngrenze R_p0,2: Fragen
+    sagen jetzt „bis zur Streckgrenze“ bzw. „Spannung unter der Streckgrenze“ statt „ohne bleibende Verformung“, die Karte nennt die
+    Feinheit als Ergänzung. Ratefallen: Bei „Klasse rückwärts“ war die zweite Zahl die einzige ganze Zahl (neuer Fehler „Abstand statt
+    Verhältnis“, `wk-zv-sk-y-rest`, ebenfalls ganzzahlig), beim Umrechnen in den Grundlagen lag die richtige Antwort immer in der Mitte
+    (vierte Antwort „Faktor quadriert“). Vier Denkfehler passten nicht zu ihrer Antwort (neu `wk-mis-zv-pr-ohne-wurzel`, andere Antworten in
+    226 und 229). Frage 330 sagt jetzt, dass die Querschnitte verschieden sind.
+- 01.12.2026 (Nutzer, nach dem Abschluss von M13): **M14 für Mathe vorgezogen.** Auf die Frage, woran Spur A bis zur Klausur
+  arbeitet: weiter an Mathe, mit dem Umbau der Struktur (M14), nicht erst nach den Klausuren. Sitzung entschieden: Spur A baut M14
+  nur für Mathe; Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren (nie zwei Spuren am selben Fach) und
+  bekommen das Schema nach den Klausuren. Zuerst der ausführliche Plan mit Entwurf zur Freigabe; die Ids im Code bleiben, damit der
+  Fortschritt erhalten bleibt (wie in der Skizze).
+- 02.12.2026: M11 Schritt 3b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Baustein „Mehrteilig mit Gelenk“ immer allein** (wie die Bestimmtheit), mit Zahlen nur in Stufe 4; in Stufe 5 kommt er mit
+    Buchstaben in Schritt 3c. Lasten aller Art (Einzelkräfte auch schräg, Einzelmomente, Streckenlasten) und besondere Lager
+    (schräges Loslager, Pendelstütze, Seil, Einspannung) gehören zum Baustein, statt als eigene Bausteine mitzuzählen: Sonst kämen
+    mit einem einzigen angekreuzten Baustein nur die schlichtesten Tragwerke dran.
+  - **Gestalten aus dem Freischneiden** (Stufe 4, `freeBodyParts.ts`), dazu der Dreigelenkrahmen mit einem Festlager auf einem Absatz
+    extra (sonst nur gut 3 % der Aufgaben, er ist aber der Klausurfall mit Gleichungssystem). Ohne Feder und glatte Flächen (gibt es bei
+    den Lagerkräften sonst nicht). Die Bestimmtheit rechnet hier `solveParts` (Kehrwert der Bedingung), nicht `kinematics.ts`: Diese
+    rechnet mit exakten Brüchen und ganzzahligen Richtungen, schräge Lager mit 30° gingen dort nicht.
+  - **Reihenfolge rechnet die Engine:** immer die nächste Gleichung mit nur einer Unbekannten, in dieser Rangfolge: am Teil die
+    Momente um das Gelenk, am Ganzen die Momente um ein Lager (Festlager und Einspannung zuerst), die Kräftesummen am Ganzen, zuletzt
+    die Gelenkkräfte. Je eine Momentengleichung am Teil und am Ganzen, danach Summen; so sieht der Weg aus wie im Skript. Gibt es am
+    Anfang keine solche Gleichung, nimmt sie zwei Momentengleichungen mit denselben zwei Unbekannten (Gleichungssystem).
+  - **Bekannte Werte gerundet eingesetzt** (wie man selbst weiterrechnet und wie in Stufe 4 sonst); darum können späte Werte bis etwa
+    2 % neben dem genauen liegen. Im freien Modus zählen der gerundet weitergerechnete und der genaue Wert, Folgefehler werden aus allen
+    schon gerechneten Größen erkannt (neue Art `sum` bei `MechFollow`).
+  - **Gelenkkräfte am Teil, an dem sie gegengleich wirken:** So steht das Minus in den Summen, und der typische Fehler „gleich
+    gerichtet“ hat einen festen Platz (geführt und frei). Welcher Teil die Gelenkkräfte in Achsrichtung bekommt, sagt weiter der Zufall.
+  - **Genaue Zahlen in den Gleichungen:** Dreieckslasten nur 1,5 m lang mit 2 oder 4 kN/m, sonst rechteckig. Verworfen werden
+    Aufgaben mit einer Kraft fast null (außer waagrechten Kräften, wenn waagrecht gar nichts wirkt; dann stehen sie ohne Schritt da) und
+    mit einer schrägen Lagerkraft, deren Wirkungslinie genau durch ein anderes Lager oder das Gelenk geht (ihre Anteile höben sich dort
+    auf, die Gleichung sähe nach einer Unbekannten mehr aus).
+  - **Streckenlast über dem Gelenk** erst in Stufe 5 (Schritt 3c), wie beim Freischneiden.
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht, Gleichungen, Werte und falsche Antworten stimmten überall): Die Probe steht
+    nicht wie geplant am ganzen Tragwerk, sondern am Teil, an dem noch keine Momentengleichung gerechnet ist. Am Ganzen sind schon
+    drei Gleichungen gerechnet; jede weitere folgt aus ihnen und hätte einen Fehler in der Gleichung am Teil nie gefunden. Ein Test
+    prüft jetzt, dass die Probe einen falschen ersten Wert (mit dem richtig weitergerechnet wurde) in jeder Aufgabe findet. Werte wie
+    2,665 runden auf 2,67 (vorher 2,66 wegen des Rauschens der Kommazahlen). Folgefehler auch über Größen mit dem Wert null (etwa
+    $F_{Ax} = 0$ in $-F_{Gx} + F_{Ax} = 0$). „Gleichung mit zwei Unbekannten“ heißt jetzt „mit mehreren“ (am Ganzen sind es auch
+    drei), und der Text zu den Momenten um das Gelenk am Ganzen sagt nicht mehr, dort hätten alle Lagerkräfte einen Hebelarm (beim
+    Gelenkträger geht $F_{Ax}$ durch $G$).
+- 02.12.2026 (Nutzer): **Gliederung von M14 für Mathe freigegeben**, die Tabelle mit Gebieten und Themen in docs/PLAN-M14.md
+  („Der Entwurf passt so für mich“; gemeint ist die Skizze vom 18.11.2026, einen anderen Entwurf gab es noch nicht). Der Plan mit
+  kleinen Schritten und ein Entwurf der Seiten folgen in der nächsten Sitzung von Spur A und brauchen eine kurze zweite Freigabe.
+- 02.12.2026: Plan für M14 Mathe mit Entwurf (Spur A, docs/PLAN-M14.md, wartet auf Freigabe). Von der Sitzung entschieden:
+  - **Thema = Auswahl aus den vorhandenen Bausteinen**, kein neuer Stoff in M14. Die neun Tätigkeiten werden auf die Themen der
+    Gliederung verteilt; Aufgaben, Rechenwege und Nummern bleiben. Vorher nachgerechnet: keine Aufgabe ohne Thema, alle 20 Themen mit
+    Aufgaben haben alle fünf Stufen.
+  - **Handwerkszeug:** Eine Aufgabe gehört zum Thema ihres spätesten Stoffs, früherer Stoff in ihr muss dort nicht angekreuzt sein; eine
+    Aufgabe darf in zwei Themen stehen (Gleichungen mit Winkelfunktionen unter Gleichungen und unter den trigonometrischen Funktionen,
+    Definitions- und Wertebereich unter Grundbegriffe und Umkehrfunktionen). Sonst hätte „Gleichungen“ in Stufe 5 kaum noch Aufgaben
+    oder die Algebra-Themen Lücken in den Stufen.
+  - **Vorlagen nur in Stufe 5** (Partialbrüche, Teleskopsummen, komplexe Zahlen) bleiben in Bruchrechnung bzw. Gleichungen, bis das Thema
+    ihres Kapitels eigene Aufgaben in allen Stufen hat; Themen, die nur in Stufe 5 spielbar wären, gibt es nicht. Ins Thema ihres
+    Kapitels wandern sie nur, wo es dort schon Aufgaben in allen Stufen gibt (Grenzwerte mit Bruchtermen, Differenzenquotient, Brüche
+    mit Wurzeln, Brüche mit e und ln, Terme mit Winkel- und Hyperbelfunktionen).
+  - **Bruchterme mit Summen, Zerlegen und dritte Potenzen bleiben in Bruchrechnung** (es sind Bruchterme zum Kürzen); „Termumformungen“
+    kommt mit eigenen Aufgaben nach M14 und übernimmt dann die Partialbrüche.
+  - **Ids:** Ein Thema behält die Id seiner bisherigen Tätigkeit, wenn es deren Hauptteil übernimmt (Fortschritt, Stufe und Auswahl
+    bleiben); das neue Gebiet „Grundlagen“ bekommt eine neue Id, weil `grundlagen` seit M13 Schritt 5c-1 die Algebra ist.
+  - **Kommende Themen und Gebiete blass an ihrem Platz** (wie Physik), nicht in einer Zeile „Demnächst“: So steht alles in der Reihenfolge
+    von Skript und Lehrbuch, und man sieht, was noch fehlt. Beim Mischen stehen nur Themen mit Aufgaben.
+  - **Klausuraufgaben über zwei Themen** (2 und 7) üben beide Themen gemischt, wie „Themen üben“ in Werkstoffkunde.
+  - **Entwurf als Canvas** (fünf Handy-Seiten zum Anklicken) statt einzelner Seite; die Zahlen darin sind Beispiele.
+- 02.12.2026 (Nutzer): **Plan und Entwurf von M14 für Mathe freigegeben** („Freigabe“). Spur A baut als Nächstes M14-1 „Seiten nach
+  Gebieten“, in einer neuen Sitzung.
+- 02.12.2026: M10 Schritt 3d-2 (Kreisbewegung, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Ohne Winkelgeschwindigkeit:** Wie im Plan zuerst Bahngeschwindigkeit und Radius; Umlaufzeit und Drehzahl gehen über den Umfang
+    ($v = \frac{2\pi\,r}{T} = 2\pi\,r\,n$), so braucht auch die Drehscheibe auf Klausurniveau kein $\omega$. $\omega$ kommt mit Schritt 7.
+  - **Zeichen:** Zentripetalkraft $F_\mathrm{zp}$ (wie $a_\mathrm{zp}$ im Buch), Zentrifugalkraft $F_\mathrm{Z}$ (wie in der Vorlesung),
+    Zentripetalbeschleunigung $a_r$ (wie in `formulas.ts`). Im Bild heißt der Pfeil zur Mitte nach dem, was wirklich zieht oder drückt
+    ($F_\mathrm{S}$, $F_\mathrm{RH}$, $F$): Die Zentripetalkraft ist keine zusätzliche Kraft (eigene Wissensfrage und eigener Denkfehler).
+  - **Bild von oben** (`ForceFigure.circle`, `phys/circular.ts`): Nur so lässt sich die Kreisbahn abspielen. Gewichts- und Normalkraft stehen
+    senkrecht zum Bild; die Bildunterschrift sagt das. Sicht „Von außen“ (nur die Kraft zur Mitte und $a_r$) und „Mitbewegt“ (dazu die
+    Zentrifugalkraft gestrichelt, kein $v$, Summe $0$), wie die Sichten im Aufzug. Die Längen messen sich an einer festen Bezugskraft je Bild, damit
+    der Regler zeigt, wie die Kraft mit $v^2$ wächst.
+  - **Über der Grenze tangential:** Reißt die Schnur oder reicht die Haftreibung nicht, läuft der Körper im Bild geradeaus in Richtung von
+    $v$ weiter (wie im Schulbuch: „tangential aus der Kurve“); die Gleitreibung danach zeichnet das Bild nicht, die Wissensfrage zum Glatteis
+    sagt „ungefähr tangential, auf einer viel flacheren Bahn“. So wird der häufige Denkfehler „fliegt nach außen“ sichtbar widerlegt. Im
+    stehenden Bild zeigt die Kurve über der Grenze $F_\mathrm{RH,max}$ (zu kurz), die Schnur fehlt.
+  - **Glaubhafte Zahlen aus glaubhaften Geschwindigkeiten:** Umlaufzeiten und Drehzahlen entstehen aus einer typischen Geschwindigkeit der
+    Situation, auf zwei gültige Ziffern gerundet; Reißkräfte liegen 20 bis 45 % über der Kraft bei einer typischen Geschwindigkeit. Querbeschleunigung
+    eines Fahrgasts höchstens etwa $0{,}7\,g$; größte Geschwindigkeiten 10 bis 160 km/h, kleinste Radien 8 bis 500 m, nötige Haftreibungszahlen
+    0,12 bis 1; der größte Abstand auf einer Drehscheibe liegt auf der Scheibe.
+  - **Eigene Fehler statt geliehener**, wo der Text der Kräfte $F = m\,a$ nennt (Kehrwert, Masse nicht gekürzt); geliehen wurden Fehler mit allgemeinem
+    Text (Masse nicht in kg, Grenzfall, km/h, Wurzel vergessen, Faktorfragen, Gleit- statt Haftreibung, Reibungszahl vergessen). Jede falsche Antwort
+    der Wissensfragen hat einen Denkfehler; zwei neue dafür („auf einer Drehscheibe ist alles gleich schnell“, „die Kurve allein bestimmt die Kraft“).
+  - Damit ist Schritt 3 („Kräfte“) fertig; als Nächstes Schritt 4 (Diagramme).
+  - **Nach der unabhängigen Prüfung** (1 800 Aufgaben nachgerechnet, alle Ergebnisse, Zwischenschritte, Fehlerwerte, Grenzfälle und Fragen
+    richtig, keine falsche Antwort näher als 2 % an der Lösung): In den Richtungs- und Ansatzschritten nannte der allgemeine Fehlertext die
+    Antwort („zur Mitte“, „nach außen“): dort jetzt eigene Rückfragen. Beim Rutschen beginnt die Bewegung tangential, die Gleitreibung krümmt
+    die Bahn aber noch schwach: Das Abspielen zeigt dann einen flacheren Bogen (Radius im Verhältnis $m\,\frac{v^2}{r}$ zu
+    $\mu_\mathrm{G}\,m\,g$), geradeaus nur nach dem Reißen der Schnur; Texte entsprechend. Die Wäschetrommel (waagerechte Achse, die
+    Gewichtskraft läge in der Kreisebene) ist durch die Salatschleuder ersetzt; der Zug im Gleisbogen fährt keine ganze Runde und kommt darum
+    nicht mit Umlaufzeit vor. Plattenspieler und Mikrowelle werden nicht „immer schneller“: jetzt eine Drehscheibe mit einstellbarer Drehzahl im
+    Praktikum und eine Töpferscheibe. Satz „Sitz und Tür halten der Zentrifugalkraft das Gleichgewicht“ berichtigt, eine Rückfrage der
+    Wissensfragen genauer.
+- 02.12.2026 (M5 Schritt 4b-2, Spur D, lokal ohne GitHub, Sitzung entschieden): Werkstoffe vergleichen.
+  - **Ein Unterthema „Werkstoffe vergleichen“** für alles aus 4b-2 (zwei Kurven, Werkstoffklassen, Bruchbilder, wahre Spannung, gleiche
+    Last), wie der Plan die Unterthemen nennt. Gleiche Last und wahre Spannung nur auf Klausurniveau, wie im Plan unter „Themen im
+    Einzelnen“; Gewicht 0,6, damit gezieltes Üben ihre Fehler sicher findet.
+  - **Zwei Kurven: gefragt wird nur, was eindeutig ist** (R_m mindestens 10 % höher und dazu die höhere Streckgrenze, weil beide
+    Festigkeitswerte sind; Bruchdehnung und Fläche mindestens 20 % größer; „besser umformbar“ nur, wenn Bruchdehnung und
+    Streckgrenzenverhältnis dasselbe sagen). Antworten sind „Werkstoff A …“, „Werkstoff B …“, „Beide sind gleich …“; jede falsche trägt den
+    Fehler des Merkmals, mit dem man auf sie käme (z. B. „Festigkeit an der Länge der Kurve abgelesen“). Zwei Stähle verschiedener
+    Festigkeit sind gleich steif: dort ist „Beide sind gleich steif“ richtig. Die Steifigkeit fragt das Bild im „Anfang“ (die Gerade steht
+    maßstäblich fast senkrecht); ein Umschalter wechselt zu den ganzen Kurven und zurück, „Fläche zeigen“ tönt die Fläche unter den Kurven.
+  - **Zähigkeit als Fläche** (Folie: „zäher, mehr Fläche“): Die Erklärung nennt die Fläche als Arbeit je Volumen in J/cm³ (1 N/mm² mal
+    Dehnung als Zahl), gerechnet aus der Kurve der Engine.
+  - **Drei Werkstoffklassen schematisch** (ohne Zahlen, nicht maßstäblich, vier eigene Fassungen der Formen): Keramik steil und gerade bis
+    zum Bruch, Metall mit Fließen, Verfestigung und Einschnürung, Thermoplast flach, niedrig (höchste Spannung unter einem Fünftel der des
+    Metalls) und sehr weit. Keramik gegen Metall wird nie nach der Zugfestigkeit gefragt (Regeln §5); die Formen lassen beide Fälle zu.
+  - **Wahre Spannung als Modell der App**: bis zum Maximum gleiches Volumen (σ_w = σ · (1 + ε)), in der Einschnürung steigt sie glatt bis
+    σ_B/(1 − Z). Z wird je Werkstoffgruppe so gewählt, dass σ_w beim Bruch mindestens 8 % über dem Wert am Maximum liegt; die x-Achse bleibt
+    die Dehnung der Messlänge. Die Rechnungen nutzen nur σ_w = F/S mit gemessenem Durchmesser bzw. S_u = S₀ · (1 − Z); das Bild im Ergebnis
+    zeigt dieselbe Stelle (Test: bis auf das Runden gleich). „Um wie viel Prozent höher“ bezieht sich auf die Nennspannung.
+  - **Gleiche Last**: E-Moduln nur aus der Kennwerttabelle (Stahl, Aluminium, Titan); im zweiten Teil ändert sich der Durchmesser mit der
+    Wurzel des Faktors. Die Spannung bleibt in jedem Stab höchstens 150 N/mm², damit „elastisch“ für alle drei Gruppen stimmt.
+  - **Bruchbilder** nur als eigenes Bild (Probe von der Seite und Bruchfläche von oben, Querschnitt vorher gestrichelt) in Wissensfragen und
+    auf der Lernkarte; keine eigene Rechenart, weil es nur zwei Bruchformen gibt.
+  - **Ältere Browser-Tests mit neuen Nummern** (vier Rechenarten kamen dazu): gleiche Aufgabe oder gleiche Form mit denselben geprüften
+    Eigenschaften gesucht; bei Beschriften-Aufgaben genügt der gleiche Text nicht (die Antworten sind leer), dort zählt die Form.
+  - **Unabhängige Prüfung** (16 Befunde, alle eingearbeitet; das Modell der wahren Spannung über 1200 Kennwerte, alle Rechnungen und die
+    Zuordnung der falschen Antworten stimmten): Bei elf falschen Antworten verriet der allgemeine Text des Denkfehlers die Lösung der
+    Frage (jetzt eigene, neutrale Texte als Prüffrage). „Damit er sich nur um Δl_A verlängert“ führte in die falsche Richtung, wenn B
+    ohnehin weniger nachgibt (jetzt „genauso weit wie der erste Stab“). Frage 235 hatte eine falsche Antwort, die für sich wahr war (jetzt
+    „die Kraft steigt nach dem Maximum weiter“), Frage 332 sagt jetzt, dass beide Stäbe elastisch bleiben, Frage 337 „fast gleich steif“.
+    In Frage 334 begannen alle falschen Antworten mit „Immer“ (Form gemischt). Die Liste der Kennwerte zeigt jetzt auch R_eL (sonst war
+    „R_eL im Verhältnis“ nicht nachvollziehbar). Bei anderer Länge kehren „Verhältnis umgedreht“ und „Werkstoff vergessen“ nur den Werkstoff
+    um, nicht die Länge. Der Vorlesetext der zwei Kurven nennt die Gruppen nur noch im Ergebnis (unter „steifer?“ verrieten sie die
+    Antwort). Neue Tests: Abwechslung je Rechenart, Fehler der Klassen je Paar, Vorlesetext ohne Gruppen.
+- 04.12.2026: M14 Schritt 1 „Seiten nach Gebieten“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Alle Themen der Gliederung stehen schon da.** Themen, die erst ein späterer Schritt aus den Tätigkeiten herauslöst (Potenzen und
+    Wurzeln, Logarithmen, Grundbegriffe, Regel von L’Hospital, Determinanten usw.), stehen blass mit „kommt noch“ an ihrem Platz und sagen,
+    wo es ihre Aufgaben bis dahin gibt („Bis dahin in Terme umformen“). So zeigt jede Seite schon die ganze Gliederung des Lehrbuchs, und
+    die nächsten Schritte machen nur Themen spielbar. Die neun Tätigkeiten behalten bis zu ihrer Teilung Namen, Seite und Id.
+  - **Klausuraufgaben gehören zum Gebiet** (`examTasks`), nicht zur Tätigkeit: Aufgabe 1 steht schon unter „Funktionen“ (Polynome und
+    gebrochen-rationale Funktionen), obwohl ihre Bausteine bis M14-3 in „Funktion untersuchen“ unter der Differentialrechnung liegen.
+    Aufgabe 7 (erst kürzen, dann L’Hospital) steht unter „Grenzwerte und Stetigkeit“ und unter „Differentialrechnung“, wie in der
+    Tabelle des Plans; der Entwurf zeigte sie nur bei der Differentialrechnung.
+  - **Themen in der Kachel eines Gebiets mit „·“ getrennt** statt mit Komma, weil „Summen- und Produktzeichen, Fakultät“ und
+    „Trigonometrische, Arkus- und Hyperbelfunktionen“ selbst Kommas enthalten.
+  - **Kacheln der Themen mit Bild** wie in Chemie (im Entwurf ohne), dazu die Zahl der Bausteine („5 Stufen · 18 Bausteine“); „Unterthemen“
+    heißen sie erst, wenn die Themen geteilt sind (M14-2 ff.).
+  - **Ids:** neue Gebiete `mathe-grundlagen` und `grenzwerte-stetigkeit`; die kommenden Themen haben kurze deutsche Ids (Liste in
+    `.claude/rules/gliederung.md`), noch ohne Fortschritt, sie dürfen sich beim Bauen ändern. Kommende Gebiete (Grundlagen,
+    Integralrechnung) haben keine eigene Seite.
+  - **Neues Bild „Mengen“** (zwei Kreise, Schnitt dunkler) für das Gebiet Grundlagen; die Algebra behält die Bausteine.
+  - **Kachel auf der Startseite** nennt jetzt die Gebiete statt der Tätigkeiten. „Themen mischen“ steht bis M14-6 unter „Demnächst“.
+- 04.12.2026 (M5 Schritt 4c, Spur D, lokal ohne GitHub, Sitzung entschieden): Klausuraufgabe 3 „Zugversuch“.
+  - **Vier Teile, 4 + 2 + 2 + 2 Punkte**, wie der Plan sie nennt: a) Festigkeit aus Messwerten (Querschnitt, Streckgrenze bzw. Dehngrenze,
+    Zugfestigkeit, Streckgrenzenverhältnis), b) Bruchdehnung und Brucheinschnürung, c) Kurve deuten, d) Schraubenklasse. Alle Fragen
+    kommen aus den Schritten des Themas „Zugversuch“ (gleiche Antworten, Fehler und Lösungswege wie beim Üben).
+  - **Die Kurve in c) gehört zu einer zweiten Probe** (oft eine andere Werkstoffgruppe), sonst ließen sich die Ergebnisse aus a) an der
+    Kurve ablesen. Etwa die Hälfte mit ausgeprägter Streckgrenze; ohne sie wird die Dehngrenze ohne eingezeichnete Parallele gesucht
+    (die Stelle bei 0,2 % Gesamtdehnung ist die Falle). Die zweite Frage fragt nach einer Bedeutung, nie nach derselben Stelle.
+  - **Folgefehler:** Wer den Querschnitt falsch hat, bekommt Streckgrenze und Zugfestigkeit mit dem eigenen Querschnitt als richtig;
+    das Verhältnis zählt mit den eigenen Spannungen, die größte Kraft der Schraube mit der eigenen Streckgrenze. Liegt das eigene Ergebnis
+    weniger als 3 % neben dem richtigen (Rundung), gilt das richtige. Jede solche Frage hat mindestens vier Antworten.
+  - **Schraube ohne „schwächste ausreichende Klasse wählen“:** Mit einem Folgefehler wären dort oft mehrere Klassen richtig. Stattdessen
+    zur Hälfte Streckgrenze und größte Kraft, zur Hälfte die Klasse rückwärts aus $R_m$ und $R_e$.
+  - **Antworten erst nach „Auf Papier gelöst“** wie bei Aufgabe 9, Ergebnisbild nach der Abgabe: die Kurve mit Namen (ohne ausgeprägte
+    Streckgrenze mit Parallele).
+  - **Brucheinschnürung ohne Folgefehler aus dem Querschnitt:** Z rechnet mit $S_0$ und $S_u$ nach derselben Formel; wer die Kreisfläche
+    zweimal falsch rechnet, macht in b) einen eigenen Fehler (beim häufigen „/4 vergessen“ kommt ohnehin das richtige Z heraus).
+  - **Unabhängige Prüfung** (Folgefehler an 29 129 Aufbauten der Nummern 1 bis 300, 3000 Nummern gebaut, Formeln, Stellen der Kurve,
+    nichts verraten): kein Fehler in der Aufgabe. Gefunden ein älterer im Lösungsweg der Schraubenkraft: „= 1 · 10⁵ N“ statt des genauen
+    Produkts hinter „=“ (jetzt genau, z. B. 100480 N, mit Test).
+- 04.12.2026: M14 Schritt 2 „Themen als Auswahl von Bausteinen; lineare Algebra geteilt“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Eine Quelle je Thema** (`Course.source`: Tätigkeit und Bausteine). Mehrere Quellen braucht erst M14-5b (Trigonometrische Funktionen
+    mit Graphen, Termen und Gleichungen); bis dahin bleibt der Typ so einfach. `fromSource` in `catalog.ts` rechnet Kästchen und Mengen je
+    Stufe aus der Tätigkeit; die Engine des Themas ist die der Tätigkeit und zieht nur eigene Bausteine (`sourceEngine` in
+    `courseEngines.ts`), auch ohne Auswahl und wenn fremde angekreuzt sind.
+  - **Ids:** Matrizen behält `matrizen` (Fortschritt, Stufe und Auswahl bleiben dort), neu `determinanten` und `gleichungssysteme` (die Ids
+    aus M14-1). Gelöste Aufgaben von früher zählen weiter bei Matrizen: Ein gespeicherter Versuch kennt seinen Baustein nicht.
+  - **Stufe übernehmen** beim Lesen statt beim Speichern (`savedLevel`): Ein neues Thema zeigt die Stufe der Tätigkeit, bis man selbst eine
+    wählt; nichts auf dem Gerät muss umgezogen werden.
+  - **Alte Adressen:** Eine Nummer mit Baustein, der jetzt in einem anderen Thema derselben Tätigkeit steht, öffnet dieselbe Aufgabe in
+    diesem Thema (`courseForBlock` in `routes.ts`); X und „Nächste Aufgabe“ führen dorthin.
+  - **Lernkarten und typische Fehler** bleiben bis M14-7 gemeinsam: ein Ordner „Matrizen und Gleichungssysteme“ (Farbe Rosé, weil alle drei
+    Themen Rosé sind) und eine Liste der Fehler, weil die Rechenwege die Fehler der anderen Bausteine mitbenutzen (Determinanten bei
+    Cramer und der Inversen, Gauß im Gauß-Jordan-Verfahren).
+  - **Stufen** beschreibt jedes Thema selbst (aus den Arten je Stufe der Engine); neue Aufgaben braucht es nicht, jeder Baustein erfüllt die
+    Kennzahlen der Abwechslung schon allein (Tests je Baustein in `engine/linalg/`).
+  - **Klausur-Überblick:** „Bausteine üben“ führt bei Aufgabe 8 und 12 zu Matrizen, bei 10 zu Linearen Gleichungssystemen (ohne Einsetzen,
+    wie bisher), bei 13 zu Determinanten; die Bausteine stehen weiter ausdrücklich da, damit der Knopf die Auswahl wie bisher setzt.
+- 04.12.2026: M10 Schritt 4a-1 (Diagramme: Steigung und Fläche, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  - **Schritt 4a geteilt** in 4a-1 „Steigung und Fläche“ (Streckenzüge aus Geraden) und 4a-2 „Sekante und Tangente“ (gekrümmte Kurven).
+    Jeder Teil bringt ein eigenes Bild und passt in eine Sitzung, wie bei 3d. Die Tätigkeit „Diagramme“ hat dafür einen Baustein
+    „Steigung und Fläche“; 4a-2 und 4b kommen als weitere Bausteine dazu.
+  - **Streckenzüge auf dem Gitter:** Alle Ecken liegen auf Gitterlinien, alle Angaben liest man genau ab (der Text nennt nur, was man nicht
+    ablesen kann, etwa den Ort am Anfang). So sind Steigungen und Flächen genau, und der Rechenweg kann ablesen, einsetzen, ausrechnen. Gerechnete
+    Werte mit drei gültigen Ziffern; falsche Werte mindestens 6 % neben der Lösung, höchstens das Hundertfache bzw. ein Hundertstel (sonst
+    wären sie offensichtlich falsch).
+  - **Einheiten der Achsen:** In der Vertiefung tragen die Achsen km und min bzw. km/h und s; gefragt ist km/h bzw. m/s². Der Fehler „mit
+    den Einheiten der Achsen gerechnet“ (`phys-dia-einheit-achse`) bekommt dort eigene Werte.
+  - **Fläche mit Vorzeichen:** Fläche unter der Zeitachse zählt negativ (Verschiebung), der Weg ist die Summe der Beträge, die mittlere
+    Geschwindigkeit ist Verschiebung durch Zeit (nicht das Mittel der abgelesenen Werte, eigener Fehler). Über der Achse blau (`--vec-a`),
+    darunter violett (`--vec-r`), nicht rot: Rot heißt in der App „falsch“.
+  - **Nichts verraten:** In den Schritten steht nur das Diagramm (ohne Steigungsdreieck und Fläche). Auf Klausurniveau („er fährt so
+    weiter“, „wann ist die Strecke geschafft“) liegt die Lösung außerhalb des gezeigten Ausschnitts; erst das Bild beim Ergebnis verlängert
+    das Diagramm bis dahin.
+  - **Bild „Diagramm zum Verschieben“** (`phys/diagram.ts`, `ui/phys/DiagramFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg,
+    auf Lernkarten: Regler „Zeit verschieben“ für Steigung und Fläche. „Fläche füllen“ (2,5 s) läuft nur auf Knopfdruck und springt bei
+    „Bewegung reduzieren“ gleich ans Ende. Der Regler startet beim Ergebnis der Aufgabe.
+  - **Nach der unabhängigen Prüfung** (etwa 9 000 Aufgaben nachgerechnet; Steigungen, Flächen, Umrechnungen, mittlere Geschwindigkeit,
+    Umkehr, „weiter“ und alle Wissensfragen richtig): Geht die verlängerte Gerade durch den Ursprung, war der Ansatz $x = v\,t$ dieselbe
+    Gleichung wie der richtige und das Dreieck „Werte am Ende“ gab dieselbe Steigung. Jetzt fallen falsche Auswahlen weg, die mit den Werten
+    der Aufgabe dasselbe ergeben (Steigungsdreieck, Teilflächen, Ansatz). Der Text zu „Steigung statt Fläche“ passt jetzt auch zum
+    $a$-$t$-Diagramm und lenkt nicht mehr zum vergessenen ½; ein Name eines Fehlers ist jetzt mit KaTeX gesetzt. Neue Tests: Die Zahlen der
+    Zwischenschritte werden nachgerechnet, und keine falsche Auswahl darf mit den wahren Werten dasselbe ergeben wie die richtige.
+- 04.12.2026: M11 Schritt 3c-1 (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Schritt 3c dreigeteilt:** 3c-1 zwei Teile mit Gelenk in Stufe 5 mit Buchstaben (alle Gestalten aus 3b, auch der
+    Dreigelenkbogen, dazu die Streckenlast über dem Gelenk), 3c-2 drei Teile mit schrägem Loslager und Stehleiter mit Seil, 3c-3
+    Ausnahmewinkel. Jeder Teil lässt sich so für sich ausprobieren.
+  - **Eigene Gestalten im Raster** (`gelenkLetters.ts`) statt der Zahlen-Gestalten aus 3b: Mit Buchstaben müssen alle Längen ganze
+    Vielfache von $a$ und alle schrägen Richtungen Steigungsdreiecke 3 : 4 sein, sonst stünden Wurzeln in den Gleichungen. Für die
+    Schritte, die nicht von den Buchstaben abhängen (Abzählen, Bild der getrennten Teile, Reihenfolge der Gleichungen, erste Gleichung),
+    wird dasselbe Tragwerk mit $F = q_0 = M_0 = 1$ und $a = 1$ in die Zahlen-Szene aus 3b übersetzt; die genaue Lösung mit Termen muss
+    zur Zahlen-Lösung passen, sonst wird die Aufgabe verworfen.
+  - **Schon berechnete Größen stehen in späteren Momentengleichungen beim Namen** (z. B. $3a\,F_{Ay}$), eingesetzt wird erst beim
+    Auflösen („Setze $F_{Ay} = \tfrac{3}{2}F$ ein.“). Mit dem Term in Klammern wurden die Gleichungen am Handy zu lang und schwer zu
+    lesen. In den Kräftesummen steht der Term (dort ist er kurz).
+  - **Eine Kraft darf null sein, wenn man es sieht:** Sie ist die einzige waagrechte Kraft am Ganzen oder an einem Teil, und dort wirkt
+    keine Last waagrecht (etwa die waagrechte Gelenkkraft eines eingehängten Teils). Vorher wurden solche Aufgaben verworfen, und
+    eingespannte Stiele und eingehängte Teile kamen kaum dran.
+  - **Streckenlast über dem Gelenk** als eigener Schritt statt „Streckenlast ersetzen“: je Teil ein Stück mit eigener Ersatzkraft. Ihr
+    Fehler `tm-frei-strecke-gelenk` (aus dem Freischneiden) steht jetzt auch im Katalog der Lagerkräfte.
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht, Gleichungen, Werte, Gelenkkräfte, Probe und alle Folgefehler mit Länge
+    stimmten, auch in eigener Nachrechnung von 300 Aufgaben): Im Schritt „Streckenlast über dem Gelenk“ hieß die falsche Antwort
+    „jeder Teil bekommt die Hälfte“ wie „ganze Ersatzkraft an einem Teil“; der Text passte nicht. Sie ist jetzt „Stücke richtig,
+    Ersatzkräfte am Rand der Last“ mit dem Text zum Angriffspunkt. „Ganz am linken Teil“ nennt jetzt den Teil, über dem die Mitte
+    der Last liegt (vorher Zufall). Neuer Test: die Folgefehler unabhängig aus dem Gleichgewicht des Körpers der Gleichung. Schräge
+    Einzelkräfte kommen noch selten (etwa 1 von 200 Aufgaben), das wird in 3c-2 nachgeholt.
+- 05.12.2026: M14 Schritt 3 „Grenzwerte und Kurven“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Ids:** „Grenzwerte von Funktionen“ behält `grenzwerte`, „Kurvendiskussion“ behält `untersuchen` (Fortschritt, Stufe und Auswahl
+    bleiben dort, auch gelöste L’Hospital-, Tangenten- und Bruch-Aufgaben von früher); neu `einseitig`, `hospital`,
+    `rationale-funktionen` und `tangenten` (die Ids aus M14-1). Neue Themen zeigen die Stufe der Tätigkeit, bis man selbst eine wählt.
+  - **Gemeinsame Bausteine:** „Funktion untersuchen“ hat eine Gruppe Funktionen und eine Gruppe Fragen, die Fragen (Lücken, Nullstellen,
+    Asymptoten, Skizze) gehören zu Polynome und gebrochen-rationale Funktionen und zur Kurvendiskussion, „Mit e-Funktion“ zu Tangenten und
+    Kurvendiskussion. Welches Thema eine Aufgabe übt, sagt die Vorsilbe ihrer Nummer (`source.numbers`: `diskussion` bei der
+    Kurvendiskussion, `tangenten` bei den Tangenten, sonst die Fragen); alte Adressen leitet die Vorsilbe zum richtigen Thema.
+  - **Beschreibungen der Bausteine je Thema** (`notes`): Dieselbe Frage heißt bei gebrochen-rationalen Funktionen anders als bei e und ln
+    (z. B. Definitionsbereich aus dem ungekürzten Bruch bzw. ln nur für positive Zahlen).
+  - **Kommt noch:** Was die Gliederung nennt, aber noch nicht gebaut ist (Horner-Schema, Linearisierung), steht als eine Zeile unter der
+    Auswahl („Kommt noch: …“), nicht als blasses Kästchen, damit „Alle“ und die Zahl der Bausteine stimmen.
+  - **Typische Fehler:** Die drei Grenzwert-Themen teilen sich die Liste „lim-“, nur L’Hospital hat dazu die Fehler beim Ableiten; die drei
+    Kurven-Themen teilen sich die Liste „unt-“ (genauer mit M14-7).
+  - **Klausuraufgabe 7 übt zwei Themen gemischt** wie in Werkstoffkunde: „Bausteine üben“ öffnet „Themen mischen“ mit Grenzwerte von
+    Funktionen (Einsetzen und Kürzen) und L’Hospital (mit den besonderen Formen) auf Stufe 4 „Klausur“, alles andere abgewählt. Mathe hat
+    dafür schon die Mischung, aber noch keine Kachel (`mixHidden`, Kachel mit M14-6). Der Knopf heißt in Mathe „Bausteine üben“, in
+    Werkstoffkunde weiter „Themen üben“; die Mischseite sagt in Mathe „Aufgaben“ und „Bausteine“.
+  - **Engine eines Themas mit Bausteinen aus zwei Gruppen:** Ist mit der Auswahl keine Aufgabe des Themas möglich (z. B. bei Tangenten nur
+    Fragen angekreuzt, die es dort nicht gibt), zieht die Engine aus allen Bausteinen des Themas, nie aus fremden.
+  - **Unabhängige Prüfung** (je Thema und Stufe 60 bis 400 Aufgaben, 15 520 Ziehungen mit allen Auswahlen, auch mit fremden Bausteinen):
+    keine fremden Aufgaben in einem Thema, die Beschreibungen der Bausteine passen. Fünf Stufentexte korrigiert: L’Hospital Stufe 2 ohne π
+    als Stelle; Tangenten Stufe 1 mit einfachem Bruch und Polynom mal e hoch kx, Beispiel x durch (x² + 1) erst in Stufe 3, „parallel zu
+    einer Geraden“ erst in Stufe 4 (in Stufe 3 parallele Tangenten an zwei Kurven); Kurvendiskussion Stufe 1 „Definitionsbereich nur mit
+    den Nullstellen“, Stufe 5 „meist mehrere Fragen“ statt „ganze Untersuchungen mit allen Fragen“.
+- 05.12.2026: M11 Schritt 3c-2a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **3c-1 nachgeholt:** Der Branch der vorigen Sitzung war fertig, aber nicht im zentralen Repo. Er wurde mit dem neuen Stand
+    zusammengeführt, voll geprüft und zuerst veröffentlicht.
+  - **3c-2 aufgeteilt** in 3c-2a (Stehleiter mit Seil, schräge Kräfte häufiger) und 3c-2b (drei Teile mit schrägem Loslager). Drei
+    Teile brauchen eine Verallgemeinerung von „linker und rechter Teil“ in allen Schritten (Wahl der Gleichungen, Gelenkkräfte je
+    Gelenk); die Stehleiter passt in das Modell mit zwei Teilen, das Seil ist eine Unbekannte mehr im Inneren.
+  - **Stehleiter als Anteil des Bausteins:** etwa jede vierte Nummer der Stufe 5 (`LEITER_SHARE` 0,25, eigener Zufall
+    `tm-lager5-leiter:<Nummer>`), kein eigener Baustein: Sie gehört zu „Mehrteilig mit Gelenk“. Die übrigen Nummern bleiben dieselben
+    Aufgaben; der Browser-Test frei mit zwei Teilen nutzt jetzt Nummer 260 (212 ist eine Stehleiter).
+  - **Gestalt:** Füße auf glattem Boden (nur senkrechte Kräfte $F_A$, $F_B$), Gelenk $G$ oben, Seil waagrecht, Lasten senkrecht an
+    ganzen Vielfachen von $a$, mindestens $a$ vom Seil entfernt; vier Größen der Leiter, die schmalste seltener (sie hat nur zwei
+    Stellen für Lasten, ihre Formen wiederholten sich sonst zu oft). Waagrechte Lasten gibt es nicht: Auf glattem Boden würde die
+    Leiter wegrutschen, und $\sum F_x = 0$ an der ganzen Leiter ist nur so von selbst erfüllt (steht als Zeile unter „Bisher“).
+  - **Rechenweg:** an der ganzen Leiter Momente um einen Fuß (gibt den anderen), dann $\sum F_y = 0$; am Schenkel, an dem die
+    Gelenkkräfte gegengleich wirken, Momente um $G$ (gibt $S$), dann seine Kräftesummen für die Gelenkkräfte; Probe am anderen
+    Schenkel. Die Schritte kommen aus 3c-1 (`momentSteps`, `sumStep`, `hingeStep`, `probeStep`), ihre Texte sagen „Schenkel“ und
+    „Leiter“ statt „Teil“ und „Tragwerk“, und das Seil ist wie das Gelenk innen. Die Freischneide-Bilder kommen aus Schritt 2c-2b.
+  - **Fehler im Katalog der Lagerkräfte** dazu: `tm-frei-innen`, `tm-frei-ecke`, `tm-frei-eigene` (`LEITER5_CUT_RULES`), weil die
+    Bilder der ganzen Leiter und der Schenkel sie zeigen.
+  - **Schräge Einzelkräfte bei zwei Teilen** jetzt auf jedem waagrechten Stab ab $2a$ Länge (vorher nur im Rahmen): etwa jede
+    sechste Aufgabe statt 2 von 300. Ein Test sichert mindestens 10 %. Bei der Durchsicht am Handy liefen zwei schräge Kräfte
+    aufeinander zu, ihre Steigungsdreiecke überdeckten sich: Seitdem zeigt die zweite dann in dieselbe Richtung wie die erste, und
+    jede spätere Last hält 2a Abstand von einer schrägen Kraft (Streckenlasten auf demselben Stab 1,5a).
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht von 400 Stehleitern um sieben Punkte, zwei Aufgaben ganz von Hand, freier
+    Modus mit 2880 Eingaben, Aufgaben mit zwei Teilen nach dem Umbau unverändert: alles stimmte): Drei allgemeine Fehlertexte passten
+    an der Leiter nicht. „Momente um $G$ an der ganzen Leiter“ sagte, am Schenkel blieben nur die Lagerkräfte (dort steht aber auch
+    $S$); jetzt ein eigener Text. „Kraft vergessen“ nennt am Schenkel Seil und Gelenk, an der ganzen Leiter die Kräfte an den Füßen;
+    „Kraft des anderen Teils“ sagt „über das Gelenk und das Seil“. Ein Test sichert die drei Texte.
+- 05.12.2026: M5 Schritt 5a-1 „Eigenschaften und Kennwerte“ (Spur D, lokal ohne GitHub, Sitzung entschieden):
+  - **Schritt 5 geteilt** wie Schritt 4: 5a-1 Kennwerttabelle, Thema mit Wissensfragen, Bild „Kennwert-Balken“, Lernkarten; 5a-2 Rechnungen
+    mit ihren Bildern (Stab, Leiter, Wand); 5b Bilder mit Bewegung (Freileitung, Becken); 5c Klausuraufgaben 1 und 2. Grund: Das Thema ist
+    so groß wie der Zugversuch, und jeder Teil soll sicher in eine Sitzung passen.
+  - **Weitere Werkstoffe in der Tabelle** (Kunststoffe, Keramik, Glas, Holz, Edelstahl, Invar) nur mit typischem Wert und Spanne, im Bild
+    mit „etwa“. Fragen zum Ordnen nehmen nur Werkstoffe, deren Spannen sich nicht überschneiden (Test).
+  - **Leitfähigkeit im Bild linear als $\kappa$** statt $\rho_\text{el}$ logarithmisch wie im Plan: Für die Reihenfolgen der Metalle reicht
+    das und liest sich leichter; Isolatoren stehen ohne Balken mit „Isolator“ da (viele Zehnerpotenzen darunter).
+  - **Keine Aussage „Keramik am kleinsten“** bei Ausdehnung und Wärmeleitung ohne „meist“, und Titan nie gegen Keramik (die Werte liegen zu
+    nah beieinander und hängen von der Sorte ab).
+  - **Ohne Skript gebaut:** Das PDF ließ sich in der Sitzung nicht öffnen; alle Inhalte kommen aus WERKSTOFFKUNDE.md (Kapitel 2, Teil 1) und
+    der Kennwerttabelle. Unklares steht nicht in den Fragen.
+- 07.12.2026: M11 Schritt 3c-2b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Drei Teile als Anteil des Bausteins:** 30 % der Nummern der Stufe 5 ohne Stehleiter (`DREI_SHARE`, eigener Zufall
+    `tm-lager5-drei:<Nummer>`), zusammen gut jede fünfte Nummer von „Mehrteilig mit Gelenk“. Die übrigen Nummern bleiben dieselben
+    Aufgaben; der Test mit zwei Teilen nimmt die seltenen Gleichungssysteme jetzt aus 400 statt 200 Nummern (etwa 6 %, in den
+    ersten 200 zufällig nur 3,5 %).
+  - **Eingehängter Teil zuerst, H immer an ihm:** Ein äußerer Teil hängt im Gelenk $H$ am mittleren Teil und liegt sonst nur auf
+    dem schrägen Loslager: drei Unbekannte für drei Gleichungen. Wie im Lehrbuch rechnet man ihn zuerst (Momente um $H$, dann seine
+    Kräftesummen für $F_{Hx}$, $F_{Hy}$) und danach den Rest wie zwei Teile mit dem Gelenk $G$. Damit das Gelenk am eingehängten Teil
+    immer gleich heißt, heißt es $H$, auch wenn er links liegt (dann steht $H$ links von $G$). Die Kräfte in $H$ zeigen am mittleren
+    Teil in Achsrichtung, am eingehängten gegengleich; in $G$ wie bei zwei Teilen nach Zufall.
+  - **Rest mit den Schritten von zwei Teilen:** Reihenfolge und „Wie geht es weiter?“ kommen aus Stufe 4 (`plan`, `startStep`,
+    `systemStartStep`), angewandt auf den Rest mit Zahlen und den Kräften aus $H$ als Lasten am mittleren Teil; die Gleichungen mit
+    Buchstaben aus 3c-1 (`runStages` in `gelenkLetters.ts`, dafür aus `attempt` herausgelöst, ohne die Aufgaben mit zwei Teilen zu
+    ändern: 400 Nummern vorher und nachher gleich). Die Wörter „linker/rechter Teil“ der Schritte werden je Abschnitt auf den
+    mittleren Teil umgeschrieben; ein Test verbietet im ersten Abschnitt das Gelenk $G$ und im zweiten den eingehängten Teil.
+  - **Verworfen:** Kräfte null, unlesbare Terme, schräge Lagerkraft mit Wirkungslinie durch ein anderes Lager oder Gelenk, Hebelarm
+    der Kraft im schrägen Loslager um $H$ unter $a$ (sonst kamen Werte wie $-15F$ vor), Schritte mit weniger als drei Antworten. Die
+    Größe der Ergebnisse liegt danach wie bei zwei Teilen.
+  - **Kennung der Form** `tm-lager|5|mehrteilig|dreiteilig|…`, weil es bei zwei Teilen schon die Gestalt `drei` (drei Lager) gibt.
+  - **Lernkarte „Mehrere Gelenke“** bekommt einen Satz zur Reihenfolge und als drittes Beispiel `mehrteilig.5-76` (Gelenkträger mit
+    Dreieckslast und schräger Kraft am eingehängten Teil).
+  - **Lange Gleichungen am Ganzen** (bis zu acht Glieder) bleiben unter „Bisher“ in einer Zeile: Sie werden wie bisher kleiner
+    gesetzt und lassen sich am Handy seitlich wischen.
+  - **Nach der unabhängigen Prüfung:** keine falsche Rechnung (vier Aufgaben von Hand, 1379 Nummern und gut 3000 Antworten beim
+    Anfangen nachgezählt). Nachgeschärft: Im zweiten Abschnitt heißen die Gelenkkräfte „die Kräfte in $G$“, und am mittleren Teil
+    nennen Hinweise, Erklärungen und der Fehlertext „Gelenk am Ganzen“ die schon bekannten Kräfte aus $H$ mit; die Lernkarte sagt
+    „nur auf einem Loslager“. Neue Tests zählen die Unbekannten bei „Womit anfangen?“ und „Wie geht es weiter?“ selbst und prüfen
+    Frage und richtige Antwort beim Freischneiden des eingehängten Teils.
+- 07.12.2026: M14 Schritt 4 „Funktionen“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Ids:** „Umkehrfunktionen“ behält `funktionen` (Fortschritt, Stufe, Auswahl und alte Adressen der Tätigkeit bleiben dort); neu
+    `grundbegriffe`, `exp-log`, `trig-funktionen` (die Ids aus M14-1). Die neuen Themen zeigen die Stufe der Tätigkeit, bis man selbst eine
+    wählt.
+  - **Graph ablesen in drei Bausteinen:** `ablesen` heißt „Schwingungen ablesen“ und baut nur noch Schwingungen (alte Nummern bleiben
+    dieselben Aufgaben; dafür verbraucht der Zufall ab Stufe 3 einen Wert wie früher die Wahl der Art). Neu `arkustangens` (Code 93, ab
+    Stufe 3) und `exponential` (Code 94) mit eigenem Zufall je Baustein. Alte Nummern `ablesen.3-…` bis `ablesen.5-…`, die früher einen
+    Arkustangens oder eine Exponentialfunktion zeigten, zeigen jetzt eine Schwingung; gespeichert sind nur Formen und Fortschritt, nicht
+    die Aufgaben, also geht nichts verloren. Ohne Auswahl zieht das Thema Trigonometrische Funktionen ab Stufe 3 etwa 30 % Arkustangens
+    (`WEIGHT` 3/7), wie früher der Anteil im Baustein.
+  - **Exponentialfunktion in allen fünf Stufen,** weil das Thema sonst erst ab Stufe 4 spielbar wäre: Stufe 1 Asymptote und Wert bei
+    x = 0 (eins von beiden oder beide), Graph über der Asymptote; Stufe 2 dazu Verdopplung bzw. Halbierung des Abstands; Stufe 3 auch unter
+    der Asymptote (r negativ); Stufe 4 wie bisher und wie die Klausur (gleiche Zufallszüge, damit Klausuraufgabe 2 unverändert bleibt), in
+    35 % mit e-Form statt k; Stufe 5 mit e-Form, in 40 % ohne eigene Frage zur Asymptote oder zum Startwert (für die Abwechslung).
+  - **Grundbegriffe** hat vorerst nur „Definitionsbereich und Wertemenge“ (nur geführt). Der Baustein steht weiter auch in
+    Umkehrfunktionen, weil Klausuraufgabe 3 beides zusammen übt; Monotonie, Symmetrie, Verkettung, Verschieben und Strecken stehen unter
+    „Kommt noch“. Exponential- und Trigonometrische Funktionen nennen dort die übrigen Aufgaben (e- und ln-Funktion bzw. Terme und
+    Gleichungen mit Winkel- und Hyperbelfunktionen, bis dahin in Terme umformen und Gleichungen lösen).
+  - **Klausuraufgabe 2 übt zwei Themen gemischt** wie Aufgabe 7: Schwingungen und Arkustangens aus den Trigonometrischen Funktionen,
+    die Exponentialfunktion aus Exponential- und Logarithmusfunktionen, auf Stufe 4. „Themen mischen“ wählt das Thema nach der Zahl der
+    Bausteine, darum kommt die Exponentialfunktion in etwa der Hälfte der Aufgaben (in den Klausuren seltener); genauer mit M14-6.
+  - **Typische Fehler je Thema nach Vorsilben getrennt** (anders als bei Grenzwerten und Kurven, weil die Fehler hier sauber zu den
+    Bausteinen gehören): `fkt-gr-ex-` bei Exponential- und Logarithmusfunktionen, die übrigen `fkt-gr-` bei den Trigonometrischen
+    Funktionen, alle anderen `fkt-` bei Umkehrfunktionen und Grundbegriffe. Der Lernkarten-Ordner „Funktionen“ bleibt bis M14-7 gemeinsam.
+  - **Nach der unabhängigen Prüfung** (alle 5694 alten Schwingungs-Nummern bis 1500 je Stufe unverändert, Klausuraufgabe 2 bei 3000
+    Startwerten gleich, je Stufe 1500 Exponential-Aufgaben ohne gleichwertige falsche Antwort): drei Fehler behoben. Fehlt die Frage nach
+    der Asymptote, las der Schritt „Faktor“ $b$ nirgends ab, und ohne Frage nach $r$ nannte die e-Form $c = r$ ohne Herleitung; jetzt
+    liest der nächste Schritt den Wert selbst ab (Test). Die Lernkarte „Exponentialfunktion ablesen und umrechnen“ bekam zufällige Schritte
+    (ihr Beispiel begann ohne Asymptote); Lernkarten bauen die Exponentialfunktion jetzt immer mit allen Schritten der Stufe, die Karte gilt
+    ab Stufe 1. Die Fehler aus „Grenzwerte“ beim Verhalten am Rand (`EDGE_LIMIT_IDS`, acht `lim-…`) fehlten schon vorher in der Liste von
+    „Funktionen“; sie stehen jetzt bei Umkehrfunktionen und Grundbegriffe. Bewusst so gelassen: Klausuraufgabe 2 übt die
+    Exponentialfunktion in etwa 50 % statt wie früher im Baustein 20 % (Arkustangens 15 statt 25 %, Schwingungen 35 statt 55 %), bis
+    M14-6 die Mischung gewichtet; drei Fehlertexte der Exponentialfunktion erwähnen die e-Form auch in Stufe 1 bis 3 (richtig, nur
+    vorausschauend).
+- 07.12.2026: M5 Schritt 5a-2 Rechnungen zu „Eigenschaften und Kennwerte“ (Spur D, lokal ohne GitHub, Sitzung entschieden):
+  - **Zwei von fünf Aufgaben sind Rechnungen** (`WK_CALC_SHARES` 0,4 statt 0,25 wie bei den Werkstoffgruppen): Das Thema hat sechs
+    Rechenschemata mit eigenen Bildern; mit einem Viertel kämen sie neben 75 Wissensfragen zu selten dran.
+  - **„Werkstoff aus der Tabelle wählen“ über die Dichte** (leichtester bzw. passender Werkstoff für eine verlangte Ersparnis), nicht über
+    $\alpha$: Bei den weiteren Werkstoffen stehen typische Werte mit Spanne, eine Grenze bei der Ausdehnung wäre zu unsicher.
+  - **Stahl rechnet mit $\alpha$ von Eisen** und sagt das in der Aufgabe („Stahl ($\alpha$ wie bei Eisen)“); Bauteile wie Schienen und
+    Brückenträger sind aus Stahl, die Tabelle hat nur reines Eisen und Edelstahl.
+  - **Leiter und Metall passen zusammen:** Stromschienen, Zuleitungen, Kabeladern, Seile von Freileitungen und kilometerlange Drähte aus
+    Kupfer oder Aluminium (Stahl trägt in Seilen nur, er führt keinen Strom; nach der inhaltlichen Prüfung gestrichen), Silber und Gold nur
+    am Kontaktstreifen. Grund: Aufgaben sollen nach echter Technik aussehen (Vorrang „Qualität der Aufgaben“).
+  - **Bauteil und Werkstoff passen zusammen** (inhaltliche Prüfung): Je Werkstoff eine Liste der Bauteile, die es daraus gibt
+    (`PARTS_OF` in `ekDichte.ts`, `ids` an den Dingen in `ekAusdehnung.ts`); beim Werkstoffwechsel nur Bauteile, die es aus beiden gibt,
+    bei der Werkstoffwahl nur Werkstoffe, aus denen es das Bauteil gibt (Chrom fällt dort weg). Silber nur als Barren, Blei als
+    Ausgleichsgewicht, Abschirmplatte oder Barren, Keramik als Isolator, Scheibe oder Hülse; ein Schwimmer nur aus PE oder PP.
+  - **Titan in Rechnungen mit der Dichte:** Die Regel „keine Rechnung mit Dichten zwischen 4 und 6 g/cm³“ gilt für die Einteilung in
+    Leicht- und Schwermetall (REGELN-WERKSTOFFKUNDE.md). Rechnungen ohne Einteilung (Masse, Ersparnis, Werkstoffwahl) dürfen Titan
+    nehmen; dort fragt keine Aufgabe nach Leicht oder Schwer.
+  - **Temperaturen wie in Wirklichkeit:** Dünne Wände aus Glas, Kunststoff und Keramik haben zwischen ihren Oberflächen nur wenige Kelvin
+    (Fenster 1 K, Wassertank 1 bis 2 K, Beckenabdeckung 3 bis 6 K, Wärmetauscherrohr 2 bis 5 K); den großen Unterschied zwischen Raum
+    und Außenluft tragen die Luftschichten davor. Heiße Öfen fallen weg, weil die Tabelle $\lambda$ bei Raumtemperatur nennt.
+    Wärmeausdehnung: Kunststoffe nur bis zu ihrer Dauertemperatur (PE 70 °C, PP und PA 80 °C, PVC 60 °C), Invar nur bis 100 °C (darüber
+    dehnt es sich deutlich stärker als in der Tabelle).
+  - **„Schwimmt oder sinkt?“:** Falsche Antworten nur mit dem anderen Urteil. Ein Rechenfehler, der zufällig dasselbe Urteil ergibt,
+    kommt als Antwort nicht vor; sonst stünde dort eine richtige Antwort auf die Frage mit falschem Grund.
+  - **Wiedemann-Franz** nur mit Cu, Al, Mg, Ag und Au (dort liegt die Schätzung höchstens 15 % neben der Tabelle), vorwärts bei 20 °C,
+    rückwärts bei 27 °C ohne Aluminium (dort größer als 15 %); das Ergebnis nennt die Abweichung und „nur ungefähr“.
+  - **„Es sinkt ab“ statt „Es sinkt“:** Beide Sätze sind so gleich lang; sonst wäre die richtige Antwort beim Schwimmen oft die kürzeste
+    (Ratefallen-Test).
+  - **Folienaufgaben:** Die Erzeuger verwerfen eine Aufgabe, in der alle Zahlen einer Rechenaufgabe von den Folien desselben Gebiets stehen
+    (`avoidingSlideTasks`), ein Test prüft zusätzlich 1200 Aufgaben.
+  - **Angaben oben in Zeilen zu zweit** (wie in der Chemie mit `gathered`), sobald es mehr als zwei sind: In einer Zeile wurden vier und
+    mehr Werte am Handy abgeschnitten, auch nach dem Verkleinern.
+  - **Freileitung und Becken** kommen erst mit Bewegung in 5b; die Rechnungen zu Dichte zeigen bis dahin die Kennwert-Balken.
+- 07.12.2026: M10 Schritt 4a-2 (Diagramme: Sekante und Tangente, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  - **Eigener Baustein** „Sekante und Tangente“ (Id `sekante-tangente`) in der Tätigkeit „Diagramme“ mit zwei Rechenarten „sekante“ und
+    „tangente“, beide frei. Wissensfragen in `bank/sekante.ts` (Nummern Stufe · 100 + 11 bis 14), Denkfehler mit der Vorsilbe `phys-mis-sek-`
+    in denselben Dateien wie die von 4a-1, Rechenfehler `phys-sek-…`.
+  - **Kurven in Kästchen:** Parabeln und Sättigungskurven $v = \frac{H\,t}{t + c}$ werden in Kästchen gebaut, sodass alle Punkte zum Ablesen
+    (Start und Ende der Sekante, $P$, die Punkte $A$, $B$ auf einer Tangente) genau auf Gitterpunkten liegen. Die Tangente ist im Bild der
+    Aufgabe eingezeichnet: Am Papier legt man sie mit dem Lineal an, in der App wäre das Raten.
+  - **Drei Geraden zur Wahl:** Neben der Tangente stehen eine Sekante durch $P$, eine Tangente an einer anderen Stelle und die Gerade zum
+    Ursprung (der Fehler $\frac{x}{t}$); nur Geraden, deren Steigung sich deutlich von der Tangente unterscheidet. Die Namen der Geraden
+    weichen einander und dem Punkt $P$ aus (in der Sichtprüfung lagen zwei übereinander).
+  - **Bild „Sekante wird zur Tangente“** (`phys/secant.ts`, `ui/phys/SecantFigure.tsx`): bei Sekanten rückt $Q$ auf Knopfdruck an $P$ heran
+    (die Anzeige zeigt die Steigung der Sekante neben der der Tangente), bei „Mitte“-Aufgaben wandert die Tangente, und das Bild zeigt, wann sie
+    parallel zur Sekante ist. Nur auf Knopfdruck, bei „Bewegung reduzieren“ gleich am Ende. In den Schritten nur die Kurve mit den Punkten.
+  - **Ratefalle:** Bei der Anfahrbeschleunigung war die richtige Antwort „Steigung der Tangente bei $t = 0$“ immer die kürzeste; die Sekante
+    heißt jetzt kurz „Steigung der Sekante von 0 bis …“, alle drei Antworten sind etwa gleich lang.
+  - **Nach der unabhängigen Prüfung** (etwa 80 Aufgaben ausgegeben, alle Lösungen und falschen Werte richtig): Die Lernkarte „Tangente“
+    sagt jetzt richtig, dass die Kurve nach einem tiefsten Punkt steigt; die Formel „das Doppelte des Mittels“ heißt $v_\mathrm{max}$ (sie gilt
+    auch bis zum Stillstand, wo $v$ am Ende $0$ ist); „diesen Moment gibt es immer“ gilt nur ohne Knick. „Mittelwert am Ende der Zeitspanne“
+    ist ein eigener Fehler (`phys-sek-mittel-am-ende`), damit auch der Zahlenschritt und der freie Modus die passende Erklärung zeigen; die
+    Erklärung zu „halbiert statt verdoppelt“ verrät die Antwort nicht mehr. Die Sprinterin „läuft los“ statt „fährt an“ (Wort je Körper,
+    `start`). Zahlen, Punkte und Formeln in Fragen und Titeln stehen jetzt in KaTeX; ein Folgefehler kommt nur, wenn seine Antwort im
+    ersten Schritt dastand.
+  - **Anzeige unter dem Bild:** Formeln mit Indizes ragen etwas nach unten; die Anzeige (auch die von 4a-1) hat unten etwas Platz, sonst
+    erschien am Laptop ein senkrechter Rollbalken (Browser-Test prüft das).
+- 17.12.2026: **Rückweg zu GitHub** (Konto wieder frei). Der ganze Stand vom PC kommt in **einem** Pull Request zurück
+  (Branch `claude/lokal-zurueck`). Auf GitHub waren nach dem Tag `github-stand` noch Schritte übernommen worden, die am PC
+  ebenfalls gebaut sind: M13 7b, 7c, 7d (#239, #246, #247), M10 3a-3 (#245), Werkstoffkunde Kapitel 8 gesichtet (#243); dazu
+  der offene Pull Request #248 mit M10 3b-1. Zusammengeführt mit `git merge -s ours github/main`: **Die Fassung vom PC
+  gewinnt** überall, sie ist die ausführlichere und alles Spätere baut auf ihr auf (M14, Kapitel 8 und 9, 3b, 3c, 3d, 4a).
+  Von GitHub übernommen, weil es am PC fehlte: Beim Eintippen in den Klausuraufgaben 1, 5 und 6 darf ein Name vor der
+  Antwort stehen („x = 2; x = −1“, „a = 3“, „t(x) = …“, „f'(x) = …“; `mathExam/curveEntries.ts`, neuer Test
+  `curveEntries.test.ts`); die Antwort zeigt einen selbst eingetippten Namen, der genau dem vor dem Kästchen entspricht, nur einmal
+  (vorher stand dort „f'(x) = f'(x) = …“, auch auf GitHub). Als **Nachtrag vorgemerkt** (Entscheidung des Nutzers): fehlende Aufgabenformen und Fehlerregeln
+  aus der GitHub-Fassung von 7b ([PLAN-M14.md](PLAN-M14.md), „Vorgemerkt aus M13“) und vier Rechenfehler aus 3a-3
+  ([PLAN-M10.md](PLAN-M10.md) bei Schritt 3); der Code der GitHub-Fassung bleibt über die Geschichte erreichbar. #248 wird
+  geschlossen (3b-1 gibt es am PC seit 27.11.2026). Die Notizen zu Konstruktion 1 aus dem claude.ai-Projekt (am PC seit
+  13.12.2026) enthielten den Vornamen des Nutzers, Dateinamen der Unterlagen, Zahlen aus Übungen und Skriptbeispielen und
+  Maße der Aufgabenzeichnung. Nutzer: so umbauen, dass man sie veröffentlichen kann, den Inhalt so genau wie möglich
+  übernehmen und am Ende auf Fehler prüfen. Jetzt in [konstruktion/](konstruktion/) mit eigenen, neu gerechneten
+  Beispielen; beim Nachrechnen berichtigt: Tragfähigkeit bei 45° in K3 (0,71 statt 0,70), Geschwindigkeiten in K5 mit
+  Ausflussbeiwert ergänzt, in K1 die Wärmekapazität der Aluminiumschmelze und der genaue Wärmeleitwert des Sands
+  nachgetragen (mit ihnen sind die Gegenproben gerechnet). Die ursprüngliche Fassung bleibt nur auf dem PC. Ab jetzt wieder
+  Cloud-Sitzungen mit Pull Requests, **höchstens zwei bis drei Pull Requests pro Stunde** über alle Spuren: Die Sperre vom
+  20.11.2026 kam vermutlich von sehr vielen Pull Requests in kurzer Zeit. [LOKAL.md](LOKAL.md) bleibt als Rückfallweg.

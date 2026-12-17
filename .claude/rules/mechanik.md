@@ -111,7 +111,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `limitOf` sucht einen Buchstaben (F oder G), der gegen alle anderen wirkt; Schritte `bedingung` und `grenze`. Überlagern:
   `splitCases` (F gegen den Rest, sonst geteilt), Schritte `lastfall-1`, `lastfall-2` (je `GuidedStep.statics`, ein Bild nur
   mit den Lasten des Lastfalls), `summe`. Lastfälle mit Worten: Name `F_B\,{\scriptsize\text{(Lastfall 1)}}`, unter „Bisher“
-  „Lastfall 1:“ (nie $F_B^{(1)}$, docs/MECHANIK.md). Seil als Lager außerhalb des Grenzfalls immer mit positiven Gliedern.
+  „Lastfall 1:“ (nie $F_B^{(1)}$, docs/MECHANIK.md). Seil als Lager außerhalb des Grenzfalls immer mit positiven Gliedern. Seit Schritt 3c-1 kann eine Last eine schon berechnete Größe sein (`known` an `SForce`/`SMoment`): Ihr Glied trägt `LTerm.name`, `termTex` schreibt den Namen statt des Terms, gerechnet wird mit `mag` (gelenkLetters.ts, Notizen in `mechanik-mehrteilig.md`).
   Falsche Antworten wie Stufe 4 (`wrongEquations`), dazu `tm-einheit` (`unitSlip`, `einheitWhy` mit der Längeneinheit),
   Einzelmoment mit Abstand malgenommen als $2a\cdot M_0$ (falsche Einheit). „Typischen Fehler zeigen“: `letterMistake`
   (Momentengleichung, Lastfall oder Ersatzkraft; Erklärung nennt Einheitenprobe, Probe oder „merkt das nicht“). Bild:
@@ -124,25 +124,13 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `mech/letterTasks.test.ts` (Gegenprobe mit Zahlen und eigener Rechnung, Gleichungen mit `parseLatex` zurückgelesen,
   Grenzfall und Überlagern mit `solveFrame`, Einheiten, Seile, Fehler, Karten, Bilder, Bausteine, Abwechslung),
   `mech/letterFree.test.ts`.
-- Spielwiese „Last verschieben“ (Schritt 1b-3): `mech/playground.ts`, sechs Spielwiesen `PLAYGROUND_IDS` (`kraft`, `schraeg`,
-  `moment`, `strecke`, `einspannung`, `lager`), je ein `Spec` (Balken zur Stelle `beamAt`, Stellen in Schritten von 0,1 m,
-  Start, bewegliches Teil `move`, Aufträge). `buildPlayground` rechnet jede Stellung im Voraus (`PlaygroundFrame`: Balken,
-  Lagerkräfte genau, `plan` = Tragwerk mit `move`, `body` = wirkliche Kräfte mit `forceScale`/`momentScale` (größte Kraft
-  bzw. größtes Moment der Spielwiese = 1), Lagerkräfte mit `value` und als `label` nur dem Betrag (ein Name am Pfeil hieße
-  „so angenommen“, docs/MECHANIK.md „Vorzeichen“), `resultants` = Ersatzkraft $F_q$, `dims: []`; `values` mit Namen und
-  Vorzeichen, „nach unten: andersherum als angenommen“; `equations` mit `momentEquation`, `eqTex`, `solveEq` aus
-  `lagerTasks.ts`, gerundet auf zwei Stellen mit `\approx` nur beim verschobenen Lager). `marks` = Balkenenden, Lager, feste
-  Last: `snapPosition` rastet dort ein (0,12 m). Aufträge `PlaygroundGoal`: `reach` (Stellungen `at`, genau die, an denen es
-  gilt) oder `visit` (beide Enden), `goalReached`. Zeichnen: `BeamStatics` in `ui/draw/StaticsFigure.tsx` mit `move` (Farbe
-  `--color-accent-600`, `data-move`), `forceScale` (`scaledReaction`: Pfeil in wirklicher Richtung, `data-dir` plus/minus,
-  null ohne Pfeil; senkrecht nach unten zieht er am Balken), `resultantShape` (gestrichelt), ohne Maßkette 150 statt 178
-  hoch; Maßketten-Zahlen der Spielwiese, die zusammenstoßen, entfallen (`fittingDims`). Seite `ui/mech/PlaygroundPage.tsx`
-  (`#/spielwiese/tm-lager`, `playground` am Thema im Katalog, Kachel in `ActivityScreen.tsx`): Ziehen im Bild über
-  `beamXAt` (`ui/draw/staticsLayout.ts`), Regler mit „−“/„+“, „reach“ wird erst abgehakt, wenn die Stellung 450 ms stehen
-  bleibt (sonst hakte schnelles Ziehen alles ab). Nichts wird gespeichert. Tests: `mech/playground.test.ts` (Gleichgewicht
-  mit Kommazahlen, Werte und Gleichungen zurückgelesen, Bilder maßstäblich, Aufträge mit eigener Rechnung, Zahlen der
-  Erklärungen, Aussagen der Erklärungen, Sog, KaTeX), Browser-Test in `e2e/mechanik.spec.ts` (Regler, „+“, Ziehen,
-  Pfeilrichtung, Aufträge).
+- Spielwiese „Last verschieben“ (Schritt 1b-3): `mech/playground.ts`, sechs Spielwiesen `PLAYGROUND_IDS`, je ein `Spec` (Balken
+  `beamAt`, Stellen in 0,1 m, bewegliches Teil `move`, Aufträge `PlaygroundGoal` `reach`/`visit`, `goalReached`). `buildPlayground`
+  rechnet jede Stellung vorab (`PlaygroundFrame`: `plan`, `body` mit wirklichen Kräften maßstäblich, Name am Pfeil nur der Betrag,
+  `values`, `equations` aus `lagerTasks.ts`), `marks` zum Einrasten (`snapPosition`). Zeichnen: `BeamStatics` mit `move`, `forceScale`
+  (`scaledReaction`, `data-dir`), `resultantShape`, `fittingDims`. Seite `ui/mech/PlaygroundPage.tsx` (`#/spielwiese/tm-lager`):
+  Ziehen über `beamXAt`, Regler „−“/„+“, `reach` erst nach 450 ms Stillstand; nichts gespeichert. Tests `mech/playground.test.ts`,
+  Browser-Test in `e2e/mechanik.spec.ts`.
 - Freischneiden (Schritt 2a): Tätigkeit `tm-frei` (`MECH_FREI`, orange, Bild `freebody`, vor `tm-lager` im Katalog, Ordner der
   Lernkarten `mechanik` geteilt, darum Farbe des Gebiets über `cardsTone`), Bausteine `lagerarten`, `seilefedern`, `kontakt`
   (Codes 59 bis 61, Gruppe `tm-schnitt`, `FREI_BLOCKS`, `FREI_PLAYABLE_COMBOS` Stufen 1 bis 3, in Stufe 3 auch Paare), freier
@@ -214,8 +202,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   bei Seil und Berührung etwa halb richtig, Bild und Seite der Pfeile, Lösungsweg), Browser-Test in `e2e/mechanik.spec.ts`.
 - Stufe 4 (Schritt 2c-1, zwei Teile mit Gelenk): `mech/freeBodyParts.ts`, Baustein `gelenke` (`PARTS_BLOCK`, Code 63, Gruppe
   `tm-teile`, nur Stufe 4; `FREI_PLAYABLE_COMBOS[4]` mit den Bausteinen der besonderen Lager, auch drei). `mechEngine.ts`:
-  `buildFrei` (ab Stufe 4 `buildPartsTask`), `nextFreiSeed` ab Stufe 3 bis alle Bausteine angekreuzt; `prepareFreiFree` wirft ab
-  Stufe 4 (Katalog `free: false` bis Schritt 2c-3). Gestalten `PLANS4` (`geoEinspannung`, `geoDrei`, `geoHaengt`, `geoRahmen`,
+  `buildFrei` (ab Stufe 4 `buildPartsTask`), `nextFreiSeed` ab Stufe 3 bis alle Bausteine angekreuzt; frei seit Schritt 2c-3 (unten). Gestalten `PLANS4` (`geoEinspannung`, `geoDrei`, `geoHaengt`, `geoRahmen`,
   `geoBogen`, `geoMast`; Teil 0 links, Lager mit Teil `PJoint`), Lasten `placeLoad` (je Teil mindestens eine, nicht näher als 1,5 m
   am Gelenk und an einer Einspannung, 1,25 m am Festlager, sonst 1 m; Streckenlast 1 m vom Gelenk; schräg nur auf Stäben ab 3,5 m),
   Spiegeln tauscht die Teile. `solveParts`: sechs Gleichungen (Gelenkkräfte positiv an Teil 0, gegengleich an Teil 1), `cond` =
@@ -230,3 +217,40 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `mech/freeBodyParts.test.ts` (Gleichgewicht mit eigenem Gauß aus den Bildern, Lagertabelle je Teil, gegengleich, Bedeutung der
   Bilder, Lücke in Bildpunkten, Bausteine, Abwechslung), Browser-Test in `e2e/mechanik.spec.ts`. Seit 2c-1 halten schräge Kräfte
   auch in Stufen 1 und 2 1,5 m Abstand (`crowded` in `freeBodyTasks.ts`).
+- Stufe 5 (Schritt 2c-2a, drei Teile): `mech/freeBodyThree.ts` (`buildFrei`: Stufe 5 `buildThreeTask`, Bausteine wie Stufe 4,
+  `FREI_PLAYABLE_COMBOS[5]`). Kette Teil 0 – Gelenk G – Teil 1 – Gelenk H – Teil 2 (Gelenk i zwischen i und i + 1), Gestalten
+  `geoGerber` (Muster p1 bis p5), `geoMast3`, `geoRahmen3`, je fünf Lagergrößen; `solveChain` (3n Gleichungen, `THREE_COND_MIN`).
+  Streckenlast über dem Gelenk `placeSpan` (`loadPart` −1, `span` = Gelenk, rechteckig, a ≠ b), `spanPiece` teilt sie.
+  `positive` je Gelenk. Schritte `ganz`, `teil-0` bis `teil-2` (`partFigure` je Teil, `statics` = `pieceFigure` des Teils davor,
+  `fillWrongs` mit sicher „gleich“ und `tm-frei-strecke-gelenk`, `partKey`: Gelenk zum Teil danach frei). Ergebnis
+  `separatedFigure` mit `width` (Maßstab des Tragwerks, Bild breiter; `figureScale(…, width)`, in `PlanarFigure.tsx` bis 600 px).
+  Karte `tm-gelenke-drei`, Fehler `THREE_RULES`. Tests `mech/freeBodyThree.test.ts` (Gleichgewicht aus dem Ergebnisbild, Teile
+  gegen das Ergebnis, Fehlerbilder, Streckenlast), Browser-Test in `e2e/mechanik.spec.ts`.
+- Walzen und Stehleiter (Schritt 2c-2b): `mech/freeBodyPair.ts`, `buildFiveTask` (in `buildFrei`): `isPairRef` (Zufall
+  `tm-frei5-art:<Nummer>`, `PAIR_SHARE`, nie mit `lagerarten`) baut `buildPairTask`, sonst die Kette. `PairScene`: Teil 0 untere
+  Walze bzw. linker Schenkel, `discs`/`segs`, Verbindungen `PairLink` (`gelenk`, `seil` a→b, `kontakt` mit `theta` = Kraft auf Teil
+  1); `solvePair` (6 Gleichungen, 4 bzw. 5 Unbekannte, Rest ≤ 10⁻⁴ wegen der Rundung von `P`). Bild: `PlanarFigure.discs` (Kreis,
+  `data-disc`, Namen der Berührpunkte innen), `ties` (Seil zwischen Teilen, `data-tie`), glatte Berührung mit `face` (lange Fläche,
+  `Hatch`, `data-face`); `scalePoints` in `planarFigure.ts` für Engine und Bild gleich. `linkArrows` mit `LinkMode`, Fehler `linkRule`;
+  Ergebnis rückt Teil 1 um `gap` weg (`sideOf`). Fehler `PAIR_RULES` (`tm-frei-walze`), Karten `tm-walzen`, `tm-stehleiter`. Tests
+  `mech/freeBodyPair.test.ts` (Gleichgewicht aus dem Ergebnis über Normalgleichungen, Kräfte durch die Mittelpunkte, Tabelle, Fehler).
+- Frei an mehreren Teilen (Schritt 2c-3): `mech/arrowParts.ts`, `prepareFreiFree` ab Stufe 4. `modelOf` macht aus Parts-, Three- und
+  PairTask ein `Model` (Teile verschoben wie im Ergebnisbild, Lasten je Teil, Streckenlast über dem Gelenk schon geteilt mit
+  `partLoads`). Gruppen `Slot`: Lager wie in Stufen 1 bis 3 (`linesFor` mit dem Wort des Teils; `onDisc`: falsche Linie an einer
+  Walze `tm-frei-richtung`), je Verbindung zwei Schnittufer, Id `G@0` (Name@Teil): Gelenk waagrecht, senkrecht, Moment; Berührung
+  zweier Walzen dazu ⊥/∥ Berührfläche, Seil zwischen Schenkeln ∥/⊥ Seil; `ArrowGroup.section` = Überschrift je Teil
+  (`ArrowPalette.tsx`). `judgeSlots`: Gelenk mit Moment `tm-frei-gelenk-moment`, eine Kraft `tm-frei-vergessen`, x oder y gleich
+  gerichtet `tm-frei-gleich` (beide markiert); Berührung falsche Linie `tm-frei-walze`, Seil `tm-frei-richtung`; falsche Richtung bei
+  richtigem Gegenüber `tm-frei-gleich`, sonst `tm-frei-eigene` bzw. `tm-frei-seil-druck`; ein leeres Schnittufer, wenn sonst alles
+  gesetzt ist, `tm-frei-ein-teil`, sonst „Bisher richtig“. Seite der Pfeile `halfLineAt` je Teil (an Verbindungen weg vom Teil).
+  Lösungsweg = Schritte des geführten Modus. `PlanarFigure.tsx`: Bilder mit `width` > 250 mindestens `WIDE_MIN` (460 px), am Handy
+  seitlich wischbar (`statics-scroll`, Hinweis). Tests `mech/arrowParts.test.ts` (Tabelle und Lage aus dem Bild der Aufgabe).
+- Freischneiden vorweg (Schritt 2d-3): `mech/lagerFrei.ts`, `withCutStep` am Ende von `buildLagerTask` (nur Stufe 3), `buildFrameTask`
+  und `buildLetterTask` (eigener Zufall `tm-lager-frei:Stufe:Nummer`, alte Nummern unverändert): Schritt `frei` vorn, vier Bilder wie
+  `wholeStep`. `cutModel` liest Lager, Lasten und Namen aus `statics`, Richtung und Winkel der Lagerkräfte aus `resultStatics` (Stufe 3
+  über `beamPlanar`: Loslager drückt von unten), Seil über die Rolle als Anschluss `rolle`; `angleOf` dreht das Steigungsdreieck der
+  Stufe 5 mit. Falsche Bilder im Schritt `frei` nennen absichtlich fremde Größen (die Tests der Texte nehmen sie aus). Ihre Fehler
+  `LAGER_CUT_RULES` (`errorRules.ts`) stehen auch im Katalog `tm-lager` (`errorCatalog.ts`). Tests
+  `mech/lagerFrei.test.ts` (Stufe 4 im Gleichgewicht aus dem Bild, eigene Signatur der Bilder, Fehler im Bild, Winkel).
+- Vom echten Ding zum Modell (Schritte 2d-1, 2d-2a, `mech/thingTasks.ts`, `mech/thingParts.ts`, Bild `ui/draw/ThingFigure.tsx`): eigene
+  Notizen in `.claude/rules/mechanik-ding.md`.

@@ -42,19 +42,22 @@ async function solveWholeTask(page: Page, context: string) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Mathe-Seite zeigt die Kachel „Funktion untersuchen“, die Tätigkeit hat Funktionen und Fragen zum Ankreuzen', async ({ page }) => {
+// seit M14 Schritt 3 ein eigenes Thema im Gebiet Funktionen, nur mit den Bausteinen der gebrochen-rationalen Funktionen
+test('Gebiet Funktionen zeigt „Polynome und gebrochen-rationale Funktionen“ mit Funktion und Fragen zum Ankreuzen', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
-  await page.getByRole('link', { name: /^Funktion untersuchen/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
+  await page.goto('./#/gebiet/funktionen-graphen')
+  await page.getByRole('link', { name: /^Polynome und gebrochen-rationale Funktionen/ }).click()
+  await expect(page.getByRole('heading', { name: 'Polynome und gebrochen-rationale Funktionen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Gebrochen-rational', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Definitionsbereich und Lücken', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Nullstellen mit Ordnung', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Vorzeichen', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Asymptoten und Randverhalten', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Skizze', exact: true })).toBeChecked()
+  for (const name of ['Mit e-Funktion', 'Tangenten', 'Monotonie und Extrema']) await expect(page.getByRole('checkbox', { name, exact: true })).toHaveCount(0)
+  await expect(page.getByTestId('later')).toContainText('Horner-Schema')
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
-  await expectCleanPage(page, 'Tätigkeit Funktion untersuchen')
+  await expectCleanPage(page, 'Thema Polynome und gebrochen-rationale Funktionen')
   expect(errors).toEqual([])
 })
 
@@ -76,7 +79,7 @@ test('Aufgaben aller Stufen lassen sich geführt lösen', async ({ page }) => {
     ['skizze.1-1', 1],
     ['skizze.4-3', 4],
   ] as const) {
-    await page.goto(`./#/ueben/untersuchen/${number}`)
+    await page.goto(`./#/ueben/rationale-funktionen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
     await expect(page.locator('.katex').first()).toBeVisible()
     await solveWholeTask(page, number)
@@ -89,7 +92,7 @@ test('Aufgaben aller Stufen lassen sich geführt lösen', async ({ page }) => {
 test('Bild „Graph entsteht mit“: nach den Antworten kommen Merkmale ins Bild, beim Ergebnis die Kurve mit typischem Fehler', async ({ page }) => {
   test.setTimeout(60_000)
   const errors = collectErrors(page)
-  await page.goto('./#/ueben/untersuchen/vorzeichen.5-74')
+  await page.goto('./#/ueben/rationale-funktionen/vorzeichen.5-74')
   const seen = { pole: false, fields: false }
   for (let step = 0; step < 30; step++) {
     if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
@@ -138,7 +141,7 @@ test('Bild „Graph entsteht mit“: nach den Antworten kommen Merkmale ins Bild
 test('Bild „Graph entsteht mit“ bei „Bewegung reduzieren“: Nachzeichnen zeigt die Kurve gleich ganz, hebbare Lücke als Pol rot', async ({ page }) => {
   const errors = collectErrors(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('./#/ueben/untersuchen/luecken.4-44')
+  await page.goto('./#/ueben/rationale-funktionen/luecken.4-44')
   await solveWholeTask(page, 'luecken.4-44')
   const result = page.getByTestId('result').getByTestId('curve-sketch')
   await result.getByRole('button', { name: 'Nachzeichnen' }).click()
@@ -155,7 +158,7 @@ test('Asymptoten: Polynomdivision, Asymptote und Enden der Kurve im Bild, typisc
   test.setTimeout(60_000)
   const errors = collectErrors(page)
   // f(x) = −2(x − 1)² / (x − 3): senkrecht x = 3, Polynomdivision, schräge Asymptote y = −2x − 2, Annäherung
-  await page.goto('./#/ueben/untersuchen/asymptoten.1-2')
+  await page.goto('./#/ueben/rationale-funktionen/asymptoten.1-2')
   const seen = { division: false, line: false, ends: false }
   for (let step = 0; step < 30; step++) {
     if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
@@ -200,7 +203,7 @@ test('Skizze wählen: vier Skizzen als Bilder, falsche rot markiert, beim Ergebn
   test.setTimeout(60_000)
   const errors = collectErrors(page)
   // f(x) = 3x(x − 2) / ((x − 1)(x − 4)): Skizze als einziger Schritt
-  await page.goto('./#/ueben/untersuchen/skizze.1-1')
+  await page.goto('./#/ueben/rationale-funktionen/skizze.1-1')
   await expect(page.locator('#question')).toContainText('Welche Skizze passt zu')
   const sketches = page.getByTestId('curve-choice')
   await expect(sketches).toHaveCount(4)
@@ -256,7 +259,7 @@ test('Skizze wählen: vier Skizzen als Bilder, falsche rot markiert, beim Ergebn
 test('Herauszoomen bei „Bewegung reduzieren“ springt gleich zum letzten Ausschnitt', async ({ page }) => {
   const errors = collectErrors(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('./#/ueben/untersuchen/asymptoten.1-2')
+  await page.goto('./#/ueben/rationale-funktionen/asymptoten.1-2')
   await solveWholeTask(page, 'asymptoten.1-2')
   const result = page.getByTestId('result').getByTestId('curve-sketch')
   await result.getByTestId('zoom-out').click()

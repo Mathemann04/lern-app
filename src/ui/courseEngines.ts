@@ -2,7 +2,7 @@ import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
 import type { StaticsFigure } from '../engine/mech/figure.ts'
-import { CURVE, DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_FREI, MECH_LAGER, REARRANGE, VECTORS, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
+import { type Course, type CourseSource, CURVE, DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_FREI, MECH_LAGER, REARRANGE, VECTORS, courseById, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -120,7 +120,8 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       exampleLatex: engine.vectorExampleLatex,
     }
   },
-  // Matrizen und Gleichungssysteme (M7 Schritt 8a): Engine der Vektoren mit eigenen Bausteinen
+  // Matrizen und Gleichungssysteme (M7 Schritt 8a): Engine der Vektoren mit eigenen Bausteinen; seit M14 Schritt 2 Quelle der
+  // Themen Matrizen, Determinanten und Lineare Gleichungssysteme
   [MATRICES]: async () => {
     const engine = await import('../engine/linalg/vectorEngine.ts')
     return {
@@ -176,6 +177,8 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.lagerForm,
       nextSeed: (level, _shown, parts) => engine.nextLagerSeed(level, parts),
       exampleFigure: engine.lagerExampleFigure,
+      // „Statische Bestimmtheit“ (M11 Schritt 3a) geht im freien Modus geführt
+      hasFreeTask: engine.hasLagerFreeTask,
     }
   },
   // Freischneiden (M11 Schritt 2a): dieselbe Engine, Nummern mit den Bausteinen des Freischneidens
@@ -191,13 +194,33 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
   },
 }
 
+// Engine eines Themas aus einer Quelle (M14 Schritt 2): die der Tätigkeit, nur mit den Bausteinen des Themas. Ohne Auswahl
+// (oder wenn die angekreuzten des Themas keine Aufgabe ergeben, seit M14 Schritt 3: „Tangenten“ ohne Funktion) wählt sie unter
+// allen Bausteinen des Themas, nie unter fremden. combos: die Mengen des Themas je Stufe (Course.blockCombos)
+export function sourceEngine(engine: CourseEngine, source: CourseSource, combos?: Course['blockCombos']): CourseEngine {
+  const { nextSeed } = engine
+  if (!nextSeed) return engine
+  return {
+    ...engine,
+    nextSeed: (level, shown, parts, free) => {
+      const chosen = new Set(source.blocks.filter((block) => !parts || parts.has(block)))
+      const playable = combos ? (combos[level] ?? []).some((combo) => combo.every((block) => chosen.has(block))) : chosen.size > 0
+      return nextSeed(level, shown, playable ? chosen : new Set(source.blocks), free)
+    },
+  }
+}
+
 const loaded = new Map<string, Promise<CourseEngine>>()
 
 // Immer dasselbe Versprechen je Thema (für use() in React)
 export function loadCourseEngine(course: string): Promise<CourseEngine> {
   let engine = loaded.get(course)
   if (!engine) {
-    const load = LOADERS[course]
+    // Thema aus einer Tätigkeit mit Quelle (M14 Schritt 2): deren Engine mit den Bausteinen des Themas
+    const found = courseById(course)?.course
+    const source = found?.source
+    const fromSource = source && LOADERS[source.activity] ? async () => sourceEngine(await LOADERS[source.activity](), source, found.blockCombos) : undefined
+    const load = fromSource ?? LOADERS[course]
     const chem = isChemCourse(course) ? async () => (await import('../engine/chem/engine.ts')).chemCourseEngine(course) : undefined
     // Physik (M10): Wissensfragen und Rechnungen wie Chemie, eigene Engine (engine/phys/)
     const phys = isPhysCourse(course) ? async () => (await import('../engine/phys/engine.ts')).physCourseEngine(course) : undefined

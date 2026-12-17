@@ -2,7 +2,8 @@ import { type Page, expect, test } from '@playwright/test'
 
 // Matrizen und Gleichungssysteme (M7 Schritt 8a): Kachel auf der Mathe-Seite, Seite der Tätigkeit mit dem Baustein
 // „Matrizen rechnen“, je Stufe eine Aufgabe geführt lösen, Bild bei Matrix mal Vektor, Lernkarte, freier Modus mit
-// einer Matrix in Kästchen (falscher Eintrag markiert, typischer Fehler erkannt)
+// einer Matrix in Kästchen (falscher Eintrag markiert, typischer Fehler erkannt). Seit M14 Schritt 2 drei Themen: Matrizen,
+// Determinanten und Lineare Gleichungssysteme (alte Adressen prüft e2e/gliederung.spec.ts)
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -53,14 +54,18 @@ async function typeInto(page: Page, label: string, text: string) {
   await page.keyboard.type(text)
 }
 
-test('Mathe-Seite zeigt die Kachel „Matrizen und Gleichungssysteme“, die Seite der Tätigkeit hat den Baustein', async ({ page }) => {
+test('Gebiet zeigt die Kachel „Matrizen“, das Thema hat seine drei Bausteine', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
-  await page.getByRole('link', { name: /Matrizen und Gleichungssysteme/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'Matrizen und Gleichungssysteme', level: 1 })).toBeVisible()
+  await page.goto('./#/gebiet/lineare-algebra')
+  await page.getByRole('link', { name: /^Matrizen/ }).click()
+  await expect(page.getByRole('heading', { name: 'Matrizen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Matrizen rechnen', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Matrizengleichungen', exact: true })).toBeChecked()
+  // Determinanten und Gleichungssysteme sind seit M14 Schritt 2 eigene Themen
+  await expect(page.getByRole('checkbox')).toHaveCount(3)
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
-  await expectCleanPage(page, 'Tätigkeit Matrizen')
+  await expectCleanPage(page, 'Thema Matrizen')
   expect(errors).toEqual([])
 })
 
@@ -165,15 +170,15 @@ test('Frei: Matrix in Kästchen, falscher Eintrag markiert, typischer Fehler bei
 // Lernkarte, freier Modus mit Betrag vergessen und zwei Lösungen in beliebiger Reihenfolge
 test('Determinanten: Baustein, jede Stufe lösbar, Bild der Fläche, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/thema/matrizen')
+  await page.goto('./#/thema/determinanten')
   await expect(page.getByRole('checkbox', { name: 'Determinanten', exact: true })).toBeChecked()
   for (const level of [1, 2, 3, 4, 5]) {
-    await page.goto(`./#/ueben/matrizen/determinante.${level}-${70 + level}`)
+    await page.goto(`./#/ueben/determinanten/determinante.${level}-${70 + level}`)
     await solveWholeTask(page)
     await expectCleanPage(page, `Determinanten Stufe ${level}`)
   }
   // determinante.1-2: 2 × 2 mit Fläche, beim Ergebnis wird das Einheitsquadrat zum Parallelogramm
-  await page.goto('./#/ueben/matrizen/determinante.1-2')
+  await page.goto('./#/ueben/determinanten/determinante.1-2')
   await solveWholeTask(page)
   await expect(page.getByTestId('result').getByTestId('vector-figure')).toBeVisible()
   await page.goto('./#/karten/matrizen/det-entwickeln')
@@ -185,7 +190,7 @@ test('Determinanten: Baustein, jede Stufe lösbar, Bild der Fläche, Lernkarte',
 test('Determinanten frei: Betrag vergessen erkannt, Lösungen in beliebiger Reihenfolge', async ({ page }) => {
   const errors = collectErrors(page)
   // determinante.1-2: B = (1 2 | 5 −4), det B = −14, F = 14
-  await page.goto('./#/frei/matrizen/determinante.1-2')
+  await page.goto('./#/frei/determinanten/determinante.1-2')
   await typeInto(page, 'Dein Ergebnis von Teil 1', '-14')
   await typeInto(page, 'Dein Ergebnis von Teil 2', '-14')
   await page.getByRole('button', { name: 'Prüfen' }).click()
@@ -194,7 +199,7 @@ test('Determinanten frei: Betrag vergessen erkannt, Lösungen in beliebiger Reih
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   // determinante.4-2: nicht invertierbar für a = −3 und a = −2
-  await page.goto('./#/frei/matrizen/determinante.4-2')
+  await page.goto('./#/frei/determinanten/determinante.4-2')
   await typeInto(page, '1. Lösung', '-2')
   await typeInto(page, '2. Lösung', '-3')
   await page.getByRole('button', { name: 'Prüfen' }).click()
@@ -209,7 +214,7 @@ test('Determinanten frei: Betrag vergessen erkannt, Lösungen in beliebiger Reih
 test('Sarrus: erst nach der Antwort abspielen, Diagonale für Diagonale, auch auf der Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
   // determinante.1-1: 3 × 3 mit Sarrus
-  await page.goto('./#/ueben/matrizen/determinante.1-1')
+  await page.goto('./#/ueben/determinanten/determinante.1-1')
   const scheme = page.getByTestId('sarrus-scheme')
   await expect(scheme).toBeVisible()
   await expect(scheme.locator('[data-sarrus="copy"]')).toHaveCount(6)
@@ -242,10 +247,10 @@ test('Sarrus: erst nach der Antwort abspielen, Diagonale für Diagonale, auch au
 // mit „keine Lösung“ als Auswahl und einer Lösungsmenge mit Parameter (andere Darstellung derselben Geraden zählt)
 test('Gauß-Verfahren: Baustein, jede Stufe lösbar, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/thema/matrizen')
+  await page.goto('./#/thema/gleichungssysteme')
   await expect(page.getByRole('checkbox', { name: 'Gauß-Verfahren', exact: true })).toBeChecked()
   for (const level of [1, 2, 3, 4, 5]) {
-    await page.goto(`./#/ueben/matrizen/gauss.${level}-${80 + level}`)
+    await page.goto(`./#/ueben/gleichungssysteme/gauss.${level}-${80 + level}`)
     await solveWholeTask(page)
     await expectCleanPage(page, `Gauß Stufe ${level}`)
   }
@@ -258,7 +263,7 @@ test('Gauß-Verfahren: Baustein, jede Stufe lösbar, Lernkarte', async ({ page }
 test('Gauß-Verfahren frei: keine Lösung als Auswahl, Lösungsmenge mit Parameter', async ({ page }) => {
   const errors = collectErrors(page)
   // gauss.1-1: zwei parallele Geraden, keine Lösung
-  await page.goto('./#/frei/matrizen/gauss.1-1')
+  await page.goto('./#/frei/gleichungssysteme/gauss.1-1')
   await page.getByRole('radio', { name: 'unendlich viele Lösungen' }).click()
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Typischer Fehler: Widerspruch mit einer Nullzeile verwechselt.')).toBeVisible()
@@ -266,7 +271,7 @@ test('Gauß-Verfahren frei: keine Lösung als Auswahl, Lösungsmenge mit Paramet
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   // gauss.1-12: L: x = (4, 0) + t (−1, 1); anderer Stützpunkt (3, 1) und Richtung (1, −1) ist dieselbe Gerade
-  await page.goto('./#/frei/matrizen/gauss.1-12')
+  await page.goto('./#/frei/gleichungssysteme/gauss.1-12')
   await typeInto(page, '1. Eintrag des Stützvektors', '3')
   await typeInto(page, '2. Eintrag des Stützvektors', '1')
   await typeInto(page, '1. Eintrag des Richtungsvektors', '1')
@@ -284,7 +289,7 @@ test('Gauß-Verfahren: Geraden und Ebenen als Bild nach der Antwort und beim Erg
   const errors = collectErrors(page)
   const figure = page.getByTestId('vector-figure')
   // gauss.1-81: zwei Geraden, erster Schritt „Spalte 1: Nullen erzeugen“
-  await page.goto('./#/ueben/matrizen/gauss.1-81')
+  await page.goto('./#/ueben/gleichungssysteme/gauss.1-81')
   await expect(page.locator('#question')).toBeVisible()
   await expect(figure).toHaveCount(0)
   const count = await answers(page).count()
@@ -299,16 +304,16 @@ test('Gauß-Verfahren: Geraden und Ebenen als Bild nach der Antwort und beim Erg
   await page.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
   await expect(figure).toContainText('Rechte Seite nicht mitgerechnet')
   await expectCleanPage(page, 'Gauß Bild Gerade')
-  await page.goto('./#/ueben/matrizen/gauss.1-81')
+  await page.goto('./#/ueben/gleichungssysteme/gauss.1-81')
   await solveWholeTask(page)
   await expect(figure).toContainText('schneiden sich in genau einem Punkt')
   // gauss.2-3: drei Ebenen, Bild beim Ergebnis
-  await page.goto('./#/ueben/matrizen/gauss.2-3')
+  await page.goto('./#/ueben/gleichungssysteme/gauss.2-3')
   await solveWholeTask(page)
   await expect(figure).toContainText('Alle drei Ebenen gehen durch genau einen Punkt')
   await expectCleanPage(page, 'Gauß Bild Ebenen')
   // frei: keine Lösung, Bild in der Rückmeldung
-  await page.goto('./#/frei/matrizen/gauss.1-1')
+  await page.goto('./#/frei/gleichungssysteme/gauss.1-1')
   await expect(figure).toHaveCount(0)
   await page.getByRole('radio', { name: 'keine Lösung' }).click()
   await page.getByRole('button', { name: 'Prüfen' }).click()
@@ -320,10 +325,10 @@ test('Gauß-Verfahren: Geraden und Ebenen als Bild nach der Antwort und beim Erg
 // mit Parameter (Vorzeichenfehler beim Auflösen erkannt)
 test('Cramersche Regel: Baustein, jede Stufe lösbar, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/thema/matrizen')
+  await page.goto('./#/thema/gleichungssysteme')
   await expect(page.getByRole('checkbox', { name: 'Cramersche Regel', exact: true })).toBeChecked()
   for (const level of [1, 2, 3, 4, 5]) {
-    await page.goto(`./#/ueben/matrizen/cramer.${level}-${80 + level}`)
+    await page.goto(`./#/ueben/gleichungssysteme/cramer.${level}-${80 + level}`)
     await solveWholeTask(page)
     await expectCleanPage(page, `Cramer Stufe ${level}`)
   }
@@ -336,7 +341,7 @@ test('Cramersche Regel: Baustein, jede Stufe lösbar, Lernkarte', async ({ page 
 test('Cramersche Regel frei: Wert für a, Vorzeichenfehler erkannt', async ({ page }) => {
   const errors = collectErrors(page)
   // cramer.4-1: genau eine Lösung mit dem vorgegebenen Wert für a = 3
-  await page.goto('./#/frei/matrizen/cramer.4-1')
+  await page.goto('./#/frei/gleichungssysteme/cramer.4-1')
   await typeInto(page, 'Dein Ergebnis', '-3')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Typischer Fehler: Vorzeichenfehler beim Auflösen nach a.')).toBeVisible()
@@ -351,10 +356,10 @@ test('Cramersche Regel frei: Wert für a, Vorzeichenfehler erkannt', async ({ pa
 // dem Addieren, Lernkarte, freier Modus (Vorzeichenfehler beim Einsetzen erkannt)
 test('Einsetzen, Gleichsetzen, Addieren: Baustein, jede Stufe lösbar, Bild, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/thema/matrizen')
+  await page.goto('./#/thema/gleichungssysteme')
   await expect(page.getByRole('checkbox', { name: 'Einsetzen, Gleichsetzen, Addieren', exact: true })).toBeChecked()
   for (const level of [1, 2, 3, 4, 5]) {
-    await page.goto(`./#/ueben/matrizen/einsetzen.${level}-${80 + level}`)
+    await page.goto(`./#/ueben/gleichungssysteme/einsetzen.${level}-${80 + level}`)
     await solveWholeTask(page)
     await expectCleanPage(page, `Schulverfahren Stufe ${level}`)
   }
@@ -368,7 +373,7 @@ test('Einsetzen, Gleichsetzen, Addieren: Baustein, jede Stufe lösbar, Bild, Ler
 test('Einsetzen, Gleichsetzen, Addieren frei: Vorzeichenfehler beim Einsetzen erkannt', async ({ page }) => {
   const errors = collectErrors(page)
   // einsetzen.1-1: Gleichsetzen, Lösung x = -3, y = 4
-  await page.goto('./#/frei/matrizen/einsetzen.1-1')
+  await page.goto('./#/frei/gleichungssysteme/einsetzen.1-1')
   await typeInto(page, 'Dein Ergebnis von Teil 1', '5')
   await typeInto(page, 'Dein Ergebnis von Teil 2', '4')
   await page.getByRole('button', { name: 'Prüfen' }).click()
@@ -384,10 +389,10 @@ test('Einsetzen, Gleichsetzen, Addieren frei: Vorzeichenfehler beim Einsetzen er
 // freier Modus (Vorzeichen der Nullstelle erkannt)
 test('Gleichungssysteme mit Parameter: Baustein, jede Stufe lösbar, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/thema/matrizen')
+  await page.goto('./#/thema/gleichungssysteme')
   await expect(page.getByRole('checkbox', { name: 'Gleichungssysteme mit Parameter', exact: true })).toBeChecked()
   for (const level of [1, 2, 3, 4, 5]) {
-    await page.goto(`./#/ueben/matrizen/lgsparam.${level}-${80 + level}`)
+    await page.goto(`./#/ueben/gleichungssysteme/lgsparam.${level}-${80 + level}`)
     await solveWholeTask(page)
     await expectCleanPage(page, `Parameter Stufe ${level}`)
   }
@@ -400,7 +405,7 @@ test('Gleichungssysteme mit Parameter: Baustein, jede Stufe lösbar, Lernkarte',
 test('Gleichungssysteme mit Parameter frei: Sonderwert und was dort gilt, Fehler beim Deuten erkannt', async ({ page }) => {
   const errors = collectErrors(page)
   // lgsparam.1-1: Sonderwert a = 3, dort keine Lösung
-  await page.goto('./#/frei/matrizen/lgsparam.1-1')
+  await page.goto('./#/frei/gleichungssysteme/lgsparam.1-1')
   await typeInto(page, 'Dein Ergebnis von Teil 1', '3')
   await page.getByRole('radio', { name: 'unendlich viele Lösungen' }).click()
   await page.getByRole('button', { name: 'Prüfen' }).click()
@@ -417,7 +422,7 @@ test('Gleichungssysteme mit Parameter frei: Sonderwert und was dort gilt, Fehler
 test('Schieberegler für den Parameter und Cramer als Flächen', async ({ page }) => {
   const errors = collectErrors(page)
   // lgsparam.1-1: Sonderwert a = 3, dort keine Lösung
-  await page.goto('./#/frei/matrizen/lgsparam.1-1')
+  await page.goto('./#/frei/gleichungssysteme/lgsparam.1-1')
   await typeInto(page, 'Dein Ergebnis von Teil 1', '3')
   await page.getByRole('radio', { name: 'keine Lösung' }).click()
   await page.getByRole('button', { name: 'Prüfen' }).click()
@@ -569,11 +574,11 @@ test('Gauß-Jordan zum Abspielen und Wirkung von X im Gitter', async ({ page }) 
 test('Am Handy: breite Tabellen in der Frage passen, Bilder in der Höhe begrenzt', async ({ page }) => {
   const errors = collectErrors(page)
   for (const nr of ['5-3', '5-10', '5-35']) {
-    await page.goto(`./#/ueben/matrizen/lgsparam.${nr}`)
+    await page.goto(`./#/ueben/gleichungssysteme/lgsparam.${nr}`)
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `lgsparam.${nr}`)
   }
-  await page.goto('./#/ueben/matrizen/lgsparam.5-9')
+  await page.goto('./#/ueben/gleichungssysteme/lgsparam.5-9')
   const sarrus = page.getByTestId('sarrus-scheme').locator('.overflow-x-auto')
   await expect(sarrus).toBeVisible()
   expect(await sarrus.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)

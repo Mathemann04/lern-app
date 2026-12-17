@@ -56,9 +56,9 @@ const neutral = (instruction: string) =>
 
 // Ergebnisse früherer Schritte aus einer Frage nehmen: „KL-Pfeil = (…)“ wird zu „KL-Pfeil“ (nur der Name bleibt)
 // Kurze Werte wie „$t = -2$“ werden zu „$t$“ („Setze $t$ in (II) ein“). Die Koordinatenform nach „alles auf eine Seite“
-// fällt weg (sie ist die Antwort zur Koordinatenform).
+// fällt weg (sie ist die Antwort zur Koordinatenform); dafür „auf die linke Seite“, sonst wäre die Gegenzahl auch richtig (Prüfung M13 10).
 function withoutResults(question: string, earlier: readonly GuidedStep[]): string {
-  let q = question.replace(/(alles auf eine Seite): \$[^$]*\$\./, '$1.')
+  let q = question.replace(/alles auf eine Seite: \$[^$]*\$\./, 'alles auf die linke Seite, sodass rechts $0$ steht.')
   for (const s of earlier) {
     const m = /^\$([^$]*)\$$/.exec(s.choices.find((c) => c.correct)!.content.trim())
     if (!m) continue

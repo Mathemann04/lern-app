@@ -4,54 +4,75 @@ import { latexProblem } from '../expr/latexChecks.ts'
 import type { Expr } from '../expr/types.ts'
 import { parseRichText } from '../explain/richText.ts'
 import { parseLatex } from '../parse/latex.ts'
+import { ratToNumber } from '../rational.ts'
 import { type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { TANGENT_FAMILIES, evNumber, termValue } from './tangentFns.ts'
-import { NEW_KINDS, type NewKind } from './tangentKinds.ts'
+import { type MoreKind, hasMoreKind } from './tangentKinds.ts'
 import { type TangentTask, buildTangentTask } from './tangentTasks.ts'
 
-// Tests der weiteren Arten der Frage „Tangenten“ (M13 Schritt 7b). Die Gegenprobe rechnet nicht mit der Engine: Sie liest die
-// angezeigten Funktionen und Antworten mit dem Parser ein und prüft sie mit Kommazahlen (Ableitung als Differenzenquotient).
+// Tests der weiteren Tangenten-Arten (M13 Schritt 7b): Tangente durch einen Punkt außerhalb, Parameter so wählen, parallele
+// Tangenten. Die Gegenprobe rechnet nicht mit der Engine: Sie liest die angezeigten Funktionen und Antworten mit dem Parser ein
+// und prüft sie mit Kommazahlen (Ableitung als Differenzenquotient, Lösungen durch Absuchen nach Vorzeichenwechseln).
 
-const PER = 60
-const LEVELS_7B: readonly Level[] = [3, 4, 5]
-const tasksOf = (level: Level, family: (typeof TANGENT_FAMILIES)[number], kind: NewKind, count = PER): TangentTask[] =>
+const PER = 80
+const KINDS: readonly MoreKind[] = ['durch', 'parameter', 'parallel']
+const LEVELS_MORE: readonly Level[] = [3, 4, 5]
+const tasksOf = (level: Level, family: (typeof TANGENT_FAMILIES)[number], kind: MoreKind, count = PER): TangentTask[] =>
   Array.from({ length: count }, (_, i) => buildTangentTask({ level, seed: blockSeed('tangenten', i + 1) }, family, kind))
 
 function parse(latex: string): Expr {
-  const r = parseLatex(latex)
+  const r = parseLatex(latex.replace(/x_0/g, 'x'))
   if (!r.ok) throw new Error(`nicht lesbar: ${latex} (${r.message})`)
   return r.expr
 }
-const val = (e: Expr, vars: Record<string, number>) => evaluate(e, vars)
-const close = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b))
-const dx = (g: (x: number) => number, x: number, h = 1e-4) => (8 * (g(x + h) - g(x - h)) - (g(x + 2 * h) - g(x - 2 * h))) / (12 * h)
+type Fx = (x: number) => number
+const fnOf = (latex: string, a?: number): Fx => {
+  const e = parse(latex)
+  return (x) => evaluate(e, a === undefined ? { x } : { x, a })
+}
+const close = (u: number, v: number, tol = 1e-6) => Math.abs(u - v) <= tol * Math.max(1, Math.abs(u), Math.abs(v))
+const deriv = (f: Fx, x: number, h = 1e-4) => (8 * (f(x + h) - f(x - h)) - (f(x + 2 * h) - f(x - 2 * h))) / (12 * h)
+const numberOf = (latex: string) => evaluate(parse(latex), {})
 const SAMPLES = [-2.71, -1.83, -0.62, 0.37, 1.29, 2.43, 3.17]
-const numberOf = (latex: string) => val(parse(latex), {})
-const mathOf = (content: string) => {
-  const m = content.match(/^\$(.*)\$$/)
-  if (!m) throw new Error(`keine Formel: ${content}`)
-  return m[1]
+const defined = (v: number) => Number.isFinite(v) && Math.abs(v) < 1e5
+
+// Vorzeichenwechsel von h zwischen −10 und 10: jeder liegt an einer genannten Stelle oder an einem Pol von f
+function changesOnlyAt(h: Fx, f: Fx, xs: readonly number[], id: string) {
+  let prev: number | null = null
+  for (let i = -1000; i <= 1000; i++) {
+    const x = i / 100 + 0.0037
+    const v = h(x)
+    if (!defined(f(x)) || !Number.isFinite(v)) {
+      prev = null
+      continue
+    }
+    if (prev !== null && Math.sign(v) !== Math.sign(prev) && Math.abs(v) > 1e-9 && Math.abs(prev) > 1e-9) {
+      // Pol: f springt dort mit großen Werten über die Achse (kein Schnitt, nur ein Sprung)
+      const [a, b] = [f(x - 0.01), f(x)]
+      const jump = Math.sign(a) !== Math.sign(b) && Math.abs(a) + Math.abs(b) > 50
+      const nearPole = jump || !defined(f(x - 0.02)) || !defined(f(x + 0.02)) || Math.abs(f(x)) > 1e3
+      expect(nearPole || xs.some((r) => Math.abs(r - x) < 0.02), `${id}: weitere Lösung bei ${x}`).toBe(true)
+    }
+    prev = v
+  }
 }
-const rhs = (latex: string, name: string) => {
-  const prefix = `${name} = `
-  if (!latex.startsWith(prefix)) throw new Error(`unerwartet: ${latex}`)
-  return latex.slice(prefix.length)
-}
-// „$x = 1$ und $x = 3$“ → Zahlen
-const listed = (content: string, v: string) => [...content.matchAll(new RegExp(`\\$${v} = (.*?)\\$`, 'g'))].map((m) => numberOf(m[1]))
-// „$t_{1}(x) = …$ und $t_{2}(x) = …$“ → Geraden
-const linesOf = (content: string) => [...content.matchAll(/\$t(?:_\{\d\})?\(x\) = (.*?)\$/g)].map((m) => parse(m[1]))
-const fn1 = (e: Expr, name = 'x') => (x: number) => val(e, { [name]: x })
+
+// Geraden „name(x) = …“ aus einer Antwort
+const linesOf = (content: string) => [...content.matchAll(/\$(t(?:_\w)?)\(x\) = (.*?)\$/g)].map((m) => ({ name: m[1], f: fnOf(m[2]) }))
+const slopeOf = (l: Fx) => l(1) - l(0)
 
 function checkTexts(t: TangentTask, id: string) {
-  const texts = [t.instruction, ...t.steps.flatMap((s) => [s.question, s.hint, s.explanation.detailed, s.explanation.short, ...s.choices.map((c) => c.content)])]
+  const texts = [t.instruction, ...t.steps.flatMap((s) => [s.title, s.question, s.hint, s.explanation.detailed, s.explanation.short, ...s.choices.map((c) => c.content)])]
   for (const text of texts) {
     expect(text, id).not.toMatch(/undefined|NaN|\[object|null/)
-    expect(text, id).not.toMatch(/[+-] -|(?<![\d.])1 \\cdot|\+ 0\$/)
+    expect(text, id).not.toMatch(/[+-] -|(?<![\d.])1 \\cdot|\+ 0\$|\+ -/)
     for (const seg of parseRichText(text).flat()) if (seg.kind === 'math') expect(latexProblem(seg.latex, { checkUgly: false }), `${id}: ${seg.latex}`).toBeNull()
   }
   for (const l of [t.functionLatex, t.resultLatex!, ...t.steps.flatMap((s) => (Array.isArray(s.established) ? s.established : []))]) expect(latexProblem(l, { checkUgly: false }), `${id}: ${l}`).toBeNull()
+}
+
+function checkChoices(t: TangentTask, id: string) {
   for (const step of t.steps) {
     expect(step.choices.length, `${id} ${step.id}`).toBeGreaterThanOrEqual(3)
     expect(step.choices.filter((c) => c.correct).length, `${id} ${step.id}`).toBe(1)
@@ -59,241 +80,240 @@ function checkTexts(t: TangentTask, id: string) {
     for (const c of step.choices) if (!c.correct) expect(CURVE_ERROR_RULES.some((r) => r.id === c.errorRuleId), `${id} ${c.errorRuleId}`).toBe(true)
   }
 }
-
-// Ableitung: richtige gleich dem Differenzenquotienten, jede falsche weicht ab
-function checkDerivative(f: (x: number) => number, correct: (x: number) => number, wrongs: readonly ((x: number) => number)[], id: string) {
-  const xs = SAMPLES.filter((x) => Number.isFinite(f(x)) && Math.abs(f(x)) < 1e5)
-  for (const x of xs) expect(close(correct(x), dx(f, x), 1e-5), `${id} f'(${x})`).toBe(true)
-  for (const w of wrongs) expect(xs.some((x) => !close(w(x), dx(f, x), 1e-4)), id).toBe(true)
+const stepOf = (t: TangentTask, id: string) => {
+  const s = t.steps.find((st) => st.id === id)
+  if (!s) throw new Error(`Schritt ${id} fehlt: ${t.functionLatex}`)
+  return { correct: s.choices.find((c) => c.correct)!.content, wrongs: s.choices.filter((c) => !c.correct).map((c) => c.content) }
 }
 
-const correctOf = (t: TangentTask, id: string) => t.steps.find((s) => s.id === id)!.choices.find((c) => c.correct)!.content
-const wrongsOf = (t: TangentTask, id: string) => t.steps.find((s) => s.id === id)!.choices.filter((c) => !c.correct).map((c) => c.content)
+// ---------------------------------------------------------------- Tangente durch einen Punkt
 
-describe.each(LEVELS_7B)('Tangenten 7b, Stufe %i', (level) => {
-  const cases = TANGENT_FAMILIES.flatMap((family) => NEW_KINDS.map((kind) => [`${family} ${kind}`, family, kind] as const))
+function checkDurch(t: TangentTask, id: string) {
+  const f = fnOf(t.functionLatex.replace(/^f\(x\) = /, ''))
+  const xP = t.point!.x
+  const yP = evNumber(t.point!.y)
+  const fd: Fx = (x) => deriv(f, x)
+  // P liegt nicht auf dem Graphen und steht so in der Aufgabe
+  if (defined(f(xP))) expect(close(f(xP), yP, 1e-9), `${id}: P auf dem Graphen`).toBe(false)
+  expect(t.instruction, id).toContain(`P\\left(${xP} \\mid`)
+  // Ansatz: stimmt an den Berührstellen; jeder falsche Ansatz (Gleichung für x₀) stimmt an einer nicht
+  const roots = t.touch!
+  const eqOf = (content: string) => {
+    const m = content.match(/^\$(-?[^=]*?) = (.*)\$$/)!
+    const [l, r] = [numberOf(m[1]), fnOf(m[2])]
+    return (x: number) => r(x) - l
+  }
+  const a = stepOf(t, 'ansatz')
+  const h = eqOf(a.correct)
+  for (const x of roots) expect(Math.abs(h(x)), `${id} Ansatz bei ${x}`).toBeLessThan(1e-7 * Math.max(1, Math.abs(yP)))
+  for (const w of a.wrongs.filter((c) => c.includes('x_0'))) {
+    const hw = eqOf(w)
+    expect(roots.some((x) => Math.abs(hw(x)) > 1e-6), `${id} ${w}`).toBe(true)
+  }
+  // Berührstellen: Die Tangente geht dort durch P; es gibt keine weiteren
+  const b = stepOf(t, 'beruehrstellen')
+  const xs = [...b.correct.matchAll(/\$x_0 = (.*?)\$/g)].map((m) => numberOf(m[1]))
+  expect(xs, id).toEqual([...roots])
+  const through: Fx = (x) => f(x) + fd(x) * (xP - x) - yP
+  for (const x of xs) expect(Math.abs(through(x)), `${id} x0 = ${x}`).toBeLessThan(1e-5 * Math.max(1, Math.abs(yP), Math.abs(f(x))))
+  changesOnlyAt(through, f, xs, id)
+  // Tangenten: berühren an einer Berührstelle und gehen durch P; die falschen sind andere Geraden
+  const tl = stepOf(t, 'tangenten')
+  const lines = linesOf(tl.correct)
+  expect(lines.length, id).toBe(roots.length)
+  lines.forEach((l, i) => {
+    const x0 = roots[i]
+    expect(close(l.f(x0), f(x0)), `${id} ${l.name} berührt`).toBe(true)
+    expect(close(slopeOf(l.f), fd(x0), 1e-5), `${id} ${l.name} Steigung`).toBe(true)
+    expect(close(l.f(xP), yP), `${id} ${l.name} durch P`).toBe(true)
+  })
+  for (const w of tl.wrongs) {
+    const ls = linesOf(w)
+    const same = ls.length === lines.length && ls.every((l, i) => [-1, 0, 2].every((x) => close(l.f(x), lines[i].f(x))))
+    expect(same, `${id} ${w}`).toBe(false)
+    // jede falsche Antwort geht an P vorbei oder berührt nicht
+    expect(ls.some((l) => !close(l.f(xP), yP) || !roots.some((x0) => close(l.f(x0), f(x0)) && close(slopeOf(l.f), fd(x0), 1e-5))), `${id} ${w}`).toBe(true)
+  }
+  // Bild: Tangenten durch P, der rote Fehler nicht
+  const g = t.resultGraph!
+  for (const l of g.lines.filter((ln) => ln.label?.startsWith('t'))) {
+    const s = (l.to[1] - l.from[1]) / (l.to[0] - l.from[0])
+    expect(close(l.from[1] + s * (xP - l.from[0]), yP, 1e-6), `${id} Bild ${l.label}`).toBe(true)
+  }
+  const wrong = g.mistake?.lines[0]
+  if (wrong) {
+    const s = (wrong.to[1] - wrong.from[1]) / (wrong.to[0] - wrong.from[0])
+    expect(close(wrong.from[1] + s * (xP - wrong.from[0]), yP, 1e-6), `${id} Fehler im Bild`).toBe(false)
+  }
+}
 
-  it.each(cases)('%s: Antworten stimmen mit den angezeigten Funktionen', (_name, family, kind) => {
+// ---------------------------------------------------------------- Parameter
+
+function checkParameter(t: TangentTask, id: string) {
+  const fLatex = t.functionLatex.replace(/^f\(x\) = /, '')
+  expect(fLatex, id).toMatch(/a/)
+  const a0 = ratToNumber(t.param!)
+  const x0 = t.x0!
+  const xQ = t.point!.x
+  const yQ = evNumber(t.point!.y)
+  const fa = (a: number) => fnOf(fLatex, a)
+  // Funktion mit eingesetztem a wie in der Engine
+  for (const x of SAMPLES) {
+    const v = termValue(t.fn.f, x)
+    if (defined(v)) expect(close(fa(a0)(x), v), `${id} f(${x})`).toBe(true)
+  }
+  // Ableitung mit Parameter für zwei Werte von a; falsche weichen ab
+  const d = stepOf(t, 'ableitung')
+  const dOf = (content: string) => (a: number) => fnOf(content.match(/^\$f'\(x\) = (.*)\$$/)![1], a)
+  for (const a of [1.3, -0.7])
+    for (const x of SAMPLES) if (defined(fa(a)(x))) expect(close(dOf(d.correct)(a)(x), deriv(fa(a), x), 1e-5), `${id} f'(${x}), a = ${a}`).toBe(true)
+  for (const w of d.wrongs) expect([1.3, -0.7].some((a) => SAMPLES.some((x) => defined(fa(a)(x)) && !close(dOf(w)(a)(x), deriv(fa(a), x), 1e-4))), `${id} ${w}`).toBe(true)
+  // Höhe und Steigung an x₀ mit a
+  const v = stepOf(t, 'werte')
+  const m = v.correct.match(/^\$f\((-?\d+)\) = (.*),\\quad f'\((-?\d+)\) = (.*)\$$/)!
+  expect(Number(m[1]), id).toBe(x0)
+  for (const a of [1.3, -0.7]) {
+    expect(close(fnOf(m[2], a)(0), fa(a)(x0)), `${id} f(x0), a = ${a}`).toBe(true)
+    expect(close(fnOf(m[4], a)(0), deriv(fa(a), x0), 1e-5), `${id} f'(x0), a = ${a}`).toBe(true)
+  }
+  // a: Mit diesem a geht die Tangente durch Q, mit den falschen nicht; Q liegt nicht auf dem Graphen
+  const tangentAt = (a: number, x: number) => fa(a)(x0) + deriv(fa(a), x0) * (x - x0)
+  const p = stepOf(t, 'parameter')
+  const aOf = (content: string) => numberOf(content.match(/^\$a = (.*)\$$/)![1])
+  expect(close(aOf(p.correct), a0), id).toBe(true)
+  expect(close(tangentAt(a0, xQ), yQ, 1e-5), `${id} durch Q`).toBe(true)
+  for (const w of p.wrongs) expect(close(tangentAt(aOf(w), xQ), yQ, 1e-5), `${id} ${w}`).toBe(false)
+  if (defined(fa(a0)(xQ))) expect(close(fa(a0)(xQ), yQ, 1e-9), `${id} Q auf dem Graphen`).toBe(false)
+  // Tangentengleichung
+  const line = linesOf(stepOf(t, 'gleichung').correct)[0].f
+  expect(close(line(xQ), yQ), `${id} t(xQ)`).toBe(true)
+  expect(close(slopeOf(line), deriv(fa(a0), x0), 1e-5), `${id} Steigung`).toBe(true)
+  // Bild: die Tangente geht durch Q
+  const l = t.resultGraph!.lines.find((ln) => ln.label === 't')!
+  const s = (l.to[1] - l.from[1]) / (l.to[0] - l.from[0])
+  expect(close(l.from[1] + s * (xQ - l.from[0]), yQ, 1e-6), `${id} Bild`).toBe(true)
+}
+
+// ---------------------------------------------------------------- parallele Tangenten
+
+function checkParallel(t: TangentTask, id: string) {
+  const m = t.functionLatex.match(/^\\begin\{gathered\}f\(x\) = (.*) \\\\ g\(x\) = (.*)\\end\{gathered\}$/)!
+  const [f, g] = [fnOf(m[1]), fnOf(m[2])]
+  const line = t.steps.some((s) => s.id === 'tangenten')
+  for (const x of SAMPLES) {
+    const [u, v] = [termValue(t.fn.f, x), termValue(t.g!.f, x)]
+    if (defined(u)) expect(close(f(x), u), `${id} f(${x})`).toBe(true)
+    expect(close(g(x), v), `${id} g(${x})`).toBe(true)
+  }
+  if (line) expect(Math.abs(deriv(g, 0.3) - deriv(g, 2.1)), `${id} g ist eine Gerade`).toBeLessThan(1e-6)
+  else {
+    // beide Ableitungen; falsche weichen bei f oder g ab
+    const d = stepOf(t, 'ableitungen')
+    const both = (content: string) => {
+      const mm = content.match(/^\$f'\(x\) = (.*)\$ und \$g'\(x\) = (.*)\$$/)!
+      return [fnOf(mm[1]), fnOf(mm[2])]
+    }
+    const [df, dg] = both(d.correct)
+    for (const x of SAMPLES) {
+      expect(close(df(x), deriv(f, x), 1e-5), `${id} f'(${x})`).toBe(true)
+      expect(close(dg(x), deriv(g, x), 1e-5), `${id} g'(${x})`).toBe(true)
+    }
+    for (const w of d.wrongs) {
+      const [wf, wg] = both(w)
+      expect(SAMPLES.some((x) => !close(wf(x), deriv(f, x), 1e-4) || !close(wg(x), deriv(g, x), 1e-4)), `${id} ${w}`).toBe(true)
+    }
+  }
+  // Stellen gleicher Steigung, alle zwischen −10 und 10; die falschen sind andere Mengen
+  const st = stepOf(t, 'stellen')
+  const xs = [...st.correct.matchAll(/\$x = (.*?)\$/g)].map((mm) => numberOf(mm[1]))
+  expect(xs, id).toEqual([...t.touch!])
+  const diff: Fx = (x) => deriv(f, x) - deriv(g, x)
+  for (const x of xs) expect(Math.abs(diff(x)), `${id} x = ${x}`).toBeLessThan(1e-5 * Math.max(1, Math.abs(deriv(f, x))))
+  changesOnlyAt(diff, f, xs, id)
+  for (const w of st.wrongs) {
+    const ws = [...w.matchAll(/\$x = (.*?)\$/g)].map((mm) => numberOf(mm[1]))
+    expect(ws.length === xs.length && ws.every((v, i) => close(v, xs[i])), `${id} ${w}`).toBe(false)
+  }
+  // „f = g gelöst“: genau alle Schnittstellen (Fund der unabhängigen Prüfung: sonst fehlten krumme)
+  const fg = t.steps.find((s) => s.id === 'stellen')!.choices.find((c) => c.errorRuleId === 'unt-tan-parallel-fg')
+  if (fg) {
+    const cs = [...fg.content.matchAll(/\$x = (.*?)\$/g)].map((mm) => numberOf(mm[1]))
+    for (const x of cs) expect(Math.abs(f(x) - g(x)), `${id} ${fg.content}`).toBeLessThan(1e-6 * Math.max(1, Math.abs(f(x))))
+    changesOnlyAt((x) => f(x) - g(x), f, cs, `${id} f = g`)
+  }
+  // an keiner Stelle dieselbe Tangente: die Graphen berühren sich dort nicht
+  for (const x of xs) if (defined(f(x))) expect(close(f(x), g(x), 1e-9), `${id} f = g bei ${x}`).toBe(false)
+  if (line) {
+    // zwei Tangenten an f mit der Steigung der Geraden, keine ist g selbst
+    const tl = stepOf(t, 'tangenten')
+    const ls = linesOf(tl.correct)
+    expect(ls.length, id).toBe(2)
+    ls.forEach((l, i) => {
+      expect(close(slopeOf(l.f), slopeOf(g), 1e-9), `${id} ${l.name} parallel`).toBe(true)
+      expect(close(l.f(xs[i]), f(xs[i])), `${id} ${l.name} berührt`).toBe(true)
+      expect(close(l.f(0), g(0), 1e-9), `${id} ${l.name} ist g`).toBe(false)
+    })
+  } else {
+    const x1 = Math.max(...xs)
+    const p = stepOf(t, 'paar')
+    const ls = linesOf(p.correct)
+    expect(ls.map((l) => l.name), id).toEqual(['t_f', 't_g'])
+    const [tf, tg] = [ls[0].f, ls[1].f]
+    expect(close(slopeOf(tf), deriv(f, x1), 1e-5) && close(slopeOf(tg), deriv(g, x1), 1e-5), `${id} Steigungen`).toBe(true)
+    expect(close(tf(x1), f(x1)) && close(tg(x1), g(x1)), `${id} Berührpunkte`).toBe(true)
+    expect(close(tf(0), tg(0)), `${id} verschiedene Geraden`).toBe(false)
+    for (const w of p.wrongs) {
+      const [wf, wg] = linesOf(w).map((l) => l.f)
+      expect(close(wf(x1), f(x1)) && close(wg(x1), g(x1)) && close(slopeOf(wf), slopeOf(tf), 1e-6) && close(slopeOf(wg), slopeOf(tg), 1e-6), `${id} ${w}`).toBe(false)
+    }
+  }
+}
+
+describe.each(LEVELS_MORE)('Weitere Tangenten Stufe %i', (level) => {
+  const cases = TANGENT_FAMILIES.flatMap((family) => KINDS.filter((kind) => hasMoreKind(level, family, kind)).map((kind) => [`${family} ${kind}`, family, kind] as const))
+  it.each(cases)('%s: Rechnung, Antworten, Texte und Bild stimmen mit den angezeigten Formeln', (_name, family, kind) => {
     for (const t of tasksOf(level, family, kind)) {
       const id = `${t.functionLatex} (${t.ref.seed})`
       expect(t.kind, id).toBe(kind)
+      checkChoices(t, id)
       checkTexts(t, id)
-      if (kind === 'parallel') {
-        const [fL, gL] = t.functionLatex.replace(/^f\(x\) = /, '').split(',\\quad g(x) = ')
-        const [f, g] = [fn1(parse(fL)), fn1(parse(gL))]
-        for (const x of SAMPLES) if (Number.isFinite(f(x))) expect(close(f(x), termValue(t.fn.f, x)) && close(g(x), termValue(t.g!.f, x)), id).toBe(true)
-        const both = (c: string) => mathOf(c).split(',\\quad ').map((p, i) => fn1(parse(rhs(p, i === 0 ? "f'(x)" : "g'(x)"))))
-        const [fd, gd] = both(correctOf(t, 'ableitungen'))
-        checkDerivative(f, fd, [], id)
-        checkDerivative(g, gd, [], id)
-        for (const w of wrongsOf(t, 'ableitungen')) {
-          const [wf, wg] = both(w)
-          expect(SAMPLES.some((x) => Number.isFinite(f(x)) && (!close(wf(x), dx(f, x), 1e-4) || !close(wg(x), dx(g, x), 1e-4))), `${id} ${w}`).toBe(true)
-        }
-        const xs = listed(correctOf(t, 'stellen-par'), 'x')
-        for (const x of xs) expect(close(dx(f, x), dx(g, x), 1e-5), `${id} x = ${x}`).toBe(true)
-        // jeder Vorzeichenwechsel von f' − g' zwischen −10 und 10 liegt an einer genannten Stelle (oder an einem Pol)
-        let prev: number | null = null
-        for (let i = -1000; i <= 1000; i++) {
-          const x = i / 100 + 0.003
-          const v = dx(f, x, 1e-5) - dx(g, x, 1e-5)
-          if (!Number.isFinite(v) || Math.abs(f(x)) > 1e6) {
-            prev = null
-            continue
-          }
-          if (prev !== null && Math.sign(v) !== Math.sign(prev) && Math.abs(v) > 1e-9 && Math.abs(prev) > 1e-9) expect(Math.abs(f(x)) > 1e3 || xs.some((r) => Math.abs(r - x) < 0.02), `${id} Wechsel bei ${x}`).toBe(true)
-          prev = v
-        }
-        for (const w of wrongsOf(t, 'stellen-par')) {
-          const ws = listed(w, 'x')
-          const same = ws.length === xs.length && ws.every((x) => xs.some((y) => close(x, y)))
-          expect(same, `${id} ${w}`).toBe(false)
-        }
-        const slopes = [...correctOf(t, 'steigung').matchAll(/bei \$x = (-?\d+)\$: \$m = (.*?)\$/g)]
-        expect(slopes.length, id).toBe(xs.length)
-        for (const m of slopes) expect(close(numberOf(m[2]), dx(f, Number(m[1])), 1e-5), `${id} ${m[0]}`).toBe(true)
-        continue
-      }
-      if (kind === 'parameter') {
-        const fa = parse(t.functionLatex.replace(/^f_a\(x\) = /, ''))
-        const at = (a: number) => (x: number) => val(fa, { x, a })
-        const correctD = parse(rhs(mathOf(correctOf(t, 'ableitung-a')), "f_a'(x)"))
-        for (const a of [1.7, -0.6]) checkDerivative(at(a), (x) => val(correctD, { x, a }), [], id)
-        for (const w of wrongsOf(t, 'ableitung-a')) {
-          const e = parse(rhs(mathOf(w), "f_a'(x)"))
-          expect([1.7, -0.6].some((a) => SAMPLES.some((x) => Number.isFinite(at(a)(x)) && !close(val(e, { x, a }), dx(at(a), x), 1e-4))), `${id} ${w}`).toBe(true)
-        }
-        const x0 = t.x0!
-        const P = t.point!
-        const readPoint = (c: string) => {
-          const [y, m] = mathOf(c).split(',\\quad ')
-          return [parse(y.replace(/^f_a\(-?\d+\) = /, '')), parse(m.replace(/^f_a'\(-?\d+\) = /, ''))]
-        }
-        const [Y, M] = readPoint(correctOf(t, 'punkt-a'))
-        for (const a of [1.7, -0.6, 2.3]) {
-          expect(close(val(Y, { a }), at(a)(x0)), `${id} f_a(x0)`).toBe(true)
-          expect(close(val(M, { a }), dx(at(a), x0), 1e-5), `${id} f_a'(x0)`).toBe(true)
-        }
-        for (const w of wrongsOf(t, 'punkt-a')) {
-          const [wy, wm] = readPoint(w)
-          expect([1.7, -0.6, 2.3].some((a) => !close(val(wy, { a }), at(a)(x0)) || !close(val(wm, { a }), dx(at(a), x0), 1e-5)), `${id} ${w}`).toBe(true)
-        }
-        // mit dem gefundenen a geht die Tangente an x₀ durch P; mit jedem falschen nicht
-        const through = (a: number) => close(at(a)(x0) + dx(at(a), x0) * (P.x - x0), evNumber(P.y), 1e-5)
-        const aOf = (c: string) => numberOf(c.match(/^\$a = (.*)\$$/)![1])
-        const a = aOf(correctOf(t, 'parameter'))
-        expect(through(a), `${id} a = ${a}`).toBe(true)
-        for (const w of wrongsOf(t, 'parameter')) expect(through(aOf(w)), `${id} ${w}`).toBe(false)
-        // die Funktion mit diesem a ist die der Aufgabe
-        for (const x of SAMPLES) if (Number.isFinite(at(a)(x))) expect(close(at(a)(x), termValue(t.fn.f, x)), id).toBe(true)
-        const line = parse(rhs(mathOf(correctOf(t, 'gleichung')), 't(x)'))
-        expect(close(val(line, { x: x0 }), at(a)(x0)), `${id} t(x0)`).toBe(true)
-        expect(close(val(line, { x: P.x }), evNumber(P.y), 1e-6), `${id} t(xP)`).toBe(true)
-        continue
-      }
-      const f = fn1(parse(t.functionLatex.replace(/^f\(x\) = /, '')))
-      for (const x of SAMPLES) if (Number.isFinite(termValue(t.fn.f, x)) && Math.abs(termValue(t.fn.f, x)) < 1e6) expect(close(f(x), termValue(t.fn.f, x)), id).toBe(true)
-      const d = parse(rhs(mathOf(correctOf(t, 'ableitung')), "f'(x)"))
-      checkDerivative(f, fn1(d), wrongsOf(t, 'ableitung').map((w) => fn1(parse(rhs(mathOf(w), "f'(x)")))), id)
-      if (kind === 'durch') {
-        const P = t.point!
-        const [px, py] = [P.x, evNumber(P.y)]
-        expect(Number.isFinite(f(px)) && close(f(px), py), `${id} P auf dem Graphen`).toBe(false)
-        // g(u) = 0 ⇔ Tangente an u geht durch P
-        const g = (u: number) => f(u) + dx(f, u) * (px - u) - py
-        const side = (c: string) => {
-          const l = mathOf(c)
-          const at = l.indexOf(' = ')
-          return { lhs: numberOf(l.slice(0, at)), rhs: parse(l.slice(at + 3)) }
-        }
-        const us = listed(correctOf(t, 'beruehrstellen'), 'u')
-        expect(us.length, id).toBeGreaterThan(0)
-        for (const u of us) expect(Math.abs(g(u)), `${id} u = ${u}`).toBeLessThan(1e-5 * Math.max(1, Math.abs(py), Math.abs(f(u))))
-        // keine weitere Berührstelle zwischen −10 und 10 (Vorzeichenwechsel von g)
-        let prev: number | null = null
-        for (let i = -1000; i <= 1000; i++) {
-          const x = i / 100 + 0.003
-          const v = g(x)
-          if (!Number.isFinite(v) || Math.abs(f(x)) > 1e6) {
-            prev = null
-            continue
-          }
-          if (prev !== null && Math.sign(v) !== Math.sign(prev)) expect(Math.abs(f(x)) > 1e3 || us.some((r) => Math.abs(r - x) < 0.02), `${id} Wechsel bei ${x}`).toBe(true)
-          prev = v
-        }
-        const ansatz = side(correctOf(t, 'ansatz'))
-        expect(close(ansatz.lhs, py), id).toBe(true)
-        for (const u of us) expect(close(val(ansatz.rhs, { u }), py, 1e-6), `${id} Ansatz bei u = ${u}`).toBe(true)
-        for (const u of [-1.37, 0.41, 2.29]) if (Number.isFinite(f(u))) expect(close(val(ansatz.rhs, { u }), f(u) + dx(f, u) * (px - u), 1e-5), `${id} Ansatz bei ${u}`).toBe(true)
-        for (const w of wrongsOf(t, 'ansatz')) {
-          const s = side(w)
-          expect([-1.37, 0.41, 2.29].some((u) => Number.isFinite(f(u)) && !close(val(s.rhs, { u }) - s.lhs, g(u), 1e-5)), `${id} ${w}`).toBe(true)
-          // nicht gleichwertig: gilt an mindestens einer Berührstelle nicht (Fund der unabhängigen Prüfung: bei e^{-x} vertauscht = −1 · richtig)
-          expect(us.some((u) => !close(val(s.rhs, { u }), s.lhs, 1e-6)), `${id} gleichwertig: ${w}`).toBe(true)
-        }
-        for (const w of wrongsOf(t, 'beruehrstellen')) {
-          const ws = listed(w, 'u')
-          expect(ws.length === us.length && ws.every((u) => us.some((v) => close(u, v))), `${id} ${w}`).toBe(false)
-        }
-        const lines = linesOf(correctOf(t, 'tangenten-p'))
-        expect(lines.length, id).toBe(us.length)
-        lines.forEach((l, i) => {
-          const u = us[i]
-          expect(close(val(l, { x: px }), py, 1e-6), `${id} t durch P`).toBe(true)
-          expect(close(val(l, { x: u }), f(u), 1e-6), `${id} t berührt bei ${u}`).toBe(true)
-          expect(close(val(l, { x: u + 1 }) - val(l, { x: u }), dx(f, u), 1e-5), `${id} Steigung bei ${u}`).toBe(true)
-        })
-        // jede falsche Antwort: nicht genau die richtigen Geraden (als Menge), keine Gerade doppelt
-        const sameLine = (a: Expr, b: Expr) => [-1, 0, 1, 2].every((x) => close(val(a, { x }), val(b, { x }), 1e-6))
-        for (const w of wrongsOf(t, 'tangenten-p')) {
-          const ws = linesOf(w)
-          expect(ws.some((l, i) => ws.findIndex((k) => sameLine(k, l)) !== i), `${id} doppelt: ${w}`).toBe(false)
-          expect(ws.length === lines.length && ws.every((l) => lines.some((k) => sameLine(k, l))), `${id} ${w}`).toBe(false)
-        }
-      } else {
-        // liegt: Tangente an x₀, Q liegt genau auf einer von t und f
-        const x0 = t.x0!
-        const line = parse(rhs(mathOf(correctOf(t, 'gleichung')), 't(x)'))
-        expect(close(val(line, { x: x0 }), f(x0)), `${id} t(x0)`).toBe(true)
-        expect(close(val(line, { x: x0 + 1 }) - val(line, { x: x0 }), dx(f, x0), 1e-5), `${id} Steigung`).toBe(true)
-        const Q = t.point!
-        const [onT, onF] = [close(val(line, { x: Q.x }), evNumber(Q.y)), close(f(Q.x), evNumber(Q.y))]
-        expect(onT !== onF, id).toBe(true)
-        const answer = correctOf(t, 'liegt')
-        expect(answer.startsWith(onT ? 'Ja:' : 'Nein:'), `${id} ${answer}`).toBe(true)
-      }
-    }
-  })
-
-  it.each(cases)('%s: Bild passt zur Aufgabe', (_name, family, kind) => {
-    for (const t of tasksOf(level, family, kind, 25)) {
-      const id = `${t.functionLatex} (${t.ref.seed})`
-      const g = t.resultGraph!
-      for (const [ci, c] of g.curves.entries()) {
-        const fn = ci === 0 ? t.fn : t.g!
-        for (const seg of c.segments) for (const [x, y] of seg.filter((_, i) => i % 20 === 0)) expect(close(y, termValue(fn.f, x), 1e-6), id).toBe(true)
-      }
-      expect(g.curves.length, id).toBe(kind === 'parallel' ? 2 : 1)
-      const slope = (l: (typeof g.lines)[number]) => (l.to[1] - l.from[1]) / (l.to[0] - l.from[0])
-      const f = (x: number) => termValue(t.fn.f, x)
-      const tangents = g.lines.filter((l) => l.label?.startsWith('t'))
-      if (kind === 'durch') {
-        const P = t.point!
-        expect(tangents.length, id).toBeGreaterThan(0)
-        for (const l of tangents) expect(close(l.from[1] + slope(l) * (P.x - l.from[0]), evNumber(P.y), 1e-6), `${id} ${l.label}`).toBe(true)
-        expect(g.points.some((p) => p.label === 'P'), id).toBe(true)
-        const wrong = g.mistake?.lines[0]
-        if (wrong) {
-          // geht durch P, ist aber keine der Tangenten (Fund der unabhängigen Prüfung: f'(x_P) = f'(u) bei symmetrischem f')
-          expect(close(wrong.from[1] + slope(wrong) * (P.x - wrong.from[0]), evNumber(P.y), 1e-6), id).toBe(true)
-          for (const l of tangents) expect(close(slope(l), slope(wrong), 1e-9), `${id} rote Gerade = ${l.label}`).toBe(false)
-        }
-      } else if (kind === 'parallel') {
-        // jeder kurze Strich ist die Tangente an f oder g an einer der Stellen (Steigung f'(x₀) = g'(x₀))
-        const xs = listed(correctOf(t, 'stellen-par'), 'x')
-        const strokes = g.lines.filter((k) => !k.dashed)
-        expect(strokes.length, id).toBeGreaterThan(0)
-        for (const l of strokes) {
-          const through = (x: number, y: number) => close(l.from[1] + slope(l) * (x - l.from[0]), y, 1e-6) && close(slope(l), dx(f, x), 1e-5)
-          expect(xs.some((x) => through(x, f(x)) || through(x, termValue(t.g!.f, x))), id).toBe(true)
-        }
-      } else {
-        const x0 = t.x0!
-        const line = tangents.find((l) => l.label === 't')!
-        expect(line, id).toBeDefined()
-        expect(close(line.from[1] + slope(line) * (x0 - line.from[0]), f(x0), 1e-6), id).toBe(true)
-        expect(close(slope(line), dx(f, x0), 1e-5), id).toBe(true)
-        if (kind === 'parameter') expect(close(line.from[1] + slope(line) * (t.point!.x - line.from[0]), evNumber(t.point!.y), 1e-6), id).toBe(true)
-      }
+      if (kind === 'durch') checkDurch(t, id)
+      else if (kind === 'parameter') checkParameter(t, id)
+      else checkParallel(t, id)
+      // Kurve im Bild auf f
+      const f = t.fn
+      for (const seg of t.resultGraph!.curves[0].segments) for (const [x, y] of seg.filter((_, i) => i % 25 === 0)) expect(close(y, termValue(f.f, x), 1e-6), id).toBe(true)
     }
   })
 })
 
-describe('Tangenten 7b: Texte vieler Nummern', () => {
-  // mehr Nummern als oben, nur die Schreibweise (Fund der unabhängigen Prüfung: „+ 0“ erst ab Nummer 137)
-  it.each(LEVELS_7B)('Stufe %i: kein „+ -“, „1 \\cdot“, „+ 0“', (level) => {
-    for (const family of TANGENT_FAMILIES)
-      for (const kind of NEW_KINDS)
-        for (const t of tasksOf(level, family, kind, 250)) {
-          const texts = [t.instruction, ...t.steps.flatMap((s) => [s.question, s.explanation.detailed, ...s.choices.map((c) => c.content)])]
-          for (const text of texts) expect(text, `${t.functionLatex} (${t.ref.seed})`).not.toMatch(/[+-] -|(?<![\d.])1 \\cdot|\+ 0(?![\d,.])|undefined|NaN/)
-        }
+describe('Weitere Tangenten: Arten je Stufe und Abwechslung', () => {
+  it('in Stufe 1 und 2 keine neuen Arten, ab Stufe 3 jede mit Polynomen', () => {
+    for (const family of TANGENT_FAMILIES) for (const kind of KINDS) for (const level of [1, 2] as const) expect(hasMoreKind(level, family, kind)).toBe(false)
+    for (const level of LEVELS_MORE) for (const kind of KINDS) expect(hasMoreKind(level, 'polynome', kind)).toBe(true)
+    for (const kind of KINDS) for (const family of TANGENT_FAMILIES) expect(hasMoreKind(5, family, kind)).toBe(true)
   })
-})
 
-describe('Tangenten 7b: Arten und Bausteine', () => {
-  it('jede neue Art kommt ab Stufe 3 ohne Vorgabe vor, in Stufe 1 und 2 keine', () => {
+  it('ohne Vorgabe kommen die neuen Arten ab Stufe 3 vor, vorher nicht', () => {
     for (const level of [1, 2, 3, 4, 5] as const) {
       const kinds = new Set(Array.from({ length: 300 }, (_, i) => buildTangentTask({ level, seed: blockSeed('tangenten', i + 1) }).kind))
-      for (const k of NEW_KINDS) expect(kinds.has(k), `${level} ${k}`).toBe(level >= 3)
+      for (const kind of [...KINDS, 'probe'] as const) expect(kinds.has(kind), `${level} ${kind}`).toBe(level >= 3 && !(level === 5 && kind === 'probe'))
     }
   })
 
-  it('durch: meist zwei Tangenten, auch eine; mit jeder Funktion', () => {
-    for (const family of TANGENT_FAMILIES) {
-      const counts = new Set(LEVELS_7B.flatMap((level) => tasksOf(level, family, 'durch', 40).map((t) => listed(correctOf(t, 'beruehrstellen'), 'u').length)))
-      expect(counts.has(1), family).toBe(true)
-      if (family !== 'efunktion') expect(counts.has(2), family).toBe(true)
-    }
+  it('Tangente durch einen Punkt hat meist zwei Lösungen, mit e-Funktion eine', () => {
+    const two = TANGENT_FAMILIES.filter((f) => f !== 'efunktion').flatMap((family) => tasksOf(5, family, 'durch', 40))
+    expect(two.every((t) => t.touch!.length === 2)).toBe(true)
+    expect(tasksOf(4, 'efunktion', 'durch', 40).every((t) => t.touch!.length === 1)).toBe(true)
+  })
+
+  it('je Art und Funktion viele verschiedene Formen', () => {
+    for (const level of LEVELS_MORE)
+      for (const family of TANGENT_FAMILIES)
+        for (const kind of KINDS) {
+          if (!hasMoreKind(level, family, kind)) continue
+          const forms = new Set(tasksOf(level, family, kind, 40).map((t) => t.form))
+          expect(forms.size, `${level} ${family} ${kind}`).toBeGreaterThanOrEqual(20)
+        }
   })
 })

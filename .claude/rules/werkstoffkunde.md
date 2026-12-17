@@ -11,7 +11,7 @@ paths:
 
 # Notizen: Werkstoffkunde (M5, Spur D)
 
-Plan: docs/PLAN-M5.md, Inhalte in eigenen Worten: docs/WERKSTOFFKUNDE.md (Kapitel 1 bis 8; 9 bis 15 erscheinen noch),
+Plan: docs/PLAN-M5.md, Inhalte in eigenen Worten: docs/WERKSTOFFKUNDE.md (Kapitel 1 bis 9; 10 bis 15 erscheinen noch),
 feste Regeln für alle Inhalte: docs/REGELN-WERKSTOFFKUNDE.md (Quellen, Schreibweise, Daten, Festlegungen, was nicht
 abgefragt wird, Toleranzen, Denkfehler nur als falsche Antwort, Ergänzungen erst ab Vertiefung). Automatische Sitzungen
 haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in den Plan.
@@ -98,8 +98,9 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Bildtests in `wk/figures.test.ts`, Browser-Test in `e2e/werkstoffkunde.spec.ts` (Ordner, Umschalten, Schieberegler).
 - Thema „Zustandsdiagramme lesen“ (`wk-zustandsdiagramme`, Schritt 2b-1, `WK_ZUSTAND` im Katalog): Unterthemen `begriffe`,
   `typen`, `felder-linien`, `zustand-konode`, `abkuehlkurven` (ab Vertiefung), `peritektikum`; Anteil der Ableseaufgaben 0,5
-  (`WK_CALC_SHARES` in `engine.ts`, sonst `WK_CALC_SHARE`). Wissensfragen `bank/zustand.ts` (Ids `wk-zd-…`, 25 Fragen, Test
-  verlangt bis 2b-2 mindestens 8 je Stufe), Denkfehler `misconceptions/zustand.ts` (`wk-mis-zd-…`, 37) mit `zustandWhy.ts`.
+  (`WK_CALC_SHARES` in `engine.ts`, sonst `WK_CALC_SHARE`). Wissensfragen `bank/zustand.ts` (Ids `wk-zd-…`, seit 2b-2 45 Fragen,
+  Test verlangt mindestens 15 je Stufe; Zahlen darin aus `materials.ts`, den Molmassen der Chemie `elementMolarMass` und den
+  Eckwerten `phaseSystemById`, nie von Hand), Denkfehler `misconceptions/zustand.ts` (`wk-mis-zd-…`, 48) mit `zustandWhy.ts`.
   Ableseaufgaben `generators/zustand.ts` nur mit erfundenen Systemen (`READING_SYSTEMS`; mit Punkt, Linie oder Konode ohne
   den unmischbaren Typ): `kurzname` (G), `typ` (G, V mit Schritt `merkmal`, `TYPE_FEATURES`), `feld` (G beschriftet, Punkt
   über die Achsen: falsche Felder aus `locateWrongs`; V unbeschriftet mit Punkt: `conceptWrongs`), `temperatur` (G, Beginn
@@ -116,10 +117,135 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   für `PhaseDiagram.tsx`). 15 Systeme: je Typ drei erfundene `ab-…-1` bis `-3` und die vier echten.
 - Lernkarten seit 2b-1 zusätzlich `wk-zd-begriffe` (Gültigkeit, Phase, Phasenregel $F = K - P + 1$, Kurznamen),
   `wk-zd-abkuehlkurve` (Beispiele aus `coolingLines`), `wk-zd-peritektikum` (mit intermetallischen Phasen); alle
-  Denk- und Ablesefehler stehen auf den sechs Karten des Ordners.
+  Denk- und Ablesefehler stehen auf den Karten des Ordners (seit 2b-2 sieben).
 - Tests `wk/zustand.test.ts`: Sammlung, verbotene richtige Antworten, Ableseaufgaben mit unabhängiger Gegenprobe (Punkt im
   Umriss des Felds, Ende der Konode an der Feldgrenze, Abkühlkurve und Temperaturen durch Abtasten der Senkrechten),
   Katalogbeispiele je Ablesefehler, gezieltes Üben, Abwechslung (60 Formen unter 200 je Stufe); Browser-Test in
   `e2e/werkstoffkunde.spec.ts` („Zustandsdiagramme lesen (Schritt 2b-1)“, Aufgaben `1-10000`, `2-10001` usw.).
-- Noch nicht gebaut: Wissensfragen auf 15 je Stufe und Erstarrungsintervall (2b-2), Fragearten „Im Bild antippen“ und
-  „Beschriften“ und die Abkühlkurve als Bild (2c), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Erstarrungsintervall (Schritt 2b-2, `intervall`, nur Klausurniveau, Unterthema `felder-linien`, im unbeschrifteten Bild):
+  Schritt `ende` („An welcher Linie ist sie ganz erstarrt?“, Namen von Linien als Antworten, `endLineWrongs`: Liquidus,
+  Solvus, die Waagrechte des Systems bzw. die andere Waagrechte; nie „Soliduslinie“, wenn das Ende eine Waagrechte ist),
+  Schritt `intervall` (ΔT in K aus `readT` von Beginn und Ende; `intervalWrongs`: null bei Knick → Haltepunkt, T_rein − T_Sol,
+  Spiegelbild, bis zur Solvus, bis zu einer Waagrechten, die nicht das Ende ist, T_Liq bzw. T_Sol statt der Differenz, +273,
+  −ΔT; alle einen Strich auseinander, ΔT mindestens ein halber Strich; die Aufgabe nimmt die ersten drei, die leicht
+  erkennbaren `EASY_INTERVAL_RULES` (+273, −ΔT) nur als Auffüller, mindestens ein anderer muss dabei sein). Die Erklärung von
+  `ende` (`endReason`) nennt keine Temperaturen. Getrennte Temperaturfragen nach Beginn und Ende gingen nicht: Ihre falschen
+  Antworten lagen fast nie einen Strich auseinander. Sechs Ablesefehler `wk-zd-ende-liquidus` (eigener, neutraler Text: der von
+  `wk-zd-liquidus-solidus` verriete das Ende), `wk-zd-ende-solvus`, `wk-zd-ende-waagrechte`, `wk-zd-intervall-kelvin`,
+  `wk-zd-intervall-null`, `wk-zd-intervall-temperatur` (35 insgesamt). Karte `wk-zd-erstarrung` („Erstarrungsweg und
+  Erstarrungsintervall“, Beispiele aus `intervalLines`); Gegenprobe in `zustand.test.ts` durch Abtasten der Senkrechten.
+  Seit 2b-2 hat der Ordner sieben Karten. Wissensfragen: „Warum ist das falsch?“ der allgemeinen Denkfehler verriet in 2b-2
+  dreimal die Antwort derselben Frage; neue falsche Antworten deshalb mit eigener `why`, wenn der allgemeine Text passt.
+- Im Bild antippen (Schritt 2c-1, allgemein: `Choice.spot`, `ui/guided/SpotTap.tsx`, Notiz in ui.md): Zustandsdiagramm mit
+  Zusatz `nummern` (nur mit `leer` oder `farbig` = ohne Namen, Linien farbig mit Legende; `PhaseFigure.colored`,
+  `numbered`), Nummern am Platz des Namens nach `fieldOrder(d)` in `phaseDiagram.ts` (Streifen von oben nach unten, darin
+  von links nach rechts). `PhaseDiagram.tsx` zeichnet in einen Ausschnitt (`Frame`, `PhaseLayer`), damit es auch schmal neben
+  der Abkühlkurve steht. Bild `wk-ak:<System>,c<c₀>[,leer][,nummern]` (`CoolingFigure`, `ui/wk/CoolingCurve.tsx`, Maße und Linienstile in `ui/wk/phaseGeometry.ts`, SVG 360 ×
+  234): links das Diagramm mit der Senkrechten (`data-vertical`), rechts die Kurve aus `wk/coolingCurve.ts` (`coolingCurve`:
+  Abschnitte `field` und `halt`, Raten 1 / 0,3 mit Schmelze und Kristallen / 0,6 bei α + β, Haltepunkt 0,45;
+  `curvePoints`, `pieceShape` für die Vorlesehilfe, `pieceLengths` mit `COOLING_PLOT`, `pieceMarks` = Lage der Nummern
+  rechts oberhalb des Abschnitts, beim Haltepunkt darunter links; mit Nummern ungültig, wenn ein Abschnitt kürzer als 22 ist
+  oder zwei Nummern näher als 26, `minMarkGap`), alles in `--vec-b`; beschriftet Punkte an den Knicken (`data-event`) und
+  darunter die Liste „Knicke und Haltepunkte“. `SpotMark` mit `hit` (Radius 12) nur an der Kurve; Nummern in Feldern lassen
+  den Tipp an das Feld durch. Ableseaufgaben
+  `generators/zustandTippen.ts` (`ZUSTAND_TAP_GENERATORS`, in `engine.ts` an `ZUSTAND_GENERATORS` angehängt): `tippen-feld`
+  (G farbig ohne Peritektikum, V leer; nie unmischbar; V nie nach der Schmelze allein), `tippen-abkuehlkurve` (V beschriftet,
+  K leer; nie der erste Abschnitt; Legierungen `tapCoolingAlloys`). Fehler je angetippter Stelle: `fieldMixup` (gesucht zwei
+  Phasen, getippt eine davon: `zwei-statt-eine`; umgekehrt `nur-eine-phase`; Spiegelbild `seite`; über/unter T_E
+  `waagrechte`; sonst `wk-zd-feld-verwechselt`), `pieceMixup` (Haltepunkt statt Schmelze und Kristalle
+  `ak-halt-im-intervall`; zwei Felder auf V wie `fieldMixup` nur bei `waagrechte`, sonst wie auf K `fieldMixup`; alles andere
+  und Unmischbarkeit `wk-zd-ak-abschnitt`); 37 Ablesefehler. Ergebnis der
+  Abkühlkurven-Aufgaben und Karte `wk-zd-abkuehlkurve` zeigen `wk-ak:…`. Tests `wk/coolingCurve.test.ts` und Gegenproben in
+  `zustand.test.ts` (Nummer im Umriss des gefragten Felds; Abschnitte aus der abgetasteten Senkrechten); Browser-Test „Im Bild
+  antippen (Schritt 2c-1)“ (Aufgaben `1-10000`, `3-10010`; tippt über `elementFromPoint` in die Fläche).
+- Beschriften (Schritt 2c-2, allgemein: `MatchRow.spot`; Oberfläche `ui/guided/SpotLabels.tsx`, statt des Bilds von `TaskScreen`, wenn
+  alle Zeilen eine Stelle haben, `isLabelStep`: Bild, Kasten `label-picker` mit der gewählten Nummer und den Namen, Liste
+  „Beschriftung“, „Prüfen“ wie beim Zuordnen; `SpotTap.active` färbt Nummer `accent-700`, Fläche `accent-100`, Streifen
+  `accent-200`; nach dem Prüfen „Richtig wäre“, „Warum ist das falsch?“ und der Hinweis aus `alsoRight`; im Ergebnis „Nicht alles
+  richtig beschriftet.“; „Die Frage kommt später noch einmal.“ nur noch bei Wissensfragen). Zustandsdiagramm mit
+  Zusatz `linien` (nur mit `leer`, nicht mit `nummern`; `PhaseFigure.lineNumbers`): je Linie eine Nummer auf ihr aus `lineMarks(d)`
+  in `phaseDiagram.ts` (Kandidaten bei 15 bis 85 % der Länge, mindestens `LINE_MARK_CLEAR` 13 von anderen Linien, Enden und
+  besonderen Punkten, 11 vom Rahmen; Linien mit wenig Platz zuerst, dann möglichst weit von gesetzten Nummern; Abstand zweier
+  Nummern mindestens `MIN_LINE_MARK_GAP` 26, sonst null; Reihenfolge wie `fieldOrder`). Abstände in Einheiten des Bilds über
+  `PHASE_PLOT` (282 × 172 = `FULL_FRAME`, Test in `ui/wk/phaseGeometry.test.ts`); `linePoints`, `distanceToPolyline`.
+  `PhaseDiagram.tsx` zeichnet Streifen entlang der Linien (`strip` 16, Farbe darunter, Tippfläche) und `SpotMark` mit `hit`.
+  Ableseaufgaben `generators/zustandBeschriften.ts` (`ZUSTAND_LABEL_GENERATORS`, in `engine.ts` angehängt; nur
+  `LABEL_SYSTEMS`: erfundene eutektische, mit Randlöslichkeit, peritektische; Linien nur `LINE_LABEL_SYSTEMS` ohne die eutektischen, dort
+  verriete die einzige Waagrechte alles): `beschriften-felder` und `beschriften-linien`
+  (V), `beschriften` (K, zwei Schritte, Form `beschriften-beide`), `beschriften-abkuehlkurve` (V beschriftet, K ohne Namen und
+  mit mindestens vier Abschnitten; Namen der Abschnitte: Feld oder „Haltepunkt: $S \to \alpha + \beta$“, peritektisch
+  $S + \alpha \to \beta$, unmischbar „A erstarrt“). Fehler wie beim Antippen mit vertauschten Rollen (`fieldMixup(d, Name,
+  Feld)`, `pieceMixup(d, Name, Abschnitt, …)`), Linien `lineMixup` (gewählter Name: `wk-zd-linie-…`, Waagrechte für eine
+  gebogene Linie: neu `wk-zd-linie-waagrechte`, 38 Ablesefehler). Waagrechte als „Soliduslinie“ ist richtig mit Hinweis
+  (`alsoRight`, `engine/guided/match.ts` `isRightTarget`). Gezieltes Üben findet Fehler auch in Zeilen (`stepShowsError`).
+  Gegenprobe in `zustand.test.ts` (`checkLabelStep`: Nummer im Umriss des Felds, Nummer auf einer Linie der richtigen Art,
+  Abschnitte aus der abgetasteten Senkrechten, Haltepunkt mit der Umsetzung der getroffenen Waagrechten; Nummer der peritektischen
+  Waagrechten zwischen α und β), Bildtests in `figures.test.ts`; Browser-Test „Beschriften (Schritt 2c-2)“
+  (Aufgaben `2-10004`, `2-10010` peritektisch, `3-10010`; Nummern der Stufen 2 und 3 haben sich mit 2c-2 verschoben).
+- Thema „Hebelgesetz und Gefüge“ (`wk-hebelgesetz`, `WK_HEBEL`, Schritt 3a-1): Unterthemen `hebel`, `phasen` (ab V), `gefuege`,
+  `massen` (nur K), seit 3a-2 `weg` und `prozent` (ab V); Anteil der Rechnungen 2/3 (`WK_CALC_SHARES`). Fragen `bank/hebel.ts` (Ids `wk-hb-…`,
+  seit 3a-2 15 je Stufe mit Zuordnen und Ordnen, Test verlangt 15; Zahlen aus Eckwerten wie `ab-rand-2` und aus `convert` in
+  `prozent.ts`), Denkfehler `misconceptions/hebel.ts` (`wk-mis-hb-…`, 36) mit `hebelWhy.ts` (Texte
+  bewusst neutral: Grenzfall prüfen, nicht die Lösung nennen), Rechenfehler `errorRulesHebel.ts` (`wk-hebel-…`, 13; `wk-hebel-unter-ueber` statt `wk-zd-seite` bei den Primärkristallen: unter- und übereutektisch gilt zu $c_E$, nicht zur Mitte). Rechnungen
+  `generators/hebel.ts`: Lagen `leverCases(s)` (Punkte aus `readingSpots(s, true)` in Zweiphasenfeldern, Enden aus `stateAt` auf ganze
+  Prozent gerundet, Arme mindestens `MIN_ARM` 3; dazu `below` E/P knapp unter der Waagrechten über α + β mit den Eckwerten),
+  `structureCases(s)` (eutektische Systeme, 5-%-Raster, nicht näher als 3 an $c_E$ und den Enden), `pickCase` wählt erst System und
+  Feld. Arten: `arme`, `anteil` (G), `verhaeltnis` (V, nicht im Feld α + β), `alpha-beta` (V; K mit Schritt `c-beta` aus „β löst x % A“,
+  ohne Bild), `gefuege` (V nur fest unlöslich, Schritte `primaer` ohne Bild und `anteil-primaer` oder `anteil-eutektikum`; K mit
+  Randlöslichkeit, alle drei), `masse` (K, `MASSES` in kg), `diagramm` (K: `tieStep` und `tieSpots` aus `zustand.ts`, jetzt exportiert,
+  im Bild `leer`, dann der Anteil aus den gerundeten Enden). Falsche Werte über `tolerantWrongs` (6 %), nur positive; Verhältnis statt
+  Anteil nur unter 100 %. Ergebnis immer Bild `wk-hebel:…,arme,anteile` mit beiden Anteilen im `resultText`.
+- Bild „Hebel“ (Schritt 3a-1): Id `wk-hebel:<links>-<rechts>,<c>,<c₀>,<c>[,arme][,anteile]` (Enden S, alpha, beta, A, B, E = Eutektikum;
+  E nie neben S), `leverFigureId`, `leverIdOf(lc)`, `structureFigureId(sc)`; `leverShare` rechnet Anteile als Bruch mit drei gültigen
+  Ziffern und „=“ oder „≈“ wie die Rechnungen. Gezeichnet von `Lever` in `ui/wk/WkFigure.tsx` (SVG 340 × 112 bzw. 168; links
+  `--vec-a`, rechts `--vec-c`, Konode `--vec-b`, Drehpunkt als Dreieck; mit „anteile“ färben sich die Arme in der Farbe der Phase
+  gegenüber, Balken `data-share` und gestrichelte Linien über Kreuz; `data-testid="lever-figure"`, `data-left`, `data-right`,
+  `data-shares`, `lever-shares`). Lernkarten `wk-hebel-gesetz`, `wk-hebel-phasen`, `wk-hebel-gefuege` (Bilder aus Lagen der Engine).
+- Tests `wk/hebel.test.ts`: Sammlung, verbotene richtige Antworten, Enden der Konode durch Abtasten der Waagrechten (0,01 %),
+  Gefügeanteile gegen `eutecticStructure`, jede Antwort jeder Rechnung gegen die Formel ihres Fehlers aus den Zahlen des Bilds
+  (`expectedValues`, Katalogbeispiele), Massen kleiner als die Legierung, gezieltes Üben, Abwechslung (60 Formen unter 200, keine
+  öfter als 10); Browser-Test „Hebelgesetz und Gefüge (Schritt 3a-1)“ (Aufgaben `1-10003`, `3-10008`).
+- Erstarrungsweg (Schritt 3a-2, `generators/hebelWeg.ts`, Art `weg`, Unterthema `weg`, V 1 / K 2): Lagen `eutecticPathCases` (aus
+  `structureCases`) und `randCases(s)` (Randfeld mit Randlöslichkeit: ganze Prozent, 2 % Abstand zur Grenze bei $T_E$ und zur Solvus unten,
+  dazu je Legierung alle Konoden unter der Solvus im halben Raster mit `caseAt`). Schritte als Sätze: `beginn` (`firstText`: „Als Erstes
+  wachsen … aus der Schmelze.“), `schmelze`, `gefuege` (Anteile auf ganze Prozent, `roundedShare`; falsche Werte über `tolerantWrongs` am
+  genauen Wert, gerundet nie 0, 100 oder gleich), `danach` (K immer, V jede zweite, Form `…:danach`), im Randfeld `ende`, `danach` und der
+  Anteil der ausgeschiedenen Phase (`shareStep` aus `hebel.ts`, Konode in der Aufgabe genannt). Bild der Frage `pathFigureId`
+  (`wk-zd:…,p<c₀>@<T>` oben in der Schmelze, K `leer`), Ergebnis `wk-ak:…` oder, wenn die Abkühlkurve ungültig ist (Knicke zu eng), der
+  Hebel (`resultFigureOf`). Antwortlängen sind auf den Ratefallen-Test abgestimmt (`guessing.test.ts`): neue Sätze nachmessen.
+- Gewichts- und Atomprozent (Schritt 3a-2, `generators/prozent.ts`, Art `prozent`, Unterthema `prozent`): `convert(a, b, x, byMass)`;
+  Molmassen `elementMolarMass(…, 'pse')`, gezeigt mit `mm` (nie auf drei Ziffern runden, sonst 119 statt 118,7). `MASS_ALLOYS` (aus
+  `ALLOY_NAMES` in `zustand.ts`) und `ATOM_ALLOYS` nur mit mindestens 8 % Unterschied, `PHASES` (Formeln, nie 1 : 1). Untertypen `gew-atom`
+  (V: `stoffmenge` und `atom`; K nur `atom`), `atom-gew` und `formel` (K: `masse` bzw. `atom-formel`, dann `gewicht`). Sechs Rechenfehler
+  `wk-hebel-at-…`. Tests mit Gegenrechnung aus den Molmassen der Aufgabe in `wk/hebelWeg.test.ts` (auch der Erstarrungsweg: Senkrechte
+  abgetastet, Gefüge gegen `eutecticStructure`); `hebel.test.ts` prüft dort nur Rechnungen mit Hebel. Lernkarten `wk-hebel-weg` (Bild
+  `wk-ak:…`) und `wk-hebel-prozent`. Browser-Test „Erstarrungsweg und Atomprozent (Schritt 3a-2)“ (Aufgaben seit 3b-1 `2-10020`, `3-10016`,
+  `3-10050`; `3-10008` ist weiter die Gefüge-Rechnung).
+- Gefüge (Schritt 3b-1) `wk/structure.ts`: `structureAt(d, c₀, T)` (Schichten von innen nach außen mit Anteil: Phase, Eutektikum mit
+  `ratio`, Schmelze; `precipitates` ab 0,5 %; Weg von oben über `coolingEvents`; unmischbar null), `haltStructure` (Mitte des Haltepunkts),
+  `coolingStages` (ein Kreis je Abschnitt), `wrongStructure` (`WRONG_STRUCTURES`, null wenn gleich), `structureText`; Körner `grainLayout`
+  (Voronoi, drei Anordnungen), `scaled` (Faktor √Anteil um den Keim), `precipitateDots` (Sechseckraster, feiner bei kleinen Körnern,
+  Radius ≤ 0,38 · Abstand). Bilder `wk-gf:<System>,c<c₀>@<T>[,f-<Fehler>][,g<n>]` (`StructureFigure`, `ui/wk/StructureDisc.tsx`: äußerste
+  Schicht in einem Stück, sonst je Korn; Muster je Korn für Lamellen; Namen S, E, Kristalle mit `labels`) und `wk-ak:…,gefuege` (nicht mit
+  `nummern`; Nummern an der Kurve `data-stage-mark`, Kreise `data-stage`, Liste „Gefüge“ statt der Knicke). Aufgabe
+  `generators/gefuegeBild.ts` (Art `gefuegebild`, Unterthema `gefuege`, V 1 / K 1; `bildCases`; Antworten mit `Choice.figure`, in
+  `TaskScreen` als Bilder) mit `structureRule` (im Randfeld andere Texte); neu `wk-hebel-gf-koerner`, `wk-hebel-gf-sekundaer` (32).
+  Peritektikum: Kern α wie direkt unter T_P, Änderungen im Festen als Ausscheidung (auch in der Hülle). Karte `wk-hebel-gefuegebild`. Tests
+  `wk/gefuegeBild.test.ts` (Flächen, Abtasten der Waagrechten, Eckwerte); Browser-Test „Gefügebild wählen (Schritt 3b-1)“ (`2-10038`,
+  `3-10018`). Erstarrungsweg zeigt im Ergebnis die Gefügekreise.
+- Festigkeit (Schritt 3b-2) `wk/strength.ts`: `strengthBands` (Felder am unteren Rand, `solution` = ein Mischkristall), `strengthCurve(d,
+  wrong?)` (Mischkristall: Gerade plus $2h\sqrt{x(1-x)}$; zwei Phasen: Gerade zwischen den Grenzen, mit Eutektikum Spitze bei $c_E$; nur
+  Form, ohne Zahlen), `WRONG_STRENGTHS` (tal, gerade, mk-sinkt, mk-gerade, wie-mk; `strengthApplies`), `strengthShape` (einfacher Text
+  für Vorlesehilfen), `strengthScale` (gleiche Höhe für alle Verläufe eines Systems), `strengthTrend`/`strengthSlope` (etwas mehr B).
+  Bild `wk-rm:<System>[,leer][,nur][,f-<Fehler>][,c<c₀>]` (`StrengthFigure`, `ui/wk/StrengthChart.tsx`: Diagramm oben ohne Zahlen der
+  Achse, `PhaseLayer axisLabels={false}`, darunter die Kurve; `nur` klein als Antwort, Choice-Zweig in `TaskScreen`; `data-wrong`,
+  `data-peak`, `data-chord`, `data-eutectic`, `data-mark`). Zustandsdiagramm mit Zusatz `s<c>` (Senkrechte, `PhaseFigure.vertical`).
+  Unterthema `festigkeit` (alle Stufen): neun Fragen `wk-hb-rm-…` (116–118, 216–218, 316–318), zwölf Denkfehler `wk-mis-hb-rm-…`;
+  Aufgabe `generators/festigkeit.ts` (Art `festigkeit`, V beschriftet, K leer und Schritt `aenderung` an `trendAlloys`), acht Fehler
+  `wk-hebel-rm-…`; Karte `wk-hebel-festigkeit`. Tests `wk/festigkeit.test.ts`; Browser-Test „Festigkeit über der Zusammensetzung
+  (Schritt 3b-2)“ (`2-10009`, `3-10002`; ältere Nummern der Stufen 2 und 3 seit 3b-2 verschoben).
+- Klausurmodus seit 3c (Karte, Überblick, Klausuraufgaben 9 und seit 4c 3 in `wk/exam/`): Notizen in `klausur.md`. Noch nicht: freier Modus, Galerie.
+- Zugversuch seit 4a-1 (`wk/tensile.ts`, σ-ε-Kurve mit Lupe, Thema `wk-zugversuch`): Notizen in `werkstoffkunde-zugversuch.md`.
+- Eigenschaften und Kennwerte seit 5a-1 (Kennwerttabelle vollständig, Bild „Kennwert-Balken“ `wk-kw`, Thema `wk-eigenschaften`; seit 5a-2
+  Rechnungen mit den Bildern Stab, Leiter und Wand): Notizen in
+  `werkstoffkunde-eigenschaften.md`.

@@ -1,7 +1,7 @@
 import type { GraphFigure } from '../analysis/graph.ts'
 import type { SketchInput } from '../curve/sketch.ts'
+import type { DiscSketch } from '../curve/discSketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
-import type { TouchInput } from '../curve/touchDrag.ts'
 import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
@@ -27,7 +27,7 @@ export type ExamOption = {
   // Antwort als Bild (Id aus engine/chem/figures.ts), z. B. eine Lewis-Formel; content beschreibt es in Worten
   readonly figure?: string
   // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, Klausuraufgabe 1 e); content beschreibt sie in Worten
-  readonly curveSketch?: SketchChoice
+  readonly curveSketch?: SketchChoice | DiscSketch
   // „Warum ist das falsch?" nur für diese Antwort (sonst der Text des Fehlers)
   readonly why?: Explanation
 }
@@ -108,8 +108,10 @@ export type ExamTask = {
   readonly resultGraph?: GraphFigure
   // Bild „Graph entsteht mit“ nach der Abgabe (M13 Schritt 6b-2, gebrochen-rationale Funktion): die ganze Kurve mit allen Merkmalen
   readonly resultSketch?: SketchInput
-  // Bild „Berührstelle ziehen“ nach der Abgabe (M13 Schritt 7d, Tangente durch einen Punkt außerhalb), statt resultGraph
-  readonly resultTouch?: TouchInput
+  // Bild auf dem Aufgabenblatt und Bilder nach der Abgabe als Id (Werkstoffkunde oder Chemie, ui/FigureById.tsx; M5 Schritt 3c:
+  // unbeschriftetes Zustandsdiagramm, danach beschriftet mit Punkt und Konode und die Abkühlkurve)
+  readonly figure?: string
+  readonly resultFigures?: readonly string[]
   readonly parts: readonly ExamPart[]
   // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
   readonly form?: string

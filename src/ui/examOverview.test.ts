@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHEM_MOCK } from '../engine/chem/exam/mock.ts'
 import type { MockRecord } from '../state/mockExam.ts'
 import { subjectById } from './catalog.ts'
-import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection } from './examOverview.ts'
+import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection, topicsLabel, topicsSelection } from './examOverview.ts'
 
 // Klausur-Überblick (S11): wie sicher je Klausuraufgabe, letzte und beste Probeklausur
 
@@ -25,28 +25,93 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(examTasksOf(chemie).map((t) => t.task)).toEqual([1, 2, 3, 4, 5])
     expect(mockTaskOrder(chemie)).toEqual([...CHEM_MOCK.tasks])
     expect(examTasksOf(chemie).reduce((sum, t) => sum + t.points, 0)).toBe(CHEM_MOCK.points)
-    // Mathe (M13): alle 13 Bausteine der Klausur, die mit Klausuraufgabe zuerst fertig
+    // Mathe (M13): alle 13 Bausteine der Klausur, seit Schritt 8b-3 alle mit Klausuraufgabe
     const mathe = examTasksOf(subjectById('mathe')!)
     expect(mathe.map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
-    expect(mathe.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13])
+    expect(mathe.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+    expect(mathe[5].pointsText).toBe('11–16 Punkte')
     expect(mathe[12].pointsText).toBe('5–8 Punkte')
     expect(mathe[6].pointsText).toBe('3–7 Punkte')
     expect(mathe[1].count).toBe('in 13 von 16 Klausuren')
   })
 
+  it('Werkstoffkunde (M5 Schritt 3c): 17 Klausuraufgaben, 9 und seit 4c 3 fertig, ohne Häufigkeit, offene Punkte, „Themen üben“ mischt passend', () => {
+    const wk = subjectById('werkstoffkunde')!
+    const rows = examTasksOf(wk)
+    expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 17 }, (_, i) => i + 1))
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([3, 9])
+    expect(rows.every((t) => t.count === undefined)).toBe(true)
+    expect(rows[8].pointsText).toBe('12 Punkte')
+    expect(rows[16].pointsText).toBe('Punkte offen')
+    const sel = topicsSelection(wk, rows[8].topics!)!
+    expect(sel.level).toBe(3)
+    expect(sel.skipCourses).toContain('wk-gruppen')
+    expect(sel.skipCourses).not.toContain('wk-zustandsdiagramme')
+    expect(sel.skipCourses).not.toContain('wk-hebelgesetz')
+    const zustand = sel.skipParts.find((p) => p.course === 'wk-zustandsdiagramme')!
+    expect(zustand.skip).toContain('begriffe')
+    expect(zustand.skip).not.toContain('typen')
+    expect(sel.skipParts.find((p) => p.course === 'wk-hebelgesetz')!.skip).toContain('prozent')
+    // Aufgabe 1: alle Unterthemen der Werkstoffgruppen und seit Schritt 5a-1 die Gruppen von Eigenschaften, kein Thema der
+    // Zustandsdiagramme
+    const first = topicsSelection(wk, rows[0].topics!)!
+    expect(first.skipParts).toEqual([
+      { course: 'wk-gruppen', skip: [] },
+      { course: 'wk-eigenschaften', skip: ['dichte', 'ausdehnung', 'elektrisch', 'waerme'] },
+    ])
+    expect(first.skipCourses).toContain('wk-hebelgesetz')
+    // Aufgabe 2 (noch nicht fertig): „Themen üben“ übt die Kennwerte ohne die Gruppen von Eigenschaften
+    const second = topicsSelection(wk, rows[1].topics!)!
+    expect(second.skipParts).toEqual([{ course: 'wk-eigenschaften', skip: ['gruppen'] }])
+    expect(second.skipCourses).toContain('wk-gruppen')
+    expect(topicsSelection(wk, [{ course: 'wk-haerte', parts: [] }])).toBeNull()
+    // Aufgabe 3 (seit Schritt 4c spielbar) übt die Unterthemen des Zugversuchs, aus denen sie besteht
+    expect(rows[2].ready).toBe(true)
+    const zug = topicsSelection(wk, rows[2].topics!)!.skipParts
+    expect(zug.map((p) => p.course)).toEqual(['wk-zugversuch'])
+    expect(zug[0].skip).not.toContain('kennwerte')
+    expect(zug[0].skip).not.toContain('proben')
+    expect(zug[0].skip).toContain('maschine')
+  })
+
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
     const mathe = subjectById('mathe')!
-    const sel = practiceSelection(mathe, { course: 'matrizen', parts: ['determinante'] })!
+    // Klausuraufgabe 8 (Inverse einer 3×3-Matrix): im Thema Matrizen (seit M14 Schritt 2) nur „Inverse Matrix“
+    const sel = practiceSelection(mathe, { course: 'matrizen', parts: ['inverse'] })!
     expect(sel.course).toBe('matrizen')
-    expect(sel.skip).not.toContain('determinante')
-    expect(sel.skip).toContain('inverse')
+    expect(sel.skip).not.toContain('inverse')
+    expect(sel.skip).toEqual(['matrix', 'matgleichung'])
     expect(practiceSelection(mathe, { course: 'geraden', parts: [] })!.skip).toEqual([])
+    // Klausuraufgabe 13 übt seit M14 Schritt 2 das Thema Determinanten mit allem, Aufgabe 10 drei der vier Bausteine der
+    // Linearen Gleichungssysteme
+    const byTask = (task: number) => mathe.examBlocks!.blocks.find((b) => b.task === task)!.practice!
+    expect(practiceSelection(mathe, byTask(13))).toEqual({ course: 'determinanten', skip: [] })
+    expect(practiceSelection(mathe, byTask(10))).toEqual({ course: 'gleichungssysteme', skip: ['einsetzen'] })
+    expect(practiceSelection(mathe, byTask(12))).toEqual({ course: 'matrizen', skip: [] })
     // jeder Baustein im Katalog der Klausur gehört zu seiner Tätigkeit
     for (const block of mathe.examBlocks!.blocks) {
       if (!block.practice) continue
       const course = mathe.areas.flatMap((a) => a.courses).find((c) => c.id === block.practice!.course)!
       for (const part of block.practice.parts) expect(course.parts?.map((p) => p.id), `${block.title}: ${part}`).toContain(part)
     }
+  })
+
+  it('„Bausteine üben" bei Klausuraufgabe 7 mischt Grenzwerte von Funktionen und die Regel von L’Hospital auf Stufe 4 (M14 Schritt 3)', () => {
+    const mathe = subjectById('mathe')!
+    const row = examTasksOf(mathe).find((t) => t.task === 7)!
+    expect(row.practice).toBeNull()
+    const sel = topicsSelection(mathe, row.topics!)!
+    expect(sel.level).toBe(4)
+    expect(sel.skipParts).toEqual([
+      { course: 'grenzwerte', skip: [] },
+      { course: 'hospital', skip: [] },
+    ])
+    // alle übrigen spielbaren Themen von Mathe sind abgewählt
+    expect(sel.skipCourses).not.toContain('grenzwerte')
+    expect(sel.skipCourses).not.toContain('hospital')
+    for (const id of ['einseitig', 'ableiten', 'untersuchen', 'matrizen']) expect(sel.skipCourses).toContain(id)
+    expect(topicsLabel(mathe)).toBe('Bausteine üben')
+    expect(topicsLabel(subjectById('werkstoffkunde')!)).toBe('Themen üben')
   })
 })
 

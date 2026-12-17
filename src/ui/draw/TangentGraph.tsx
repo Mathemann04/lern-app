@@ -4,7 +4,7 @@ import type { Pt } from '../../engine/analysis/graph.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
-import { decimal, gridLines, niceStep, reducedMotion, spoken, tickText, unbroken } from './graphAxes.ts'
+import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
 
 // Bild „Tangente und Steigung“ (M13 Schritt 4b-2): oben der Graph von f (blau) mit der Tangente (violett), unten der Graph
 // von f' (violett, wie die Steigung der Tangente). „Tangente laufen lassen“ fährt die Tangente von links nach rechts, unten
@@ -20,6 +20,20 @@ const BOTTOM = 150
 const H = TOP + GAP + BOTTOM
 const DURATION_MS = 6000
 const TANGENT_HALF = 72
+
+// Zahl als LaTeX mit Dezimalkomma: ab 100 ganz, ab 10 eine Stelle, sonst zwei
+function decimal(v: number): string {
+  const a = Math.abs(v)
+  const digits = a >= 100 ? 0 : a >= 10 ? 1 : 2
+  let s = v.toFixed(digits)
+  if (digits > 0) s = s.replace(/\.?0+$/, '')
+  if (s === '-0') s = '0'
+  return s.replace('.', '{,}')
+}
+const spoken = (v: number) => decimal(v).replace('{,}', ',').replace('-', 'minus ')
+// Formel für RichText in geschweiften Klammern: KaTeX bricht sie dann nicht am ≈ oder = um. Als einfache Zeichenkette mit
+// Leerzeichen nach dem $: Der Build machte aus `$${'{'}…` sonst ungültigen Code
+const unbroken = (tex: string) => '$ {' + tex + '}$'
 
 type Props = {
   input: TangentInput
@@ -264,7 +278,8 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
             </button>
           )}
         </div>
-        <label className="flex min-h-11 items-center gap-3">
+        {/* über dem Satz darunter: KaTeX ragt mit unsichtbaren Teilen nach oben und finge sonst die Finger ab (gefunden in M13 Schritt 7d) */}
+        <label className="relative z-10 flex min-h-11 items-center gap-3">
           <span className="shrink-0 text-sm text-zinc-600">Stelle</span>
           <input
             type="range"

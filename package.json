@@ -14,7 +14,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "BASE_PATH=/lern-app/ npm run build && playwright test",
+    "e2e": "export MSYS_NO_PATHCONV=1 && BASE_PATH=/lern-app/ npm run build && playwright test",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {

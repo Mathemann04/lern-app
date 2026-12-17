@@ -1,7 +1,8 @@
 import { type Page, expect, test } from '@playwright/test'
 
 // Funktionen (M13 Schritt 5a-1): Kachel auf der Mathe-Seite, Seite der Tätigkeit mit dem Baustein „Umkehrfunktion“,
-// Aufgaben der Stufen 1, 3, 4 und 5 geführt lösen, Lernkarte mit Rechenweg, freier Modus mit typischem Fehler
+// Aufgaben der Stufen 1, 3, 4 und 5 geführt lösen, Lernkarte mit Rechenweg, freier Modus mit typischem Fehler; seit M14 Schritt 4
+// vier Themen: Grundbegriffe, Umkehrfunktionen (Id `funktionen`), Exponential- und Logarithmusfunktionen, Trigonometrische Funktionen
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -39,14 +40,17 @@ async function solveWholeTask(page: Page) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Mathe-Seite zeigt die Kachel „Funktionen“, die Seite der Tätigkeit hat den Baustein „Umkehrfunktion“', async ({ page }) => {
+test('Gebiet Funktionen: Thema „Umkehrfunktionen“ mit den Bausteinen „Umkehrfunktion“ und „Definitionsbereich und Wertemenge“', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
-  await page.getByRole('link', { name: /^Funktionen/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'Funktionen', level: 1 })).toBeVisible()
+  await page.goto('./#/gebiet/funktionen-graphen')
+  await page.getByRole('link', { name: /^Umkehrfunktionen/ }).click()
+  await expect(page).toHaveURL(/#\/thema\/funktionen$/)
+  await expect(page.getByRole('heading', { name: 'Umkehrfunktionen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Umkehrfunktion', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Definitionsbereich und Wertemenge', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox')).toHaveCount(2)
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
-  await expectCleanPage(page, 'Tätigkeit Funktionen')
+  await expectCleanPage(page, 'Thema Umkehrfunktionen')
   expect(errors).toEqual([])
 })
 
@@ -143,8 +147,13 @@ test('Frei: Umkehrfunktion eintippen, „x und y nicht vertauscht“ erkannt', a
 test('Definitionsbereich und Wertemenge: Baustein auf der Seite, Aufgaben der Stufen 1 bis 5 geführt, Zahlengerade beim Ergebnis', async ({ page }) => {
   test.setTimeout(150_000)
   const errors = collectErrors(page)
-  await page.goto('./#/thema/funktionen')
+  // seit M14 Schritt 4 auch allein im Thema „Grundbegriffe“ (nur geführt, der Rest kommt noch)
+  await page.goto('./#/thema/grundbegriffe')
+  await expect(page.getByRole('heading', { name: 'Grundbegriffe', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Definitionsbereich und Wertemenge', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox')).toHaveCount(1)
+  await expect(page.getByTestId('later')).toContainText('Kommt noch: Monotonie, Symmetrie')
+  await expectCleanPage(page, 'Thema Grundbegriffe')
   // [Stufe, Nummer, Definitionsbereich (mit Zahlengerade) oder Wertemenge]
   const cases: readonly (readonly [number, number, boolean])[] = [
     [1, 1, true],
@@ -156,7 +165,7 @@ test('Definitionsbereich und Wertemenge: Baustein auf der Seite, Aufgaben der St
     [5, 1, false],
   ]
   for (const [level, seed, sets] of cases) {
-    await page.goto(`./#/ueben/funktionen/bereiche.${level}-${seed}`)
+    await page.goto(`./#/ueben/grundbegriffe/bereiche.${level}-${seed}`)
     await solveWholeTask(page)
     await expect(page.getByTestId('result').locator('.katex').first()).toBeVisible()
     if (sets) {
@@ -186,25 +195,10 @@ test('Definitionsbereich: im freien Modus geführt, Lernkarte mit Zahlengerade',
   expect(errors).toEqual([])
 })
 
-// M13 Schritt 5b-1: Baustein „Graph ablesen“
-test('Graph ablesen: Baustein auf der Seite, Aufgaben der Stufen 1 bis 5 geführt, Graph als Aufgabe und mit Maßen beim Ergebnis', async ({ page }) => {
-  test.setTimeout(150_000)
-  const errors = collectErrors(page)
-  await page.goto('./#/thema/funktionen')
-  await expect(page.getByRole('checkbox', { name: 'Graph ablesen', exact: true })).toBeChecked()
-  // Schwingung mit π (Stufe 1, 4, 5), ganzzahlige x-Achse (Stufe 2), Arkustangens (Stufe 3, 5), seit 5b-2b r · 2^{ax} + b
-  // (Stufe 4 fallend mit x-Achse in Einheiten, Stufe 5 mit e-Form)
-  for (const [level, seed] of [
-    [1, 3],
-    [2, 3],
-    [3, 5],
-    [4, 1],
-    [4, 4],
-    [5, 5],
-    [5, 3],
-    [5, 4],
-  ]) {
-    await page.goto(`./#/ueben/funktionen/ablesen.${level}-${seed}`)
+// M13 Schritt 5b-1: Baustein „Graph ablesen“, seit M14 Schritt 4 drei Bausteine in zwei Themen
+async function solveGraphTasks(page: Page, topic: string, cases: readonly (readonly [string, number, number])[]) {
+  for (const [block, level, seed] of cases) {
+    await page.goto(`./#/ueben/${topic}/${block}.${level}-${seed}`)
     // der Graph ist die Aufgabe: Zahlen an den Achsen als Formeln
     const graph = page.getByTestId('function-graph').first()
     await expect(graph).toBeVisible()
@@ -213,15 +207,55 @@ test('Graph ablesen: Baustein auf der Seite, Aufgaben der Stufen 1 bis 5 geführ
     await expect(page.getByTestId('result').locator('.katex').first()).toBeVisible()
     // beim Ergebnis derselbe Graph mit den abgelesenen Maßen
     await expect(page.getByTestId('function-graph')).toHaveCount(2)
-    await expectCleanPage(page, `Graph ablesen Stufe ${level}-${seed}`)
+    await expectCleanPage(page, `Graph ablesen ${block}.${level}-${seed}`)
   }
+}
+
+test('Trigonometrische Funktionen: Schwingungen und Arkustangens ablesen, Stufen 1 bis 5 geführt, Graph als Aufgabe und mit Maßen beim Ergebnis', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/trig-funktionen')
+  await expect(page.getByRole('heading', { name: 'Trigonometrische, Arkus- und Hyperbelfunktionen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Schwingungen ablesen', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Arkustangens ablesen', exact: true })).toBeChecked()
+  await expect(page.getByTestId('later')).toContainText('Hyperbelfunktionen')
+  await expectCleanPage(page, 'Thema Trigonometrische Funktionen')
+  // Schwingung mit π (Stufe 1, 4, 5), ganzzahlige x-Achse (Stufe 2), Arkustangens (Stufe 3, Stufe 5 mit Minus und Formel)
+  await solveGraphTasks(page, 'trig-funktionen', [
+    ['ablesen', 1, 3],
+    ['ablesen', 2, 3],
+    ['ablesen', 4, 1],
+    ['ablesen', 5, 5],
+    ['arkustangens', 3, 5],
+    ['arkustangens', 5, 2],
+  ])
+  expect(errors).toEqual([])
+})
+
+test('Exponential- und Logarithmusfunktionen: r · 2^{ax} + b ablesen, Stufen 1 bis 5 geführt', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/exp-log')
+  await expect(page.getByRole('heading', { name: 'Exponential- und Logarithmusfunktionen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Exponentialfunktion ablesen', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox')).toHaveCount(1)
+  await expectCleanPage(page, 'Thema Exponential- und Logarithmusfunktionen')
+  // Stufe 1 nur die Asymptote, Stufe 3 unter der Asymptote, Stufe 4 fallend bzw. mit e-Form, Stufe 5 ohne eigene Frage zur Asymptote
+  await solveGraphTasks(page, 'exp-log', [
+    ['exponential', 1, 3],
+    ['exponential', 2, 1],
+    ['exponential', 3, 1],
+    ['exponential', 4, 4],
+    ['exponential', 4, 7],
+    ['exponential', 5, 1],
+  ])
   expect(errors).toEqual([])
 })
 
 test('Graph ablesen frei: Werte in Kästchen, „Ruhelage auf der x-Achse“ erkannt, dann richtig', async ({ page }) => {
   const errors = collectErrors(page)
   // ablesen.1-3: f(x) = \frac{1}{2}\cos\left(x + \frac{\pi}{2}\right) - 1, gefragt b = -1 und A = \frac{1}{2}
-  await page.goto('./#/frei/funktionen/ablesen.1-3')
+  await page.goto('./#/frei/trig-funktionen/ablesen.1-3')
   await expect(page.getByTestId('function-graph').first()).toBeVisible()
   const box = (n: number) => page.locator(`math-field[aria-label="Dein Ergebnis von Teil ${n}"]`)
   async function typeInto(n: number, text: string) {
@@ -249,8 +283,8 @@ test('Graph ablesen frei: Werte in Kästchen, „Ruhelage auf der x-Achse“ erk
 // M13 Schritt 5b-2b: r · 2^{ax} + b frei, mit k = a · ln 2
 test('Graph ablesen frei: r · 2^{ax} + b, „Asymptote auf der x-Achse“ erkannt, k mit ln 2 eingetippt, dann richtig', async ({ page }) => {
   const errors = collectErrors(page)
-  // ablesen.5-4: f(x) = -2^{-2x} - 3 = -e^{-2x\ln 2} - 3, gefragt b = -3, r = -1, a = -2, k = -2\ln 2
-  await page.goto('./#/frei/funktionen/ablesen.5-4')
+  // exponential.5-265: f(x) = -2^{-2x} - 4 = -e^{-2x\ln 2} - 4, gefragt b = -4, r = -1, a = -2, k = -2\ln 2
+  await page.goto('./#/frei/exp-log/exponential.5-265')
   await expect(page.getByTestId('function-graph').first()).toBeVisible()
   const box = (n: number) => page.locator(`math-field[aria-label="Dein Ergebnis von Teil ${n}"]`)
   async function setBox(n: number, latex: string) {
@@ -267,7 +301,7 @@ test('Graph ablesen frei: r · 2^{ax} + b, „Asymptote auf der x-Achse“ erkan
   await setBox(4, '-2\\ln 2')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText(/Asymptote auf der/).first()).toBeVisible()
-  await setBox(1, '-3')
+  await setBox(1, '-4')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expect(page.getByTestId('function-graph')).toHaveCount(2)
@@ -279,7 +313,7 @@ test('Graph ablesen frei: r · 2^{ax} + b, „Asymptote auf der x-Achse“ erkan
 test('Graph ablesen: Kurve aufbauen aus sin x und typischer Fehler um φ statt φ/ω', async ({ page }) => {
   const errors = collectErrors(page)
   // ablesen.4-2: f(x) = 4\sin\left(\pi x + \frac{\pi}{2}\right) + 2, alle fünf Stufen, φ/ω = 1/2
-  await page.goto('./#/ueben/funktionen/ablesen.4-2')
+  await page.goto('./#/ueben/trig-funktionen/ablesen.4-2')
   await expect(page.getByTestId('function-graph').first()).toBeVisible()
   await solveWholeTask(page)
   const graph = page.getByTestId('function-graph').nth(1)

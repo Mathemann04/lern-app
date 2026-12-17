@@ -13,11 +13,13 @@ import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { LadderFigure } from '../logs/ladder.ts'
 import type { SketchInput } from '../curve/sketch.ts'
+import type { DiscSketch } from '../curve/discSketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
-import type { TouchInput } from '../curve/touchDrag.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
+import type { DiagramFigure } from '../phys/diagram.ts'
+import type { SecantFigure } from '../phys/secant.ts'
 import type { ForceFigure } from '../phys/forces.ts'
 import type { MotionFigure, MotionSketch } from '../phys/motion.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
@@ -62,8 +64,13 @@ export type Choice = {
   // dieser Fehler (z. B. „Normalkraft vergessen“), und whyMissed sagt, warum sie dazugehört
   readonly missedRuleId?: string
   readonly whyMissed?: Explanation
-  // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“); content beschreibt sie in Worten
-  readonly curveSketch?: SketchChoice
+  // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“; seit 8b-2b auch bei e und ln: DiscSketch); content beschreibt sie in Worten
+  readonly curveSketch?: SketchChoice | DiscSketch
+  // „Im Bild antippen“ (allgemein, seit M5 Schritt 2c-1): Die Antwort ist eine nummerierte Stelle im Bild des Schritts
+  // (step.figure), z. B. ein Feld eines Zustandsdiagramms; spot ist ihre Nummer im Bild, content nennt sie für Knöpfe und
+  // Vorlesehilfen („Feld 3“). Haben alle Antworten eine Stelle, lässt sich jede im Bild antippen; dieselben Antworten stehen
+  // als Knöpfe darunter. Das Bild muss jede Stelle zeichnen (Tests der Fächer)
+  readonly spot?: string
 }
 
 export type GuidedStep = {
@@ -185,6 +192,14 @@ export type MatchRow = {
   readonly answer: string
   // typische Verwechslungen dieser Zeile: Ziel, Denkfehler und warum das falsch ist
   readonly traps: readonly { readonly target: string; readonly errorRuleId: string; readonly whyWrong: Explanation }[]
+  // weitere Ziele, die in dieser Zeile auch richtig sind, mit einem Hinweis nach dem Prüfen (z. B. „Soliduslinie“ für die
+  // eutektische Waagrechte: richtig, aber sie hat einen eigenen Namen); engine/guided/match.ts prüft
+  readonly alsoRight?: readonly { readonly target: string; readonly note: string }[]
+  // „Beschriften“ (allgemein, seit M5 Schritt 2c-2): Die Zeile ist eine nummerierte Stelle im Bild des Schritts (step.figure);
+  // spot ist ihre Nummer im Bild, content nennt sie („Feld 3“). Haben alle Zeilen eine Stelle, steht das Bild mit den Nummern
+  // über den Namen, und Antippen einer Stelle wählt ihre Zeile (ui/guided/SpotLabels.tsx). Das Bild muss jede Stelle zeichnen
+  // (Tests der Fächer)
+  readonly spot?: string
 }
 
 // Gemeinsame Basis aller geführten Aufgaben: Mathe-Aufgaben mit Term (GuidedTask) und Wissensfragen
@@ -223,9 +238,6 @@ export type GuidedTaskBase = {
   // Bild „Bedingungen auf der Zahlengerade“ zum Ergebnis (M13 Schritt 5a-3, Definitionsbereich): je Bedingung ihre Lösung,
   // darunter der Schnitt
   readonly resultSets?: SetLinesFigure
-  // Bild „Berührstelle ziehen“ zum Ergebnis (M13 Schritt 7d, Tangente durch einen Punkt außerhalb): zeigt die Oberfläche statt
-  // resultGraph; die Spur rechnet engine/curve/touchDrag.ts erst beim Zeigen
-  readonly resultTouch?: TouchInput
   // Bild „Tangente und Steigung“ zum Ergebnis (M13 Schritt 4b-2, Ableiten): Funktion und Ableitung; das Bild rechnet
   // engine/analysis/tangent.ts erst beim Zeigen (im freien Modus mit der eigenen Ableitung)
   readonly resultTangent?: TangentInput
@@ -240,6 +252,12 @@ export type GuidedTaskBase = {
   readonly resultMotion?: MotionFigure
   // Physik (M10 Schritt 3a-1): das fertige Freikörperbild beim Ergebnis (nur die richtigen Kräfte)
   readonly resultForces?: ForceFigure
+  // Physik (M10 Schritt 4a-1, „Diagramme“): Diagramm zum Verschieben beim Ergebnis, Steigungsdreieck oder Fläche bis zum Regler
+  // (engine/phys/diagram.ts, ui/phys/DiagramFigure.tsx)
+  readonly resultDiagram?: DiagramFigure
+  // Physik (M10 Schritt 4a-2, „Sekante und Tangente“): Sekante, die zur Tangente wird, bzw. Tangente zum Verschieben beim Ergebnis
+  // (engine/phys/secant.ts, ui/phys/SecantFigure.tsx)
+  readonly resultSecant?: SecantFigure
   // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
   // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
   readonly resultLadder?: LadderFigure

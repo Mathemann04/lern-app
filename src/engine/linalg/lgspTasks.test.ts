@@ -221,8 +221,17 @@ describe('Gleichungssysteme mit Parameter', () => {
           for (const c of step.choices.filter((x) => !x.correct)) {
             const W = readTable(tableIn(c.content), n, {})
             // ohne Lösung sind alle Tabellen ohne Lösung gleichwertig; dort zählt der Rechenfehler selbst (wie beim Gauß-Verfahren)
-            if (kase === 'none') expect(W.flat().every((x, i) => x === right.flat()[i]), `${task.form} ${step.id} ${c.errorRuleId}`).toBe(false)
-            else expect(sameSystem(W, at(a)), `${task.form} ${step.id} ${c.errorRuleId}`).toBe(false)
+            // , aber Vielfache einzelner Zeilen (0 0 0 | −9 statt 0 0 0 | −18) sind auch richtig (Prüfung von M13 Schritt 10)
+            if (kase === 'none') {
+              const scaled = W.every((row, i) => {
+                const r = right[i]
+                const j = r.findIndex((x) => x !== 0)
+                if (j < 0) return row.every((x) => x === 0)
+                const k = row[j] / r[j]
+                return k !== 0 && r.every((x, l) => Math.abs(k * x - row[l]) < 1e-9)
+              })
+              expect(scaled, `${task.form} ${step.id} ${c.errorRuleId}`).toBe(false)
+            } else expect(sameSystem(W, at(a)), `${task.form} ${step.id} ${c.errorRuleId}`).toBe(false)
           }
           tables++
         }

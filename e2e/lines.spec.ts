@@ -55,7 +55,7 @@ async function typeInto(page: Page, label: string, text: string) {
 
 test('Mathe-Seite zeigt die Kachel „Geraden und Ebenen“, die Seite der Tätigkeit hat zwei Bausteine', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/lineare-algebra')
   await page.getByRole('link', { name: /Geraden und Ebenen/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Geraden und Ebenen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Geraden', exact: true })).toBeChecked()
@@ -192,7 +192,7 @@ for (const block of ['abstand', 'schnittwinkel']) {
 
 test('Frei: Abstand ohne Teilen und stumpfer Schnittwinkel werden erkannt', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/lineare-algebra')
   await page.getByRole('link', { name: /Geraden und Ebenen/ }).first().click()
   await expect(page.getByRole('checkbox', { name: 'Abstände', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Schnittwinkel', exact: true })).toBeChecked()

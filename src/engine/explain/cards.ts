@@ -67,6 +67,9 @@ import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
 import type { MechBlock } from '../mech/frameTasks.ts'
 import type { PartsBlock } from '../mech/freeBodyParts.ts'
+import type { MODELL_BLOCK } from '../mech/thingTasks.ts'
+import type { BESTIMMT_BLOCK } from '../mech/bestimmtTasks.ts'
+import type { MEHRTEILIG_BLOCK } from '../mech/gelenkTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { InverseFamily } from '../analysis/inverseTasks.ts'
 import type { PowerFamily } from '../powers/tasks.ts'
@@ -75,6 +78,8 @@ import type { LogFamily } from '../logs/tasks.ts'
 import type { CurveQuestion } from '../curve/curveTasks.ts'
 import type { TangentFamily } from '../curve/tangentFns.ts'
 import type { TangentKind } from '../curve/tangentTasks.ts'
+import type { DiscFamily } from '../curve/discFns.ts'
+import type { DiscQuestion } from '../curve/discTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -107,9 +112,13 @@ export const TOPICS: readonly Topic[] = [
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'phys-bewegung', title: 'Physik: Bewegungen', description: 'Gleichförmige Bewegung, Ortsfunktion auf einer Achse, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg, Faktorfragen, freier Fall, senkrechter Wurf, quadratische Gleichung in der Zeit, Einholen und Treffen, Bewegung in Abschnitten, Fahrt mit zwei Grenzen, Ortsfunktion ableiten, Geschwindigkeit integrieren, Umkehrpunkt, Messpunkte' },
-  { id: 'phys-kraefte', title: 'Physik: Kräfte', description: 'Freikörperbild, Kräfte an Berührstellen, Gewichtskraft, Normalkraft, Reibung, Seilkraft, Newtons Axiome, resultierende Kraft, Kraft und Gegenkraft, Kraft und Beschleunigung, Brems- und Antriebskraft, Fahrwiderstand, Masse und Gewichtskraft, Gravitationsgesetz' },
+  { id: 'phys-diagramme', title: 'Physik: Diagramme', description: 'x-t-, v-t- und a-t-Diagramme lesen, Steigung als Geschwindigkeit oder Beschleunigung, Fläche unter der Kurve als Verschiebung oder Änderung der Geschwindigkeit, Flächen unter der Zeitachse, Weg und Verschiebung, Anfangswert, mittlere Geschwindigkeit, über das Diagramm hinaus rechnen' },
+  { id: 'phys-kraefte', title: 'Physik: Kräfte', description: 'Freikörperbild, Kräfte an Berührstellen, Gewichtskraft, Normalkraft, Reibung, Seilkraft, Newtons Axiome, resultierende Kraft, Kraft und Gegenkraft, Kraft und Beschleunigung, Brems- und Antriebskraft, Fahrwiderstand, Masse und Gewichtskraft, Gravitationsgesetz, Fallbeschleunigung anderer Himmelskörper, Kräfteparallelogramm, Kraft zerlegen, Seilkräfte, Umlenkrolle, Körper über eine Rolle, Kette von Körpern, Haften oder Gleiten, Hookesches Gesetz, Kennlinie, Ersatzfeder, Federn parallel und in Reihe, schiefe Ebene, Hangabtrieb, Neigung aus Maßen, Grenzwinkel, Gleiten auf der Schräge, Kraft am Hang, Haft-, Gleit- und Rollreibung, Reibung bei wachsender Zugkraft, Bremsen mit ABS, schräg gezogen oder gedrückt, Aufzug und Waage, Seilkraft am Aufzug, Gegengewicht, Fangvorrichtung, Trägheitskraft, d’Alembert, Lot im Fahrzeug, Ladung sichern, Kreisbewegung, Zentripetalkraft, Umlaufzeit und Drehzahl, Zentrifugalkraft, Kurvenfahrt, Drehscheibe' },
   { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
+  { id: 'wk-eigenschaften', title: 'Werkstoffkunde: Eigenschaften und Kennwerte', description: 'Vier Gruppen von Eigenschaften, Festigkeit, Härte, Elastizität, Zähigkeit, Dichte, Wärmeausdehnung, elektrische Leitfähigkeit, Wärmeleitung' },
   { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
+  { id: 'wk-hebelgesetz', title: 'Werkstoffkunde: Hebelgesetz und Gefüge', description: 'Hebelarme, Anteile und Massen der Phasen, Gefügeanteile' },
+  { id: 'wk-zugversuch', title: 'Werkstoffkunde: Zugversuch', description: 'Spannung, Dehnung, Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },
   { id: 'chem-pse', title: 'Aufbau des Periodensystems', description: 'Perioden, Gruppen, Blöcke, Metalle und Nichtmetalle, Edelgasregel, Ionen, Ionisierungsenergie' },
@@ -162,7 +171,7 @@ export type FunctionCardExample = {
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
 // block: Baustein der Lagerkräfte oder (seit Schritt 2a) des Freischneidens
-export type MechCardExample = { readonly mech: { readonly block: MechBlock | PartsBlock; readonly level: Level; readonly seed: number } }
+export type MechCardExample = { readonly mech: { readonly block: MechBlock | PartsBlock | typeof MODELL_BLOCK | typeof BESTIMMT_BLOCK | typeof MEHRTEILIG_BLOCK; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Physik-Karte (M10): eine Rechnung des Baukastens (Tätigkeit, Rechenart, Stufe, Startwert, wahlweise
 // Untertyp wie eine Umrechnung oder Situation); den Rechenweg rechnet die Engine (phys/engine.ts, physCardExample)
@@ -191,7 +200,11 @@ export type CurveCardExample = { readonly unt: { readonly questions: readonly Cu
 // Funktion und Art)
 export type TangentCardExample = { readonly tan: { readonly level: Level; readonly seed: number; readonly family?: TangentFamily; readonly kind?: TangentKind } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample | TangentCardExample
+// Beispiel einer Karte zur Kurvendiskussion mit e und ln (M13 Schritt 8a-1): eine Aufgabe von engine/curve/discTasks.ts (Stufe, Startwert,
+// auf Wunsch Funktion und Fragen)
+export type DiscCardExample = { readonly disk: { readonly level: Level; readonly seed: number; readonly family?: DiscFamily; readonly questions?: readonly DiscQuestion[] } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample | TangentCardExample | DiscCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -206,6 +219,7 @@ export const isRootExample = (e: CardExample): e is RootCardExample => 'wg' in e
 export const isLogExample = (e: CardExample): e is LogCardExample => 'logs' in e
 export const isCurveExample = (e: CardExample): e is CurveCardExample => 'unt' in e
 export const isTangentExample = (e: CardExample): e is TangentCardExample => 'tan' in e
+export const isDiscExample = (e: CardExample): e is DiscCardExample => 'disk' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -275,7 +289,7 @@ export const CARDS: readonly Card[] = [
     title: 'Wurzeln und Brüche',
     level: 1,
     rules: ['rewrite'],
-    formulas: ['\\frac{1}{x^n} = x^{-n}', '\\sqrt{x} = x^{\\frac{1}{2}}', '\\sqrt[n]{x^m} = x^{\\frac{m}{n}}'],
+    formulas: ['\\frac{1}{x^n} = x^{-n}', '\\sqrt{x} = x^{\\frac{1}{2}}', '\\sqrt[n]{x^m} = x^{\\frac{m}{n}} \\quad (x \\ge 0)'],
     memo: 'Erst als Potenz schreiben, dann mit der Potenzregel ableiten.',
     note: 'Ein $x^n$ im Nenner bekommt einen negativen Exponenten, eine Wurzel einen Bruch als Exponenten.',
     examples: [
@@ -613,7 +627,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || isDiscExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 

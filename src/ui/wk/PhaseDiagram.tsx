@@ -7,23 +7,26 @@ import {
   LINE_NAMES,
   LINE_NAMES_DATIVE,
   type LineKind,
-  type PhaseSystem,
   type PointState,
   type Pt,
   cAt,
   defaultPoint,
   diagramOf,
+  fieldOrder,
   fieldOutline,
   isCurveLine,
   labelSpots,
+  lineMarks,
+  linePoints,
   phaseSystemById,
   sampleCurve,
   stateAt,
   systemName,
   tRange,
-  temperatureStep,
 } from '../../engine/wk/phaseDiagram.ts'
 import { RichText } from '../RichText.tsx'
+import { type SpotTap, SpotMark, type TapShape, TapLayer } from '../guided/SpotTap.tsx'
+import { FULL_FRAME, type Frame, framePx, framePy, lineStyle, temperatureTicks } from './phaseGeometry.ts'
 
 // Zustandsdiagramm eines Zweistoffsystems (M5 Schritt 2a): Felder, Linien, Punkt und Konode rechnet die Engine
 // (engine/wk/phaseDiagram.ts), hier wird nur gezeichnet, als SVG in den Farben der App (hell und dunkel). Zum Anfassen mit
@@ -32,10 +35,6 @@ import { RichText } from '../RichText.tsx'
 
 const W = 340
 const H = 230
-const X0 = 46
-const X1 = 328
-const Y0 = 20
-const Y1 = 192
 
 const TYPE_SHORT: Readonly<Record<DiagramType, string>> = {
   immiscible: 'unmischbar',
@@ -48,7 +47,9 @@ const TYPE_SHORT: Readonly<Record<DiagramType, string>> = {
 // Zahl mit Dezimalkomma für Formeln, eine Nachkommastelle
 const de = (x: number) => (Math.round(x * 10) / 10).toFixed(1).replace('.', '{,}')
 
-export function PhaseDiagramView({ figure }: { figure: PhaseFigure }) {
+// tap: nummerierte Felder zum Antippen (Schritt 2c-1, nur bei Bildern mit „nummern“) bzw. nummerierte Linien zum Beschriften
+// (Schritt 2c-2, „linien“)
+export function PhaseDiagramView({ figure, tap }: { figure: PhaseFigure; tap?: SpotTap }) {
   const [systemId, setSystemId] = useState(figure.systems[0])
   const d = diagramOf(phaseSystemById(systemId)!)
   const [point, setPoint] = useState<Pt | null>(() => figure.point ?? (figure.interactive ? defaultPoint(d) : null))
@@ -62,13 +63,18 @@ export function PhaseDiagramView({ figure }: { figure: PhaseFigure }) {
       <PhaseSvg
         d={d}
         labeled={figure.labeled}
+        colored={figure.colored}
+        numbered={figure.numbered}
+        lineNumbers={figure.lineNumbers}
+        tap={figure.numbered || figure.lineNumbers ? tap : undefined}
         point={point}
         tie={figure.tie || figure.interactive}
         guides={figure.interactive}
         highlight={figure.highlight}
+        vertical={figure.vertical ?? undefined}
         label={figure.description}
       />
-      {figure.labeled && <LineLegend d={d} />}
+      {figure.colored && <LineLegend d={d} />}
       {figure.interactive && point && <PhaseControls d={d} point={point} onChange={setPoint} />}
     </div>
   )
@@ -107,53 +113,61 @@ function fieldFill(f: Field): string {
   return f.phases.length === 1 ? 'fill-surface' : 'fill-zinc-100'
 }
 
-const HORIZONTAL: ReadonlySet<LineKind> = new Set(['eutectic', 'peritectic', 'melting'])
-
-function lineStyle(kind: LineKind, labeled: boolean): { stroke?: string; className?: string; dash?: string } {
-  if (!labeled || HORIZONTAL.has(kind)) return { className: 'stroke-zinc-700' }
-  if (kind === 'liquidus') return { stroke: 'var(--vec-a)' }
-  if (kind === 'solidus') return { stroke: 'var(--vec-r)' }
-  return { stroke: 'var(--vec-c)', dash: '5 3' }
-}
-
-// Striche der Temperaturachse: höchstens neun (Abstand aus der Engine, damit Ablesefragen dasselbe Raster nutzen)
-function temperatureTicks(s: PhaseSystem): number[] {
-  const step = temperatureStep(s)
-  const ticks: number[] = []
-  for (let t = Math.ceil(s.tMin / step) * step; t <= s.tMax; t += step) ticks.push(t)
-  return ticks
-}
-
-function PhaseSvg({
-  d,
-  labeled,
-  point,
-  tie,
-  guides,
-  highlight,
-  label,
-}: {
+type LayerProps = {
   d: Diagram
+  frame: Frame
   labeled: boolean
+  colored: boolean
+  numbered: boolean
   point: Pt | null
   tie: boolean
   guides: boolean
   highlight: string | null
-  label: string
-}) {
+  // Senkrechte der Legierung (Abkühlkurve daneben, Schritt 2c-1)
+  vertical?: number
+  // nummerierte Linien zum Beschriften (Schritt 2c-2; Nummern nach lineMarks)
+  lineNumbers?: boolean
+  // nummerierte Felder bzw. Linien zum Antippen (Schritt 2c-1)
+  tap?: SpotTap
+  // Zahlen und Namen unter der Achse der Zusammensetzung (ohne: Festigkeit darunter, Schritt 3b-2)
+  axisLabels?: boolean
+}
+
+function PhaseSvg(props: Omit<LayerProps, 'frame'> & { label: string }) {
+  const { d, point, labeled } = props
   const s = d.system
-  const clip = useId()
-  const px = (c: number) => X0 + (c / 100) * (X1 - X0)
-  const py = (t: number) => Y1 - ((t - s.tMin) / (s.tMax - s.tMin)) * (Y1 - Y0)
-  const path = (pts: readonly Pt[]) => `${pts.map((p, i) => `${i ? 'L' : 'M'}${px(p.c).toFixed(1)} ${py(p.t).toFixed(1)}`).join(' ')} Z`
-  const spots = useMemo(() => (labeled ? labelSpots(d) : {}), [d, labeled])
   const state = point ? stateAt(d, point.c, point.t) : null
-  const ends = tie && state?.phases.length === 2 ? state.phases : null
   // ohne Beschriftung nennt auch die Vorlesehilfe das Feld nicht (sonst verriete sie die Antwort einer Ablesefrage)
   const where = !labeled ? '' : state ? `, im Feld ${state.field.name}` : ', auf einer Linie'
-  const ariaLabel = point ? `${label} Punkt: ${point.c} % ${s.b} bei ${point.t} °C${where}.` : label
+  const ariaLabel = point ? `${props.label} Punkt: ${point.c} % ${s.b} bei ${point.t} °C${where}.` : props.label
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="mx-auto block h-auto w-full max-w-md" data-field={state?.field.id ?? ''}>
+      <PhaseLayer {...props} frame={FULL_FRAME} />
+    </svg>
+  )
+}
+
+// Inhalt des Diagramms (Felder, Achsen, Linien, Punkt, Konode, Namen bzw. Nummern) im Ausschnitt frame, als Gruppe in einem SVG
+export function PhaseLayer({ d, frame, labeled, colored, numbered, lineNumbers, point, tie, guides, highlight, vertical, tap, axisLabels = true }: LayerProps) {
+  const s = d.system
+  const clip = useId()
+  const { x0: X0, x1: X1, y0: Y0, y1: Y1 } = frame
+  const px = framePx(frame)
+  const py = framePy(frame, s)
+  const path = (pts: readonly Pt[]) => `${pts.map((p, i) => `${i ? 'L' : 'M'}${px(p.c).toFixed(1)} ${py(p.t).toFixed(1)}`).join(' ')} Z`
+  const spots = useMemo(() => (labeled || numbered ? labelSpots(d) : {}), [d, labeled, numbered])
+  const order = numbered ? fieldOrder(d) : []
+  // Linien: Streifen entlang der Linie (zum Antippen und für die Farbe darunter), Nummer auf der Linie
+  const marks = lineNumbers ? (lineMarks(d) ?? []) : []
+  const strip = (pts: readonly Pt[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${px(p.c).toFixed(1)} ${py(p.t).toFixed(1)}`).join(' ')
+  const shapes: TapShape[] = numbered
+    ? order.map((id, i) => ({ spot: String(i + 1), d: path(fieldOutline(d.fields.find((f) => f.id === id)!)) }))
+    : marks.map((m, i) => ({ spot: String(i + 1), d: strip(linePoints(d.lines.find((l) => l.id === m.line)!)), strip: 16 }))
+  const state = point ? stateAt(d, point.c, point.t) : null
+  const ends = tie && state?.phases.length === 2 ? state.phases : null
+  const compact = X1 - X0 < 240
+  return (
+    <g>
       <defs>
         <clipPath id={clip}>
           <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} />
@@ -163,28 +177,33 @@ function PhaseSvg({
         {d.fields.map((f) => (
           <path key={f.id} d={path(fieldOutline(f))} className={labeled ? fieldFill(f) : 'fill-surface'} data-area={f.id} />
         ))}
+        {tap && <TapLayer shapes={shapes} tap={tap} part="under" />}
       </g>
       <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="none" stroke="var(--vec-axis)" strokeWidth={1.2} />
       {/* Achse der Zusammensetzung: Striche je 10 %, Zahlen je 20 %, an den Enden die reinen Stoffe */}
       {Array.from({ length: 11 }, (_, i) => i * 10).map((c) => (
         <line key={`x${c}`} x1={px(c)} x2={px(c)} y1={Y1} y2={Y1 + (c % 20 === 0 ? 6 : 4)} stroke="var(--vec-axis)" strokeWidth={1.2} />
       ))}
-      {[20, 40, 60, 80].map((c) => (
-        <text key={`xl${c}`} x={px(c)} y={Y1 + 18} fontSize={11} textAnchor="middle" className="fill-zinc-600">
-          {c}
-        </text>
-      ))}
-      {[
-        [0, s.a],
-        [100, s.b],
-      ].map(([c, symbol]) => (
-        <text key={`end${c}`} x={px(Number(c))} y={Y1 + 18} fontSize={12} fontWeight={700} textAnchor="middle" className="fill-zinc-800">
-          {symbol}
-        </text>
-      ))}
-      <text x={(X0 + X1) / 2} y={Y1 + 34} fontSize={11.5} textAnchor="middle" className="fill-zinc-700">
-        {`Anteil ${s.b} in Gew.-%`}
-      </text>
+      {axisLabels && (
+        <>
+          {[20, 40, 60, 80].map((c) => (
+            <text key={`xl${c}`} x={px(c)} y={Y1 + 18} fontSize={11} textAnchor="middle" className="fill-zinc-600">
+              {c}
+            </text>
+          ))}
+          {[
+            [0, s.a],
+            [100, s.b],
+          ].map(([c, symbol]) => (
+            <text key={`end${c}`} x={px(Number(c))} y={Y1 + 18} fontSize={12} fontWeight={700} textAnchor="middle" className="fill-zinc-800">
+              {symbol}
+            </text>
+          ))}
+          <text x={(X0 + X1) / 2} y={Y1 + 34} fontSize={11.5} textAnchor="middle" className="fill-zinc-700">
+            {compact ? `${s.b} in Gew.-%` : `Anteil ${s.b} in Gew.-%`}
+          </text>
+        </>
+      )}
       {/* Temperaturachse */}
       {temperatureTicks(s).map((t) => (
         <g key={`y${t}`}>
@@ -197,11 +216,15 @@ function PhaseSvg({
       <text x={4} y={11} fontSize={11.5} className="fill-zinc-700">
         T in °C
       </text>
+      {/* Senkrechte der Legierung (Abkühlkurve daneben) */}
+      {vertical !== undefined && (
+        <line x1={px(vertical)} x2={px(vertical)} y1={Y0} y2={Y1} stroke="var(--vec-b)" strokeWidth={1.6} strokeDasharray="4 3" data-vertical={vertical} />
+      )}
       {/* Linien */}
       {/* die hervorgehobene Linie zuletzt, dick in der Farbe des Punkts */}
       {[...d.lines.filter((l) => l.id !== highlight), ...d.lines.filter((l) => l.id === highlight)].map((l) => {
         const marked = l.id === highlight
-        const style = marked ? { stroke: 'var(--vec-b)' } : lineStyle(l.kind, labeled)
+        const style = marked ? { stroke: 'var(--vec-b)' } : lineStyle(l.kind, colored)
         const common = {
           stroke: style.stroke,
           className: style.className,
@@ -255,8 +278,8 @@ function PhaseSvg({
             <text
               key={`n${f.id}`}
               x={px(spot.c)}
-              y={py(spot.t) + 4.5}
-              fontSize={12.5}
+              y={py(spot.t) + frame.names * 0.36}
+              fontSize={frame.names}
               fontWeight={600}
               textAnchor="middle"
               stroke="var(--surface)"
@@ -271,7 +294,7 @@ function PhaseSvg({
                   {i > 0 ? ' + ' : ''}
                   {p.symbol}
                   {p.index && (
-                    <tspan baselineShift="sub" fontSize={9}>
+                    <tspan baselineShift="sub" fontSize={frame.names * 0.72}>
                       {p.index}
                     </tspan>
                   )}
@@ -280,8 +303,18 @@ function PhaseSvg({
             </text>
           )
         })}
+      {/* Nummern der Felder (Schritt 2c-1): Antippen über die ganze Fläche des Felds oder die Nummer */}
+      {tap && <TapLayer shapes={shapes} tap={tap} part="over" />}
+      {order.map((id, i) => {
+        const spot = spots[id]
+        return spot ? <SpotMark key={`m${id}`} x={px(spot.c)} y={py(spot.t)} spot={String(i + 1)} tap={tap} /> : null
+      })}
+      {/* Nummern der Linien (Schritt 2c-2): auf der Linie, selbst zum Antippen */}
+      {marks.map((m, i) => (
+        <SpotMark key={`l${m.line}`} x={px(m.c)} y={py(m.t)} spot={String(i + 1)} tap={tap} hit={12} />
+      ))}
       {point && <circle cx={px(point.c)} cy={py(point.t)} r={4.6} fill="var(--vec-b)" stroke="var(--surface)" strokeWidth={1.5} data-point={`${point.c}@${point.t}`} />}
-    </svg>
+    </g>
   )
 }
 

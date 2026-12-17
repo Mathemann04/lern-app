@@ -22,17 +22,3 @@ export function gridLines(from: number, to: number, step: number): number[] {
 }
 
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-// Zahl als LaTeX mit Dezimalkomma: ab 100 ganz, ab 10 eine Stelle, sonst zwei
-export function decimal(v: number): string {
-  const a = Math.abs(v)
-  const digits = a >= 100 ? 0 : a >= 10 ? 1 : 2
-  let s = v.toFixed(digits)
-  if (digits > 0) s = s.replace(/\.?0+$/, '')
-  if (s === '-0') s = '0'
-  return s.replace('.', '{,}')
-}
-export const spoken = (v: number) => decimal(v).replace('{,}', ',').replace('-', 'minus ')
-// Formel für RichText in geschweiften Klammern: KaTeX bricht sie dann nicht am ≈ oder = um. Als einfache Zeichenkette mit
-// Leerzeichen nach dem $: Der Build machte aus `$${'{'}…` sonst ungültigen Code
-export const unbroken = (tex: string) => '$ {' + tex + '}$'

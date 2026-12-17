@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
 bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c,
-6a-1 bis 6a-3, 6b-1 bis 6b-3, 7a bis 7c fertig (15. bis 20.11.2026), als Nächstes Schritt 7d (Bild „Berührstelle ziehen“).
+6a-1 bis 6a-3, 6b-1 bis 6b-3 fertig (15. bis 20.11.2026), als Nächstes Schritt 7 (Tangenten).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -415,17 +415,37 @@ Pull Request.
      unten unter „Tangenten: so gebaut“.
    - **7b:** Tangente durch einen Punkt außerhalb (Berührstelle gesucht, meist zwei Lösungen), parallele Tangenten zweier Funktionen ($f' = g'$),
      Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
-     ab Stufe 3. **Fertig** (20.11.2026), Einzelheiten unten unter „Tangenten: weitere Arten: so gebaut“.
-   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte). **Fertig** (20.11.2026), Einzelheiten unten unter „Klausuraufgabe Tangenten: so gebaut“.
-   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen). **Fertig** (20.11.2026), Einzelheiten unten
-    unter „Berührstelle ziehen: so gebaut“. Damit ist Schritt 7 fertig.
+     ab Stufe 3. **Fertig** (22.11.2026), Einzelheiten unten unter „Weitere Tangenten: so gebaut“.
+   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte). **Fertig** (22.11.2026), Einzelheiten unten unter „Klausuraufgabe Tangenten: so
+     gebaut“.
+   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen). **Fertig** (22.11.2026), Einzelheiten
+     unten unter „Berührstelle ziehen: so gebaut“.
 8. **Kurvendiskussion mit e und ln**
-   - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
-   - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
-     Klausuraufgabe „Kurvendiskussion“; Probeklausur „Nur Analysis“.
-9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
+   - **8a** (geteilt am 22.11.2026, weil der Schritt sehr groß ist; zuerst die Teile, die jede Kurvendiskussion braucht):
+     - **8a-1:** Funktionen „Mit e-Funktion“ und neu „Mit ln“ (die Formen der Altklausuren) für die Fragen „Definitionsbereich“,
+       „Nullstellen“ und neu „Monotonie und Extrema“ ($f'$ ausrechnen bzw. nachweisen, $f'(x) = 0$, Monotonie, Extrema), fünf Stufen, geführt,
+       typische Fehler, Lernkarten, beim Ergebnis der Graph mit steigenden und fallenden Teilen in zwei Farben. **Fertig** (22.11.2026),
+       Einzelheiten unten unter „Kurvendiskussion: so gebaut“.
+     - **8a-2:** Randverhalten mit Begründung für e und ln (Frage „Asymptoten und Randverhalten“), im Bild die Enden. **Fertig**
+       (25.11.2026), Einzelheiten unten unter „Randverhalten: so gebaut“.
+   - **8b** (geteilt am 25.11.2026, weil der Schritt sehr groß ist; die Klausuraufgabe vor dem neuen Bild, weil der Klausurmodus Vorrang hat):
+     - **8b-1:** Frage „Krümmung und Wendepunkte“ ($f''$ ausrechnen bzw. ab Stufe 4 nachweisen, $f''(x) = 0$, links- und rechtsgekrümmt,
+       Wendepunkte mit Höhe), fünf Stufen, geführt, typische Fehler, Lernkarte, beim Ergebnis der Graph mit linksgekrümmten Stücken blau,
+       rechtsgekrümmten orange und den Wendepunkten. **Fertig** (25.11.2026), Einzelheiten unten unter „Krümmung und Wendepunkte: so gebaut“.
+     - **8b-2** (geteilt am 26.11.2026: die Skizzen brauchen neue Bilder für e und ln, die Wertemenge nicht):
+       - **8b-2a:** Wertemenge und globale Extrema (Randwerte und Extrema vergleichen). **Fertig** (26.11.2026), Einzelheiten unten unter
+         „Wertemenge und globale Extrema: so gebaut“.
+       - **8b-2b:** Skizze wählen (passenden Graphen aus vier, jede falsche Skizze mit genau einem typischen Fehler). **Fertig**
+         (27.11.2026), Einzelheiten unten unter „Skizze wählen bei e und ln: so gebaut“.
+     - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“). **Fertig**
+       (28.11.2026), Einzelheiten unten unter „Klausuraufgabe Kurvendiskussion: so gebaut“.
+     - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten). **Fertig**
+       (29.11.2026), Einzelheiten unten unter „f, f′ und f″ untereinander: so gebaut“.
+     - **8b-5:** Probeklausur „Nur Analysis“. **Fertig** (29.11.2026), Einzelheiten unten unter „Probeklausur Nur Analysis: so gebaut“.
+9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen. **Fertig** (30.11.2026), Einzelheiten unten unter
+   „Ganze Probeklausur: so gebaut“.
 10. **Abschluss:** Prüfung aus drei Blickwinkeln (Mathematik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
-    Texte, Oberfläche), Doku, ROADMAP.
+    Texte, Oberfläche), Doku, ROADMAP. **Fertig** (01.12.2026), Einzelheiten unten unter „Abschluss: so gebaut“. Damit ist M13 fertig.
 
 Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum Ausprobieren kommt.
 
@@ -1670,98 +1690,450 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Kosinus (mehr Zahlen davor, manchmal eine Zahl dazu) und Parabeln auch mit waagrechter Tangente (neuer Fehler „nicht durch die Zahl vor $x$
   geteilt“).
 
-## Tangenten: weitere Arten: so gebaut (Schritt 7b)
+## Weitere Tangenten: so gebaut (Schritt 7b)
 
-- **Vier neue Arten** der Frage „Tangenten“ ab Stufe 3 (`curve/tangentKinds.ts`; gemeinsame Schritte in `curve/tangentSteps.ts` ausgelagert),
-  mit jeder der drei Funktionen. Anteil je Stufe (`KIND_WEIGHTS`): Stufe 3 durch 2, parallel 1, Parameter 1, „liegt“ 1 neben „an einer Stelle“ 2 und
-  „waagrecht“ 3; Stufe 4 und 5 ähnlich, mehr parallele bzw. Parameter. Stufe 1 und 2 unverändert.
-- **Tangente durch einen Punkt außerhalb** (`durch`): Ableitung, Bedingung „$P$ liegt auf der Tangente an der Stelle $u$“
-  ($y_P = f'(u)\,(x_P - u) + f(u)$ mit den Termen in $u$), Berührstellen (Gleichung in $u$: mit dem Nenner malnehmen bzw. durch $e^{ku}$ teilen,
-  zusammenfassen, zerlegen; bei kubischen eine Lösung raten und Polynomdivision, auch mit einem Faktor ohne Nullstelle), Tangenten $t_1$, $t_2$.
-  Rückwärts gebaut: $P$ liegt auf der Tangente an einer ganzen Stelle, die Gleichung hat nur ganze Lösungen. Funktionen: Parabeln (Stufe 3 und 4,
-  immer zwei Tangenten), kubisch (Stufe 4 und 5), $\frac{ax + b}{x - r}$ und $\frac{a(x^2 + px + q)}{x - r}$ (eine oder zwei), $A\,e^{kx} + c$ mit $P$ auf der
-  Asymptote $y = c$ (genau eine) und $(ax^2 + bx + c)\,e^{kx}$ mit $P$ auf der $x$-Achse (Stufe 4 und 5). Bei linearem $P(x)$ mal $e^{kx}$ hat die
-  Gleichung nie zwei ganze Lösungen, darum dort nicht.
-- **Parallele Tangenten** (`parallel`): Ableitungen von $f$ und $g$ in einem Schritt, Stellen aus $f'(x) = g'(x)$, gemeinsame Steigung. Gebaut als
-  $f = g + h$ mit $h'$ aus ganzen Nullstellen; $g$ Gerade (Stufe 3, Frage „parallel zur Geraden $g$“), Parabel oder kubisch; mit $e$:
-  $f = (P(x) + c)\,e^{kx}$, $g = c\,e^{kx}$; gebrochen-rational: $f = \frac{ax + b}{x - r}$ und eine Gerade $g$ mit $f' = m$ bei $r \pm s$.
-- **Funktionenschar** (`parameter`): $f_a = a \cdot u + v$ mit $u \in \{x, x^2, x^3, e^{kx}, \frac{1}{x - r}\}$ bzw. $f_a = \frac{x + a}{x - r}$ und
-  $c\,e^{kx} + a\,x$. Schritte: $f_a'$ (Fehler: nach $a$ abgeleitet, $a$ verloren), $f_a(x_0)$ und $f_a'(x_0)$ mit $a$, $a$ aus „$P$ liegt auf der Tangente“
-  (lineare Gleichung, Fehler: $P$ in $f_a$ eingesetzt, Klammer vertauscht, Vorzeichen beim Auflösen, Achsenabschnitt), Tangente mit diesem $a$. In
-  Stufe 5 auch $a = \pm\frac{1}{2}, \frac{3}{2}$.
-- **Liegt $Q$ auf der Tangente?** (`liegt`): Tangente an einer Stelle wie in 7a, dann die Punktprobe. $Q$ liegt immer entweder auf der Tangente oder auf
-  dem Graphen (nie auf beiden), damit die Probe mit $f$ statt $t$ immer zur falschen Antwort führt; Zahlen bis 120.
-- **Typische Fehler** (14): `unt-tan-p-order`, `-p-xy`, `-p-touch`, `-p-one`, `-p-slope` (Karte „Tangente durch einen Punkt außerhalb“),
-  `unt-tan-par-zero`, `-par-only-f`, `-par-missing`, `-par-divide` (Karte „Parallele Tangenten“), `unt-tan-a-wrt`, `-a-drop`, `-a-sign` (Karte „Tangente an eine Funktionenschar“),
-  `unt-tan-q-graph`, `-q-only-b` (Karte „Tangente an einer Stelle“). Dazu bekannte aus 7a (Vorzeichen der Stelle, vertauscht, Achsenabschnitt,
-  Ableitungsfehler, eine Lösung vergessen).
-- **Bild beim Ergebnis:** alle Tangenten durch $P$ mit $B_1$, $B_2$ und $P$ (Fehler rot: die Gerade durch $P$ mit der Steigung $f'(x_P)$), bei parallelen
-  Tangenten $f$ (blau) und $g$ (orange) mit kurzen Tangentenstücken an beiden, bei der Schar der Graph für das gefundene $a$ mit $P$, bei „liegt“
-  $B$ und $Q$.
-- **Tests** (`curve/tangentKinds.test.ts`): je Stufe 3 bis 5, Funktion und Art 60 Aufgaben gegen die angezeigten Funktionen (Parser, Kommazahlen):
-  Ableitungen gegen den Differenzenquotienten (bei der Schar für zwei Werte von $a$), die Bedingung in $u$ stimmt an jeder Stelle mit
-  $f(u) + f'(u)(x_P - u)$, jede Berührstelle gibt eine Tangente durch $P$ und zwischen $-10$ und $10$ gibt es keine weitere, die Tangenten berühren und gehen
-  durch $P$, falsche Antworten sind andere Mengen; $f' = g'$ an jeder Stelle und kein weiterer Vorzeichenwechsel von $f' - g'$; mit dem richtigen $a$
-  geht die Tangente durch $P$, mit keinem falschen; „Ja“ genau dann, wenn $Q$ auf $t$ liegt; Bild (Kurven auf $f$ und $g$, Tangenten durch $P$ bzw. an den
-  Stellen). In `tangentTasks.test.ts`: jeder Fehler kommt vor und steht auf seiner Karte, Abwechslung je Stufe mit den neuen Arten.
-- **Unabhängige Prüfung** (10 800 Aufgaben mit eigener Rechnung, Berührstellen auch außerhalb der ganzen Zahlen gesucht): Mathematik der
-  richtigen Antworten ohne Befund. Behoben: die rote Gerade „Steigung bei $x_P$“ war manchmal selbst eine der Tangenten (bei symmetrischem $f'$),
-  jetzt nur, wenn sie keine ist; falsche Bedingungen in $u$, die an allen Berührstellen gelten (bei $e^{-x}$ ist „vertauscht“ nur die richtige mal $-1$),
-  fallen weg; parallele Tangenten haben eigene Fehler „eine Lösung vergessen“ und „nicht durch die Zahl vor $x$ geteilt“ (die aus 7a sprachen von
-  $f'(x) = 0$); kein „+ 0“ mehr im Rechenweg der Schar. Tests dazu, die Schreibweise jetzt über 250 Nummern je Fall.
+- **Arten** ab Stufe 3 neben „an einer Stelle“ und „waagrecht“ (Gewichte in `KIND_WEIGHTS`; gezogen wird nur, was es mit der Funktion der
+  Nummer gibt, `tangentKindsAt`): „Liegt ein Punkt auf der Tangente?“ (`probe`, Stufe 3 und 4), Tangente durch einen Punkt außerhalb
+  (`durch`), Parameter so wählen (`parameter`), parallele Tangenten (`parallel`). Rechnung der drei letzten in `curve/tangentKinds.ts`, die
+  Punktprobe in `curve/tangentTasks.ts`, gemeinsame Schritte in `curve/tangentSteps.ts`. Jede Aufgabe wird rückwärts gebaut (erst die
+  Lösung, dann P, Q oder g); alle Werte exakt.
+- **Durch einen Punkt außerhalb** (Schritte Ableitung, „Punkt in die Tangente einsetzen“ mit $y_P = f'(x_0)\,(x_P - x_0) + f(x_0)$,
+  Berührstellen, Tangenten): Polynome als Parabel mit $x_0 = x_P \pm s$ (ab Stufe 3), gebrochen-rational $\frac{ax + b}{x - r}$ mit P so
+  gesucht, dass beide Berührstellen ganz sind (ab Stufe 4), mit e-Funktion $a\,e^{kx} + mx + c$ und P auf der Geraden $y = mx + c$: genau
+  eine Berührstelle $x_P + k$ (ab Stufe 3). Im Bild beide Tangenten durch P, rot als Fehler die Tangente an der Stelle $x_P$.
+- **Parameter** (Ableitung mit $a$, Höhe und Steigung mit $a$, $a$ bestimmen, Tangente): $g + a\,h$ mit Polynomen (a vor einer Potenz,
+  die in g fehlt), $\frac{x + a}{x - r}$ bzw. $\frac{ax + q}{x - r}$, $(x + a)\,e^{kx}$ bzw. $a\,e^{kx} + q(x)$ an der Stelle 0. Q liegt nie
+  auf dem Graphen (sonst führte „Q in f eingesetzt“ zum richtigen a).
+- **Parallel** (Ableitungen, Stellen mit $f' = g'$, Tangenten): Polynome (Stufe 3: f kubisch, g quadratisch; ab 4 beide kubisch; Stufe 5
+  auch drei Stellen), $P\,e^{kx}$ und $R\,e^{kx}$ ab Stufe 4 ($e^{kx}$ kürzt sich), gebrochen-rational mit einer Geraden g ab Stufe 4 (Stellen
+  $r \pm s$, zwei Tangenten an f). Bei zwei Funktionen die Tangenten $t_f$, $t_g$ an der größten Stelle (nie 0).
+- **Typische Fehler** (7 neu): P für den Berührpunkt gehalten, Punkt in f statt in die Tangente eingesetzt, Tangentenformel ohne
+  Ableitungsstrich, beim Auflösen nach a das Vorzeichen nicht gewechselt (Karte „Tangente durch einen gegebenen Punkt“), Parameter beim
+  Ableiten verloren (Karte „Ableiten für Tangenten“), $f = g$ statt $f' = g'$, beide Tangenten mit derselben Höhe (Karte „Parallele
+  Tangenten: gleiche Steigung“); dazu die bekannten (Vorzeichen, Achsenabschnitt, vertauscht, Lösung vergessen, Vieta, $e^{kx} = 0$).
+- **Bild:** `tangentGraph` mit zweiter Kurve g (orange) und Punkten in der zweiten Farbe (P, Q); `FunctionGraph` schreibt seit 7b die
+  Namen der Punkte (B, $B_1$, P, Q, H, T, S) rechts oberhalb dazu.
+- **Tests** `curve/tangentKinds.test.ts`: je Stufe, Funktion und Art 80 Aufgaben gegen die angezeigten Formeln (Parser, Kommazahlen):
+  Ansatz stimmt an den Berührstellen, falsche Ansätze nicht; alle Lösungen durch Absuchen nach Vorzeichenwechseln zwischen −10 und 10;
+  Tangenten berühren und gehen durch P bzw. Q; a mit eigener Rechnung, falsche a verfehlen Q; $f' = g'$ an allen Stellen; Texte setzbar;
+  Bild; Arten je Stufe; Formen je Art. Punktprobe in `curve/tangentTasks.test.ts`. Browser-Test in `e2e/tangents.spec.ts`. Die unabhängige
+  Prüfung rechnete 9 900 Aufgaben mit eigener Rechnung nach (Lösungen ohne Befund); behoben: die Gerade g war manchmal selbst eine der
+  Tangenten, bei der Punktprobe war „in f eingesetzt“ manchmal eine wahre Aussage mit richtigem Urteil, an einer kleineren Stelle konnten
+  $t_f$ und $t_g$ dieselbe Gerade sein, „$f = g$ gelöst“ nannte bei Polynomen nicht alle Schnittstellen, der Text „Eine Lösung vergessen“
+  sprach nur von $f'(x) = 0$. Alle fünf sichern jetzt Tests ab.
 
 ## Klausuraufgabe Tangenten: so gebaut (Schritt 7c)
 
-- **Aufgabe 5** (`mathExam/tangents.ts`): Art, Stufe und Funktion einmal je Nummer (`examPick`, eigener Zufall), die Aufgabe aus
-  `buildTangentTask` der Tätigkeit. Arten mit Gewicht (`EXAM_TANGENT_KINDS`): waagrecht Stufe 4 fünfmal und Stufe 5 zweimal, beides (Stufe 5) dreimal,
-  durch einen Punkt 4 dreimal und 5 einmal, parallel zweimal, Schar 4 zweimal und 5 einmal, „liegt“ zweimal, an einer Stelle zweimal; die drei Funktionen
-  gleich oft. Waagrechte Tangenten (mit „beides“) also in fast der Hälfte, wie in den Altklausuren.
-- **Teile wie in der Klausur:** waagrecht a) Ableitung und Stellen, b) Art (Begründung über den Vorzeichenwechsel), c) waagrechte Tangenten (bei
-  $e^{x}$ mal Sinus oder Kosinus ohne c); beides dazu d) Tangente an der Stelle $x_0$; an einer Stelle ein Teil; „liegt“ a) Tangente, b) Punktprobe; durch
-  einen Punkt a) Ableitung, Bedingung in $u$, Berührstellen, b) alle Tangenten; parallel a) Ableitungen und Stellen, b) Steigung; Schar a) $f_a'$, $f_a(x_0)$
-  und $f_a'(x_0)$, $a$, b) Tangente. Punkte je Schritt in `POINTS` (Ableitung 1, zwei Ableitungen 1,5, Stellen 1,5, Art 1,5, Bedingung in $u$ 1,5,
-  Berührstellen 1,5, Tangenten durch $P$ 1,5, $a$ 1,5, sonst 1), zusammen 3 bis 7. Ergebnis eines Teils (`final`): Tangentengleichung, Stellen,
-  Berührstellen, $a$. Alles zuerst auf Papier.
-- **Fragen neutral:** „Welche Art hat jede Stelle mit waagrechter Tangente …?“ statt „Was liegt bei $x = 2$ vor?“, „Gib die Gleichung jeder Tangente
-  durch $P$ an.“ statt „Wie lautet die Tangente …?“ (verriete, wie viele es gibt).
-- **Eintippen:** Ableitung $f'(x)$ und Tangente $t(x)$ als Term (`termEntries` mit Tastatur `derivative` samt $e$ und $\pi$, Vergleich an fünf
-  Kommazahlen ohne Pole), Stellen und Berührstellen als Liste (`listEntries`, nicht bei unendlich vielen Stellen), $a$ als Zahl. Erkannt werden die
-  typischen Fehler der falschen Antworten (gleiche Werte).
-- **Bild:** nach der Abgabe der Graph der Tätigkeit mit allen Tangenten (`ExamTask.resultGraph`).
-- **Tests** (`mathExam/tangents.test.ts`): 120 Nummern: Punkte 2 bis 9, lesbar, mindestens drei Antworten, alles richtig gibt alle Punkte, keine Frage
-  zeigt das Ergebnis einer früheren desselben Teils; Gegenprobe an der angezeigten Funktion mit Kommazahlen (Ableitung gegen den
-  Differenzenquotienten, $f' = 0$ an den Stellen, Tangente berührt in $x_0$, Tangenten durch $P$, $f' = g'$, mit dem gefundenen $a$ geht die Tangente
-  durch $P$, „Ja“ genau dann, wenn $Q$ auf $t$ liegt); Eintippen (richtig gibt alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler erkannt);
-  Anteile; Abwechslung. Browser-Tests in `e2e/math-exam.spec.ts`.
-- **Unabhängige Prüfung** (1 500 Aufgaben mit eigener Rechnung an der angezeigten Funktion, alle Stellen in $[-10, 10]$ gesucht, etwa 8 000 eingetippte
-  Fehler und 29 000 unsinnige Eingaben): Mathematik der richtigen Antworten und Bewertung ohne Befund. Behoben (auch in der Tätigkeit): Bei den
-  Berührstellen war die Antwort „eine Lösung vergessen“ manchmal leer (es fielen beide Stellen weg) oder fehlte; bei waagrechten Tangenten an $\pm x$
-  nannte „mit $-x$ eingesetzt“ dieselben Geraden wie die richtige Antwort, nur an der anderen Stelle (fällt jetzt weg). Eingetippt zählt jetzt auch
-  „$t\left(x\right) =$“, wie MathLive es schreibt, und „$x =$“, „$u =$“, „$a =$“ vor den Zahlen.
+- **Aufgabe 5** (`mathExam/tangents.ts`): Art und Funktion einmal je Nummer (`examPick`, eigener Zufall) aus `EXAM_PICKS`: waagrecht
+  Stufe 4 (dreimal) und 5 (zweimal), beides Stufe 5 (dreimal), Tangente an einer Stelle und Punktprobe Stufe 4, durch einen Punkt,
+  Parameter und parallel je Stufe 4 und 5; die Funktion gleich oft unter denen, die die Art in der Stufe haben. Die Aufgabe ist die der
+  Tätigkeit (`buildTangentTask`), die Schritte werden Fragen; alles zuerst auf Papier, kein `final`. Etwa die Hälfte waagrecht (mit
+  „beides“), wie in den Altklausuren.
+- **Teile:** Stelle a) Ableitung, Berührpunkt, Tangente; Punktprobe dazu b) „Liegt Q auf dieser Tangente?“; waagrecht a) Ableitung und
+  Stellen, b) Art (Frage ohne die Stellen) und waagrechte Tangenten (bei $e^{\pm x}$ mal Winkelfunktion nur die Art); beides dazu c)
+  Tangente an einer Stelle; durch a) Ableitung, Ansatz, Berührstellen, b) Tangenten (Frage ohne „beiden“); Parameter a) Ableitung, Höhe und
+  Steigung mit $a$, $a$; b) Tangente; parallel a) Ableitung(en) und Stellen, b) Tangenten (Frage ohne die Stelle). Punkte: Ableitung,
+  Stellen, Art, Ansatz, Berührstellen, $a$, Tangenten durch P bzw. an mehreren Stellen je 1,5, sonst 1; zusammen 3,5 bis 7,5.
+- **Eintippen:** Ableitung und Tangente als Term (Tastatur `derivative` mit $e$ und $\pi$, Vergleich an mehreren Stellen, erkannt werden
+  die angezeigten falschen Antworten), Stellen als Liste mit Semikolon (`listEntries`), $a$ als Zahl. Nicht bei Ableitungen mit $a$ oder
+  zwei Ableitungen.
+- **Folgefehler:** Berührpunkt und Steigung mit der eigenen Ableitung (gewählt oder eingetippt; Höhe weiter aus $f$), Stellen mit
+  waagrechter Tangente mit der eigenen Ableitung (die angezeigte falsche Antwort desselben Fehlers, wenn sie genau deren Nullstellen nennt),
+  Ansatz mit der eigenen Ableitung, Tangente mit dem eigenen Berührpunkt, Punktprobe mit der eigenen Tangente, waagrechte Tangenten,
+  Tangenten durch P und parallele Tangenten an den eigenen Stellen (auch Brüche, außer mit e-Funktion; Werte mit den eigenen Antworten
+  dürfen krummer sein als die der Aufgabe). Ohne Folgefehler: Berührstellen nach einem falschen Ansatz, Stellen gleicher Steigung,
+  Höhe und Steigung mit $a$, $a$ und die Tangente nach einem falschen $a$ (die Rechnung mit $a$ steckt in der Tätigkeit).
+- **Nichts verraten:** Die Antworten zu „Art der Stellen“ nennen die Stellen, die zum Ansatz die Ableitung; beide Fragen kommen deshalb erst,
+  wenn die Frage davor beantwortet ist (`dependsOn`). Dafür liefern `tangentTasks.ts`, `tangentSteps.ts`,
+  `tangentKinds.ts` die Texte der Antworten und die falschen Antworten mit ihren Werten (`pointCandidates`, `equationCandidates`,
+  `horizontalText`, `probeClaim`, `tangentAt`, `linesText`, `pairText`); die Tätigkeit ist unverändert.
+- **Bild:** nach der Abgabe der Graph der Tätigkeit mit den Tangenten (`resultGraph`).
+- **Tests** (`mathExam/tangents.test.ts`, nicht in den gemeinsamen von `mathExam.test.ts`): Punkte, lesbar, alles richtig gibt alle Punkte;
+  Gegenprobe an der angezeigten Funktion mit Kommazahlen (Ableitung als Differenzenquotient, jede Tangente berührt an ihrer Stelle, geht
+  durch P bzw. Q, $f' = 0$ an den Stellen und kein weiterer Vorzeichenwechsel, $f' = g'$); Folgefehler für jede falsche frühere Antwort
+  (weitergerechnet volle Punkte, Tangente durch den eigenen Berührpunkt), Kette Ableitung → Berührpunkt → Tangente → Punktprobe,
+  eingetippte falsche Ableitung wie gewählt, Folgefehler fehlen nicht (nach jedem falschen Berührpunkt, jeder falschen Tangente, allen
+  falschen Stellen außer den erlaubten Fällen); Eintippen; weder Frage noch Antwort zur Auswahl verrät eine frühere Antwort; Anteile der
+  Arten; Abwechslung. Browser-Tests in `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 600 Aufgaben mit 2 442 Fragen, 2 270
+  Folgefehlern und etwa 6 000 Eingaben mit eigener Rechnung nach (Mathematik ohne Befund); behoben: 152 fehlende Folgefehler (Bruchzahlen
+  als Stellen, zu enge Zahlengrenzen), Stellen und Ansatz rechnen jetzt mit der eigenen Ableitung weiter, die Antworten zu Art und Ansatz
+  verrieten Stellen bzw. Ableitung. Nebenbei: Auf der Lernkarte „Tangente durch einen gegebenen Punkt“ (7b) standen in einem Satz
+  „left(“ und ein Steuerzeichen statt der Formel; ein Test der Lernkarten verbietet jetzt Steuerzeichen.
 
 ## Berührstelle ziehen: so gebaut (Schritt 7d)
 
-- **Bild** (`curve/touchDrag.ts`, Oberfläche `ui/draw/TouchGraph.tsx`) bei der Tangente durch einen Punkt außerhalb: Graph von $f$ (blau), $P$ (orange) und
-  die Tangente an der Stelle $u$ (violett) mit dem Berührpunkt $B$. $B$ lässt sich im Bild ziehen (es zählt nur die Lage nach links und rechts; $B$ rastet an
-  einer Berührstelle ein, wenn der Finger höchstens 4 von 240 Schritten davon entfernt ist) oder mit dem Regler „Berührstelle $u$“ schieben (Pfeiltasten
-  Stelle für Stelle, ohne Einrasten). Senkrecht über bzw. unter $P$ zeigt eine orange gestrichelte Strecke, wie weit die Tangente $P$ verfehlt; darunter
-  „Tangente an der Stelle $u \approx 0{,}75$: Bei $x = 2$ liegt sie $1{,}6$ über $P$.“
-- **Getroffen:** An einer Berührstelle wird die Tangente blaugrün („Getroffen: Die Tangente an der Stelle $u = 1$ geht durch $P$: $t_{1}(x) = \ldots$“) und
-  bleibt mit $t_1$ und $B_1$ stehen. Darüber „Gefunden: 1 von 2 Tangenten durch $P$.“; sind alle gefunden, steht darunter der Satz des Ergebnisses.
-- **Abfahren** fährt $u$ in 6 s von links nach rechts und hält an jeder Berührstelle 0,9 s; dazwischen wechselt die Strecke an $P$ die Seite. Bei „Bewegung
-  reduzieren“ sind gleich alle gefunden. **Typischen Fehler zeigen:** die rote Gerade durch $P$ mit der Steigung $f'(x_P)$ (wie seit 7b).
-- **Spur** (`touchFigure`, erst beim Zeigen): 240 Schritte über die Breite des Ausschnitts aus dem Bild zum Ergebnis, nur Stellen mit $B$ im Bild (an Polen
-  eine Lücke), die Berührstellen exakt dazwischen. Start möglichst weit weg von den Berührstellen und von allen Rändern, die Tangente mindestens ein Zwanzigstel der
-  Höhe neben $P$ (verfehlt sie $P$ nirgends so weit: halb so weit wie höchstens).
-- **Wo:** statt des festen Bilds beim Ergebnis, auf der Lernkarte „Tangente durch einen Punkt außerhalb“ und nach der Abgabe der Klausuraufgabe 5.
-- **Tests** (`curve/touchDrag.test.ts`, je Stufe 3 bis 5 und Funktion 40 Aufgaben gegen die angezeigte Funktion, Parser und Kommazahlen): Tangenten =
-  Berührstellen und Geraden der Antworten, jede durch $P$; jede Stelle der Spur auf $f$ und im Bild, Steigung gegen den Differenzenquotienten, Abstand zu
-  $P$; jede Berührstelle genau einmal mit Abstand 0; zwischen zwei anderen Stellen wechselt die Seite nur über einen Pol (keine weitere Lösung im Bild);
-  Start; Einrasten; Abfahren (gleichmäßig, jede Stelle, Halt an jeder Berührstelle); Lernkarte; andere Arten ohne das Bild. Browser-Test in
-  `e2e/tangents.spec.ts` (Regler, Ziehen im Bild mit Einrasten, typischer Fehler, Abfahren bei „Bewegung reduzieren“).
-- **Unabhängige Prüfung** (2 250 Aufgaben mit eigener Rechnung an der angezeigten Funktion, Nullstellen des Abstands auch weit außerhalb des Bilds
-  gesucht): Mathematik, Spur, Einrasten und Abfahren ohne Befund. Behoben: Bei nur einer Tangente hieß nach dem Finden auch der bewegliche Punkt $B$; er
-  bleibt dann ohne Namen.
+- **Wo:** im Bild beim Ergebnis der Tangente durch einen Punkt außerhalb (Art `durch`, alle drei Funktionen), damit auch in der
+  Klausuraufgabe 5 nach der Abgabe und auf der Lernkarte „Tangente durch einen gegebenen Punkt“. Nicht bei den Fragen (es verriete die
+  Berührstellen) und nicht bei den anderen Arten.
+- **Bild:** Bis zum ersten Ziehen das fertige Bild (beide Tangenten, $B_1$, $B_2$, $P$). Der Regler „Berührstelle“ schiebt $x_0$ über
+  den Graphen (Start an der Stelle unter bzw. über $P$): Die Tangente an der Stelle $x_0$ (blaugrün, über die ganze Breite) dreht sich
+  mit, eine orange gestrichelte Strecke bei $x = x_P$ zeigt den Abstand zu $P$, darunter „Berührstelle $x_0 = 0{,}3$: Die Tangente geht
+  an $P$ vorbei, bei $x = 0$ liegt sie $6{,}65$ unter $P$.“ Auf einer Lösung wird die Tangente violett, die Strecke verschwindet, der
+  Satz nennt die Tangentengleichung exakt; Tangente und Berührpunkt dieser Lösung bleiben danach mit Namen im Bild. Sind alle gefunden:
+  „Gefunden: Nur an den Stellen … geht die Tangente durch $P$, überall sonst an $P$ vorbei.“ Nahe einem Pol springt der Regler auf den
+  anderen Ast (Stellen nur, wo der Berührpunkt im Bild liegt).
+- **Bedienung:** Stellen im Abstand 1/20; der Regler rastet beim Annähern bis 3 Stellen vor einer Lösung ein, beim Wegschieben mit den
+  Pfeiltasten nicht; wer über eine Lösung hinwegschiebt (auch schnell), hält dort an; mit Finger oder Maus bleibt er auf der Lösung, bis
+  der Finger mehr als 3 Stellen weiter ist. „Berührstelle wandern lassen“: 7 s über alle Stellen, 1,2 s Halt an jeder Lösung, zum Schluss auf der letzten Lösung;
+  bei „Bewegung reduzieren“ gleich alle gefunden. „Typischen Fehler zeigen“ (rot die Tangente an der Stelle $x_P$) wie bisher.
+- **Technik:** Daten `GraphFigure.sweep` (`TouchSweep` in `analysis/graph.ts`: `frames` [x₀, f(x₀), f'(x₀)], `hits`, `start`, Sätze),
+  gebaut von `touchSweep` in `curve/tangentGraph.ts` (achtes Argument von `tangentGraph`, Linien und Punkte der Lösungen mit `hit`),
+  ohne Zufall (die Aufgaben bleiben gleich). Was das Bild an einer Stelle zeigt: `sweepAt` in `analysis/touchSweep.ts` (dazu
+  `snapSweep`, `foundAfter`, `decimalLatex`). Oberfläche in `ui/draw/FunctionGraph.tsx` (Zustand, Zeichnen) und `ui/draw/SweepControls.tsx`
+  (Regler, Sätze), Ablauf `ui/draw/sweepTimeline.ts`.
+- **Tests:** `curve/touchSweep.test.ts` liest die angezeigte Funktion mit dem Parser und prüft je Stufe und Funktion 80 Aufgaben: jeder
+  Berührpunkt auf $f$, Steigung als Differenzenquotient, die Tangente geht an den Lösungen durch $P$ und an keiner anderen Stelle,
+  zwischen zwei benachbarten Stellen wechselt sie die Seite nur über eine Lösung, Abstand und Seite im Satz, Start, Tangenten und
+  Berührpunkte der Lösungen im Bild, Sätze setzbar, kein Regler bei anderen Arten; Einrasten mit Pfeiltasten. `ui/draw/sweepTimeline.test.ts`
+  (Halt an jeder Lösung, keine Sprünge). Browser-Test in `e2e/tangents.spec.ts` (ziehen, wandern lassen, wegschieben und wieder einrasten,
+  „Bewegung reduzieren“, Lernkarte, mit der Maus über den ganzen Regler). Die unabhängige Prüfung rechnete 3 200 Aufgaben mit 505 950
+  Stellen des Reglers mit eigener Rechnung nach (Mathematik und Bild ohne Befund); behoben: Mit dem Finger flackerte das Einrasten (jedes
+  Wackeln meldete wieder die Stelle unter dem Finger), schnelle Züge über eine Lösung rasteten nicht ein. Der Browser-Test fand dazu,
+  dass KaTeX im Satz unter dem Regler mit unsichtbaren Teilen nach oben ragte und dort die Finger abfing; der Regler liegt jetzt darüber
+  (ebenso beim Bild „Tangente und Steigung“ aus 4b-2).
+
+## Kurvendiskussion: so gebaut (Schritt 8a-1)
+
+- **Bausteine:** In „Funktion untersuchen“ neu die Funktion „Mit ln“ und die Frage „Monotonie und Extrema“; „Mit e-Funktion“ gilt jetzt
+  auch für die Kurvendiskussion. Mit e oder ln gibt es die Fragen „Nullstellen“, „Definitionsbereich“ (immer mit den Nullstellen, allein
+  wäre er bei e fast immer $\mathbb{R}$) und „Monotonie und Extrema“. Nummern „diskussion.3-4711“: Funktion und Fragen stehen je Nummer
+  fest. Stufe 1 und 2: Nullstellen (auch mit Definitionsbereich) oder Monotonie; ab Stufe 3 auch zusammen, ab Stufe 4 meist alles.
+- **Funktionen** (die Formen der Altklausuren, je Stufe gewichtet): $(ax + b)\,e^{kx}$ (auch als $(3 - x)\,e^{x}$),
+  $(x^2 + bx + c)\,e^{\pm x}$ (mit doppelter Nullstelle oder aus $f'$ gebaut, ab Stufe 5 auch mit Sattelpunkt), $c\,e^{\text{quadratisch}}$,
+  $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (ab Stufe 4), $\frac{a\ln x + b}{x}$, $\frac{a\ln x + b}{\sqrt{x}}$, $x(\ln x - c)$ (auch ausmultipliziert),
+  $x^2(\ln x - c)$ (ab Stufe 4, auch $c = \frac{1}{2}$), $\sqrt{x}(\ln x - c)$, Polynome in $\ln x$ (auch zerlegt) und $\frac{x}{\ln x}$ (ab Stufe 4,
+  $D_f = (0, 1) \cup (1, \infty)$). Stellen sind $r \cdot e^{q}$, Höhen Summen $c \cdot e^{q}$, auch mit halben Hochzahlen ($\sqrt{e}$).
+  Bei $(x^2 + bx + c)\,e^{\pm x}$ haben $f$ und $f'$ nur dann beide ganze Nullstellen, wenn die von $f$ doppelt ist (Diskriminante von
+  $f'$ = die von $f$ plus 4); die aus $f'$ gebaute Form kommt darum nur ohne die Frage nach Nullstellen.
+- **Schritte:** Definitionsbereich; Nullstellen mit Ordnung; Ableitung: ab Stufe 2 „Welcher Ansatz stimmt?“ (erste Zeile mit Produkt-,
+  Quotienten- oder Kettenregel), ab Stufe 4 „$f'$ nachweisen“ (der Auftrag nennt $f'$, gefragt ist der Ansatz, der dorthin führt), in Stufe 1
+  steht $f'$ zur Kontrolle unter der Aufgabe; Stellen mit $f'(x) = 0$; Monotonie („streng monoton steigend auf … und auf …“, die Stellen
+  gehören zu beiden Intervallen, eine Lücke trennt, ein Sattelpunkt nicht); Extrema mit Art und Höhe.
+- **Typische Fehler** (21 neu, Vorsilbe `unt-disk-`, dazu bekannte wie Produkt- und Quotientenregel, $e^{kx} = 0$, $\ln 1 = 1$):
+  Definitionsbereich ($\ln$ nur für $x \ne 0$, $[0, \infty)$, $\ln x > 0$ gefordert, Nenner $\ln x$ ohne $x = 1$, $e^x$ nur für $x > 0$, $x = 0$
+  wegen $e^{-x} = \frac{1}{e^x}$, Nullstelle ausgeschlossen), Nullstellen (wegen $e^{kx} \ne 0$ keine, $x = 0$ außerhalb von $D_f$, $\ln x = c$
+  als $x = c$, Vorzeichen beim Auflösen nach $\ln x$ verloren, Nullstellen der Hochzahl), Ableiten (innere Ableitung vergessen, $(\sqrt{x})' = \frac{1}{\sqrt{x}}$, $(\ln x)^2$ wie $\ln(x^2)$),
+  Monotonie und Extrema ($f = 0$ statt $f' = 0$, steigend und fallend vertauscht, über den Rand von $D_f$ hinaus, Richtung am Sattelpunkt
+  gewechselt, Höhe aus $f'$, Vorzeichen der Hochzahl verdreht). Karten „Definitionsbereich und Nullstellen mit e und ln“, „Ableiten mit e
+  und ln“, „Monotonie und Extrema über das Vorzeichen von f′“.
+- **Bild:** Beim Ergebnis der Graph mit den Nullstellen $N$, mit der Monotonie die steigenden Stücke blau, die fallenden orange, Hoch- und
+  Tiefpunkte $H$, $T$ (bei $\frac{x}{\ln x}$ die Polstelle gestrichelt). Das Bild $f$, $f'$, $f''$ untereinander kommt mit 8b.
+- **Klausur-Überblick:** Aufgabe 6 „Kurvendiskussion mit e oder ln“ führt mit „Bausteine üben“ hierher; die Klausuraufgabe kommt mit 8b.
+
+## Randverhalten: so gebaut (Schritt 8a-2)
+
+- **Frage:** „Asymptoten und Randverhalten“ gilt jetzt auch für e und ln (Nummern „diskussion.3-4711“). Ein eigener Zufall nach den alten
+  entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 25 %, dann nur danach; Stufe 3: 30 %, 4 und 5: 45 %, dort zu 80 % zu den anderen
+  Fragen dazu, sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher. Reihenfolge wie in der Klausur: Definitionsbereich,
+  Nullstellen, Randverhalten, dann Ableitung und Monotonie.
+- **Schritte:** „Grenzwerte an den Rändern“ (beide Ränder zusammen: $x \to \pm\infty$ bzw. $x \to 0^{+}$ und $x \to \infty$), ab Stufe 2
+  „Begründung“ für den Rand mit unbestimmter Form („Warum ist $\lim f(x) = 0$?“), bei $\frac{x}{\ln x}$ dazu „Verhalten an der Lücke“
+  ($x \to 1^{-}$ und $1^{+}$). Die Erklärung rechnet jeden Rand in Worten vor (erst jeder Teil, dann die Form), die der Begründung mit
+  L'Hospital (Produkt erst als Bruch; bei $(x^2 + \ldots)e^{kx}$ zweimal; bei $\frac{e^{kx}}{(e^{kx} + 1)^2}$ durch $e^{2kx}$ kürzen).
+- **Formen** (`curve/discEdges.ts`, je Form aus discFns.ts): Polynom mal $e^{kx}$ (eine Seite direkt $\pm\infty$, die andere $0 \cdot \infty$
+  gegen 0), $c\,e^{\text{quadratisch}}$ (beide Seiten direkt, ohne Begründung), $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (links direkt, rechts
+  $\frac{\infty}{\infty}$), $\frac{a\ln x + b}{x}$ und $\frac{a\ln x + b}{\sqrt{x}}$ (bei $0^{+}$ senkrechte Asymptote, rechts
+  $\frac{\infty}{\infty}$ gegen 0), $x^{\alpha}(\ln x - c)$ mit $x$, $x^2$, $\sqrt{x}$ ($0 \cdot (-\infty)$ gegen 0, rechts direkt), Polynome
+  in $\ln x$ (beide Seiten über das höchste Glied, ohne Begründung), $\frac{x}{\ln x}$ (bei $0^{+}$ gegen 0, Lücke bei 1, rechts
+  $\frac{\infty}{\infty}$ gegen $\pm\infty$).
+- **Typische Fehler** (14 neu, Vorsilbe `unt-disk-lim-`, Karte „Randverhalten mit e und ln“): Grenzwerte: Vorzeichen am Rand, Richtung der
+  e-Funktion, $e^{-\infty}$ als $-\infty$, Wachstum falsch verglichen, $\ln x \to 0$ für $x \to 0^{+}$, Nenner gegen 0 als Bruch gegen 0,
+  Rand von $D_f$ für einen Pol gehalten, großer Nenner als unendlich, Vorzeichen von $\ln x$ neben 1, $\frac{\infty}{\infty} = 1$;
+  Begründungen: $0 \cdot \infty = 0$, nur Zähler oder Nenner angesehen, $\ln x$ für beschränkt gehalten, L'Hospital auf ein Produkt.
+- **Bild:** beim Ergebnis die Asymptoten violett gestrichelt ($y = 0$ nur auf der Seite, auf der $f$ gegen 0 geht; $x = 0$ bzw. $x = 1$),
+  ein Kringel bei $(0 \mid 0)$, wo die Kurve hinläuft, und „Herauszoomen“ bei $\ln x$ gegen eine Potenz (der zweite Ausschnitt 16-, 64-,
+  256- oder 1024-mal so breit, bis der Abstand zur Achse höchstens halb so groß ist bzw. $\frac{x}{\ln x}$ doppelt so groß). Satz darunter
+  mit den Grenzwerten. Der Ausschnitt richtet sich mit Randverhalten nach allen Nullstellen und Extremstellen.
+- **Tests** (`curve/discTasks.test.ts`): jeder angezeigte Grenzwert mit Kommazahlen an der angezeigten Funktion (weit draußen bzw. nah am
+  Rand: Vorzeichen, Größe, Richtung), jede falsche Antwort an mindestens einem Rand anders; Begründung nur bei unbestimmter Form; Bild aus der
+  Funktion nachgerechnet (Asymptoten auf der richtigen Seite, Kringel, Herauszoomen zeigt die Annäherung). Browser-Test in
+  `e2e/discussion.spec.ts`.
+
+## Krümmung und Wendepunkte: so gebaut (Schritt 8b-1)
+
+- **Frage:** neuer Baustein „Krümmung und Wendepunkte“ (Gruppe „Fragen“, mit e oder ln, Nummern „diskussion.3-4711“). Ein eigener Zufall
+  nach dem des Randverhaltens entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 25 %, allein; Stufe 3: 30 %, 4: 40 %, 5: 45 %, dort
+  zu 75 % nach der Monotonie, wenn die Nummer nach ihr fragt, sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher.
+- **Schritte:** ab Stufe 2 „Zweite Ableitung“ (Ansatz beim Ableiten von $f'$; ab Stufe 4 „$f''$ nachweisen“; in Stufe 1 stehen $f'$ und
+  $f''$ zur Kontrolle unter der Aufgabe), „Stellen mit $f''(x) = 0$“, „Krümmung“ („linksgekrümmt auf …, rechtsgekrümmt auf …“, geschlossen
+  an den Wendestellen, offen an der Lücke bei $\frac{x}{\ln x}$), „Wendepunkte“ mit Höhe (nur, wenn es welche gibt). Ohne Monotonie nennt der
+  Auftrag $f'$.
+- **Formen** (`curve/discCurv.ts`, je Form aus discFns.ts): $(ax + b)e^{kx}$ (Wendestelle $x_E - \frac{1}{k}$), $(x^2 + bx + c)e^{\pm x}$ nur
+  mit Sattelpunkt (sonst sind die Wendestellen irrational), $c\,e^{\text{quadratisch}}$ (Glocke: $x_0 \pm \frac{\sqrt{2}}{2}$ auf der Höhe
+  $c\,e^{\text{top} - \frac{1}{2}}$; nach oben offen: keine Wendepunkte), $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (mit $u = e^{kx}$: $u = 2 \pm \sqrt{3}$,
+  $x = \frac{1}{k}\ln(2 \pm \sqrt{3})$, Höhe $\frac{c}{6}$), $\frac{a\ln x + b}{x}$ ($e^{\frac{3}{2} - j}$), $\frac{a\ln x + b}{\sqrt{x}}$ ($e^{\frac{8}{3} - j}$,
+  Drittel in der Hochzahl), $x(\ln x - c)$ ($f'' = \frac{a}{x}$, keine Wendepunkte; ab Stufe 2 ohne Krümmung, weil es nur einen typischen Fehler
+  beim Ableiten gibt), $x^2(\ln x - c)$, $\sqrt{x}(\ln x - c)$ (Wendepunkt auf der Nullstelle), Polynome in $\ln x$, $\frac{x}{\ln x}$ ($e^{2}$;
+  bei $x = 1$ wechselt die Krümmung ohne Wendepunkt). Wendestellen bis $|x| \le 5$ bzw. $x \le 25$, sonst fragt die Nummer mit einer anderen Form.
+- **Typische Fehler** (9 neu, Karte „Krümmung und Wendepunkte über das Vorzeichen von f″“): links und rechts vertauscht, Nullstelle des Nenners als Stelle mit $f''(x) = 0$, $f'$ statt $f''$
+  (Stellen, Krümmung und Wendepunkte aus $f'$), Krümmung über den Rand von $D_f$, Vorzeichen von $(\ln x)^{3}$ übersehen, Höhe aus $f''$,
+  $\pm$ vergessen, Quadrat für negativ gehalten, Rücksubstitution vergessen; dazu bekannte (Produkt- und Quotientenregel, $\ln x = c$ als
+  $x = c$, Vorzeichen der Hochzahl, $e^{kx} = 0$, Nenner gleich $0$).
+- **Bild:** beim Ergebnis die Kurve linksgekrümmt blau, rechtsgekrümmt orange (auch mit Monotonie, dann mit $H$ und $T$), Wendepunkte $W$; ein
+  Wendepunkt auf einer Nullstelle bzw. einem Sattelpunkt nur einmal.
+- **Tests** (`curve/discTasks.test.ts`): $f''$ der Engine und jeder Ansatz gegen die zweite Ableitung der angezeigten Funktion (Differenzenquotient),
+  Stellen, Krümmung und Wendepunkte gegen das Vorzeichen von $f''$ auf einem Raster, jede falsche Antwort an mindestens einer Stelle anders,
+  Farben im Bild. Browser-Test in `e2e/discussion.spec.ts`.
+
+## Wertemenge und globale Extrema: so gebaut (Schritt 8b-2a)
+
+- **Frage:** neuer Baustein „Wertemenge und globale Extrema“ (Gruppe „Fragen“, mit e oder ln, Nummern „diskussion.3-4711“). Ein eigener
+  Zufall nach dem der Krümmung entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 25 %, allein; Stufe 3: 30 %, 4: 35 %, 5: 40 %, dort
+  zu 75 % nach jeder Menge mit der Monotonie, auch mit Krümmung, sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher.
+- **Schritte:** zum Schluss „Globale Extrema“ („Welche globalen Extrema hat $f$?“, Antworten wie „globales Maximum $f(0) = 1$, kein
+  globales Minimum“) und „Wertemenge“. Was die Aufgabe nicht selbst fragt, nennt der Auftrag: ohne die Monotonie die Hoch- und Tiefpunkte
+  („Es ist bekannt: $f$ hat den Hochpunkt …“), in Stufe 1 ohne das Randverhalten auch die Grenzwerte; ab Stufe 2 bestimmt man sie selbst
+  (Schritt „Grenzwerte an den Rändern“ ohne Begründung, bei $\frac{x}{\ln x}$ dazu die Lücke). Nur Funktionen mit Hoch- oder Tiefpunkt.
+- **Rechnung** (`curve/discRange.ts`): Auf jedem Stück von $D_f$ ist $f$ stetig; Kandidaten sind die Höhen der Hoch- und Tiefpunkte (werden
+  angenommen) und die Grenzwerte an den Rändern (werden nur angenähert). Das Stück reicht vom kleinsten bis zum größten Kandidaten, eckig,
+  wo ein Hoch- oder Tiefpunkt den Wert annimmt (auch wenn ein Grenzwert gleich groß ist, z. B. $(x + 1)^2 e^{x}$ mit $T(-1 \mid 0)$), sonst
+  rund. Bei $\frac{x}{\ln x}$ zwei Stücke, die Wertemenge ist dann eine Vereinigung wie $\left(-\infty, 0\right) \cup \left[e, \infty\right)$.
+  Ein globales Maximum gibt es genau dann, wenn ein Hochpunkt den größten Wert aller Stücke annimmt.
+- **Typische Fehler** (7 neu, Karte „Wertemenge und globale Extrema mit e und ln“): Extrema nicht mit den Grenzwerten verglichen (nur
+  zwischen den Extremwerten, jeder Hoch- und Tiefpunkt global), nur einen Rand bzw. bei der Lücke nur ein Stück angesehen, Grenzwert als
+  angenommenen Wert (eckige Klammer, „globales Minimum $0$“), Wert im Hoch- oder Tiefpunkt nicht dazugenommen, Definitionsbereich statt
+  Wertemenge, Hoch- und Tiefpunkte nie für global gehalten, Maximum und Minimum verwechselt (nur bei genau einem Hoch- oder Tiefpunkt).
+- **Bild:** beim Ergebnis $W_f$ als blaugrüner Balken an der $y$-Achse (voller Punkt an angenommenen Grenzen, leerer an Grenzwerten; bei ln
+  knapp links neben der Achse, sonst läge der Kringel bei $(0 \mid 0)$ mitten im Balken), die Höhe jedes globalen Extremums gestrichelt bis zur Achse, dazu Asymptoten und Kringel wie beim
+  Randverhalten und die Hoch- und Tiefpunkte; Satz darunter mit $W_f$.
+- **Tests** (`curve/discTasks.test.ts`): Wertemenge und globale Extrema unabhängig von der Engine an der angezeigten Funktion: örtliche
+  Extrema auf dem Raster (mit Dreiteilung verfeinert), je Stück kleinster und größter Wert mit Stellen nah an den Rändern; jede eckige
+  Klammer an einem Extremwert, jede runde an einem Grenzwert, zwischen allen Grenzen gehören Zahlen genau dann dazu, wenn $f$ sie annimmt;
+  jede falsche Antwort verletzt das. Bild: Balken, Punkte und gestrichelte Höhen. Die Mengen mit Wertemenge ab Stufe 3 mit einem Drittel der
+  Aufgaben (dieselben Funktionen wie ohne). Die Datei brauchte damit über elf Minuten (vorher gut acht): Die Prüfungen stehen jetzt in
+  `curve/discTestKit.ts`, je Stufe eine Testdatei (`discTasks.l12|l3|l4|l5.test.ts`), die gleichzeitig laufen. Browser-Test in `e2e/discussion.spec.ts`.
+- **Unabhängige Prüfung:** 3 800 Aufgaben mit eigener Rechnung an der angezeigten Funktion nachgerechnet (Wertemenge, Klammern, globale
+  Extrema, Angaben im Auftrag, Bild): ohne Befund in der Mathematik. Behoben: Bei $x(\ln x - c)$, $x^2(\ln x - c)$ und $\sqrt{x}(\ln x - c)$
+  lag der leere Kringel bei $(0 \mid 0)$ mitten auf dem Balken, obwohl $0$ zu $W_f$ gehört (Balken jetzt links neben der Achse, ein Test
+  verbietet leere Punkte im Inneren des Balkens); „globales Minimum $0$“ hieß „Grenzwert als Wert“, auch wenn $f$ am anderen Rand gegen
+  $-\infty$ geht (dann heißt der Fehler „nur einen Rand angesehen“, ein Test prüft die Zuordnung); Tipps sagten, Grenzwerte gehörten nie
+  zu $W_f$ (bei $(x + 1)^2 e^{x}$ nimmt der Tiefpunkt den Grenzwert $0$ an).
+
+## Skizze wählen bei e und ln: so gebaut (Schritt 8b-2b)
+
+- **Frage:** der Baustein „Skizze“ gilt jetzt auch für e und ln (Nummern „diskussion.3-4711“). Ein eigener Zufall nach dem der
+  Wertemenge entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 20 %, allein; Stufe 3: 25 %, 4 und 5: 30 %, dort zu 70 % zum
+  Schluss einer ganzen Untersuchung mit Definitionsbereich, Nullstellen, Randverhalten und Monotonie, auch mit Krümmung und Wertemenge,
+  sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher.
+- **Schritte:** zum Schluss „Welche Skizze passt zu $f$?“ mit vier Skizzen im selben Ausschnitt (darunter die Zahlen der $x$-Achse).
+  Was die Aufgabe nicht selbst fragt, nennt der Auftrag: Nullstellen mit Ordnung, Hoch-, Tief- und Sattelpunkte mit Höhe, in Stufe 1
+  die Grenzwerte; ab Stufe 2 bestimmt man die Grenzwerte selbst (Schritt „Grenzwerte an den Rändern“ ohne Begründung, bei
+  $\frac{x}{\ln x}$ dazu die Lücke). Nur Funktionen mit genau bekannten Nullstellen. Die Erklärung geht Merkmal für Merkmal durch
+  (Nullstellen durch oder berühren, Hoch- und Tiefpunkte, Ränder mit Seite der Annäherung, Lücke). Beim Ergebnis der ganze Graph mit
+  Nullstellen, Hoch- und Tiefpunkten, Monotonie in zwei Farben und Asymptoten.
+- **Falsche Skizzen** (`curve/discSketch.ts`), jede ein stimmiger Graph mit denselben Nullstellen und genau einem typischen Fehler:
+  - überall auf der falschen Seite der $x$-Achse ($-f$, neuer Fehler „Vorzeichen“, erst nach den anderen gewählt);
+  - an der äußersten Nullstelle links oder rechts berührt statt durchgeht oder umgekehrt, dahinter auf der anderen Seite der Achse
+    (neuer Fehler „Ordnung der Nullstelle“);
+  - an einem Rand gegen einen falschen Grenzwert aus den typischen Fehlern beim Randverhalten (Wachstum falsch verglichen, Richtung der
+    e-Funktion, Nenner gegen 0 als 0, $\frac{\infty}{\infty} = 1$, $\ln x \to 0$, großer Nenner als unendlich): bis kurz hinter die
+    äußerste Stelle genau $f$, dann ohne Knick ein Schwanz mit dem falschen Grenzwert (bei $0^{+}$ Kringel statt senkrechter
+    Asymptote oder umgekehrt, sonst nach oben oder unten weg, gegen die $x$-Achse oder gegen $y = c$). Weil $f$ hinter der äußersten
+    Stelle direkt auf seinen Grenzwert zuläuft, kehrt die Kurve dafür meist einmal um: ein Hoch- oder Tiefpunkt mehr. So zeichnet man,
+    wenn man die berechneten Punkte verbindet und dann zum falschen Grenzwert läuft. Nie mit einer Nullstelle mehr (Grenzwert auf der
+    anderen Seite der Achse fällt weg); die Umkehr liegt im Bild.
+  Jede Skizze unterscheidet sich deutlich (mindestens 15 % der halben Höhe) von $f$ und von den anderen; verschiedene Fehler zuerst.
+  Gibt es keine drei, zieht die Nummer eine andere Funktion. Passt ein falscher endlicher Grenzwert (etwa $y = c$ bei
+  $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$) nicht ins Bild, wird der Ausschnitt höher (höchstens bis zum Fünffachen). Falsch gewählt: Der
+  falsche Bereich ist rot hinterlegt. Die Beschreibung in Worten (Vorlesehilfen) kommt aus denselben Merkmalen.
+- **Bild:** `ui/draw/DiscChoice.tsx` (wie die Skizzen aus 6b-3: Kurve blau, Asymptoten violett gestrichelt, Kringel, darunter die Zahlen
+  der $x$-Achse); `CurveChoice` zeigt es für Skizzen bei e und ln.
+- **Typische Fehler** (2 neu, Karte „Skizze einer Kurvendiskussion mit e und ln“), dazu die Fehler des Randverhaltens.
+- **Klausur-Überblick:** „Bausteine üben“ bei Aufgabe 6 kreuzt die Skizze mit an.
+- **Tests** (`curve/discTestKit.ts`): je Skizze mit Kommazahlen an der Kurve, die gezeichnet wird: die richtige ist der Graph der
+  angezeigten Funktion; Nullstellen (durch oder berühren, keine weiteren Vorzeichenwechsel), Hoch- und Tiefpunkte in ihrer Reihenfolge
+  (Richtungswechsel auf einem feinen Raster), Grenzwerte weit draußen bzw. nah an 0 mit der Seite der Annäherung und die Äste an der
+  Lücke stimmen mit der Beschreibung; Asymptoten und Kringel im Bild; alle vier deutlich verschieden; Vorlesetext ohne LaTeX. Mengen
+  mit Skizze ab Stufe 3 mit einem Viertel der Aufgaben. Browser-Test in `e2e/discussion.spec.ts`; dort fragen sieben ältere Nummern
+  jetzt nach der Skizze und sind durch Nummern mit derselben Form ersetzt.
+- **Unabhängige Prüfung:** 4 700 Aufgaben mit 18 800 Skizzen mit eigener Rechnung an der angezeigten Funktion nachgerechnet
+  (Beschreibung, Fehler jeder Skizze, Angaben im Auftrag): ohne Befund in der Mathematik. Behoben: Die neue Umkehr einer Skizze mit
+  falschem Grenzwert war oft weniger als ein Pixel tief (jetzt mindestens 8 % der halben Höhe von der äußersten Stelle entfernt und
+  4 % der Breite zur Seite, danach deutlich in die andere Richtung; bei $\frac{x}{\ln x}$ reicht der Ausschnitt dafür weiter nach
+  rechts); flache Hoch- und Tiefpunkte von $f$ lagen kaum über der Achse (der Ausschnitt richtet sich jetzt nach ihnen, der höchste
+  liegt etwa auf halber Höhe, und Funktionen, deren Hoch- und Tiefpunkt fast gleich hoch liegen, fragen nicht nach der Skizze); der
+  Text zu „Vorzeichen“ schlug $x = 0$ auch bei ln vor (jetzt: an einem Hoch- oder Tiefpunkt prüfen). Ein Test erkennt flache
+  Umkehrpunkte in jeder Skizze.
+
+## Klausuraufgabe Kurvendiskussion: so gebaut (Schritt 8b-3)
+
+- **Aufgabe 6** (`mathExam/curveDiscussion.ts`): Plan je Nummer (`examPlan`, eigener Zufall): Stufe 4 (zwei Drittel) oder 5, e oder ln wie in
+  den Altklausuren (7 : 9), Form bei e: $(ax + b)\,e^{kx}$ fünfmal, $c\,e^{\text{quadratisch}}$ und $(x^2 + bx + c)\,e^{\pm x}$ je einmal; bei ln:
+  $\frac{a\ln x + b}{x}$, $x(\ln x - c)$, $x^2(\ln x - c)$ je zweimal, $\frac{a\ln x + b}{\sqrt{x}}$, $\sqrt{x}(\ln x - c)$, Polynom in $\ln x$ je
+  einmal. $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (einmal in 16 Altklausuren) fehlt vorerst: Zur Monotonie hat die Tätigkeit dort nur einen typischen
+  Fehler (die Stelle liegt bei 0), die Frage braucht drei Antworten; dafür $(x^2 + bx + c)\,e^{\pm x}$ aus den Übungen. Die Aufgabe ist die der
+  Tätigkeit (`buildDiscFor`: feste Form, feste Fragen), die Schritte werden Fragen, alles zuerst auf Papier. 11 bis 16 Punkte (meist 13 bis 15).
+- **Teile:** immer a) Definitionsbereich (1), Nullstellen mit Ordnung (1); b) Grenzwerte an den Rändern (1), Begründung (1, wo es eine
+  unbestimmte Form gibt); c) $f'$ (1,5), Stellen mit $f'(x) = 0$ (1), Monotonie (1), Extrema (1,5). Dazu je Nummer mindestens eins (`EXTRAS`):
+  Krümmung und Wendepunkte ($f''$, Stellen mit $f''(x) = 0$, Krümmung, Wendepunkte, je 1), globale Extrema und Wertemenge (je 1), Skizze (1);
+  Buchstaben der Reihe nach. Ohne Krümmung bei $x(\ln x - c)$ (nur ein typischer Fehler beim Ableiten von $f'$) und $(x^2 + bx + c)\,e^{\pm x}$
+  (schöne Wendestellen nur mit Sattelpunkt, dann ohne schöne Nullstellen). Geht der Plan nicht auf (Skizze bei fast gleich hohen Extrema,
+  Wendestellen weit draußen), nimmt die Nummer der Reihe nach andere Zusätze (`extrasChain`).
+- **$f'$ und $f''$** stehen immer da, je Nummer und Ableitung „Zeige, dass $f'(x) = \ldots$ ist“ (gefragt: der Ansatz, der dorthin führt) oder
+  „Bestimme $f'$ … Zur Kontrolle: $f'(x) = \ldots$“ (gefragt: „Leite $f$ ab. Welcher Ansatz stimmt?“). Darum rechnen Stellen, Monotonie und
+  Krümmung nie mit einer falschen Ableitung weiter (wie mit dem Kontrollwert in der Klausur).
+- **Eintippen** (Tastatur `curve` mit `exp`: Semikolon, e hoch, ln, Wurzel): Nullstellen (jede so oft wie ihre Ordnung), Stellen mit
+  $f'(x) = 0$ und mit $f''(x) = 0$; erkannt werden die angezeigten falschen Antworten. Nicht, wenn die Antwort „keine“ ist.
+- **Folgefehler** (`curve/discFollow.ts`): Hoch- und Tiefpunkte aus der eigenen Monotonie (Wechsel steigend → fallend: Hochpunkt, Höhe aus $f$),
+  Wendepunkte aus der eigenen Krümmung, globale Extrema und Wertemenge aus den eigenen Grenzwerten und den eigenen Extrema (`rangeWith`:
+  `rangeOf` mit den eigenen Werten). Nur, wo die Höhe ohne neue Rechnung feststeht (Stellen mit $f' = 0$ bzw. $f'' = 0$, Nullstellen); sonst
+  und nach „keine Extrema“ zählt die richtige Antwort. Ohne Folgefehler: die Monotonie nach falschen Stellen (sie folgt aus dem Vorzeichen des
+  angegebenen $f'$, nicht aus den Stellen), die Krümmung ebenso, die Skizze. Dafür liefert `curve/discTasks.ts` die Werte der Antworten
+  (`pairVariants`, `extremaVariants`, `curvVariants`, dazu `monoOf`, `monoWrongs`, `piecesOf`, `extremaText`, `valsText`); die Aufgaben der
+  Tätigkeit sind unverändert.
+- **Nichts verraten:** Die Frage zum Randverhalten nennt die Ränder nicht („an den Rändern von $D_f$“), die Begründung nicht den Grenzwert.
+  Fragen, deren Antworten eine frühere Antwort zeigen, kommen erst nach ihr (`dependsOn`): Ränder nach $D_f$, Stellen mit $f' = 0$ nach den
+  Nullstellen (Fehler „$f = 0$ statt $f' = 0$“), Monotonie nach den Stellen und $D_f$, Extrema nach der Monotonie, Stellen mit $f'' = 0$ nach denen mit
+  $f' = 0$ („$f'$ statt $f''$“), Krümmung nach den Wendestellen und $D_f$ („linksgekrümmt auf $\mathbb{R}$“), Wendepunkte nach Krümmung und
+  Extrema, globale Extrema und Wertemenge nach Grenzwerten und Extrema, Skizze nach Nullstellen, Grenzwerten und Extrema.
+- **Bild:** nach der Abgabe der Graph der Tätigkeit mit allen gefragten Merkmalen (`resultGraph`).
+- **Klausur-Überblick:** Aufgabe 6 ist fertig (`ready: true`); damit hat jeder der 13 Bausteine eine Klausuraufgabe.
+- **Nicht gebaut:** der Schnittpunkt mit der $y$-Achse (bei ln nie, bei e nur $f(0)$ einsetzen; er steht in der Skizze), Symmetrie und
+  „größte Intervalle, auf denen $f$ umkehrbar ist“ (selten).
+- **Tests** (`mathExam/curveDiscussion.test.ts`): Punkte, lesbar, alles richtig gibt alle Punkte; die Gegenprobe der Tätigkeit (`checkTask` aus
+  `curve/discTestKit.ts`) an der Aufgabe hinter der Nummer (`discExamSource`), richtige Antworten wie dort; Teile, $f'$ und $f''$ im Auftrag;
+  Anteile der Formen; Folgefehler mit eigener Rechnung an der angezeigten Funktion (Wechsel aus dem Text der eigenen Antwort, Höhe aus $f$;
+  Wertemenge und globale Extrema aus den eigenen Werten; fehlen nicht, wo die Höhe feststeht); Eintippen; nichts verraten; Abwechslung.
+  Browser-Tests in `e2e/math-exam.spec.ts` (sechs Formen; Stellen eintippen, Extrema aus der eigenen Monotonie als Folgefehler).
+- **Unabhängige Prüfung:** 600 Aufgaben mit 7 465 Fragen und 21 418 falschen Antworten mit eigener Rechnung an der angezeigten Funktion
+  nachgerechnet, dazu 631 Folgefehler aus der Monotonie, 349 aus der Krümmung, 5 961 bei globalen Extrema und Wertemenge und etwa 5 700
+  Eingaben: ohne Befund in der Mathematik. Behoben: Die Antworten zur Monotonie kamen schon vor der Frage nach $D_f$ und zeigten ihn (bei e
+  von $-\infty$ bis $\infty$, bei ln ab 0); jetzt kommt die Monotonie erst danach, ein Test prüft das für alle Fragen mit Intervallen.
+
+## f, f′ und f″ untereinander: so gebaut (Schritt 8b-4)
+
+- **Wo:** beim Ergebnis der Kurvendiskussion mit e und ln, wenn nach der Monotonie oder der Krümmung gefragt war, als eigenes Bild unter dem
+  Ergebnisbild; damit auch in der Klausuraufgabe 6 nach der Abgabe und auf den Lernkarten der Kurvendiskussion. Nie bei den Fragen (es verriete
+  die Stellen). Mit Krümmung drei Bilder ($f$, $f'$, $f''$), sonst zwei ($f$, $f'$).
+- **Bild:** alle Bilder mit derselben $x$-Richtung wie das Ergebnisbild, $f$ oben (130 hoch), $f'$ und $f''$ darunter (je 90). $f$ in der Farbe
+  des Texts, $f'$ und $f''$ blau über der Achse und orange darunter, die Fläche bis zur Achse zart getönt. Gestrichelt violett von jedem
+  gefragten Hoch- und Tiefpunkt bis zur Nullstelle von $f'$, blaugrün von jedem Wendepunkt bis zur Nullstelle von $f''$ (dazwischen der
+  Hoch- bzw. Tiefpunkt von $f'$ als Punkt), ein Sattelpunkt violett bis $f''$; die Lücke bei $x = 1$ grau durch alle Bilder. Darunter ein Satz,
+  was Farben und Linien zeigen (auch: Sattelpunkt ohne Vorzeichenwechsel, keine Wendepunkte, Vorzeichenwechsel von $f''$ an der Lücke ohne
+  Wendepunkt).
+- **Höhe von $f'$ und $f''$:** Die Werte reichen oft über viele Zehnerpotenzen. Je Stück zwischen zwei Nullstellen bzw. Polen (mindestens 15 %
+  der Breite): ein Buckel ganz, ein Anstieg zum Rand bzw. Pol zu 40 %; keine Seite mehr als fünfmal so hoch wie die andere, außer für die
+  Punkte im Bild und so weit, dass jedes breite Stück zu sehen ist. Schmale Stücke dürfen ganz außerhalb liegen (bei $\frac{x}{\ln x}$ ist
+  $|f''|$ links der Lücke nie kleiner als 3, rechts fast 0); ihr Vorzeichen zeigt die getönte Fläche bis zum Rand.
+- **Regler „Stelle“:** Stellen im Abstand 0,05 bis 10 (höchstens 200, Zahlen mit höchstens zwei Stellen nach dem Komma) und genau die
+  besonderen Stellen. Die senkrechte Linie geht durch alle Bilder, oben die kurze Tangente (blau steigend, orange fallend), in $f'$ und $f''$
+  der Wert. Satz: „Bei $x = 0{,}35$: $f'(x) \approx 1{,}24 > 0$, also steigt $f$. $f''(x) \approx -0{,}8 < 0$, also ist $f$ rechtsgekrümmt.“ An
+  den besonderen Stellen rastet er ein wie bei „Berührstelle ziehen“, der Satz ist exakt: Hochpunkt („$f'(x) = 0$, und $f'$ wechselt das
+  Vorzeichen von $+$ nach $-$ … Passend dazu ist $f''(x) < 0$“), Sattelpunkt, Wendepunkt („Im Bild von $f'$ liegt hier ein Hochpunkt: Die
+  Steigung von $f$ ist hier größer als in der Nähe.“). „Stelle wandern lassen“ (7 s, an jeder besonderen Stelle 1,2 s Halt); bei „Bewegung
+  reduzieren“ springt der Knopf zur nächsten besonderen Stelle.
+- **Technik:** Daten `GraphFigure.stack` (`DerivStack` in `analysis/graph.ts`), gebaut von `discStack` in `curve/discStack.ts` (aus `discGraph`,
+  neues letztes Argument `stackOf`), Satz an einer Stelle `stackAt` und Einrasten `snapStack` in `analysis/derivStack.ts` (`snapSweep` nimmt
+  dafür jede Liste von Stellen). Oberfläche `ui/draw/DerivStack.tsx`, eingehängt in `FunctionGraph.tsx` (unter dem Bild), Ablauf mit
+  `sweepTimeline.ts`.
+- **Tests** (`curve/discStack.test.ts`, alle Stufen, Funktionen und Mengen von Fragen, je 6 Aufgaben): liest die angezeigte Funktion mit dem
+  Parser und leitet sie als Differenzenquotient ab; Kurven auf $f$, $f'$, $f''$, Farbe gleich Vorzeichen, jedes breite Stück zu sehen, Linien
+  genau an den Vorzeichenwechseln von $f'$ bzw. $f''$ (Sattelpunkt ohne), Punkte, Stellen des Reglers, Sätze (Stelle und Punkt aus ihrem LaTeX,
+  Richtung des Wechsels, Hoch- oder Tiefpunkt von $f'$, „steigt“/„fällt“ und Krümmung an jeder dritten Stelle, Steigung der Tangente),
+  setzbar; Einrasten. Browser-Tests in `e2e/discussion.spec.ts` ($\frac{x}{\ln x}$ mit allem, nur Monotonie, Lernkarte, „Bewegung
+  reduzieren“) und `e2e/math-exam.spec.ts` (nach der Abgabe).
+- **Unabhängige Prüfung:** 2 352 Aufgaben aller Stufen mit etwa 303 000 Stellen des Reglers und 487 000 Aussagen mit eigener Rechnung
+  nachgerechnet (Linien, Farben, Punkte, Sätze, Satz unter dem Bild, Lücke bei 1, auch über einen breiteren Bereich): ohne Befund in der
+  Mathematik. Behoben: Der Einstieg sagte immer „An Hoch-, Tief- und Wendepunkten rastet der Regler ein“, auch wenn nur eine Art gefragt war;
+  jetzt nennt er genau die Punkte ($T$, $W_1$, …). Dazu Tests für die Sätze unter dem Bild, die Namen $H$, $T$, $S$ und eigens für Sattelpunkte.
+
+## Probeklausur Nur Analysis: so gebaut (Schritt 8b-5)
+
+- **Aufgaben:** alle sieben Bausteine der Analysis in der Reihenfolge der Klausur (gebrochen-rationale Funktion, Graph ablesen,
+  Umkehrfunktion, Ableitungen, Tangenten, Kurvendiskussion, Grenzwert), 45 Minuten, genau 50 Punkte, Schlüssel `mathe-an`. „Graph
+  ablesen“ und „Umkehrfunktion“ kommen nicht jedes Jahr, gehören aber hierher, weil die Teil-Probeklausur die ganze Analysis üben soll;
+  die Häufigkeit wie in den Altklausuren bekommt die ganze Probeklausur (Schritt 9).
+- **Genau 50 Punkte:** Die sieben Aufgaben haben im Schnitt etwa 54 Punkte. Wie bei „Nur lineare Algebra“ zieht die App je Baustein
+  Runde für Runde eine Aufgabe mehr, nimmt aber unter allen Wahlen, die genau 50 ergeben, eine zufällige statt der ersten
+  (`spread`). Mit der ersten Wahl wären fast immer die letzten Bausteine gekürzt worden (Kurvendiskussion mit 11, Grenzwert mit 3
+  Punkten); jetzt liegen alle Bausteine etwas unter ihrem Schnitt (Kurvendiskussion etwa 12,4 statt 13,3, auch 15 und 16 kommen vor).
+  „Nur lineare Algebra“ bleibt bei der ersten Wahl, damit geschriebene Nummern ihre Aufgaben behalten (Test mit festen Startwerten).
+- **Schnell genug:** „Ableitungen“ braucht zum Bauen etwa 0,1 s, die übrigen zusammen etwa 0,04 s je Runde. Darum zieht
+  „Ableitungen“ in den ersten vier Runden nur eine Aufgabe (`once`), eine Probeklausur dauert am PC etwa 0,25 s. Der Verlauf speichert
+  je Probeklausur die groben Formen der Aufgaben (`MockRecord.forms`, höchstens 500 Zeichen je Form), damit „Klausur beginnen“ die
+  letzten drei nicht neu bauen muss; ältere Einträge ohne Formen baut die App wie bisher.
+- **Formelsammlung:** Ableitungen der Grundfunktionen und die Regeln, Logarithmengesetze zum Umformen, L’Hospital und „wer wächst
+  schneller“, e und ln umkehren, Tangentengleichung (`MATH_AN_FORMULA_CARDS`). Keine Rechenwege wie Asymptoten, Kurvendiskussion
+  oder Graph ablesen, deren Merksätze wären schon die Antwort. Überschrift „Ableiten“ auch für den Lernkarten-Ordner „ableitungen“.
+- **Klausur-Karte und Überblick:** je Probeklausur eine Kachel „Probeklausur“ mit ihrem Namen (mit zwei Probeklausuren vier Kacheln, ab
+  Tablet zwei je Zeile), im Klausur-Überblick je ein Abschnitt. Gespeichert ist immer nur eine laufende Probeklausur: Läuft noch eine
+  andere (auch in Chemie), zeigt das Deckblatt sie mit „Dort weiterschreiben“, und „Klausur beginnen“ fragt erst nach.
+- **Nebenbei behoben:** Halbe Punkte in der Überschrift einer Aufgabe und in der Navigation der Auswertung mit Komma („10,5 Punkte“).
+
+## Ganze Probeklausur: so gebaut (Schritt 9)
+
+- **Aufgaben:** alle 13 Bausteine in der Reihenfolge der Klausur, 90 Minuten, genau 100 Punkte, Schlüssel `mathe-ganz`, Name „Ganze
+  Klausur“. „Graph ablesen“ und „Umkehrfunktion“ kommen so oft wie in den 16 Altklausuren (13 bzw. 8 von 16, nicht 7 bzw. 5 von 9 wie
+  früher geschätzt); ob sie dabei sind, entscheidet die Nummer (`MathMockSpec.sometimes`). So sind es 11 bis 13 Aufgaben. Ohne beide
+  haben die übrigen elf im Schnitt etwa 95 Punkte, mit beiden etwa 106; die Wahl unter allen genauen Wahlen ist zufällig (`spread`) wie
+  bei „Nur Analysis“.
+- **Keine zusammengelegten Aufgaben:** Der Plan erlaubte, kleine Bausteine wie in der Klausur in einer Aufgabe zu bündeln (z. B. die
+  Inverse in der Matrizen-Aufgabe, dann 10 bis 12 Aufgaben). Jeder Baustein bleibt eine eigene Aufgabe, weil Auswertung, „wie sicher“
+  im Überblick und Wiederholung je Baustein zählen (Entscheidung 30.11.2026).
+- **Deckblatt:** Zeit, Punkte, „11–13“ Aufgaben, die Bausteine mit „(nicht in jeder Klausur)“; mit Nummer (z. B. aus dem Verlauf) genau die
+  Aufgaben dieser Klausur, nummeriert. Formelsammlung: erst Analysis, dann lineare Algebra. Auswertung: die Punkte selbst („Bestanden ist
+  die Klausur ab 40 von 100 Punkten …“), keine Hochrechnung, keine Note.
+- **Schnell genug:** Eine ganze Probeklausur zu bauen dauert am PC etwa 0,3 s. „Klausur beginnen“ probiert darum nur drei Nummern
+  (`candidates`, sonst sechs) und zeigt währenddessen „Wird vorbereitet …“; mit drei Probeklausuren im Verlauf am PC 0,3 bis 1,2 s. Ganz
+  ohne Wiederholung geht es ohnehin selten: Die groben Formen der linearen Algebra haben nur wenige Arten (gegen die letzten drei meist
+  1 bis 3 gleiche).
+- **Klausur-Karte:** fünf Kacheln (Wiederholen, ganze Klausur, die beiden Hälften, Überblick); ab Tablet zwei je Zeile, der Überblick
+  über die ganze letzte Zeile. Während der Klausur am Handy die Knöpfe der Aufgaben in zwei gleich langen Zeilen, ab Laptop in einer.
+- **Nebenbei behoben:** Die Klausuraufgabe „Determinante mit Parameter“ gab nach 200 Versuchen auf; bei etwa 2 von 1000 Nummern
+  (z. B. 229651) reichte das nicht, dann brach auch die Probeklausur ab. Jetzt bis zu 2000 Versuche, frühere Nummern behalten ihre Aufgabe.
+
+## Abschluss: so gebaut (Schritt 10)
+
+Drei unabhängige Prüfer, jeder mit eigenem Blickwinkel; gemeldet wurden nur echte Fehler.
+
+- **Mathematik** (eigene Rechnung, ohne die Engine sich selbst prüfen zu lassen: Ableitungen über Differenzen, Grenzwerte mit
+  Zahlen nahe der Stelle, Umkehrfunktion über $f(f^{-1}(y)) = y$, eigene Determinanten und Inversen, Vorzeichenwechsel von $f'$ und
+  $f''$ an Rasterpunkten): 4000 Klausuraufgaben (je Aufgabe 300 Nummern), 900 Probeklausuren, 8900 Übungsaufgaben aller neuen
+  Tätigkeiten und Stufen, rund 620 000 Prüfungen. Alle Ergebnisse und Zwischenschritte stimmen, jede richtige Antwort wird auch
+  eingetippt angenommen, keine Nummer bricht ab; die Probeklausuren haben immer genau 50 bzw. 100 Punkte. Gefunden und behoben:
+  - Aufgabe 10 und Tätigkeit „Gleichungssysteme mit Parameter“: Beim Sonderwert ohne Lösung war eine „falsche“ Stufenform nur ein
+    anderes Vielfaches der Widerspruchszeile ($0\;0\;0 \mid -9$ statt $0\;0\;0 \mid -18$), also auch richtig (etwa jede dritte Nummer).
+    Solche Tabellen gelten jetzt als gleichwertig und fallen weg.
+  - Aufgabe 11 und Tätigkeit „Geraden und Ebenen“: Nach dem Einsetzen der Geraden in die Ebene hatte manche falsche Gleichung dieselbe
+    Lösung wie die richtige ($6k - 7 = -1$ und $8k - 9 = -1$, beide $k = 1$); die fallen jetzt weg. In der Klausuraufgabe stand „Bring
+    alles auf eine Seite“ ohne die Seite, dann wäre auch die Gegenzahl richtig gewesen; jetzt „alles auf die linke Seite, sodass rechts
+    $0$ steht“.
+  - Aufgabe 9: Bei etwa jeder 20. Nummer lag im Lösungsbereich von „spitz“ bzw. „stumpf“ ein Wert, bei dem die Vektoren parallel sind
+    (Winkel $0°$ bzw. $180°$). Solche Aufgaben werden nicht mehr gebaut.
+  - Bleibt bewusst so: „Ungeschickt als Bruch geschrieben“ ist gleichwertig, aber ein Irrweg (seit der Prüfung vom 15.11.2026); in
+    Aufgabe 6 gibt es zur Monotonie keinen Folgefehler aus eigenen falschen Stellen, in Aufgabe 13 rechnet nach $\det A = 0$ der
+    richtige Wert weiter (beides wie geplant).
+- **Regeln und Texte** (alle Fehlertexte und Katalogbeispiele der neuen Tätigkeiten, Lernkarten, Formelsammlungen, Deckblatt und
+  Auswertung, etwa 750 Übungsaufgaben und je 25 bis 40 Nummern jeder Klausuraufgabe; alle 434 Fehler der Klausuraufgaben stehen im
+  Katalog, auf einer Karte und haben einen eigenen Text). Behoben:
+  - Klausur-Überblick: Bei der ganzen Probeklausur stand „die 13 Bausteine der  am Stück, wie die Hälfte der echten Klausur“; jetzt
+    „alle 13 Bausteine am Stück wie in der echten Klausur; 2 davon kommen nicht in jeder Klausur dran“.
+  - Zwei Katalogbeispiele bei den Grenzwerten zeigten als Fehler einen in Wahrheit richtigen Grenzwert ($x \ln x \to 0$,
+    $\frac{1}{x} - \frac{1}{\sin x} \to 0$), dazu eines bei der Kurvendiskussion; jetzt Beispiele mit wirklich falschem Ergebnis, und ein
+    Test rechnet jedes Katalogbeispiel mit Endwert nach.
+  - Fehlende Bedingungen, auch in der Formelsammlung: $\frac{\ln x}{x^k} \to 0$ nur für $k > 0$, $x^{\alpha} \ln x \to 0$ nur für
+    $\alpha > 0$, $\sqrt[n]{x^m} = x^{\frac{m}{n}}$ nur für $x \ge 0$.
+  - Die Kurvendiskussion schrieb Intervalle mit runden Klammern, alle übrigen Mathe-Aufgaben nach außen gedreht ($\left]0, 2\right[$,
+    Entscheidung von 5a-1); in der ganzen Probeklausur standen beide nebeneinander. Jetzt überall nach außen gedreht; die Texte sagen
+    „Klammer nach innen“ (Wert gehört dazu) und „Klammer nach außen“ statt „eckig“ und „rund“.
+- **Oberfläche** (echter Browser, Handy und Laptop, hell und dunkel: alle 13 Klausuraufgaben mit je 6 Nummern, die drei
+  Probeklausuren bis zur Auswertung, die neuen Tätigkeiten in allen Stufen, 115 Lernkarten; rund 330 Bildschirmfotos; nichts ragt
+  heraus, keine Formel als Rohtext, keine Knöpfe unter 44 px, keine Animation von selbst). Behoben: In der Auswertung der Probeklausur
+  stand „10.5“ statt „10,5“ bei den höchsten Punkten (auch im Klausur-Überblick und auf der Seite des Fachs möglich); zwei doppelte
+  Schlüssel (Fehlermeldung im Browser): auf der Lernkarte „Krümmung und Wendepunkte“ zwei gleiche Zeilen, in der Liste der Lernkarten
+  der Ordner Mechanik doppelt. Nicht geändert: In sehr schmalen Feldern des Vorzeichen-Streifens (Bild „Graph entsteht mit“) stehen
+  Name und Zeichen dicht beieinander, ohne sich zu überdecken. Nicht ganz durchgelaufen (der PC war mit mehreren Sitzungen sehr
+  langsam): Laptop dunkel, Eintippen mit der Mathe-Tastatur; das prüfen die Browser-Tests der einzelnen Schritte. Bei der eigenen
+  Durchsicht danach: Auf drei Karten der Kurvendiskussion waren reine Textzeilen im Formelkasten am Handy nur durch Wischen ganz zu
+  lesen; jetzt in kürzere Zeilen geteilt. Dasselbe auf weiteren Karten ist in docs/ROADMAP.md vorgemerkt.
+
+## Offene Fragen an den Nutzer
+
+1. **Was macht Spur A nach M13?** (01.12.2026) Laut docs/SPUREN.md läuft danach Spur B. Vorschlag: Spur A ruht bis zur Klausur, die
+   Sitzungen gehen an Physik, Mechanik und Werkstoffkunde; Fehler, die dir beim Üben in Mathe auffallen, behebt eine
+   kurze Sitzung von Spur A.
+   **Beantwortet** (01.12.2026): weiter an Mathe, und zwar mit dem Umbau der Struktur (M14, docs/PLAN-M14.md), vorgezogen vor
+   die Klausuren.
 
 ## Bekannte Risiken
 

@@ -4,11 +4,16 @@ import { MECH_CARD_LIST } from '../explain/mechCards.ts'
 import { BLOCK_CODES, FREI_BLOCKS, FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, blockSeed, formatTaskNumber, parseTaskNumber } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
-import { MECH_ERROR_RULES } from './errorRules.ts'
+import { LAGER_CUT_RULES, LEITER5_CUT_RULES, MECH_ERROR_RULES, MEHRTEILIG5_CUT_RULES, MEHRTEILIG_CUT_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
 import { PARTS_RULES } from './freeBodyParts.ts'
+import { PAIR_RULES } from './freeBodyPair.ts'
+import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks } from './freeBodyTasks.ts'
 import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
+import { MODELL_FREE_RULES } from './thingFree.ts'
+import { MODELL_PARTS_RULES } from './thingParts.ts'
+import { MODELL_RULES } from './thingTasks.ts'
 import type { Pt } from './planar.ts'
 import type { PlanarFigure, PlanarReaction } from './planarFigure.ts'
 
@@ -270,9 +275,10 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
   })
 
   it('jede falsche Antwort nennt einen Fehler mit eigenem Text; jeder Fehler kommt vor, steht auf einer Karte und im Katalog', () => {
-    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts)
+    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts) und 5 (freeBodyThree.test.ts), die falschen Modelle mit
+    // „Vom echten Ding zum Modell“ (thingTasks.test.ts)
     const all = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
-    const own = all.filter((r) => !PARTS_RULES.includes(r.id))
+    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id) && !PAIR_RULES.includes(r.id) && !MODELL_RULES.includes(r.id) && !MODELL_FREE_RULES.includes(r.id) && !MODELL_PARTS_RULES.includes(r.id))
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)
@@ -287,7 +293,9 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
     const onCards = new Set(MECH_CARD_LIST.flatMap((c) => c.errors))
     for (const r of all) expect(onCards.has(r.id), r.id).toBe(true)
     expect(ERRORS_BY_COURSE['tm-frei'].map((e) => e.id).sort()).toEqual(all.map((r) => r.id).sort())
-    expect(ERRORS_BY_COURSE['tm-lager'].some((e) => e.id.startsWith('tm-frei-'))).toBe(false)
+    // bei den Lagerkräften nur die Fehler, die im Freischneiden vorweg vorkommen (Schritt 2d-3, lagerFrei.test.ts) und beim Trennen im
+    // Gelenk (Schritt 3b, gelenkTasks.test.ts; Streckenlast über dem Gelenk seit Schritt 3c-1, gelenkLetters.test.ts)
+    expect(ERRORS_BY_COURSE['tm-lager'].filter((e) => e.id.startsWith('tm-frei-')).map((e) => e.id).sort()).toEqual([...LAGER_CUT_RULES, ...MEHRTEILIG_CUT_RULES, ...MEHRTEILIG5_CUT_RULES, ...LEITER5_CUT_RULES].sort())
   })
 
   it('Lernkarten der Schritte gibt es, ihre Beispiele sind Aufgaben zum Freischneiden mit dem passenden Thema', () => {
@@ -463,13 +471,13 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
     expect(buildFreiTask(ref).form).toBe(buildFreiTask({ ...ref }).form)
     expect(freiTaskBlocks(ref)).toEqual(['kontakt'])
     for (const b of FREI_BLOCKS) expect(BLOCK_CODES[b.id]).toBeGreaterThan(58)
-    // dazu „Gelenke und mehrere Teile“ ab Stufe 4 (Schritt 2c-1)
-    expect(FREI_BLOCKS.map((b) => b.id)).toEqual([...FREI_BLOCK_IDS, 'gelenke'])
+    // dazu „Gelenke und mehrere Teile“ ab Stufe 4 (Schritt 2c-1) und „Vom echten Ding zum Modell“ (Schritt 2d-1)
+    expect(FREI_BLOCKS.map((b) => b.id)).toEqual([...FREI_BLOCK_IDS, 'gelenke', 'modell'])
   })
 
   it('neue Nummer: nur angekreuzte Bausteine, nur spielbare Stufen im Katalog', () => {
     for (const level of LEVELS) {
-      if (level < 3) expect(FREI_PLAYABLE_COMBOS[level]).toEqual([...FREI_BLOCK_IDS])
+      if (level < 3) expect(FREI_PLAYABLE_COMBOS[level]).toEqual([...FREI_BLOCK_IDS, 'modell'])
       for (const chosen of [['kontakt'], ['lagerarten'], ['seilefedern'], ['lagerarten', 'seilefedern'], ['seilefedern', 'kontakt']]) {
         const parts = new Set<string>(chosen)
         for (let i = 0; i < 30; i++) {
@@ -478,9 +486,9 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
         }
       }
     }
-    // Stufe 4 nur mit Gelenken (freeBodyParts.test.ts), Stufe 5 kommt mit Schritt 2c-2
-    expect(FREI_PLAYABLE_COMBOS[4].every((c) => c.split('+').includes('gelenke'))).toBe(true)
-    expect(FREI_PLAYABLE_COMBOS[5]).toEqual([])
+    // Stufen 4 und 5 nur mit Gelenken (freeBodyParts.test.ts, freeBodyThree.test.ts), dazu „Vom echten Ding zum Modell“ allein
+    // (thingParts.test.ts, Schritt 2d-2a)
+    for (const level of [4, 5] as const) expect(FREI_PLAYABLE_COMBOS[level].every((c) => c === 'modell' || c.split('+').includes('gelenke'))).toBe(true)
   })
 
   it('eine schräge Kraft hält 1,5 m Abstand zu anderen Lasten auf derselben Höhe (ihr Pfeil kreuzte sie sonst, seit Schritt 2c-1 in allen Stufen)', () => {
@@ -502,7 +510,7 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
   it('Stufe 3: die Mengen der Bausteine im Katalog sind genau die, die vorkommen; jeder Baustein auch allein', () => {
     const seen = new Set<string>()
     for (const block of FREI_BLOCK_IDS) for (let i = 1; i <= 150; i++) seen.add(task(block, 3, i).blocks.join('+'))
-    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[3]].sort())
+    expect([...seen].sort()).toEqual(FREI_PLAYABLE_COMBOS[3].filter((c) => c !== 'modell').sort())
     for (const b of FREI_BLOCK_IDS) expect(seen.has(b), b).toBe(true)
   })
 

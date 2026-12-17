@@ -1,7 +1,7 @@
 import { type Page, expect, test } from '@playwright/test'
 import { entryAnswer, examState, gradeExam, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import { mathExamTask } from '../src/engine/mathExam/index.ts'
-import { MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
+import { MATH_AN_MOCK, MATH_FULL_MOCK, MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
 import { type PV, pvLatex } from '../src/engine/analysis/waveTasks.ts'
 
 // Klausurmodus Mathe (M13 Schritt 1a): Klausur-Karte auf der Seite des Fachs, Klausur-Überblick mit allen 13 Bausteinen,
@@ -22,26 +22,32 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, zwölf mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, alle mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
-  await expect(card.getByRole('link', { name: /^Probeklausur/ })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
+  await expect(card.getByRole('link', { name: /^Probeklausur/ }).filter({ hasText: 'Nur lineare Algebra' })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(12)
-  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true })).toContainText('kommt noch')
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(13)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
-  // „Bausteine üben" bei der Determinante: nur „Determinanten" angekreuzt
+  // „Bausteine üben" bei der Determinante: seit M14 Schritt 2 das Thema „Determinanten“ in Stufe 4
   await page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByRole('link', { name: 'Bausteine üben' }).click()
-  await expect(page.getByRole('heading', { name: 'Matrizen und Gleichungssysteme', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Determinanten', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Determinanten', exact: true })).toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).toHaveCount(0)
+  // … bei der Inversen: im Thema „Matrizen“ nur „Inverse Matrix“ angekreuzt
+  await page.goBack()
+  await page.getByRole('listitem', { name: 'Klausuraufgabe 8' }).getByRole('link', { name: 'Bausteine üben' }).click()
+  await expect(page.getByRole('heading', { name: 'Matrizen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Matrizen rechnen', exact: true })).not.toBeChecked()
   expect(errors).toEqual([])
 })
 
@@ -79,11 +85,14 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // seit Schritt 5a-2b auch mit Parameter: a/(1 + e^{−x}), c/ln(x + a) mit Lücke bei 1 − a, c/(b·e^{x} − a), d − c·e^{−kx};
 // seit Schritt 5b-2a Graph ablesen (2): Kosinus mit x-Achse in Vielfachen von π und ganzzahlig, Arkustangens; seit 5b-2b
 // r · 2^{ax} + b; seit 6b-2 gebrochen-rationale Funktion (1): schräg, y = 0, hebbare Lücke mit waagrechter Asymptote, Pol bei 0;
-// seit 7c Tangenten (5): e hoch x mal sin, beides, durch einen Punkt, Funktionenschar, Punktprobe, parallel
+// seit 7c Tangenten (5): waagrecht mit e hoch x mal Sinus, beides, waagrecht mit Bruch, Parameter, durch P, parallel (zwei Funktionen
+// und Gerade); seit 8b-3 Kurvendiskussion (6): (ax + b)·e^{x} mit allen Teilen, (x² + bx + c)·e^{−x}, e^{quadratisch} ohne Begründung,
+// (ln x)/√x mit allen Teilen, x ln x, Polynom in ln x
 for (const [no, seeds] of [
   [1, [1, 2, 4, 20]],
+  [6, [1, 3, 15, 20, 35, 36]],
+  [5, [4, 9, 13, 16, 17, 28, 44, 47]],
   [2, [1, 9, 18, 20]],
-  [5, [1, 9, 7, 16, 32, 15]],
   [3, [1, 3, 4, 7, 9, 22, 30, 32]],
   [4, [3, 5]],
   [10, [1, 4, 11, 12]],
@@ -246,8 +255,7 @@ test('Graph ablesen: Graph auf dem Blatt, Funktionsgleichung als Kosinus eingeti
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
   for (const [i, id] of ids.entries()) {
     const item = items.nth(i)
-    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
-    if (await reveal.isVisible()) await reveal.click()
+    await item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' }).click()
     const { build, option } = truth.get(id)!
     await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
   }
@@ -381,7 +389,7 @@ test('Umkehrfunktion mit Parameter: Angabe, Taste a, mit dem Buchstaben eingetip
 test('Probeklausur „Nur lineare Algebra“: Deckblatt, sechs Aufgaben, Formelsammlung, Abgabe, Auswertung, Verlauf', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
-  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).click()
+  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).filter({ hasText: 'Nur lineare Algebra' }).click()
   await expect(page).toHaveURL(/#\/probeklausur\/mathe-la$/)
   await expect(page.getByRole('heading', { name: 'Probeklausur', level: 1 })).toBeVisible()
   await expect(page.getByText('Ohne Taschenrechner.', { exact: false }).first()).toBeVisible()
@@ -442,7 +450,174 @@ test('Probeklausur „Nur lineare Algebra“: Deckblatt, sechs Aufgaben, Formels
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 9' }).getByTestId('confidence')).toHaveText('unsicher')
   await expect(page.getByTestId('overview-review-text')).toContainText('5 Klausuraufgaben kommen später wieder')
   await page.goto('./#/fach/mathe')
-  await expect(page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })).toContainText(`zuletzt ${first} von 50 Punkten`)
+  await expect(page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).filter({ hasText: 'Nur lineare Algebra' })).toContainText(
+    `zuletzt ${first} von 50 Punkten`,
+  )
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 8b-5: Probeklausur „Nur Analysis“; gespeichert ist nur eine Probeklausur, darum warnt das Deckblatt vor dem
+// Abbrechen einer anderen, die noch läuft
+test('Probeklausur „Nur Analysis“: eigene Kachel, Warnung bei offener anderer, sieben Aufgaben, Formelsammlung, Abgabe', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/mathe')
+  const tiles = page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })
+  await expect(tiles).toHaveCount(3)
+  await expect(tiles.filter({ hasText: 'Nur Analysis' })).toContainText('Nur Analysis: 45 Minuten, 50 Punkte')
+  await expectCleanPage(page, 'Klausur-Karte mit drei Probeklausuren')
+  // „Nur lineare Algebra“ beginnen, dann zur Analysis
+  await tiles.filter({ hasText: 'Nur lineare Algebra' }).click()
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-la\/\d+$/)
+  const laId = Number(/(\d+)$/.exec(page.url())![1])
+  await page.goto('./#/fach/mathe')
+  await expect(tiles.filter({ hasText: 'Nur lineare Algebra' })).toContainText(`Nr. ${laId} läuft, weiterschreiben`)
+  await tiles.filter({ hasText: 'Nur Analysis' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-an$/)
+  await expect(page.getByRole('region', { name: 'Andere offene Probeklausur' })).toContainText(`Probeklausur Nr. ${laId} „Nur lineare Algebra“.`)
+  await expect(page.getByText('nur mit den Aufgaben zur Analysis', { exact: false })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^1\. Gebrochen-rationale Funktion untersuchen$/ })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^7\. Grenzwert mit L’Hospital$/ })).toBeVisible()
+  await expectCleanPage(page, 'Deckblatt Analysis')
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page.getByText('wird dabei abgebrochen', { exact: false })).toContainText(`Nr. ${laId} „Nur lineare Algebra“`)
+  await page.getByRole('button', { name: 'Ja, neu beginnen' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-an\/\d+$/)
+  const id = Number(/(\d+)$/.exec(page.url())![1])
+  const exam = mathMockExam(MATH_AN_MOCK, id)
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button')).toHaveCount(7)
+  await expect(page.getByRole('heading', { name: /^Aufgabe 1: Gebrochen-rationale Funktion untersuchen/ })).toBeVisible()
+  // Formelsammlung der Analysis, nicht die der linearen Algebra
+  await page.getByRole('button', { name: 'Formelsammlung', exact: true }).click()
+  const formulas = page.getByRole('dialog', { name: 'Formelsammlung' })
+  await expect(formulas.getByText('Regel von L’Hospital')).toBeVisible()
+  // Überschriften mit dem Namen der Tätigkeit, auch beim Ordner „ableitungen“
+  await expect(formulas.getByRole('heading', { name: 'Ableiten', exact: true })).toBeVisible()
+  await expect(formulas.getByText('ableitungen', { exact: true })).toHaveCount(0)
+  await expect(formulas.getByText('Sarrus und Volumen')).toHaveCount(0)
+  await expect(formulas.locator('code.text-red-700')).toHaveCount(0)
+  await formulas.getByRole('button', { name: 'Schließen' }).click()
+
+  // Aufgabe 7 (Grenzwert) ganz richtig, die übrigen offen
+  await page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: /^Aufgabe 7/ }).click()
+  await expect(page.getByRole('heading', { name: /^Aufgabe 7: Grenzwert mit L’Hospital/ })).toBeVisible()
+  const task = exam.tasks[6].task
+  const truth = truthOf(task)
+  const items = page.getByTestId('exam-item')
+  for (const [i, itemId] of task.parts.flatMap((p) => p.items.map((it) => it.id)).entries()) {
+    const item = items.nth(i)
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build, option } = truth.get(itemId)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: 'Aufgabe 7, fertig' })).toBeVisible()
+  await expectCleanPage(page, 'Aufgabe 7 Analysis')
+  await page.getByRole('button', { name: 'Klausur abgeben' }).click()
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  const got = totalPoints(task)
+  await expect(page.getByTestId('mock-score')).toHaveText(`${got} von 50 Punkten`)
+  const hints = page.getByTestId('mock-block-hints').getByRole('listitem')
+  await expect(hints).toHaveCount(3)
+  await expect(hints.filter({ hasText: 'Grenzwert mit L’Hospital' })).toHaveCount(0)
+  await expectCleanPage(page, 'Auswertung Analysis')
+
+  // Überblick: eigener Abschnitt je Probeklausur, das Ergebnis steht bei „Nur Analysis“
+  await page.getByRole('link', { name: 'Zum Klausur-Überblick' }).first().click()
+  await expect(page.getByRole('region', { name: 'Probeklausur „Nur Analysis“' }).getByTestId('overview-mock-results')).toContainText(`Zuletzt: ${got} von 50 Punkten`)
+  await expect(page.getByRole('region', { name: 'Probeklausur „Nur lineare Algebra“' })).toContainText('Noch keine Probeklausur geschrieben.')
+  await page.goto('./#/fach/mathe')
+  await expect(tiles.filter({ hasText: 'Nur Analysis' })).toContainText(`zuletzt ${got} von 50 Punkten`)
+  await expect(tiles.filter({ hasText: 'Nur lineare Algebra' })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 9: ganze Probeklausur, 90 Minuten, 100 Punkte, 11 bis 13 Aufgaben („Graph ablesen“ und „Umkehrfunktion“ nicht
+// jedes Mal); am Handy stehen die Knöpfe der Aufgaben in zwei Zeilen
+test('Ganze Probeklausur: Kachel zuerst, Deckblatt, bis zu 13 Aufgaben, beide Formelsammlungen, Abgabe mit 100 Punkten', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/mathe')
+  const tiles = page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })
+  await expect(tiles.first()).toContainText('Ganze Klausur: 90 Minuten, 100 Punkte')
+  await expectCleanPage(page, 'Klausur-Karte')
+  await tiles.first().click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-ganz$/)
+  await expect(page.getByText('Wie die echte Klausur: alle Aufgaben am Stück', { exact: false })).toBeVisible()
+  const cover = page.getByRole('region', { name: 'Deckblatt' })
+  await expect(cover.getByRole('definition').nth(0)).toHaveText('90 min')
+  await expect(cover.getByRole('definition').nth(1)).toHaveText('100')
+  await expect(cover.getByRole('definition').nth(2)).toHaveText('11–13')
+  const blocks = cover.getByTestId('mock-blocks').getByRole('listitem')
+  await expect(blocks).toHaveCount(13)
+  await expect(blocks.nth(1)).toHaveText('Funktion aus einem Graphen ablesen (nicht in jeder Klausur)')
+  await expect(blocks.nth(12)).toHaveText('Determinante mit Parameter')
+  await expect(cover).toContainText('kommen zwei Bausteine nicht jedes Mal dran')
+  await expectCleanPage(page, 'Deckblatt ganze Klausur')
+
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-ganz\/\d+$/)
+  const id = Number(/(\d+)$/.exec(page.url())![1])
+  const exam = mathMockExam(MATH_FULL_MOCK, id)
+  const n = exam.tasks.length
+  await expect(page.getByRole('timer')).toHaveText(/^(90:00|89:\d\d)$/)
+  await expect(page.getByRole('heading', { name: /^Aufgabe 1: Gebrochen-rationale Funktion untersuchen/ })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'Aufgaben' })
+  await expect(nav.getByRole('button')).toHaveCount(n)
+  // am Handy zwei Zeilen, am Laptop eine
+  const firstBox = (await nav.getByRole('button').first().boundingBox())!
+  const lastBox = (await nav.getByRole('button').last().boundingBox())!
+  if (page.viewportSize()!.width < 768) expect(lastBox.y).toBeGreaterThan(firstBox.y + firstBox.height / 2)
+  else expect(lastBox.y).toBeCloseTo(firstBox.y, 0)
+  expect(firstBox.width).toBeGreaterThanOrEqual(40)
+  await expectCleanPage(page, 'Aufgabe 1 ganze Klausur')
+  // Formelsammlung: Analysis und lineare Algebra
+  await page.getByRole('button', { name: 'Formelsammlung', exact: true }).click()
+  const formulas = page.getByRole('dialog', { name: 'Formelsammlung' })
+  await expect(formulas.getByText('Regel von L’Hospital')).toBeVisible()
+  await expect(formulas.getByText('Sarrus und Volumen')).toBeVisible()
+  await expect(formulas.locator('code.text-red-700')).toHaveCount(0)
+  await formulas.getByRole('button', { name: 'Schließen' }).click()
+
+  // letzte Aufgabe (Determinante) ganz richtig, die übrigen offen
+  await nav.getByRole('button', { name: new RegExp(`^Aufgabe ${n},`) }).click()
+  await expect(page.getByRole('heading', { name: new RegExp(`^Aufgabe ${n}: Determinante mit Parameter`) })).toBeVisible()
+  const task = exam.tasks[n - 1].task
+  const truth = truthOf(task)
+  const items = page.getByTestId('exam-item')
+  for (const [i, itemId] of task.parts.flatMap((p) => p.items.map((it) => it.id)).entries()) {
+    const item = items.nth(i)
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build, option } = truth.get(itemId)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await expect(nav.getByRole('button', { name: `Aufgabe ${n}, fertig` })).toBeVisible()
+  await page.getByRole('button', { name: 'Klausur abgeben' }).click()
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  const got = totalPoints(task)
+  await expect(page.getByTestId('mock-score')).toHaveText(`${got} von 100 Punkten`)
+  // keine Hochrechnung: die Punkte selbst
+  await expect(page.getByTestId('mock-pass')).toHaveText(
+    `Bestanden ist die Klausur ab 40 von 100 Punkten, für eine 1,0 brauchst du etwa 90. Zum Bestehen fehlen noch ${40 - got} Punkte.`,
+  )
+  await expect(page.getByRole('region', { name: 'Ergebnis' }).getByRole('listitem')).toHaveCount(n)
+  await expect(page.getByTestId('mock-block-hints').getByRole('listitem').filter({ hasText: 'Determinante mit Parameter' })).toHaveCount(0)
+  await expectCleanPage(page, 'Auswertung ganze Klausur')
+
+  // Überblick und Kachel
+  await page.getByRole('link', { name: 'Zum Klausur-Überblick' }).first().click()
+  await expect(page.getByRole('region', { name: 'Probeklausur „Ganze Klausur“' }).getByTestId('overview-mock-results')).toContainText(`Zuletzt: ${got} von 100 Punkten`)
+  await page.goto('./#/fach/mathe')
+  await expect(tiles.first()).toContainText(`Ganze Klausur: zuletzt ${got} von 100 Punkten`)
+
+  // Deckblatt einer bestimmten Nummer mit weniger Aufgaben: genau ihre Aufgaben, nummeriert
+  const other = [1, 2, 3, 4, 5, 6, 7, 8].map((no) => mathMockExam(MATH_FULL_MOCK, no)).find((e) => e.tasks.length < 13)!
+  await page.goto(`./#/probeklausur/mathe-ganz/${other.id}`)
+  await expect(cover.getByRole('definition').nth(2)).toHaveText(String(other.tasks.length))
+  await expect(blocks).toHaveCount(other.tasks.length)
+  await expect(blocks.nth(1)).toHaveText(/^2\. /)
+  await expect(cover).not.toContainText('nicht in jeder Klausur')
+  await expectCleanPage(page, 'Deckblatt mit Nummer')
   expect(errors).toEqual([])
 })
 
@@ -470,8 +645,7 @@ test('Graph ablesen: r · 2^{ax} + b, Gleichung in e-Form eingetippt gibt alle P
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
   for (const [i, id] of ids.entries()) {
     const item = items.nth(i)
-    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
-    if (await reveal.isVisible()) await reveal.click()
+    await item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' }).click()
     const { build, option } = truth.get(id)!
     await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
   }
@@ -553,53 +727,112 @@ test('Gebrochen-rationale Funktion: Stellen und Asymptote eintippen, Vorzeichens
   expect(errors).toEqual([])
 })
 
-// M13 Schritt 7c: Tangenten. Ableitung eingetippt (anders geschrieben), Stellen mit falschem Vorzeichen eingetippt (typischer Fehler,
-// das Ergebnis von a) ist falsch, also nur die Punkte der Ableitung), Rest ausgewählt; nach der Abgabe der Graph mit den Tangenten
-test('Tangenten: Ableitung und Stellen eintippen, typischer Fehler erkannt, nach der Abgabe der Graph', async ({ page }) => {
+// M13 Schritt 7c: Tangenten mit Punktprobe; falsche Ableitung eingetippt, Berührpunkt, Tangente (eingetippt) und Punktprobe mit den eigenen
+// Werten weitergerechnet: Nur die Ableitung kostet Punkte, nach der Abgabe der Graph mit der Tangente
+test('Tangenten: mit eigener falscher Ableitung weitergerechnet zählen Berührpunkt, Tangente und Punktprobe als Folgefehler', async ({ page }) => {
   const errors = collectErrors(page)
-  // f(x) = −x³ − 3x² + 24x + 1, f'(x) = −3x² − 6x + 24, waagrechte Tangenten bei −4 und 2
-  const seed = 26
+  const seed = 49
   const task = mathExamTask(5, seed)!
   const truth = truthOf(task)
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
-  expect(ids).toEqual(['a-ableitung', 'a-stellen', 'b-art', 'c-tangenten'])
-  const typed: Record<string, [string, string]> = { 'a-ableitung': ['-3(x^{2} + 2x - 8)', 'Deine Ableitung'], 'a-stellen': ['4; -2', 'Stellen mit waagrechter Tangente'] }
-  const answers: Record<string, string> = Object.fromEntries([...truth].map(([id, t]) => [id, t.option.id]))
-  for (const [id, [latex]] of Object.entries(typed)) answers[id] = entryAnswer([[latex]])
-  const state = examState(task, answers).find((s) => s.item.id === 'a-stellen')!
-  expect(state.chosen?.errorRuleId).toBe('unt-root-sign')
+  expect(ids).toEqual(['a-ableitung', 'a-punkt', 'a-gleichung', 'b-probe'])
+  const latexOf = (content: string) => content.replace(/^\$[^=]+= /, '').replace(/\$$/, '')
+  const wrong = truth.get('a-ableitung')!.build.options.find((o) => o.errorRuleId === 'unt-tan-d-const')!
+  const answers: Record<string, string> = { 'a-ableitung': entryAnswer([[latexOf(wrong.content)]]) }
+  for (const id of ['a-punkt', 'a-gleichung', 'b-probe']) {
+    const build = examState(task, answers).find((s) => s.item.id === id)!.build!
+    expect(build.expected, id).not.toBe(build.correct)
+    answers[id] = id === 'a-gleichung' ? entryAnswer([[latexOf(build.expected)]]) : build.expected
+  }
   const expected = gradeExam(task, answers).points
   expect(expected).toBe(totalPoints(task) - 1.5)
   await page.goto(`./#/klausur/mathe/aufgabe/5/${seed}`)
-  await expect(page.getByRole('heading', { name: 'Tangenten', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tangenten', level: 1, exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
   const items = page.getByTestId('exam-item')
   for (const [i, id] of ids.entries()) {
     const item = items.nth(i)
-    if (typed[id]) {
-      const [latex, name] = typed[id]
+    const typed = /^eingabe:/.test(answers[id]) ? (JSON.parse(answers[id].slice('eingabe:'.length)) as string[][])[0][0] : null
+    if (typed !== null) {
       await item.getByRole('button', { name: 'Eintippen' }).click()
-      const field = item.locator(`math-field[data-ready][aria-label="${name}"]`)
+      const field = item.locator(`math-field[data-ready][aria-label="${id === 'a-ableitung' ? 'Deine Ableitung' : 'Deine Tangente'}"]`)
       await expect(field).toBeVisible()
       await field.evaluate((el, value) => {
         ;(el as HTMLElement & { value: string }).value = value
         el.dispatchEvent(new Event('input', { bubbles: true }))
-      }, latex)
+      }, typed)
       await item.getByRole('button', { name: 'Übernehmen' }).click()
       await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
       continue
     }
     const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
     if (await reveal.isVisible()) await reveal.click()
-    const { build, option } = truth.get(id)!
-    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+    const { build } = examState(task, answers).find((s) => s.item.id === id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build!.options.findIndex((o) => o.id === answers[id])).click()
   }
   await expectCleanPage(page, 'Tangenten beantwortet')
   await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
   const max = String(totalPoints(task)).replace('.', ',')
   await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
-  await expect(page.getByText('Warum ist das falsch?').first()).toBeVisible()
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('function-graph')).toBeVisible()
   await expectCleanPage(page, 'Tangenten Auswertung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 8b-3: Kurvendiskussion (2x − 5)·e^{x} mit allen Teilen; Nullstellen und Stellen eingetippt, die Monotonie vertauscht und die
+// Extrema damit weitergerechnet: Nur die Monotonie kostet Punkte; Skizzen als Bilder, nach der Abgabe der Graph
+test('Kurvendiskussion: Stellen eintippen, Extrema aus der eigenen Monotonie zählen als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 1
+  const task = mathExamTask(6, seed)!
+  const truth = truthOf(task)
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  expect(task.givenLatex).toBe('f(x) = \\left(2x - 5\\right)e^{x}')
+  const answers: Record<string, string> = Object.fromEntries([...truth].map(([id, t]) => [id, t.option.id]))
+  answers['c-monotonie'] = truth.get('c-monotonie')!.build.options.find((o) => o.errorRuleId === 'unt-disk-mono-swapped')!.id
+  const own = examState(task, answers).find((s) => s.item.id === 'c-extrema')!.build!
+  expect(own.expected).not.toBe(own.correct)
+  answers['c-extrema'] = own.expected
+  const typed: Record<string, string> = { 'a-nullstellen': '5/2', 'c-stellen': '3/2', 'd-wendestellen': '1/2' }
+  for (const [id, text] of Object.entries(typed)) answers[id] = entryAnswer([[text]])
+  const expected = gradeExam(task, answers).points
+  expect(expected).toBe(totalPoints(task) - 1)
+  await page.goto(`./#/klausur/mathe/aufgabe/6/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Kurvendiskussion', level: 1, exact: true })).toBeVisible()
+  await expect(page.getByText('Zur Kontrolle:')).toBeVisible()
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const items = page.getByTestId('exam-item')
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    if (typed[id]) {
+      await item.getByRole('button', { name: 'Eintippen' }).click()
+      if (id === 'a-nullstellen') await expect(item.getByText('Tippe jede Nullstelle so oft')).toBeVisible()
+      const field = item.locator('math-field[data-ready]')
+      await expect(async () => {
+        await field.focus()
+        await expect(field).toBeFocused({ timeout: 500 })
+      }).toPass()
+      await page.keyboard.type(typed[id])
+      await item.getByRole('button', { name: 'Übernehmen' }).click()
+      await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+      continue
+    }
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build } = examState(task, answers).find((s) => s.item.id === id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build!.options.findIndex((o) => o.id === answers[id])).click()
+  }
+  // f) Skizze: vier Skizzen als Bilder
+  await expect(items.nth(ids.indexOf('f-skizze')).getByTestId('curve-choice')).toHaveCount(4)
+  await expectCleanPage(page, 'Kurvendiskussion beantwortet')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const max = String(totalPoints(task)).replace('.', ',')
+  await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('function-graph')).toBeVisible()
+  // seit 8b-4 darunter f, f′ und f″ untereinander
+  await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('deriv-stack')).toHaveAttribute('data-panels', /^f d1/)
+  await expectCleanPage(page, 'Kurvendiskussion Auswertung')
   expect(errors).toEqual([])
 })

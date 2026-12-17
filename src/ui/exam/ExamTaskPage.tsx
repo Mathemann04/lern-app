@@ -6,10 +6,10 @@ import { pickFresh } from '../../engine/tasks/variety.ts'
 import { addExamPractice } from '../../state/examPractice.ts'
 import { recordExamTaskReview } from '../../state/reviews.ts'
 import { useSettings } from '../../state/settings.ts'
-import { type ExamTaskEntry, examTaskOf } from '../catalog.ts'
+import { type ExamTaskEntry, examTaskOf, isBlockSubject } from '../catalog.ts'
 import { recentForms, rememberForm } from '../recentForms.ts'
 import { areaHref, examOverviewHref, examTaskHref } from '../routes.ts'
-import { PracticeBlocksLink } from './ExamOverviewPage.tsx'
+import { PracticeBlocksLink, PracticeTopicsLink } from './ExamOverviewPage.tsx'
 import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
 import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 
@@ -63,8 +63,9 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
     recordExamResult(graded)
     // für „wie sicher" im Klausur-Überblick (S11), mit den Punkten der Auswertung
     addExamPractice({ subject, task: taskNo, points: graded.points, max: graded.max, at: Date.now() })
-    // Mathe (M13 Schritt 2): unter 80 % der Punkte kommt die Aufgabe am nächsten Tag wieder, mit neuen Zahlen
-    if (math) recordExamTaskReview(subject, taskNo, graded.points, graded.max)
+    // Mathe (M13 Schritt 2): unter 80 % der Punkte kommt die Aufgabe am nächsten Tag wieder, mit neuen Zahlen; Werkstoffkunde
+    // wiederholt Fragen (wie Chemie), nicht ganze Klausuraufgaben
+    if (math && !entry.subject.examBlocks?.reviewQuestions) recordExamTaskReview(subject, taskNo, graded.points, graded.max)
     setResult(graded)
     window.scrollTo(0, 0)
   }
@@ -149,11 +150,20 @@ function Summary({ result, subject, taskNo, entry }: { result: ExamResult; subje
       </p>
       <p className="text-sm text-zinc-500">Punkte nach dem Schema der App, Teilpunkte geschätzt.</p>
       {entry.block && result.points < result.max && (
-        <p className="text-sm text-pretty text-zinc-700">Das solltest du üben: die Bausteine dieser Aufgabe in der Tätigkeit, oder gleich eine neue Aufgabe dieser Art.</p>
+        <p className="text-sm text-pretty text-zinc-700">
+          {`Das solltest du üben: ${practiceWhat(entry)}, oder gleich eine neue Aufgabe dieser Art.`}
+        </p>
       )}
       <NextLinks subject={subject} taskNo={taskNo} entry={entry} />
     </section>
   )
+}
+
+// Was „Bausteine üben“ bzw. „Themen üben“ übt (Satz unter dem Ergebnis)
+function practiceWhat(entry: ExamTaskEntry): string {
+  if (!entry.block?.topics) return 'die Bausteine dieser Aufgabe in der Tätigkeit'
+  // Mathe seit M14 Schritt 3 (Aufgabe 7): zwei Themen gemischt
+  return isBlockSubject(entry.subject) ? 'die Bausteine dieser Aufgabe gemischt aus ihren Themen' : 'die Themen dieser Aufgabe auf Klausurniveau'
 }
 
 function NextLinks({ subject, taskNo, entry }: { subject: string; taskNo: number; entry: ExamTaskEntry }) {
@@ -164,6 +174,7 @@ function NextLinks({ subject, taskNo, entry }: { subject: string; taskNo: number
         Neue Aufgabe
       </a>
       {entry.block?.practice && <PracticeBlocksLink subject={entry.subject} practice={entry.block.practice} />}
+      {entry.block?.topics && <PracticeTopicsLink subject={entry.subject} topics={entry.block.topics} />}
       <a href={back.href} className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-accent-700 hover:bg-accent-50">
         Zurück zu{back.label === 'Klausur-Überblick' ? 'm' : ''} {back.label}
       </a>

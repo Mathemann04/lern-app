@@ -35,7 +35,7 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Nur eine Phase eines Zweiphasenfelds genannt',
     wrongFormula: T`S + \alpha \;\to\; \alpha`,
     why: {
-      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Zwischen zwei Feldern mit je einer Phase liegt ein Feld, in dem beide nebeneinander vorliegen, etwa Schmelze und Kristalle zwischen Liquidus und Solidus. Prüfe, welche Felder an das Feld des Punkts grenzen.',
+      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Zwischen zwei Feldern mit je einer Phase liegt ein Feld, in dem beide nebeneinander vorliegen, etwa Schmelze und Kristalle zwischen Liquidus und Solidus. Prüfe, welche Felder an das Feld grenzen.',
       short: 'Prüfe die Nachbarfelder: Liegt das Feld zwischen zwei Einphasenfeldern?',
     },
   },
@@ -45,7 +45,7 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Zweite Phase in einem Einphasenfeld gesehen',
     wrongFormula: T`\alpha \;\to\; \alpha + \beta`,
     why: {
-      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Ein Feld mit zwei Phasen liegt immer zwischen zwei Feldern, die je eine dieser Phasen allein enthalten. Prüfe, ob das für das Feld des Punkts gilt; in einem Mischkristall steckt der zweite Stoff im Gitter des ersten und bildet keine eigene Phase.',
+      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Ein Feld mit zwei Phasen liegt immer zwischen seinen beiden Phasen, also zwischen zwei Feldern mit je einer davon oder zwischen einem solchen Feld und dem Rand des reinen Stoffs. Prüfe, ob das für das Feld gilt; in einem Mischkristall steckt der zweite Stoff im Gitter des ersten und bildet keine eigene Phase.',
       short: 'Ein Zweiphasenfeld liegt zwischen den beiden Einphasenfeldern seiner Phasen.',
     },
   },
@@ -182,6 +182,17 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     },
   },
   {
+    // Beschriften (Schritt 2c-2): eine gebogene Linie mit dem Namen der Waagrechten beschriftet
+    id: 'wk-zd-linie-waagrechte',
+    course: ZUSTAND,
+    name: 'Gebogene Linie für die Waagrechte gehalten',
+    wrongFormula: T`\text{Liquidus} \;\to\; \text{eutektische Waagrechte}`,
+    why: {
+      detailed: 'Die eutektische und die peritektische Waagrechte liegen bei einer einzigen Temperatur, weil auf ihnen drei Phasen im Gleichgewicht stehen: Dort bleibt die Temperatur beim Abkühlen stehen, bis die Umsetzung vorbei ist. Sie sind also wirklich waagrecht. Eine schräge oder gebogene Linie trennt dagegen zwei Felder über einen Bereich von Temperaturen.',
+      short: 'Die eutektische bzw. peritektische Waagrechte ist wirklich waagrecht; eine gebogene Linie ist sie nie.',
+    },
+  },
+  {
     id: 'wk-zd-eu-peri',
     course: ZUSTAND,
     name: 'Eutektikum und Peritektikum vertauscht',
@@ -302,6 +313,88 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     why: {
       detailed: 'Trifft die Senkrechte der Legierung eine eutektische oder peritektische Waagrechte, wird dort die Restschmelze bei einer festen Temperatur umgesetzt. Solange das dauert, bleibt die Temperatur gleich: Die Kurve zeigt einen Haltepunkt, keinen Knick.',
       short: 'Auf einer Waagrechten bleibt die Temperatur stehen: Haltepunkt.',
+    },
+  },
+  // ---------------------------------------------------------------- Erstarrungsintervall (Schritt 2b-2)
+  {
+    id: 'wk-zd-ende-liquidus',
+    course: ZUSTAND,
+    name: 'Liquidus als Ende der Erstarrung genommen',
+    wrongFormula: T`T_\text{Sol} \;\to\; T_\text{Liq}`,
+    why: {
+      detailed: 'An der Liquidus beginnt die Erstarrung erst: Dort wachsen beim Abkühlen die ersten Kristalle, und darunter ist noch Schmelze da. Gesucht ist die Linie, unter der keine Schmelze mehr vorliegt.',
+      short: 'An der Liquidus beginnt die Erstarrung erst.',
+    },
+  },
+  {
+    id: 'wk-zd-ende-solvus',
+    course: ZUSTAND,
+    name: 'Solvus als Ende der Erstarrung genommen',
+    wrongFormula: T`T_\text{Sol} \;\to\; T_\text{Solvus}`,
+    why: {
+      detailed: 'Die Solvus liegt ganz im Festen: Wo die Senkrechte sie schneidet, ist keine Schmelze mehr da, und aus dem festen Mischkristall beginnt sich eine zweite Kristallart auszuscheiden. Die Erstarrung endet weiter oben, dort, wo unter der Linie keine Schmelze mehr vorliegt.',
+      short: 'An der Solvus ist die Legierung schon fest; dort beginnt nur eine Ausscheidung.',
+    },
+  },
+  {
+    id: 'wk-zd-ende-waagrechte',
+    course: ZUSTAND,
+    name: 'Waagrechte als Ende genommen, obwohl dort nicht die letzte Schmelze erstarrt',
+    wrongFormula: T`T_\text{Sol} \;\to\; T_E \text{ bzw. } T_P`,
+    why: {
+      detailed: 'Eine Waagrechte beendet die Erstarrung nur, wenn die Senkrechte der Legierung sie trifft und darunter keine Schmelze mehr übrig ist. Prüfe beides: Reicht die Waagrechte bis zur Legierung? Und liegt unter ihr noch ein Feld mit Schmelze (beim Peritektikum möglich)?',
+      short: 'Die Waagrechte zählt nur, wenn die Senkrechte sie trifft und darunter keine Schmelze mehr ist.',
+    },
+  },
+  {
+    id: 'wk-zd-intervall-kelvin',
+    course: ZUSTAND,
+    name: 'Temperaturdifferenz wie eine Temperatur in Kelvin umgerechnet',
+    wrongFormula: T`\Delta T = 200\,^\circ\mathrm{C} \;\to\; 473\,\mathrm{K}`,
+    why: {
+      detailed: T`Kelvin und Grad Celsius haben gleich große Schritte, die Skalen sind nur verschoben. Eine einzelne Temperatur rechnet man mit $+\,273{,}15$ um, eine Differenz bleibt dabei gleich: Die Verschiebung hebt sich beim Abziehen auf.`,
+      short: 'Eine Temperaturdifferenz ist in Kelvin genauso groß wie in Grad Celsius.',
+    },
+  },
+  {
+    id: 'wk-zd-intervall-null',
+    course: ZUSTAND,
+    name: 'Wegen des Haltepunkts kein Erstarrungsintervall angenommen',
+    wrongFormula: T`\text{Knick} \to \text{Haltepunkt} \;\;\to\;\; \Delta T = 0\,\mathrm{K}`,
+    why: {
+      detailed: 'Null ist das Erstarrungsintervall nur, wenn die ganze Schmelze bei einer einzigen Temperatur erstarrt, wie beim reinen Stoff oder bei genau eutektischer Zusammensetzung. Beginnt die Erstarrung schon vorher an der Liquidus, reicht das Intervall von dort bis zum Ende der Erstarrung, auch wenn am Ende ein Haltepunkt steht.',
+      short: 'Begann die Erstarrung schon an der Liquidus, gibt es ein Intervall, auch wenn am Ende ein Haltepunkt steht.',
+    },
+  },
+  {
+    id: 'wk-zd-intervall-temperatur',
+    course: ZUSTAND,
+    name: 'Eine Temperatur statt der Differenz genommen',
+    wrongFormula: T`\Delta T \;\to\; T_\text{Liq} \text{ oder } T_\text{Sol}`,
+    why: {
+      detailed: 'Das Erstarrungsintervall ist kein Zeitpunkt und keine einzelne Temperatur, sondern der Abstand zwischen Beginn und Ende der Erstarrung. Man braucht beide Temperaturen und zieht die untere von der oberen ab.',
+      short: 'Das Intervall ist ein Abstand zweier Temperaturen.',
+    },
+  },
+  // ---------------------------------------------------------------- Im Bild antippen (Schritt 2c-1)
+  {
+    id: 'wk-zd-feld-verwechselt',
+    course: ZUSTAND,
+    name: 'Feld im unbeschrifteten Diagramm verwechselt',
+    wrongFormula: T`S + \alpha \;\to\; \text{Feld von } \beta`,
+    why: {
+      detailed: 'Lies ein Diagramm ohne Namen von oben nach unten: Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Ein Feld mit zwei Phasen liegt zwischen seinen beiden Phasen: zwischen zwei Einphasenfeldern oder zwischen einem Einphasenfeld und dem Rand des reinen Stoffs. Gibt es zwei Arten von Kristallen, liegen die mit viel A am linken Rand (α oder reines A), die mit viel B am rechten (β oder reines B).',
+      short: 'Von oben nach unten: flüssig, Schmelze und Kristalle, fest; ein Zweiphasenfeld liegt zwischen seinen beiden Phasen.',
+    },
+  },
+  {
+    id: 'wk-zd-ak-abschnitt',
+    course: ZUSTAND,
+    name: 'Abschnitt der Abkühlkurve verwechselt',
+    wrongFormula: T`\text{Haltepunkt} \;\to\; \text{Abschnitt davor}`,
+    why: {
+      detailed: 'Kurve und Diagramm gehören zusammen: Jeder Knick und jeder Haltepunkt liegt auf der Höhe, auf der die Senkrechte der Legierung eine Linie des Diagramms trifft. Ein Abschnitt dazwischen gehört zu dem Feld, durch das die Senkrechte gerade läuft. Waagrecht ist die Kurve nur, solange auf einer Waagrechten des Diagramms drei Phasen im Gleichgewicht sind; dort wird etwas bei fester Temperatur umgesetzt.',
+      short: 'Jeder Abschnitt gehört zu dem Feld, durch das die Senkrechte gerade läuft; waagrecht nur auf einer Waagrechten.',
     },
   },
 ]

@@ -42,7 +42,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Thema, X, „Zur Übersicht" und „Nächste Aufgabe" führen zur Mischung, kein
   „Eine Stufe höher?"; Fortschritt, Fehler, Runden und Formen zählen beim
   Thema; „Weitermachen" setzt über `lastMix` die Mischung fort (`null`, sobald
-  ein Thema allein geübt wird).
+  ein Thema allein geübt wird). Seit M14 Schritt 3 hat Mathe die Mischung ohne Kachel (`mixHidden`, `hasMixTile`), nur für Klausuraufgabe 7;
+  die Mischseite sagt bei Fächern mit Bausteinen (`isBlockSubject`) „Aufgaben“ statt „Fragen“, „Bausteine“ über `partWords`.
   **Überspringen** (M6 Schritt 2): Eine übersprungene Wissensfrage verlässt die
   Runde (`forgetShown` in `questionRounds.ts`) und zählt bei der nächsten Wahl wie
   gezeigt (`avoid` in `pickNewSeed` und `dueInSelection`, `avoidOf` in `pickMixed`,

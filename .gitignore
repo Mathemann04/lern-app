@@ -27,3 +27,6 @@ dist-ssr
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Eigene Arbeitsordner der Sitzungen auf dem PC (docs/LOKAL.md)
+/.claude/worktrees/

@@ -52,6 +52,7 @@ async function expectNoInnerScroll(page: Page, context: string) {
 test('Von der Startseite zu „Gleichungen lösen" und eine Aufgabe der Stufe 2 geführt lösen', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
+  await page.getByRole('link', { name: /^Algebra/ }).click()
   await page.getByRole('link', { name: /^Gleichungen lösen/ }).click()
   await expect(page).toHaveURL(/#\/thema\/umstellen$/)
   await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
@@ -147,6 +148,7 @@ test('Umstellen funktioniert offline: geführt, frei und gezielt üben', async (
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
+  await page.getByRole('link', { name: /^Algebra/ }).click()
   await page.getByRole('link', { name: /^Gleichungen lösen/ }).click()
   await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
 

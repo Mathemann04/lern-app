@@ -3,8 +3,7 @@ import type { Explanation } from '../explain/texts.ts'
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
 // „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
-// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Tangenten: weitere
-// Arten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“, seit 8a-1 „Kurvendiskussion: so gebaut“, seit 8a-2 „Randverhalten: so gebaut“, seit 8b-1 „Krümmung und Wendepunkte: so gebaut“, seit 8b-2a „Wertemenge und globale Extrema: so gebaut“, seit 8b-2b „Skizze wählen bei e und ln: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -44,7 +43,18 @@ export const CURVE_CARD = {
   // M13 Schritt 7b
   tanDurch: 'unt-tan-durch',
   tanParallel: 'unt-tan-parallel',
-  tanParameter: 'unt-tan-parameter',
+  // M13 Schritt 8a-1
+  diskBereich: 'unt-disk-bereich',
+  diskAbleiten: 'unt-disk-ableiten',
+  diskMonotonie: 'unt-disk-monotonie',
+  // M13 Schritt 8a-2
+  diskRand: 'unt-disk-rand',
+  // M13 Schritt 8b-1
+  diskKruemmung: 'unt-disk-kruemmung',
+  // M13 Schritt 8b-2a
+  diskWertemenge: 'unt-disk-wertemenge',
+  // M13 Schritt 8b-2b
+  diskSkizze: 'unt-disk-skizze',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -789,18 +799,18 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: 'Nullstelle des Nenners als Stelle mit $f\'(x) = 0$',
     wrongFormula: r`f'(x) = \frac{x^{2} - 4x}{(x - 2)^{2}}:\ x = 2`,
     why: {
-      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist $f$ gar nicht definiert (Pol), dort gibt es keine Tangente. Die Nullstellen des Nenners gehören nie dazu.`,
+      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist der Bruch gar nicht definiert (oft liegt dort ein Pol von $f$, bei $\ln x$ gehört die Stelle nicht zu $D_f$), dort gibt es keine Tangente. Die Nullstellen des Nenners gehören nie dazu.`,
       short: r`Nur der Zähler von $f'$ wird $0$ gesetzt.`,
     },
     card: CURVE_CARD.waagrecht,
   },
   {
     id: 'unt-tan-root-missing',
-    name: 'Eine Lösung von $f\'(x) = 0$ vergessen',
+    name: 'Eine Lösung der Gleichung vergessen',
     wrongFormula: r`x^{2} - 2x - 3 = 0:\ x = 3`,
     why: {
-      detailed: r`Zerlege $f'$ ganz in Faktoren: Jeder Linearfaktor gibt eine eigene Stelle. Eine quadratische Gleichung hat meist **zwei** Lösungen: In $x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^{2} - q}$ gehören beide Vorzeichen vor der Wurzel dazu. Prüfe am Grad: Eine Ableitung vom Grad $n$ hat bis zu $n$ Nullstellen.`,
-      short: r`Alle Faktoren von $f'$, bei der $pq$-Formel $\pm$.`,
+      detailed: r`Zerlege ganz in Faktoren (etwa $f'(x)$ bei $f'(x) = 0$): Jeder Linearfaktor gibt eine eigene Lösung. Eine quadratische Gleichung hat meist **zwei** Lösungen: In $x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^{2} - q}$ gehören beide Vorzeichen vor der Wurzel dazu, ebenso bei $(x - r)^{2} = s^{2}$ beide Wurzeln $\pm s$. Prüfe am Grad: Eine Gleichung vom Grad $n$ hat bis zu $n$ Lösungen.`,
+      short: r`Alle Faktoren, bei der $pq$-Formel und beim Wurzelziehen $\pm$.`,
     },
     card: CURVE_CARD.waagrecht,
   },
@@ -934,149 +944,613 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     },
     card: CURVE_CARD.waagrecht,
   },
-  // ---------------------------------------------------------------- Punkt auf der Tangente (M13 Schritt 7b)
+  // ---------------------------------------------------------------- Tangente durch einen Punkt, Parameter, Punktprobe (M13 Schritt 7b)
   {
-    id: 'unt-tan-q-graph',
-    name: 'Punktprobe mit $f$ statt mit der Tangente',
-    wrongFormula: r`Q \text{ auf } t \;\Leftrightarrow\; f(x_Q) = y_Q`,
+    id: 'unt-tan-point-p',
+    name: 'Den Punkt $P$ für den Berührpunkt gehalten',
+    wrongFormula: r`P(1 \mid -3):\ t(x) = f'(1)\,(x - 1) + f(1)`,
     why: {
-      detailed: r`Ob $Q$ auf dem **Graphen** liegt, sagt $f(x_Q)$. Gefragt ist aber, ob $Q$ auf der **Tangente** liegt: Setze $x_Q$ in $t(x)$ ein und vergleiche mit $y_Q$. Graph und Tangente sind verschiedene Kurven, sie haben nur wenige Punkte gemeinsam.`,
-      short: r`Punktprobe mit $t$: $t(x_Q) = y_Q$?`,
-    },
-    card: CURVE_CARD.tangente,
-  },
-  {
-    id: 'unt-tan-q-only-b',
-    name: 'Gedacht, nur der Berührpunkt liege auf der Tangente',
-    wrongFormula: r`Q \ne B \;\Rightarrow\; Q \text{ nicht auf } t`,
-    why: {
-      detailed: r`Die Tangente ist eine ganze **Gerade**, nicht nur der Berührpunkt. Auf ihr liegen unendlich viele Punkte; $B$ ist nur der, den sie mit dem Graphen gemeinsam hat. Ob $Q$ dazugehört, entscheidet die Punktprobe $t(x_Q) = y_Q$.`,
-      short: r`Auf der Tangente liegen unendlich viele Punkte.`,
-    },
-    card: CURVE_CARD.tangente,
-  },
-  // ---------------------------------------------------------------- Tangente durch einen Punkt außerhalb (M13 Schritt 7b)
-  {
-    id: 'unt-tan-p-order',
-    name: 'Beim Einsetzen von $P$ die Klammer vertauscht',
-    wrongFormula: r`y_P = f'(u)\,(u - x_P) + f(u)`,
-    why: {
-      detailed: r`Die Tangente an der Berührstelle ($u$ bzw. $x_0$) ist $t(x) = f'(u)\,(x - u) + f(u)$: In der Klammer steht **$x$ minus Berührstelle**. Setzt du $P$ ein, wird $x$ zu $x_P$: $(x_P - u)$ bzw. $(x_P - x_0)$. Vertauscht ändert die Klammer ihr Vorzeichen, die Gerade geht dann nicht mehr durch $P$.`,
-      short: r`$t(x_P) = f'(u)\,(x_P - u) + f(u)$.`,
+      detailed: r`$P$ liegt **nicht** auf dem Graphen, also berührt keine Tangente den Graphen in $P$. Die Tangente an der Stelle $x_P$ geht durch $\left(x_P \mid f(x_P)\right)$, nicht durch $P$. Gesucht ist die unbekannte Berührstelle $x_0$: Schreibe die Tangente an der Stelle $x_0$ auf und setze $P$ ein, $y_P = f'(x_0)\,(x_P - x_0) + f(x_0)$.`,
+      short: r`Berührstelle $x_0$ unbekannt, $P$ einsetzen.`,
     },
     card: CURVE_CARD.tanDurch,
   },
   {
-    id: 'unt-tan-p-xy',
-    name: 'Koordinaten von $P$ vertauscht',
-    wrongFormula: r`P(2 \mid 5):\ 2 = f'(u)\,(5 - u) + f(u)`,
+    id: 'unt-tan-point-graph',
+    name: 'Punkt in $f$ statt in die Tangente eingesetzt',
+    wrongFormula: r`Q(3 \mid 5):\ f(3) = 5`,
     why: {
-      detailed: r`In $P(x_P \mid y_P)$ steht zuerst die $x$-Koordinate, dann die $y$-Koordinate. $x_P$ kommt für $x$ in die Tangente, $y_P$ ist das, was herauskommen soll: $y_P = t(x_P)$.`,
-      short: r`$P(x_P \mid y_P)$: erst $x$, dann $y$.`,
+      detailed: r`Ob ein Punkt auf der **Tangente** liegt, prüfst du mit der Tangente: $t(x_Q) = y_Q$. Mit $f(x_Q) = y_Q$ prüfst du, ob er auf dem **Graphen** liegt; das ist eine andere Frage, denn die Tangente verlässt den Graphen neben dem Berührpunkt. Setze den Punkt in $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$ ein.`,
+      short: r`Auf der Tangente: $t(x_Q) = y_Q$, nicht $f(x_Q) = y_Q$.`,
     },
     card: CURVE_CARD.tanDurch,
   },
   {
-    id: 'unt-tan-p-touch',
-    name: 'Punkt $P$ wie einen Punkt des Graphen behandelt',
-    wrongFormula: r`f(x_P) = y_P \text{ bzw. } u = x_P`,
+    id: 'unt-tan-no-prime',
+    name: 'Tangentenformel ohne Ableitungsstrich',
+    wrongFormula: r`t(x) = f(x_0)\,(x - x_0) + f(x_0)`,
     why: {
-      detailed: r`$P$ liegt **nicht** auf dem Graphen, also ist $P$ nicht der Berührpunkt: Weder ist $x_P$ die Berührstelle, noch gilt $f(x_P) = y_P$. $P$ liegt nur auf der **Tangente**. Setze $P$ in die Tangente ein, $t(x_P) = y_P$, und bestimme daraus die Unbekannte.`,
-      short: r`$P$ in die Tangente einsetzen, nicht in $f$.`,
+      detailed: r`Vor der Klammer steht die **Steigung** der Tangente, und die ist $f'(x_0)$, nicht $f(x_0)$. Der Strich macht den Unterschied: $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$. Nur der zweite Summand ist die Höhe $f(x_0)$.`,
+      short: r`$t(x) = f'(x_0)\,(x - x_0) + f(x_0)$: vorn mit Strich.`,
     },
     card: CURVE_CARD.tanDurch,
   },
   {
-    id: 'unt-tan-p-one',
-    name: 'Nur eine Tangente durch $P$ angegeben',
-    wrongFormula: r`u^{2} - 2u - 3 = 0 \;\Rightarrow\; \text{nur } u = 3`,
+    id: 'unt-tan-param-solve',
+    name: 'Beim Auflösen nach $a$ das Vorzeichen nicht gewechselt',
+    wrongFormula: r`5 = 3a + 2 \;\Rightarrow\; 3a = 5 + 2`,
     why: {
-      detailed: r`Die Gleichung für die Berührstelle hat oft **mehrere Lösungen**: Von einem Punkt außerhalb gehen meist zwei Tangenten an den Graphen. Jede Lösung $u$ gehört zu einer eigenen Tangente; gefragt sind alle.`,
-      short: r`Jede Lösung $u$ gibt eine Tangente.`,
+      detailed: r`Bringst du eine Zahl auf die andere Seite, ändert sie ihr Vorzeichen: Aus $y = H\,a + G$ wird $H\,a = y - G$, dann durch $H$ teilen: $a = \frac{y - G}{H}$. Probe: Setze dein $a$ wieder ein.`,
+      short: r`$y = H\,a + G \;\Rightarrow\; a = \frac{y - G}{H}$.`,
     },
     card: CURVE_CARD.tanDurch,
   },
   {
-    id: 'unt-tan-p-slope',
-    name: 'Steigung an der Stelle von $P$ genommen',
-    wrongFormula: r`t(x) = f'(x_P)\,(x - x_P) + y_P`,
+    id: 'unt-tan-param-lost',
+    name: 'Den Parameter beim Ableiten verloren',
+    wrongFormula: r`\left(a\,x^{2}\right)' = 2x`,
     why: {
-      detailed: r`$f'(x_P)$ ist die Steigung des Graphen bei $x_P$, aber dort berührt keine der gesuchten Tangenten: $P$ liegt nicht auf dem Graphen. Die Steigung einer Tangente ist $f'(u)$ an **ihrer Berührstelle** $u$. Erst $u$ bestimmen, dann $t(x) = f'(u)\,(x - u) + f(u)$.`,
-      short: r`Steigung $f'(u)$ an der Berührstelle, nicht bei $x_P$.`,
+      detailed: r`Der Parameter $a$ ist eine feste Zahl. Steht er als Faktor vor einem Glied mit $x$, bleibt er beim Ableiten stehen wie jede andere Zahl: $\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1}$. Wegfallen darf er nur, wenn er allein steht (ohne $x$).`,
+      short: r`$\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1}$.`,
     },
-    card: CURVE_CARD.tanDurch,
+    card: CURVE_CARD.tanAbleiten,
   },
-  // ---------------------------------------------------------------- parallele Tangenten (M13 Schritt 7b)
+  // ---------------------------------------------------------------- Parallele Tangenten (M13 Schritt 7b)
   {
-    id: 'unt-tan-par-zero',
-    name: 'Parallele Tangenten mit waagrechten verwechselt',
-    wrongFormula: r`f'(x) - g'(x) = 0 \;\Rightarrow\; m = 0`,
+    id: 'unt-tan-parallel-fg',
+    name: r`$f(x) = g(x)$ statt $f'(x) = g'(x)$`,
+    wrongFormula: r`\text{parallele Tangenten: } f(x) = g(x)`,
     why: {
-      detailed: r`$f'(x) - g'(x) = 0$ heißt nur, dass beide Steigungen **gleich** sind, nicht dass sie $0$ sind. Die gemeinsame Steigung bekommst du, wenn du die Stelle in $f'$ (oder $g'$) einsetzt. Waagrecht wären die Tangenten nur, wenn dabei $0$ herauskäme.`,
-      short: r`Gleiche Steigung: $m = f'(x_0) = g'(x_0)$.`,
+      detailed: r`Mit $f(x) = g(x)$ findest du die Stellen, an denen sich die Graphen **schneiden**. Parallel sind Tangenten, wenn sie dieselbe **Steigung** haben, und die Steigung ist die Ableitung: Löse $f'(x) = g'(x)$ (bei einer Geraden: $f'(x) =$ ihre Steigung).`,
+      short: r`Parallel: gleiche Steigung, $f'(x) = g'(x)$.`,
     },
     card: CURVE_CARD.tanParallel,
   },
   {
-    id: 'unt-tan-par-only-f',
-    name: '$f\'(x) = 0$ gelöst statt $f\'(x) = g\'(x)$',
-    wrongFormula: r`f'(x) = 0`,
+    id: 'unt-tan-parallel-height',
+    name: 'Beide Tangenten mit derselben Höhe',
+    wrongFormula: r`t_g(x) = m\,(x - x_1) + f(x_1)`,
     why: {
-      detailed: r`Gesucht sind Stellen, an denen beide Graphen **dieselbe** Steigung haben: $f'(x) = g'(x)$. $f'(x) = 0$ sucht dagegen waagrechte Tangenten an $f$ und lässt $g$ ganz weg.`,
-      short: r`Parallel: $f'(x) = g'(x)$.`,
+      detailed: r`Parallele Tangenten haben dieselbe Steigung, aber jede berührt **ihren eigenen** Graphen: $t_f$ geht durch $\left(x_1 \mid f(x_1)\right)$, $t_g$ durch $\left(x_1 \mid g(x_1)\right)$. Mit derselben Höhe wären beide dieselbe Gerade. Auch die Gerade $g$ selbst ist keine Tangente an $f$.`,
+      short: r`Gleiche Steigung, eigene Höhe: $f(x_1)$ bzw. $g(x_1)$.`,
     },
     card: CURVE_CARD.tanParallel,
   },
+  // ---------------------------------------------------------------- Kurvendiskussion mit e und ln (M13 Schritt 8a-1)
   {
-    id: 'unt-tan-par-missing',
-    name: 'Eine Lösung von $f\'(x) = g\'(x)$ vergessen',
-    wrongFormula: r`f'(x) - g'(x) = 3(x + 1)(x - 2) = 0 \;\Rightarrow\; \text{nur } x = 2`,
+    id: 'unt-disk-dom-ln-zero',
+    name: r`Für $\ln x$ nur $x \ne 0$ statt $x > 0$ gefordert`,
+    wrongFormula: r`\frac{\ln x}{x}:\ D_f = \mathbb{R} \setminus \left\{0\right\}`,
     why: {
-      detailed: r`Bring alles auf eine Seite und zerlege $f'(x) - g'(x)$ ganz in Faktoren: Jeder Faktor, der $0$ werden kann, gibt eine eigene Stelle mit parallelen Tangenten. Prüfe am Grad, wie viele Lösungen es höchstens geben kann.`,
-      short: r`Jeder Faktor von $f' - g'$ gibt eine Stelle.`,
+      detailed: r`$\ln x$ gibt es nur für **positive** Zahlen: $\ln x$ ist die Hochzahl, mit der $e$ die Zahl $x$ ergibt, und $e$ hoch etwas ist immer positiv. Negative Zahlen fallen also genauso weg wie die $0$.`,
+      short: r`$\ln x$ nur für $x > 0$.`,
     },
-    card: CURVE_CARD.tanParallel,
+    card: CURVE_CARD.diskBereich,
   },
   {
-    id: 'unt-tan-par-divide',
-    name: 'Beim Auflösen von $f\'(x) = g\'(x)$ nicht durch die Zahl vor $x$ geteilt',
-    wrongFormula: r`4x - 8 = 0 \;\Rightarrow\; x = 8`,
+    id: 'unt-disk-dom-ln-closed',
+    name: 'Die $0$ mit in $D_f$ genommen',
+    wrongFormula: r`x\ln x:\ D_f = \left[0, \infty\right[`,
     why: {
-      detailed: r`Bei $c\,x + b = 0$ bringst du erst $b$ auf die andere Seite und teilst dann durch die Zahl $c$ vor dem $x$: $x = -\frac{b}{c}$. Hier fehlt das Teilen. Probe: Setze deine Stelle in $f'$ und in $g'$ ein, beide müssen dasselbe ergeben.`,
-      short: r`$c\,x + b = 0 \;\Rightarrow\; x = -\frac{b}{c}$.`,
+      detailed: r`Auch wenn ein anderer Teil wie $x$ oder $\sqrt{x}$ bei $0$ ginge: $\ln 0$ gibt es nicht, denn $e$ hoch etwas wird nie $0$. Darum ist das Intervall links offen.`,
+      short: r`$\ln 0$ gibt es nicht: links offen.`,
     },
-    card: CURVE_CARD.tanParallel,
-  },
-  // ---------------------------------------------------------------- Funktionenschar mit Parameter (M13 Schritt 7b)
-  {
-    id: 'unt-tan-a-wrt',
-    name: 'Nach $a$ statt nach $x$ abgeleitet',
-    wrongFormula: r`f_a(x) = a\,x^{2} + 1 \;\Rightarrow\; f_a'(x) = x^{2}`,
-    why: {
-      detailed: r`Die Steigung des Graphen ist die Ableitung nach **$x$**. Der Parameter $a$ ist dabei eine feste Zahl wie $2$ oder $-3$. Abgeleitet wird also so, als stünde dort eine Zahl: $(a\,x^{2})' = 2a\,x$.`,
-      short: r`Nach $x$ ableiten, $a$ ist eine Zahl.`,
-    },
-    card: CURVE_CARD.tanParameter,
+    card: CURVE_CARD.diskBereich,
   },
   {
-    id: 'unt-tan-a-drop',
-    name: 'Parameter $a$ beim Ableiten verloren',
-    wrongFormula: r`(a\,x^{2})' = 2x`,
+    id: 'unt-disk-dom-ln-positive',
+    name: r`$\ln x > 0$ statt $x > 0$ gefordert`,
+    wrongFormula: r`\ln x:\ D_f = \left]1, \infty\right[`,
     why: {
-      detailed: r`$a$ ist eine feste Zahl. Als Faktor bleibt er beim Ableiten stehen, $(a\,x^{2})' = 2a\,x$, und auch im Zähler eines Bruchs mit $x$ im Nenner fällt er nicht weg. Nur ein einzelner Summand ganz ohne $x$ fällt weg. Ohne $a$ hängt die Steigung nicht mehr vom Parameter ab.`,
-      short: r`$a$ bleibt als Faktor stehen.`,
+      detailed: r`Die Bedingung gilt für die Zahl **im** Logarithmus: $x > 0$. Der Wert $\ln x$ selbst darf negativ sein, zum Beispiel ist $\ln \frac{1}{e} = -1$. Nur wenn $\ln x$ im Nenner steht, muss zusätzlich $\ln x \ne 0$ sein.`,
+      short: r`Bedingung $x > 0$; $\ln x$ selbst darf negativ sein.`,
     },
-    card: CURVE_CARD.tanParameter,
+    card: CURVE_CARD.diskBereich,
   },
   {
-    id: 'unt-tan-a-sign',
-    name: 'Beim Auflösen nach $a$ das Vorzeichen nicht umgedreht',
-    wrongFormula: r`3a + 2 = 8 \;\Rightarrow\; a = \frac{8 + 2}{3}`,
+    id: 'unt-disk-dom-ln-den',
+    name: r`Nenner $\ln x$: die Stelle mit $\ln x = 0$ vergessen`,
+    wrongFormula: r`\frac{x}{\ln x}:\ D_f = \left]0, \infty\right[`,
     why: {
-      detailed: r`Bringst du eine Zahl auf die andere Seite, dreht sich ihr Vorzeichen: Aus $c\,a + d = y$ wird $c\,a = y - d$, dann teilen: $a = \frac{y - d}{c}$. Probe: Setze dein $a$ in die Gleichung ein.`,
-      short: r`$c\,a + d = y \;\Rightarrow\; a = \frac{y - d}{c}$.`,
+      detailed: r`Steht $\ln x$ im **Nenner**, darf es nicht $0$ werden. Frag dich, für welches $x$ der Logarithmus $0$ ist (welche Zahl ergibt $e^{0}$?). Diese Stelle fehlt zusätzlich zu allen $x \le 0$.`,
+      short: r`Nenner $\ln x \ne 0$.`,
     },
-    card: CURVE_CARD.tanParameter,
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-exp-like-ln',
+    name: 'e-Funktion nur für $x > 0$ genommen',
+    wrongFormula: r`(x + 2)\,e^{-x}:\ D_f = \left]0, \infty\right[`,
+    why: {
+      detailed: r`Die Bedingung $x > 0$ gehört zu $\ln x$, nicht zu $e^{x}$. $e$ hoch eine Zahl lässt sich für **jede** Zahl ausrechnen, auch für negative: $e^{-3} = \frac{1}{e^{3}}$. Ausgeschlossen ist nur, wo ein Nenner $0$ wird.`,
+      short: r`$e^{x}$ geht für jede Zahl $x$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-exp-zero',
+    name: r`$x = 0$ wegen $e^{-x} = \frac{1}{e^{x}}$ ausgeschlossen`,
+    wrongFormula: r`x\,e^{-x} = \frac{x}{e^{x}}:\ D_f = \mathbb{R} \setminus \left\{0\right\}`,
+    why: {
+      detailed: r`Auch als Bruch geschrieben ist der Nenner $e^{x}$ nie $0$, an der Stelle $0$ ist er $e^{0} = 1$. Ausgeschlossen werden nur Stellen, an denen ein Nenner wirklich $0$ wird.`,
+      short: r`$e^{x} \ne 0$, auch bei $x = 0$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-zero',
+    name: 'Eine Nullstelle aus $D_f$ genommen',
+    wrongFormula: r`(x - 2)\,e^{x}:\ D_f = \mathbb{R} \setminus \left\{2\right\}`,
+    why: {
+      detailed: r`Wo $f$ den Wert $0$ hat, ist $f$ definiert: Das ist eine **Nullstelle**, keine Lücke. Ausgeschlossen sind nur Stellen, an denen sich $f$ nicht ausrechnen lässt (Nenner $0$, Logarithmus einer Zahl $\le 0$).`,
+      short: r`Nullstellen gehören zu $D_f$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-no-zero',
+    name: r`Wegen $e^{kx} \ne 0$ alle Nullstellen verworfen`,
+    wrongFormula: r`(x - 2)\,e^{x} = 0:\ \text{keine Lösung}`,
+    why: {
+      detailed: r`$e^{kx}$ ist nie $0$, der **andere** Faktor kann es aber sein. Ein Produkt ist $0$, wenn einer seiner Faktoren $0$ ist: Setze den Faktor vor $e^{kx}$ gleich $0$.`,
+      short: r`Den Faktor vor $e^{kx}$ gleich $0$ setzen.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-zero-outside',
+    name: 'Eine Stelle außerhalb von $D_f$ mitgenommen',
+    wrongFormula: r`x\,(\ln x - 1) = 0:\ x = 0 \text{ oder } x = e`,
+    why: {
+      detailed: r`Der Faktor $x$ (ebenso $\sqrt{x}$ oder $x^{2}$) wäre bei $x = 0$ null, aber dort ist $\ln x$ gar nicht definiert. Nullstellen und Stellen mit $f'(x) = 0$ müssen in $D_f$ liegen.`,
+      short: r`Nur Stellen aus $D_f$ zählen.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-ln-solve',
+    name: r`$\ln x = c$ mit $x = c$ gelöst`,
+    wrongFormula: r`\ln x = 2 \;\Rightarrow\; x = 2`,
+    why: {
+      detailed: r`$\ln x = c$ heißt: $e$ hoch $c$ ergibt $x$. Wende auf beide Seiten die e-Funktion an, dann steht $x$ allein da. Prüfe mit $\ln\left(e^{c}\right) = c$.`,
+      short: r`$\ln x = c \;\Leftrightarrow\; x = e^{c}$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-ln-sign',
+    name: r`Beim Auflösen nach $\ln x$ das Vorzeichen verloren`,
+    wrongFormula: r`\ln x + 1 = 0 \;\Rightarrow\; x = e`,
+    why: {
+      detailed: r`Bringe die Zahl zuerst auf die andere Seite, dabei wechselt sie das Vorzeichen: Aus $\ln x + c = 0$ wird $\ln x = -c$. Erst dann wendest du die e-Funktion an. Prüfe durch Einsetzen: $\ln\left(e^{m}\right) = m$.`,
+      short: r`$\ln x + c = 0 \;\Leftrightarrow\; \ln x = -c$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-exp-exponent',
+    name: 'Nullstellen der Hochzahl genommen',
+    wrongFormula: r`e^{x^{2} - 4x} = 0:\ x = 0 \text{ oder } x = 4`,
+    why: {
+      detailed: r`Ist die Hochzahl $0$, so ist $e^{0} = 1$, nicht $0$. $e$ hoch eine Zahl ist **immer** positiv, egal was in der Hochzahl steht. Bei einem Produkt mit $e^{\ldots}$ zählt nur der andere Faktor.`,
+      short: r`$e^{u} > 0$ für jedes $u$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-d-inner',
+    name: 'Innere Ableitung vergessen',
+    wrongFormula: r`\left(e^{x^{2} - 4x}\right)' = e^{x^{2} - 4x}`,
+    why: {
+      detailed: r`Kettenregel: äußere Ableitung **mal** innere Ableitung. Bei $e^{u(x)}$ bleibt die e-Funktion stehen und wird mit $u'(x)$ malgenommen. Bei $(\ln x)^{2}$ kommt nach $2\ln x$ noch $\frac{1}{x}$ dazu, bei $\left(e^{x} + 1\right)^{2}$ nach $2\left(e^{x} + 1\right)$ noch $e^{x}$.`,
+      short: r`Kettenregel: äußere mal innere Ableitung.`,
+    },
+    card: CURVE_CARD.diskAbleiten,
+  },
+  {
+    id: 'unt-disk-d-sqrt',
+    name: r`$(\sqrt{x})' = \frac{1}{\sqrt{x}}$ gerechnet`,
+    wrongFormula: r`(\sqrt{x})' = \frac{1}{\sqrt{x}}`,
+    why: {
+      detailed: r`$\sqrt{x} = x^{\frac{1}{2}}$. Nach der Potenzregel kommt die Hochzahl $\frac{1}{2}$ als Faktor nach vorn: $\frac{1}{2}x^{-\frac{1}{2}}$. Dieser Faktor fehlt hier.`,
+      short: r`$(\sqrt{x})' = \frac{1}{2\sqrt{x}}$.`,
+    },
+    card: CURVE_CARD.diskAbleiten,
+  },
+  {
+    id: 'unt-disk-ln-square',
+    name: r`$(\ln x)^{2}$ mit $\ln\left(x^{2}\right)$ verwechselt`,
+    wrongFormula: r`\left((\ln x)^{2}\right)' = \frac{2}{x}`,
+    why: {
+      detailed: r`Das Gesetz $\ln\left(x^{2}\right) = 2\ln x$ gilt nur, wenn das Quadrat **im** Logarithmus steht. $(\ln x)^{2} = \ln x \cdot \ln x$ ist etwas anderes und wird mit der Kettenregel abgeleitet.`,
+      short: r`$(\ln x)^{2} \ne \ln\left(x^{2}\right)$.`,
+    },
+    card: CURVE_CARD.diskAbleiten,
+  },
+  {
+    id: 'unt-disk-f-instead',
+    name: r`$f(x) = 0$ statt $f'(x) = 0$ gelöst`,
+    wrongFormula: r`f(x) = (x - 2)\,e^{x}:\ f'(x) = 0 \text{ bei } x = 2`,
+    why: {
+      detailed: r`Extrema und waagrechte Tangenten liegen dort, wo die **Ableitung** $0$ ist. Die Nullstellen von $f$ sind etwas anderes: Dort schneidet der Graph die $x$-Achse.`,
+      short: r`Extrema: $f'(x) = 0$, nicht $f(x) = 0$.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-mono-swapped',
+    name: 'Steigend und fallend vertauscht',
+    wrongFormula: r`f' > 0:\ \text{fallend}`,
+    why: {
+      detailed: r`$f' > 0$ heißt: Die Tangenten steigen, also steigt auch $f$. $f' < 0$: $f$ fällt. Prüfe das Vorzeichen von $f'$ an einer Zahl in jedem Stück.`,
+      short: r`$f' > 0$: steigend, $f' < 0$: fallend.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-mono-domain',
+    name: 'Monotonie über den Rand von $D_f$ hinaus',
+    wrongFormula: r`\frac{\ln x}{x}:\ \text{steigend auf } \left]-\infty, e\right]`,
+    why: {
+      detailed: r`Monotonie gibt es nur dort, wo $f$ definiert ist. Bei $\ln$ beginnt $D_f$ bei $0$. Eine Lücke im Definitionsbereich trennt zwei Stücke, auch wenn $f$ links und rechts davon in dieselbe Richtung läuft.`,
+      short: r`Intervalle nur in $D_f$; Lücken trennen.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-mono-saddle',
+    name: 'Am Sattelpunkt die Richtung gewechselt',
+    wrongFormula: r`f'(x) = (x + 1)^{2}e^{x}:\ \text{fallend auf } \left]-\infty, -1\right]`,
+    why: {
+      detailed: r`An einer doppelten Nullstelle von $f'$ wechselt $f'$ das Vorzeichen **nicht**: $f$ läuft davor und danach in dieselbe Richtung. Die Stelle teilt das Intervall nicht.`,
+      short: r`Ohne Vorzeichenwechsel keine neue Richtung.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-height-derivative',
+    name: r`Höhe aus $f'$ statt aus $f$`,
+    wrongFormula: r`f'(-1) = 0:\ H\left(-1 \mid 0\right)`,
+    why: {
+      detailed: r`$f'(x_0) = 0$ sagt nur, dass die Tangente waagrecht liegt. Die **Höhe** des Hoch- oder Tiefpunkts ist $f(x_0)$: Setze $x_0$ in $f$ ein, nicht in $f'$.`,
+      short: r`Höhe: $f(x_0)$.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-height-exp',
+    name: 'Vorzeichen der Hochzahl verdreht',
+    wrongFormula: r`f(x) = (x + 2)\,e^{-x}:\ f(-1) = e^{-1}`,
+    why: {
+      detailed: r`Setze $x_0$ mit Klammer in die Hochzahl ein: Bei $e^{-x}$ und $x_0 = -1$ ist die Hochzahl $-(-1)$, also positiv. Bei $x_0 = e^{m}$ helfen $\ln\left(e^{m}\right) = m$ und $\frac{1}{e^{m}} = e^{-m}$.`,
+      short: r`$x_0$ mit Klammer einsetzen.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  // ---------------------------------------------------------------- Randverhalten mit e und ln (M13 Schritt 8a-2)
+  {
+    id: 'unt-disk-lim-sign',
+    name: 'Vorzeichen am Rand falsch',
+    wrongFormula: r`\lim_{x \to -\infty} (x + 1)\,e^{-x} = \infty`,
+    why: {
+      detailed: r`Setze zur Probe eine große Zahl mit dem richtigen Vorzeichen ein, z. B. $x = -1000$: Dann ist $x + 1$ **negativ**. Ein Quadrat ist dagegen nie negativ, auch $(\ln x)^{2}$ nicht. Ein Minus vor der höchsten Potenz oder vor dem ganzen Term dreht $+\infty$ und $-\infty$ um.`,
+      short: r`Probe mit einer großen Zahl mit dem richtigen Vorzeichen.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-exp-dir',
+    name: 'Richtung der e-Funktion verwechselt',
+    wrongFormula: r`\lim_{x \to \infty} e^{-x} = \infty`,
+    why: {
+      detailed: r`Schau zuerst, wohin die **Hochzahl** geht: $e^{u}$ wächst für $u \to \infty$ über alle Grenzen und geht für $u \to -\infty$ gegen $0$. Bei $e^{-x}$ ist die Hochzahl $-x$: Sie geht für $x \to \infty$ gegen $-\infty$ und für $x \to -\infty$ gegen $\infty$.`,
+      short: r`Erst die Hochzahl, dann $e^{\ldots}$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-exp-negative',
+    name: r`$e^{-\infty}$ als $-\infty$ gerechnet`,
+    wrongFormula: r`\lim_{x \to \infty} e^{-x^{2}} = -\infty`,
+    why: {
+      detailed: r`$e$ hoch eine Zahl ist **immer positiv**. Geht die Hochzahl gegen $-\infty$, wird $e^{\ldots}$ winzig, bleibt aber positiv: $e^{-1000}$ ist eine Zahl knapp über $0$.`,
+      short: r`$e^{u} > 0$; für $u \to -\infty$ wird $e^{u}$ winzig.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-growth',
+    name: 'Wachstum falsch verglichen',
+    wrongFormula: r`\lim_{x \to 0^{+}} x \ln x = -\infty`,
+    why: {
+      detailed: r`Bei $0 \cdot \infty$ und $\frac{\infty}{\infty}$ entscheidet, welcher Teil schneller wächst: Die e-Funktion wächst schneller als jede Potenz von $x$, und jede Potenz $x^{\alpha}$ mit $\alpha > 0$ schneller als $\ln x$. Von zwei e-Funktionen wächst die mit der größeren Zahl vor $x$ in der Hochzahl schneller: $e^{2x} = e^{x} \cdot e^{x}$ wächst schneller als $e^{x}$. Der stärkere Teil setzt sich durch, auch wenn er gegen $0$ geht.`,
+      short: r`$e^{x}$ vor $x^{n}$ vor $\ln x$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-ln-zero',
+    name: r`$\ln x$ für $x \to 0^{+}$ als $0$ oder $+\infty$ gerechnet`,
+    wrongFormula: r`\lim_{x \to 0^{+}} \ln x = 0`,
+    why: {
+      detailed: r`Den Wert $0$ hat der Logarithmus bei $x = 1$ ($\ln 1 = 0$). Geht $x$ von rechts gegen $0$, wird $\ln x$ beliebig stark **negativ**: $\ln 0{,}001 \approx -6{,}9$, $\ln 0{,}000001 \approx -13{,}8$. Also $\ln x \to -\infty$ für $x \to 0^{+}$.`,
+      short: r`$\ln x \to -\infty$ für $x \to 0^{+}$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-c-over-zero',
+    name: r`Nenner gegen $0$, Bruch als $0$ gerechnet`,
+    wrongFormula: r`\lim_{x \to 1} \frac{x}{\ln x} = 0`,
+    why: {
+      detailed: r`Geht der Nenner gegen $0$, der Zähler aber **nicht**, wird der Bruch betragsmäßig riesig: $\frac{1}{0{,}001} = 1000$. Der Grenzwert ist dann $+\infty$ oder $-\infty$, je nach den Vorzeichen von Zähler und Nenner.`,
+      short: r`Nenner gegen $0$, Zähler nicht: Der Bruch wird unendlich groß.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-edge-pole',
+    name: r`Rand von $D_f$ für einen Pol gehalten`,
+    wrongFormula: r`0 \notin D_f \;\Rightarrow\; \lim_{x \to 0^{+}} x \ln x = \infty`,
+    why: {
+      detailed: r`Dass $0$ nicht zu $D_f$ gehört, heißt noch nicht, dass $f$ dort unendlich wird. Rechne den Grenzwert aus: Bei $x \ln x$ zieht $x$ gegen $0$ und $\ln x$ gegen $-\infty$, und es entscheidet, welcher Teil sich durchsetzt.`,
+      short: r`Nicht in $D_f$ heißt nicht Pol: den Grenzwert ausrechnen.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-recip-inf',
+    name: 'Bruch mit riesigem Nenner als unendlich gerechnet',
+    wrongFormula: r`\lim_{x \to 0^{+}} \frac{x}{\ln x} = -\infty`,
+    why: {
+      detailed: r`Wird der Nenner betragsmäßig riesig und der Zähler bleibt klein, wird der Bruch **winzig**: $\frac{0{,}001}{-6{,}9} \approx -0{,}00014$. Unendlich wird ein Bruch, wenn sein Nenner gegen $0$ geht, nicht wenn er wächst.`,
+      short: r`Riesiger Nenner, kleiner Zähler: Der Bruch wird winzig.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-gap-side',
+    name: r`Vorzeichen von $\ln x$ neben $x = 1$ verwechselt`,
+    wrongFormula: r`\lim_{x \to 1^{-}} \frac{x}{\ln x} = \infty`,
+    why: {
+      detailed: r`Setze eine Zahl knapp neben $1$ ein: $\ln 0{,}99 \approx -0{,}01$ ist **negativ**, $\ln 1{,}01 \approx 0{,}01$ positiv. Links von $1$ ist $\ln x < 0$, rechts $\ln x > 0$. Zusammen mit dem Vorzeichen des Zählers entscheidet das über $+\infty$ oder $-\infty$.`,
+      short: r`Links von $1$: $\ln x < 0$, rechts: $\ln x > 0$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-quot-one',
+    name: r`$\frac{\infty}{\infty}$ als $1$ gerechnet`,
+    wrongFormula: r`\lim_{x \to \infty} \frac{e^{x}}{\left(e^{x} + 1\right)^{2}} = 1`,
+    why: {
+      detailed: r`$\frac{\infty}{\infty}$ ist unbestimmt: Zähler und Nenner wachsen beide, und es kommt darauf an, wer schneller wächst. Teile Zähler und Nenner durch das, was im Nenner am schnellsten wächst, oder nimm L'Hospital.`,
+      short: r`$\frac{\infty}{\infty}$ ist unbestimmt, nicht $1$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-zero-times',
+    name: r`$0 \cdot \infty$ als $0$ gerechnet`,
+    wrongFormula: r`\lim_{x \to \infty} \frac{1}{x^{2}} \cdot e^{x} = 0 \cdot \infty = 0`,
+    why: {
+      detailed: r`$0 \cdot \infty$ ist unbestimmt: Ein Faktor zieht gegen $0$, der andere über alle Grenzen. Herauskommen kann $0$, eine andere Zahl oder unendlich. „$0$ mal etwas ist $0$“ gilt nur für Zahlen, nicht für etwas, das über alle Grenzen wächst. Begründe, welcher Teil schneller wächst, oder schreibe das Produkt als Bruch und nimm L'Hospital.`,
+      short: r`$0 \cdot \infty$ ist unbestimmt: begründen, wer sich durchsetzt.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-one-part',
+    name: 'Nur Zähler oder nur Nenner angesehen',
+    wrongFormula: r`\text{Nenner wächst} \;\Rightarrow\; \lim_{x \to \infty} \frac{x}{\ln x} = 0`,
+    why: {
+      detailed: r`Ein Bruch geht nicht schon deshalb gegen $0$, weil sein Nenner wächst, und nicht deshalb gegen $\infty$, weil sein Zähler wächst. Wachsen beide, steht $\frac{\infty}{\infty}$ da, und es kommt darauf an, wer schneller wächst.`,
+      short: r`Wachsen Zähler und Nenner, entscheidet, wer schneller wächst.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-ln-bounded',
+    name: r`$\ln x$ für beschränkt gehalten`,
+    wrongFormula: r`\ln x \to c \text{ für } x \to \infty`,
+    why: {
+      detailed: r`$\ln x$ wächst sehr langsam, aber **über alle Grenzen**: $\ln x = 100$ für $x = e^{100}$. Darum ist zum Beispiel $\frac{\ln x}{x}$ vom Typ $\frac{\infty}{\infty}$, und dass die Potenz schneller wächst, ist die eigentliche Begründung.`,
+      short: r`$\ln x \to \infty$, nur langsam.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-hospital-product',
+    name: "L'Hospital direkt auf ein Produkt",
+    wrongFormula: r`\lim x \cdot e^{-x} = \lim 1 \cdot \left(-e^{-x}\right)`,
+    why: {
+      detailed: r`L'Hospital gilt nur für einen **Bruch** vom Typ $\frac{0}{0}$ oder $\frac{\infty}{\infty}$. Schreibe das Produkt erst als Bruch, z. B. $x \cdot e^{-x} = \frac{x}{e^{x}}$, und leite dann Zähler und Nenner ab. Die Faktoren einzeln abzuleiten ist keine Regel, auch wenn manchmal zufällig das Richtige herauskommt.`,
+      short: r`Erst als Bruch schreiben, dann L'Hospital.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  // ---------------------------------------------------------------- Krümmung und Wendepunkte (M13 Schritt 8b-1)
+  {
+    id: 'unt-disk-curv-swapped',
+    name: 'Links- und rechtsgekrümmt vertauscht',
+    wrongFormula: r`f'' > 0:\ \text{rechtsgekrümmt}`,
+    why: {
+      detailed: r`$f'' > 0$ heißt: Die Steigung $f'$ nimmt zu, und der Graph macht eine **Linkskurve**, wenn man ihn von links nach rechts entlangfährt: linksgekrümmt wie $x^{2}$. $f'' < 0$ heißt rechtsgekrümmt wie $-x^{2}$. Prüfe das Vorzeichen von $f''$ an einer Zahl in jedem Stück.`,
+      short: r`$f'' > 0$: linksgekrümmt, $f'' < 0$: rechtsgekrümmt.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-fprime',
+    name: r`$f'$ statt $f''$ benutzt`,
+    wrongFormula: r`f'(x_0) = 0 \;\Rightarrow\; \text{Wendepunkt bei } x_0`,
+    why: {
+      detailed: r`Hoch- und Tiefpunkte kommen aus $f'$, Krümmung und Wendepunkte aus $f''$: Die Krümmung richtet sich nach dem Vorzeichen von $f''$, und Wendestellen sind die Stellen, an denen $f''$ das Vorzeichen wechselt. Die Stellen mit $f'(x) = 0$ sagen darüber nichts.`,
+      short: r`Krümmung und Wendepunkte: $f''$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-domain',
+    name: 'Krümmung über den Rand von $D_f$ hinaus',
+    wrongFormula: r`\frac{\ln x}{x}:\ \text{rechtsgekrümmt auf } \left]-\infty, e\sqrt{e}\right]`,
+    why: {
+      detailed: r`Krümmung gibt es nur dort, wo $f$ definiert ist. Bei $\ln$ beginnt $D_f$ bei $0$: Das erste Intervall beginnt offen bei $0$, nicht bei $-\infty$.`,
+      short: r`Intervalle nur in $D_f$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-gap',
+    name: r`Vorzeichen von $(\ln x)^{3}$ übersehen`,
+    wrongFormula: r`\frac{x}{\ln x}:\ \text{linksgekrümmt auf } \left]0, 1\right[`,
+    why: {
+      detailed: r`Im Nenner von $f''$ steht $(\ln x)^{3}$, und das ist für $0 < x < 1$ **negativ**. Links der Lücke bei $x = 1$ dreht es das Vorzeichen von $f''$ um. Prüfe das Vorzeichen in jedem Stück mit einer Zahl, auch links von $1$, etwa mit $x = \frac{1}{e}$.`,
+      short: r`$(\ln x)^{3} < 0$ für $0 < x < 1$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-infl-height',
+    name: r`Höhe aus $f''$ statt aus $f$`,
+    wrongFormula: r`f''(e) = 0:\ W\left(e \mid 0\right)`,
+    why: {
+      detailed: r`$f''(x_0) = 0$ sagt nur, wo die Krümmung wechseln kann. Die **Höhe** des Wendepunkts ist $f(x_0)$: Setze $x_0$ in $f$ ein, nicht in $f''$.`,
+      short: r`Höhe: $f(x_0)$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-pm',
+    name: r`Nur eine Lösung: $\pm$ vergessen`,
+    wrongFormula: r`x^{2} = \frac{1}{2} \;\Rightarrow\; x = \frac{\sqrt{2}}{2}`,
+    why: {
+      detailed: r`Eine Gleichung $x^{2} = a$ mit $a > 0$ hat **zwei** Lösungen, $x = \pm\sqrt{a}$. Das gilt auch nach dem Ersetzen $u = e^{kx}$: Jede positive Lösung für $u$ gibt eine Stelle $x = \frac{1}{k}\ln u$, auch ein $u$ zwischen $0$ und $1$ (dann ist $\ln u$ negativ).`,
+      short: r`$x^{2} = a$: $x = \pm\sqrt{a}$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-square',
+    name: 'Ein Quadrat für negativ gehalten',
+    wrongFormula: r`2x^{2} + 1 = 0 \;\Rightarrow\; x = \pm\frac{\sqrt{2}}{2}`,
+    why: {
+      detailed: r`Ein Quadrat ist nie negativ. Steht nach dem Umstellen $u^{2} = c$ mit einer negativen Zahl $c$ da, darf man nicht einfach die Wurzel aus $-c$ ziehen: Das Minus darf beim Wurzelziehen nicht verschwinden.`,
+      short: r`Ein Quadrat ist nie negativ.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-den',
+    name: r`Nullstelle des Nenners als Stelle mit $f''(x) = 0$`,
+    wrongFormula: r`f''(x) = \frac{2\ln x - 3}{x^{3}}:\ x = 0`,
+    why: {
+      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist $f''$ gar nicht definiert; bei $\ln x$ gehört $x = 0$ außerdem nicht zu $D_f$. Die Nullstellen des Nenners gehören nie zu den Stellen mit $f''(x) = 0$.`,
+      short: r`Nur der Zähler von $f''$ wird $0$ gesetzt.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-subst',
+    name: 'Rücksubstitution vergessen',
+    wrongFormula: r`u = e^{x} = 2 + \sqrt{3} \;\Rightarrow\; x = 2 + \sqrt{3}`,
+    why: {
+      detailed: r`Mit $u = e^{kx}$ bekommt man zuerst die Werte für $u$. Gesucht ist aber $x$: Aus $e^{kx} = u$ folgt $kx = \ln u$, also $x = \frac{1}{k}\ln u$.`,
+      short: r`Aus $e^{kx} = u$ folgt $x = \frac{1}{k}\ln u$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  // ---------------------------------------------------------------- Wertemenge und globale Extrema (M13 Schritt 8b-2a)
+  {
+    id: 'unt-disk-range-edges',
+    name: 'Extrema nicht mit den Grenzwerten an den Rändern verglichen',
+    wrongFormula: r`f(x) = x^{2}e^{x}:\ W_f = \left[0, \frac{4}{e^{2}}\right]`,
+    why: {
+      detailed: r`Hoch- und Tiefpunkte sind zunächst nur **lokale** Extrema: In ihrer Nähe ist kein Wert größer bzw. kleiner. Weiter weg kann $f$ aber größer oder kleiner werden. Vergleiche ihre Höhen deshalb mit den Grenzwerten an allen Rändern von $D_f$: Geht $f$ an einem Rand gegen $\infty$ oder unter die Höhe eines Tiefpunkts, ist dieser Punkt nicht global, und die Wertemenge reicht dort weiter.`,
+      short: r`Extrema mit den Grenzwerten an den Rändern vergleichen.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-one-edge',
+    name: 'Nur einen Rand angesehen',
+    wrongFormula: r`f(x) = (x + 1)\,e^{-x}:\ W_f = \left]0, 1\right]`,
+    why: {
+      detailed: r`Wertemenge und globale Extrema hängen von **allen** Rändern ab. Bei $D_f = \mathbb{R}$ sind es zwei, $x \to -\infty$ und $x \to \infty$; bei $\ln$ sind es $x \to 0^{+}$ und $x \to \infty$, bei einer Lücke dazu beide Seiten der Lücke. Bestimme an jedem Rand den Grenzwert und vergleiche alle mit den Hoch- und Tiefpunkten.`,
+      short: r`Grenzwerte an allen Rändern vergleichen.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-limit',
+    name: 'Grenzwert als angenommenen Wert gezählt',
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left[0, 1\right]`,
+    why: {
+      detailed: r`Einen Grenzwert am Rand nähert $f$ nur an: $e^{-x^{2}}$ kommt der $0$ beliebig nahe, ist aber nie $0$. So ein Wert gehört nicht zur Wertemenge (die Klammer dort zeigt nach außen) und ist kein globales Extremum. Er gehört nur dann dazu, wenn $f$ ihn an einer anderen Stelle wirklich annimmt, etwa in einem Tiefpunkt.`,
+      short: r`Grenzwerte werden nicht angenommen: Klammer nach außen.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-open',
+    name: 'Wert im Hoch- oder Tiefpunkt nicht dazugenommen',
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left]0, 1\right[`,
+    why: {
+      detailed: r`Den Wert im Hoch- oder Tiefpunkt **nimmt** $f$ an: $f(x_0)$ ist ein Funktionswert. Er gehört zur Wertemenge, die Klammer an dieser Grenze zeigt nach innen, auch wenn ein Grenzwert an einem Rand gleich groß ist. Nach außen zeigt sie nur an Grenzwerten, die $f$ nirgends annimmt, und bei $\pm\infty$.`,
+      short: r`Werte in Hoch- und Tiefpunkten gehören dazu: Klammer nach innen.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-domain',
+    name: 'Definitionsbereich statt Wertemenge',
+    wrongFormula: r`f(x) = \frac{\ln x}{x}:\ W_f = \left]0, \infty\right[`,
+    why: {
+      detailed: r`Der Definitionsbereich $D_f$ sagt, welche $x$ man einsetzen darf. Die Wertemenge $W_f$ sagt, welche Werte $f(x)$ dabei herauskommen: Für sie zählen die $y$-Werte, also die Höhen der Hoch- und Tiefpunkte und die Grenzwerte an den Rändern.`,
+      short: r`$W_f$: die Werte $f(x)$, nicht die $x$.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-global-none',
+    name: 'Hoch- und Tiefpunkte nie für global gehalten',
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ \text{keine globalen Extrema}`,
+    why: {
+      detailed: r`Ein Hochpunkt kann auch globales Maximum sein: dann, wenn $f$ nirgends größer wird. Globale Extrema müssen nicht am Rand liegen. Prüfe es mit den Grenzwerten an den Rändern: Liegt keiner über der Höhe des Hochpunkts (und kein anderer Hochpunkt höher), ist er global; für Tiefpunkte genauso nach unten.`,
+      short: r`Global, wenn kein Grenzwert darüber bzw. darunter liegt.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-global-swapped',
+    name: 'Maximum und Minimum verwechselt',
+    wrongFormula: r`f(x) = x\,e^{x}:\ \text{globales Maximum } f(-1) = -\frac{1}{e}`,
+    why: {
+      detailed: r`Das globale Maximum ist der **größte** Wert von $f$, das globale Minimum der kleinste. Ein Tiefpunkt kann darum nur globales Minimum sein, ein Hochpunkt nur globales Maximum. In der Wertemenge steht die Höhe eines Tiefpunkts am unteren Ende, die eines Hochpunkts am oberen.`,
+      short: r`Maximum: größter Wert, Minimum: kleinster.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  // ---------------------------------------------------------------- Skizze mit e und ln (M13 Schritt 8b-2b); falsche Grenzwerte
+  // an einem Rand tragen die Fehler des Randverhaltens (unt-disk-lim-…)
+  {
+    id: 'unt-disk-sketch-sign',
+    name: 'Die Kurve überall auf der falschen Seite der $x$-Achse',
+    wrongFormula: r`f(x) = (x - 1)\,e^{x}:\ \text{links von } 1 \text{ über der Achse}`,
+    why: {
+      detailed: r`In dieser Skizze ist die ganze Kurve an der $x$-Achse gespiegelt: Hoch- und Tiefpunkte sind vertauscht, die Ränder auch. $e$ hoch etwas ist immer positiv, $\ln x$ ist für $x < 1$ negativ und für $x > 1$ positiv; das Vorzeichen von $f$ kommt aus den anderen Faktoren. Prüfe es an einer Stelle aus $D_f$, an der $f$ nicht $0$ ist, am einfachsten an einem Hoch- oder Tiefpunkt: Seine Höhe kennst du.`,
+      short: r`Vorzeichen an einem Hoch- oder Tiefpunkt prüfen.`,
+    },
+    card: CURVE_CARD.diskSkizze,
+  },
+  {
+    id: 'unt-disk-sketch-order',
+    name: 'An einer Nullstelle Berühren und Durchgehen verwechselt',
+    wrongFormula: r`f(x) = (x - 2)^{2}\,e^{x}:\ \text{bei } x = 2 \text{ durch die Achse}`,
+    why: {
+      detailed: r`An einer **einfachen** Nullstelle wechselt $f$ das Vorzeichen: Die Kurve geht **durch** die $x$-Achse. An einer **doppelten** bleibt das Vorzeichen gleich: Die Kurve **berührt** die Achse nur, dort liegt ein Hoch- oder Tiefpunkt. In dieser Skizze stimmt das an einer Nullstelle nicht, und dahinter liegt die Kurve auf der falschen Seite der Achse.`,
+      short: r`Einfach: durchgehen; doppelt: berühren.`,
+    },
+    card: CURVE_CARD.diskSkizze,
   },
 ]
 

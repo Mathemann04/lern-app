@@ -1,1035 +1,965 @@
 import type { GraphFigure } from '../analysis/graph.ts'
-import { type Poly, lead, poly, polyAdd, polyAt, polyDeg, polyMul, polyRoots, polyScale, polySub } from '../analysis/signChart.ts'
-import type { Explanation } from '../explain/texts.ts'
+import { type Poly, coef, poly, polyAdd, polyAt, polyDeg, polyMul, polyRoots, polyScale, polySub } from '../analysis/signChart.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import type { Rng } from '../random/rng.ts'
-import { type Rational, ONE, ZERO, isInteger, isZero, rat, ratAdd, ratCmp, ratEq, ratMul, ratNeg, ratSign, ratSub } from '../rational.ts'
+import { type Rational, ONE, ZERO, isInteger, isZero, rat, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { ratPolyLatex } from './asymptote.ts'
 import { CURVE_CARD } from './curveErrorRules.ts'
 import { ratLatex } from './rationalFn.ts'
 import {
   type EVal,
+  type FnBasics,
   type TFn,
   type TTerm,
   type TangentFamily,
-  TANGENT_SHAPES,
+  allInteger,
   buildShape,
   coefLatex,
+  differentiate,
   evAdd,
-  evDiv,
   evEq,
   evIsZero,
   evLatex,
-  evNeg,
   evNumber,
   evOf,
   evRational,
-  evRecip,
   evScale,
   evSub,
   expLatex,
-  expPlusC,
+  expLineFn,
   factoredLatex,
-  fracLatex,
   integrate,
-  linLatex,
+  lcm,
   lineLatex,
+  linLatex,
   listText,
-  maxDen,
   maxNum,
   pickDistinct,
+  plainFn,
   plusLatex,
-  polyExpTFn,
+  polyBasics,
+  polyExpBasics,
   polyFromRoots,
-  polyTFn,
-  quot1Of,
   solveForP,
   termExact,
   termExpr,
+  termValue,
 } from './tangentFns.ts'
 import { type TangentLine, type TangentPoint, tangentGraph } from './tangentGraph.ts'
-import { type TouchInput, touchInput } from './touchDrag.ts'
-import { type Wrong, choiceStep, derivStep, equationStep, evOk, linX, math, paren, pointLatex, pointStep, powerTimes, sameTerm } from './tangentSteps.ts'
+import { type Wrong, choiceStep, derivStep, equationStep, evOk, interceptOf, linX, math, paren, sameSet, sameTerm, vietaWrong, xsText } from './tangentSteps.ts'
 
-// Weitere Arten der Frage „Tangenten“ (M13 Schritt 7b, docs/PLAN-M13.md „Tangenten: weitere Arten: so gebaut“), ab Stufe 3:
-// - „durch“: Tangente durch einen Punkt P außerhalb des Graphen. Berührstelle u gesucht: P in t(x) = f'(u)(x − u) + f(u)
-//   einsetzen gibt eine Gleichung in u (bei Polynomen und gebrochen-rationalen Funktionen mit linearem Nenner ein Polynom,
-//   bei P(x)·e^{kx} mit P auf der x-Achse auch). Rückwärts gebaut: P liegt auf der Tangente an einer ganzen Stelle, die
-//   Gleichung hat nur ganze Lösungen (oder dazu einen Faktor ohne Nullstelle).
-// - „parallel“: parallele Tangenten zweier Funktionen, f'(x) = g'(x). Gebaut als f = g + h mit h' aus ganzen Nullstellen;
-//   gebrochen-rational: f = (ax + b)/(x − r) und eine Gerade g mit f' = m an r ± s.
-// - „parameter“: Funktionenschar f_a = a·u + v; a so wählen, dass die Tangente an einer festen Stelle durch P geht (a ist
-//   gewählt, P liegt auf dieser Tangente).
-// - „liegt“: Tangente an einer Stelle und „Liegt Q auf der Tangente?“ (Q liegt entweder auf der Tangente oder auf dem
-//   Graphen, nie auf beiden).
-// Alle Werte exakt (EVal); falsche Antworten nur aus typischen Fehlern (curveErrorRules.ts, „unt-tan-…“).
+// Weitere Arten der Frage „Tangenten“ (M13 Schritt 7b, docs/PLAN-M13.md „Weitere Tangenten: so gebaut“), ab Stufe 3:
+// - „durch“: Tangente durch einen Punkt P außerhalb des Graphen. Die Berührstelle x₀ ist unbekannt: P in die Tangente an der
+//   Stelle x₀ einsetzen, die Gleichung nach x₀ lösen (Parabel und Hyperbel: zwei Lösungen; a·e^{kx} + m·x + c mit P auf der
+//   Geraden y = m·x + c: eine Lösung), dann die Tangenten.
+// - „parameter“: f mit einem Parameter a; a so wählen, dass die Tangente an einer festen Stelle durch einen Punkt Q geht.
+// - „parallel“: Stellen, an denen die Graphen von f und g parallele Tangenten haben (f' = g'), und die beiden Tangenten an der
+//   größten Stelle; bei gebrochen-rationalen Funktionen ist g eine Gerade.
+// Jede Aufgabe wird rückwärts gebaut (erst die Lösung, dann P, Q oder g), alle Werte sind exakt; falsche Antworten kommen aus
+// den typischen Fehlern (curveErrorRules.ts) an genau dieser Stelle.
 
-export type NewKind = 'durch' | 'parallel' | 'parameter' | 'liegt'
-export const NEW_KINDS: readonly NewKind[] = ['durch', 'parallel', 'parameter', 'liegt']
+export type MoreKind = 'durch' | 'parameter' | 'parallel'
 
-export type KindBuilt = {
+// ab welcher Stufe es die Art mit dieser Funktion gibt
+const FROM_LEVEL: Readonly<Record<MoreKind, Readonly<Record<TangentFamily, Level>>>> = {
+  durch: { polynome: 3, gebrochen: 4, efunktion: 3 },
+  parameter: { polynome: 3, gebrochen: 3, efunktion: 3 },
+  parallel: { polynome: 3, gebrochen: 4, efunktion: 4 },
+}
+export const hasMoreKind = (level: Level, family: TangentFamily, kind: MoreKind): boolean => level >= FROM_LEVEL[kind][family]
+
+export type MoreTask = {
   readonly instruction: string
   readonly steps: readonly GuidedStep[]
   readonly functionLatex: string
   readonly resultLatex: string
   readonly resultGraph: GraphFigure
-  // „durch“ (seit 7d): Bild „Berührstelle ziehen“, zeigt die Oberfläche statt resultGraph
-  readonly resultTouch?: TouchInput
-  readonly ruleHint: Explanation
+  readonly ruleHint: { readonly short: string; readonly detailed: string }
   readonly fn: TFn
-  readonly g?: TFn
   readonly x0: number | null
-  // gegebener Punkt (P bei „durch“ und „parameter“, Q bei „liegt“)
-  readonly point?: { readonly x: number; readonly y: EVal; readonly name: string }
-  readonly shape: string
   readonly pattern: string
-  // Funktion(en) für die Form der Aufgabe
-  readonly formLatex: string
+  // nur für die Tests: zweite Funktion, Punkt P bzw. Q, Parameter, Berührstellen bzw. Stellen gleicher Steigung
+  readonly g?: TFn
+  readonly point?: { readonly x: number; readonly y: Rational }
+  readonly param?: Rational
+  readonly touch?: readonly number[]
 }
 
-// ---------------------------------------------------------------- Hilfen
+const sign = (x: number) => (x > 0 ? 'p' : x < 0 ? 'm' : '0')
+export const toX0 = (latex: string) => latex.replace(/x/g, 'x_0')
+const num = (r: Rational) => ratToNumber(r)
+const bigAbs = (v: bigint) => (v < 0n ? -v : v)
+const gcdBig = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcdBig(b, a % b))
 
-const sgn = (x: number) => (x > 0 ? 'p' : x < 0 ? 'm' : '0')
-// Formeln in x als Formeln in u (die Schreibweisen der Funktionen enthalten x nur als Variable)
-const inU = (l: string) => l.replace(/x/g, 'u')
-const tName = (i: number, n: number) => (n === 1 ? 't' : `t_{${i + 1}}`)
-const bName = (i: number, n: number) => (n === 1 ? 'B' : `B_{${i + 1}}`)
-const pt = (name: string, x: number, y: EVal) => `${name}\\left(${x} \\mid ${evLatex(y)}\\right)`
-// c · v ohne „1 ·“: „3 \cdot 2“, „-\left(-2\right)“, „2 \cdot (x - 1)“ (v negativ in Klammern)
-function times(cL: string, v: string): string {
-  const vv = v.startsWith('-') ? `\\left(${v}\\right)` : v
-  if (cL === '1') return vv
-  if (cL === '-1') return `-${vv}`
-  if (vv === 'x' && /^-?(\d+)?a$/.test(cL)) return `${cL}x`
-  return `${paren(cL)} \\cdot ${vv}`
-}
-const xsText = (xs: readonly number[], v = 'x') => listText(xs.map((x) => `$${v} = ${x}$`))
-const ratsText = (xs: readonly Rational[], v = 'x') => listText(xs.map((x) => `$${v} = ${ratLatex(x)}$`))
-const sameRats = (a: readonly Rational[], b: readonly Rational[]) => a.length === b.length && a.every((x) => b.some((y) => ratEq(x, y)))
-
-const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b))
-// ganze, teilerfremde Zahlen, die höchste positiv (dieselbe Gleichung … = 0)
+// ganze Zahlen ohne gemeinsamen Teiler, führende Zahl positiv
 function normalized(p: Poly): Poly {
-  const l = p.reduce((m, c) => (m / gcd(m, c.d)) * c.d, 1n)
+  const l = p.reduce((m, c) => lcm(m, c.d), 1n)
   const ints = p.map((c) => (c.n * l) / c.d)
-  const g = ints.reduce((m, v) => gcd(m, v), 0n) || 1n
-  const s = ratSign(lead(p)) < 0 ? -1n : 1n
+  const g = ints.reduce((a, b) => gcdBig(a, bigAbs(b)), 0n) || 1n
+  const s = (ints.at(-1) ?? 1n) < 0n ? -1n : 1n
   return poly(...ints.map((v) => rat((v * s) / g)))
 }
-// p : (x − r) (geht auf)
-function divLinear(p: Poly, r: number): Poly {
-  const n = polyDeg(p)
-  const q: Rational[] = new Array<Rational>(n)
-  let carry = ZERO
-  for (let k = n; k >= 1; k--) {
-    carry = ratAdd(p[k], ratMul(carry, rat(r)))
-    q[k - 1] = carry
-  }
-  return poly(...q)
-}
-// ganze Nullstellen zwischen −12 und 12 (mit Vielfachheit) und der Rest nach dem Abdividieren
-function intRoots(p: Poly): { roots: number[]; rest: Poly } {
-  let rest = p
-  const roots: number[] = []
-  for (let r = -12; r <= 12; r++)
-    while (polyDeg(rest) >= 1 && isZero(polyAt(rest, rat(r)))) {
-      rest = divLinear(rest, r)
-      roots.push(r)
-    }
-  return { roots, rest }
-}
-const disc = (q: Poly) => ratSub(ratMul(q[1], q[1]), ratMul(rat(4), ratMul(q[2], q[0])))
-// alle reellen Nullstellen, wenn sie rational sind (verschieden, aufsteigend); sonst null
-function rationalRoots(p: Poly): Rational[] | null {
-  if (polyDeg(p) < 1) return null
-  const { roots, rest } = intRoots(p)
-  if (polyDeg(rest) > 2) return null
-  const more = polyRoots(rest)
-  if (!more) return null
-  const all = [...new Set(roots)].map((r) => rat(r))
-  for (const r of more.roots) if (!all.some((a) => ratEq(a, r))) all.push(r)
-  return all.sort(ratCmp)
-}
-const smallRats = (xs: readonly Rational[]) => xs.every((x) => x.d <= 6n && Math.abs(Number(x.n) / Number(x.d)) <= 12)
 
-const poleOf = (fn: TFn): number | null => (fn.f.den && polyDeg(fn.f.den.poly) === 1 ? Number(ratNeg(fn.f.den.poly[0]).n) : null)
+// verschiedene ganze Nullstellen (aufsteigend); null, wenn eine nicht ganz ist oder doppelt
+function intRoots(p: Poly): number[] | null {
+  const r = polyRoots(p)
+  if (!r || r.double || !r.roots.every(isInteger)) return null
+  return r.roots.map((v) => Number(v.n))
+}
+
+type RootWrong = { readonly xs: readonly Rational[]; readonly rule: string }
+
+// typische falsche Lösungsmengen: Vorzeichen, eine vergessen, x = 0 verloren, falsch zerlegt (Vieta)
+function commonRootWrongs(rng: Rng, roots: readonly number[]): RootWrong[] {
+  const xs = roots.map((v) => rat(v))
+  const out: RootWrong[] = [{ xs: xs.map(ratNeg), rule: 'unt-root-sign' }]
+  if (roots.length >= 2) {
+    const drop = roots.find((v) => v !== 0) ?? roots[0]
+    out.push({ xs: xs.filter((v) => Number(v.n) !== drop), rule: 'unt-tan-root-missing' })
+  }
+  if (roots.length >= 2 && roots.includes(0)) out.push({ xs: xs.filter((v) => !isZero(v)), rule: 'unt-x-lost' })
+  const vieta = roots.length === 2 ? vietaWrong(rng, roots[0], roots[1]) : null
+  if (vieta) out.push({ xs: vieta, rule: 'unt-vieta-pair' })
+  return out
+}
+
+function rootStep(rng: Rng, s: { id: string; title: string; question: string; roots: readonly number[]; name: string; wrongs: readonly RootWrong[]; hint: string; how: string; card: string }): GuidedStep {
+  const xs = s.roots.map((v) => rat(v))
+  const wrongs: Wrong[] = s.wrongs.filter((w) => w.xs.length > 0 && !sameSet(w.xs, xs)).map((w) => ({ content: xsText(w.xs, s.name), rule: w.rule }))
+  return choiceStep(rng, {
+    id: s.id,
+    title: s.title,
+    question: s.question,
+    correct: xsText(xs, s.name),
+    wrongs,
+    hint: s.hint,
+    explanation: { detailed: s.how, short: s.hint },
+    established: [s.roots.map((v) => `${s.name} = ${v}`).join(',\\quad ')],
+    card: s.card,
+  })
+}
+
+export type Line = { readonly x0: number; readonly y0: EVal; readonly m: EVal; readonly b: EVal }
+export function tangentAt(fn: TFn, x0: number): Line | null {
+  const y0 = termExact(fn.f, x0)
+  const m = termExact(fn.d, x0)
+  if (!evOk(y0) || !evOk(m)) return null
+  const b = interceptOf(x0, y0, m)
+  return evOk(b) ? { x0, y0, m, b } : null
+}
+export const linesText = (names: readonly string[], ls: readonly { m: EVal; b: EVal }[]) => listText(ls.map((l, i) => `$${names[i]}(x) = ${lineLatex(l.m, l.b)}$`))
+// Antwort „Tangenten an f und g an derselben Stelle“ (parallele Tangenten; seit 7c auch für die Folgefehler der Klausuraufgabe)
+export const pairText = (lf: { m: EVal; b: EVal }, lg: { m: EVal; b: EVal }) => `$t_f(x) = ${lineLatex(lf.m, lf.b)}$ und $t_g(x) = ${lineLatex(lg.m, lg.b)}$`
+// dieselben Tangenten mit typischen Fehlern: (x + x₀), f(x₀) als Achsenabschnitt, Höhe und Steigung vertauscht
+function lineWrongs(names: readonly string[], ls: readonly Line[]): Wrong[] {
+  const out: Wrong[] = []
+  if (ls.some((l) => l.x0 !== 0)) {
+    out.push({ content: linesText(names, ls.map((l) => ({ m: l.m, b: evAdd(l.y0, evScale(l.m, rat(l.x0))) }))), rule: 'unt-tan-eq-sign' })
+    out.push({ content: linesText(names, ls.map((l) => ({ m: l.m, b: l.y0 }))), rule: 'unt-tan-eq-intercept' })
+  }
+  if (ls.some((l) => !evEq(l.y0, l.m))) out.push({ content: linesText(names, ls.map((l) => ({ m: l.y0, b: evSub(l.m, evScale(l.y0, rat(l.x0))) }))), rule: 'unt-tan-swap' })
+  return out
+}
+const lineHow = (names: readonly string[], ls: readonly Line[]) =>
+  ls.map((l, i) => `$${names[i]}$: $f(${l.x0}) = ${evLatex(l.y0)}$, $f'(${l.x0}) = ${evLatex(l.m)}$, also $${names[i]}(x) = ${lineLatex(l.m, l.b)}$.`).join(' ')
 
 // ---------------------------------------------------------------- Tangente durch einen Punkt außerhalb
 
-// Zahl ohne x bei f = P(x)·e^{kx} + c (sonst 0)
-const eConst = (fn: TFn): Rational => (fn.f.parts.length === 2 && fn.f.parts[1].k === 0 ? (fn.f.parts[1].poly[0] ?? ZERO) : ZERO)
-
-// P(px | py) liegt auf der Tangente an der Stelle u ⇔ T(u) = 0 (mit dem Nenner bzw. durch e^{ku} geteilt); flip: (u − px).
-// Mit e^{kx} nur, wenn P auf der Höhe der Zahl ohne x liegt (sonst ist die Gleichung nicht algebraisch).
-function touchPoly(fn: TFn, px: number, py: Rational, flip = false): Poly | null {
-  const [first, ...more] = fn.f.parts
-  if (fn.d.parts.length !== 1 || first.trig || first.n) return null
-  if (more.length > 1 || (more.length === 1 && (first.k === 0 || more[0].k !== 0 || polyDeg(more[0].poly) > 0))) return null
-  const fac = flip ? poly(-px, 1) : poly(px, -1)
-  const N = first.poly
-  const Z = fn.d.parts[0].poly
-  if (first.k !== 0) return ratEq(py, eConst(fn)) ? polyAdd(N, polyMul(Z, fac)) : null
-  const D: Poly = fn.f.den ? fn.f.den.poly : poly(1)
-  if (fn.f.den && (fn.f.den.power !== 1 || polyDeg(D) !== 1 || fn.d.den?.power !== 2)) return null
-  return polySub(polyAdd(polyMul(N, D), polyMul(Z, fac)), polyScale(polyMul(D, D), py))
+type DurchSpec = {
+  readonly fn: TFn
+  readonly xP: number
+  readonly yP: Rational
+  readonly roots: readonly number[]
+  // Gleichung für x₀ zusammengefasst (LaTeX) und der Weg zur Lösung
+  readonly simplified: string
+  readonly how: string
+  readonly hint: string
+  readonly rootWrongs: readonly RootWrong[]
 }
 
-// a als Faktor vor etwas (Klammern nur bei einer Summe oder einem Minus vorn): „3u^{2}“, „\frac{3}{(u + 1)^{2}}“, „(u^{2} + 1)e^{u}“
-function topLevelSum(l: string): boolean {
-  let depth = 0
-  for (let i = 0; i < l.length; i++) {
-    const ch = l[i]
-    if (ch === '{' || ch === '(') depth++
-    else if (ch === '}' || ch === ')') depth--
-    else if (depth === 0 && i > 0 && (l.startsWith(' + ', i) || l.startsWith(' - ', i))) return true
+// f = N/D, f' = Z/D²: y_P = f'(x₀)(x_P ∓ x₀) + f(x₀), mal D(x₀)²: N·D + Z·(x_P ∓ x₀) − y_P·D² = 0
+function touchPoly(N: Poly, D: Poly, Z: Poly, xP: number, yP: Rational, plus = false): Poly {
+  return polySub(polyAdd(polyMul(N, D), polyMul(Z, poly(xP, plus ? 1 : -1))), polyScale(polyMul(D, D), yP))
+}
+
+function polyDurch(rng: Rng, fn: TFn, N: Poly, D: Poly, Z: Poly, xP: number, yP: Rational, rational: boolean): DurchSpec | null {
+  const E = normalized(touchPoly(N, D, Z, xP, yP))
+  const roots = intRoots(E)
+  if (!roots || roots.length !== 2 || roots.some((v) => Math.abs(v) > 6)) return null
+  const simplified = `${toX0(ratPolyLatex(E))} = 0`
+  const rootWrongs: RootWrong[] = [...commonRootWrongs(rng, roots), { xs: [rat(xP)], rule: 'unt-tan-point-p' }]
+  const plus = polyRoots(normalized(touchPoly(N, D, Z, xP, yP, true)))
+  if (plus && plus.roots.length > 0 && plus.roots.every((v) => v.d <= 4n)) rootWrongs.push({ xs: plus.roots, rule: 'unt-tan-eq-sign' })
+  const start = rational ? `Mit $${toX0(D.length > 1 && !isZero(D[0]) ? `(${linLatex(-num(D[0]))})^{2}` : 'x^{2}')}$ malnehmen (der Nenner fällt weg), ausmultiplizieren` : 'Ausmultiplizieren'
+  return {
+    fn,
+    xP,
+    yP,
+    roots,
+    simplified,
+    how: `${start} und alles auf eine Seite bringen: $${simplified}$. Zerlegen (oder $pq$-Formel): $${toX0(factoredLatex(ONE, roots))} = 0$, also ${xsText(roots.map((v) => rat(v)), 'x_0')}.`,
+    hint: rational ? 'Mit dem Quadrat des Nenners malnehmen, ausmultiplizieren, zusammenfassen; dann zerlegen oder die $pq$-Formel.' : 'Ausmultiplizieren, alles auf eine Seite, zusammenfassen; dann zerlegen oder die $pq$-Formel.',
+    rootWrongs,
   }
-  return false
 }
-const factorParen = (l: string) => (l.startsWith('-') || topLevelSum(l) ? `\\left(${l}\\right)` : l)
 
-function throughFn(rng: Rng, level: Level, family: TangentFamily): TFn | null {
-  if (family === 'polynome') {
-    const cubic = level >= 5 || (level === 4 && rng.chance(0.4))
-    if (!cubic) {
-      const as = level >= 4 ? [1, -1, 2, -2].map((v) => rat(v)).concat([rat(1, 2), rat(-1, 2)]) : [1, -1, 2, -2, 1, -1].map((v) => rat(v))
-      return polyTFn(poly(rng.int(-5, 5), rng.int(-4, 4), rng.pick(as)), 'd2')
+// Parabel: x₀ = x_P ± s, dazu y_P = f(x_P) − A·s² mit der Zahl A vor x²
+function durchParabola(rng: Rng, level: Level): DurchSpec | null {
+  const fn = buildShape(rng, level, 'p2')
+  if (!fn?.polyF) return null
+  const f = fn.polyF
+  const xP = rng.int(-3, 3)
+  const s = rng.int(1, level >= 4 ? 3 : 2)
+  const yP = ratSub(polyAt(f, rat(xP)), ratMul(coef(f, 2), rat(s * s)))
+  if (!isInteger(yP) || Math.abs(num(yP)) > 30) return null
+  return polyDurch(rng, fn, f, poly(1), differentiate(f), xP, yP, false)
+}
+
+// Hyperbel (a·x + b)/(x − r): P so gesucht, dass beide Berührstellen ganz sind
+function durchHyperbola(rng: Rng, level: Level): DurchSpec | null {
+  const fn = buildShape(rng, level, 'q1')
+  if (!fn?.f.den) return null
+  const [N, D, Z] = [fn.f.parts[0].poly, fn.f.den.poly, fn.d.parts[0].poly]
+  const r = -num(D[0])
+  const found: DurchSpec[] = []
+  for (let xP = -4; xP <= 5; xP++) {
+    if (xP === r) continue
+    const fx = evRational(termExact(fn.f, xP) ?? [])
+    for (let y = -8; y <= 8; y++) {
+      // nicht auf dem Graphen, nicht auf der waagrechten Asymptote (dann gibt es nur eine Lösung)
+      if ((fx && ratEq(fx, rat(y))) || ratEq(rat(y), coef(N, 1))) continue
+      const spec = polyDurch(rng, fn, N, D, Z, xP, rat(y), true)
+      if (spec) found.push(spec)
     }
-    return polyTFn(poly(rng.int(-4, 4), rng.int(-4, 4), rng.int(-3, 3), rng.pick([1, -1, 1, -1, 2])), 'd3')
   }
-  if (family === 'gebrochen') return level >= 4 && rng.chance(0.5) ? buildShape(rng, level, 'q2') : buildShape(rng, level, 'q1')
-  // A·e^{kx} + c mit P auf der Asymptote y = c (eine Tangente) oder P(x)·e^{kx} mit quadratischem P und P auf der x-Achse (bei
-  // linearem P hat die Gleichung nie zwei ganze Lösungen)
-  if (level === 3 || rng.chance(level === 4 ? 0.5 : 0.35)) {
-    const k = rng.pick([1, -1])
-    const c = rng.pick([1, 2, -1, -2, 3, ...(k === 1 ? [] : [0])])
-    return expPlusC(rng.pick([1, 2, -1, 3, -2]), k, c)
-  }
-  const k = level >= 5 ? rng.pick([1, -1, 2, -2]) : rng.pick([1, -1])
-  return polyExpTFn(poly(rng.int(-3, 3), rng.int(-3, 3), rng.pick([1, -1])), k, `e12${k}`)
+  return found.length > 0 ? rng.pick(found) : null
 }
 
-type Through = { readonly fn: TFn; readonly px: number; readonly py: EVal; readonly T: Poly; readonly us: readonly number[]; readonly rest: Poly; readonly pole: number | null }
-
-function throughSetup(rng: Rng, level: Level, family: TangentFamily): Through | null {
-  const fn = throughFn(rng, level, family)
-  if (!fn) return null
-  const pole = poleOf(fn)
-  const px = rng.int(-3, 3)
-  if (px === pole) return null
-  let py: EVal = evOf(eConst(fn))
-  if (family !== 'efunktion') {
-    // P auf der Tangente an einer ganzen Stelle u₁
-    const u1 = rng.int(-3, 3)
-    if (u1 === px || u1 === pole) return null
-    const [y1, m1] = [termExact(fn.f, u1), termExact(fn.d, u1)]
-    if (!y1 || !m1) return null
-    py = evAdd(y1, evScale(m1, rat(px - u1)))
+// a·e^{kx} + m·x + c, P auf der Geraden y = m·x + c: genau eine Berührstelle x₀ = x_P + k
+function durchExp(rng: Rng, level: Level): DurchSpec | null {
+  const e = expLineFn(rng, level)
+  if (!e) return null
+  const { fn, a, k, m, c } = e
+  const xP = rng.int(-2, 2)
+  const x1 = xP + k
+  if (x1 === 0 || Math.abs(x1) > 2) return null
+  const L = poly(1 + k * xP, -k)
+  const ex = toX0(expLatex(k))
+  const simplified = `${coefLatex(rat(a))}${ex}\\left(${toX0(ratPolyLatex(L))}\\right) = 0`
+  return {
+    fn,
+    xP,
+    yP: rat(m * xP + c),
+    roots: [x1],
+    simplified,
+    how: `Ausmultiplizieren: Die Glieder ohne $e$ heben sich weg, weil $P$ auf der Geraden $y = ${lineLatex(evOf(rat(m)), evOf(rat(c)))}$ liegt. Es bleibt $${simplified}$. Weil $${ex}$ nie $0$ ist, muss die Klammer $0$ sein: $x_0 = ${x1}$.`,
+    hint: 'Ausmultiplizieren und zusammenfassen: Die Glieder ohne $e$ heben sich weg. $e^{kx_0}$ ist nie $0$, also muss der andere Faktor $0$ sein.',
+    rootWrongs: [
+      { xs: [rat(-x1)], rule: 'unt-root-sign' },
+      { xs: [ZERO, rat(x1)].sort((u, v) => num(u) - num(v)), rule: 'unt-tan-exp-zero' },
+      { xs: [rat(xP)], rule: 'unt-tan-point-p' },
+    ],
   }
-  const pyR = evRational(py)
-  const fpx = termExact(fn.f, px)
-  if (!pyR || !fpx || evEq(fpx, py) || !evOk(py) || pyR.d > 4n) return null
-  const raw = touchPoly(fn, px, pyR)
-  if (!raw || polyDeg(raw) < 1) return null
-  const T = normalized(raw)
-  const { roots, rest } = intRoots(T)
-  if (roots.length === 0 || new Set(roots).size !== roots.length || roots.some((u) => u === pole || Math.abs(u) > 4)) return null
-  // keine weiteren reellen Lösungen: Rest eine Zahl oder quadratisch ohne Nullstelle
-  if (polyDeg(rest) === 1 || polyDeg(rest) > 2 || (polyDeg(rest) === 2 && ratSign(disc(rest)) >= 0)) return null
-  if (maxNum(T) > 60) return null
-  return { fn, px, py, T, us: [...roots].sort((a, b) => a - b), rest, pole }
 }
 
-function ansatzStep(rng: Rng, s: Through): GuidedStep {
-  const { fn, px, py } = s
-  const [fU, dU, pyL] = [inU(fn.f.latex), inU(fn.d.latex), evLatex(py)]
-  const minusU = (c: string) => (c === '0' ? '(-u)' : `(${c} - u)`)
-  const uMinus = (c: number) => (c === 0 ? 'u' : c > 0 ? `(u - ${c})` : `(u + ${-c})`)
-  const eq = (lhs: string, slope: string, factor: string, height: string) => `${lhs} = ${plusLatex(`${factorParen(slope)} \\cdot ${factor}`, height)}`
-  const correct = eq(pyL, dU, minusU(`${px}`), fU)
-  // falsche Bedingung nur, wenn sie an einer der Berührstellen nicht gilt (sonst wäre sie gleichwertig, z. B. bei e^{-x} vertauscht
-  // nur mit −1 malgenommen); lhs = slope · factor + height mit exakten Werten an der Stelle u
-  const wrongs: Wrong[] = []
-  const fails = (holds: (y: EVal, m: EVal, u: number) => boolean) => s.us.some((u) => !holds(termExact(fn.f, u)!, termExact(fn.d, u)!, u))
-  if (fails((y, m, u) => evEq(py, evAdd(evScale(m, rat(u - px)), y)))) wrongs.push({ content: math(eq(pyL, dU, uMinus(px), fU)), rule: 'unt-tan-p-order' })
-  if (fails((y, m, u) => evEq(py, evAdd(evScale(y, rat(px - u)), m)))) wrongs.push({ content: math(eq(pyL, fU, minusU(`${px}`), dU)), rule: 'unt-tan-swap' })
-  const pyR = evRational(py)
-  if (pyR && isInteger(pyR) && Number(pyR.n) !== px && fails((y, m, u) => evEq(evOf(rat(px)), evAdd(evScale(m, ratSub(pyR, rat(u))), y))))
-    wrongs.push({ content: math(eq(`${px}`, dU, minusU(pyL), fU)), rule: 'unt-tan-p-xy' })
-  return choiceStep(rng, {
+// Ansatz „P in die Tangente an der Stelle x₀ eingesetzt“: y_P = slope · (x_P ∓ x₀) + height (slope, height in x₀; seit 7c auch für den
+// Folgefehler der Klausuraufgabe mit der eigenen Ableitung)
+export function durchEquation(xP: number, yP: Rational, slope: string, plus: boolean, height: string): string {
+  const diff = `\\left(${xP === 0 ? (plus ? '' : '-') : `${xP} ${plus ? '+' : '-'} `}x_0\\right)`
+  return math(`${ratLatex(yP)} = ${plusLatex(`${paren(slope)}${diff}`, height)}`)
+}
+
+function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
+  const { fn, xP, yP, roots } = spec
+  const touches: Line[] = []
+  for (const x0 of roots) {
+    const l = tangentAt(fn, x0)
+    if (!l) return null
+    touches.push(l)
+  }
+  const yl = ratLatex(yP)
+  const Y = num(yP)
+  const fX = toX0(fn.f.latex)
+  const dX = toX0(fn.d.latex)
+  const eq = (slope: string, plus: boolean, height: string) => durchEquation(xP, yP, slope, plus, height)
+  const correctEq = eq(dX, false, fX)
+  // falsche Ansätze nur, wenn sie an einer Berührstelle nicht stimmen (sonst führten sie zur richtigen Lösung)
+  const F = (x: number) => termValue(fn.f, x)
+  const Dv = (x: number) => termValue(fn.d, x)
+  const differs = (h: (x: number) => number) => roots.some((x) => Math.abs(h(x)) > 1e-7 * Math.max(1, Math.abs(Y)))
+  const ansatzWrongs: Wrong[] = []
+  if (differs((x) => F(x) + Dv(x) * (xP + x) - Y)) ansatzWrongs.push({ content: eq(dX, true, fX), rule: 'unt-tan-eq-sign' })
+  if (differs((x) => Dv(x) + F(x) * (xP - x) - Y)) ansatzWrongs.push({ content: eq(fX, false, dX), rule: 'unt-tan-swap' })
+  if (differs((x) => F(x) * (xP - x) + F(x) - Y)) ansatzWrongs.push({ content: eq(fX, false, fX), rule: 'unt-tan-no-prime' })
+  if (differs((x) => F(x) - Y)) ansatzWrongs.push({ content: math(`${yl} = ${fX}`), rule: 'unt-tan-point-graph' })
+  ansatzWrongs.push({ content: math(`t(x) = f'(${xP})\\,${xP === 0 ? 'x' : `(${linX(xP)})`} + f(${xP})`), rule: 'unt-tan-point-p' })
+  const ansatz = choiceStep(rng, {
     id: 'ansatz',
-    title: 'Bedingung für die Berührstelle',
-    question: `Die Tangente an einer noch unbekannten Stelle $u$ ist $t(x) = f'(u)\\,(x - u) + f(u)$. Welche Gleichung muss $u$ erfüllen, damit sie durch $P$ geht?`,
-    correct: math(correct),
-    wrongs,
-    hint: `$P$ liegt auf $t$, wenn $t(x_P) = y_P$ ist: Setze die $x$-Koordinate von $P$ für $x$ ein und die $y$-Koordinate links.`,
+    title: 'Punkt in die Tangente einsetzen',
+    question: 'Die Berührstelle $x_0$ ist unbekannt. Welche Gleichung muss $x_0$ erfüllen, damit die Tangente an der Stelle $x_0$ durch $P$ geht?',
+    correct: correctEq,
+    wrongs: ansatzWrongs,
+    hint: 'Schreibe die Tangente an einer unbekannten Stelle $x_0$ auf: $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$. Sie geht durch $P$, wenn $t(x_P) = y_P$ ist.',
     explanation: {
-      detailed: `Die Tangente an der Stelle $u$ hat die Steigung $f'(u)$ und geht durch $\\left(u \\mid f(u)\\right)$: $t(x) = f'(u)\\,(x - u) + f(u)$. $P\\left(${px} \\mid ${pyL}\\right)$ liegt auf ihr, wenn $t(${px}) = ${pyL}$ ist. Mit $f(u) = ${fU}$ und $f'(u) = ${dU}$: $${correct}$.`,
-      short: '$P$ in die Tangente an der Stelle $u$ einsetzen.',
+      detailed: `Tangente an der Stelle $x_0$: $t(x) = f'(x_0)\\,(x - x_0) + f(x_0)$. $P$ liegt auf ihr, wenn $t(${xP}) = ${yl}$ ist. Mit $f(x_0) = ${fX}$ und $f'(x_0) = ${dX}$: ${correctEq}.`,
+      short: '$y_P = f\'(x_0)\\,(x_P - x_0) + f(x_0)$.',
     },
-    established: [correct],
+    established: [correctEq.slice(1, -1)],
     card: CURVE_CARD.tanDurch,
   })
-}
-
-function touchStep(rng: Rng, s: Through): GuidedStep {
-  const { fn, px, py, T, us, rest } = s
-  const correct = xsText(us, 'u')
-  const wrongs: Wrong[] = []
-  const negs = us.map((u) => -u)
-  if (!negs.every((u) => us.includes(u))) wrongs.push({ content: xsText([...negs].sort((a, b) => a - b), 'u'), rule: 'unt-root-sign' })
-  if (us.length >= 2) {
-    // eine Lösung vergessen: genau eine Stelle fällt weg (vorher zog filter je Stelle eine neue Zahl, so fielen manchmal beide oder keine weg;
-    // Befund der Prüfung zu 7c). Gleich viele Zahlen gezogen wie vorher, damit die Nummern dieselben Aufgaben bauen
-    const draws = us.map(() => rng.int(0, us.length - 1))
-    wrongs.push({ content: xsText(us.filter((_, i) => i !== draws[0]), 'u'), rule: 'unt-tan-p-one' })
-  }
-  wrongs.push({ content: `$u = ${px}$`, rule: 'unt-tan-p-touch' })
-  const flipped = touchPoly(fn, px, evRational(py)!, true)
-  const fr = flipped ? rationalRoots(flipped) : null
-  if (fr && fr.length > 0 && smallRats(fr) && !sameRats(fr, us.map((u) => rat(u)))) wrongs.push({ content: ratsText(fr, 'u'), rule: 'unt-tan-p-order' })
-  const TL = inU(ratPolyLatex(T))
-  const pole = s.pole
-  const prep =
-    fn.family === 'gebrochen'
-      ? `Mit $${pole === 0 ? 'u^{2}' : `(${inU(linLatex(pole!))})^{2}`}$ malnehmen (an der Polstelle $u = ${pole}$ gibt es keine Tangente), ausmultiplizieren und alles auf eine Seite bringen`
-      : fn.family === 'efunktion'
-        ? `${isZero(eConst(fn)) ? '' : `Die Zahl $${ratLatex(eConst(fn))}$ steht auf beiden Seiten und fällt weg. `}$${inU(expLatex(fn.f.parts[0].k))}$ ist nie $0$: Durch $${inU(expLatex(fn.f.parts[0].k))}$ teilen, ausmultiplizieren und alles auf eine Seite bringen`
-        : 'Ausmultiplizieren und alles auf eine Seite bringen'
-  let solve: string
-  if (polyDeg(T) === 1) solve = `$${TL} = 0$ hat die Lösung ${correct}.`
-  else if (polyDeg(rest) === 0) {
-    const guess = polyDeg(T) >= 3 ? ` Eine Lösung raten (Teiler der Zahl ohne $u$), dann Polynomdivision.` : ''
-    solve = `$${TL} = 0$.${guess} Zerlegen: $${inU(factoredLatex(lead(T), us))} = 0$, also ${correct}.`
-  } else
-    solve = `$${TL} = 0$. Eine Lösung raten (Teiler der Zahl ohne $u$), dann Polynomdivision: $${inU(factoredLatex(ONE, us))}\\left(${inU(ratPolyLatex(rest))}\\right) = 0$. Der zweite Faktor hat keine Nullstelle (Diskriminante kleiner als $0$), also nur ${correct}.`
-  const count = us.length === 1 ? 'Eine Lösung: Es gibt genau eine Tangente durch $P$.' : `${us.length === 2 ? 'Zwei' : 'Drei'} Lösungen: ${us.length === 2 ? 'zwei' : 'drei'} Tangenten durch $P$.`
-  return choiceStep(rng, {
+  const solve = rootStep(rng, {
     id: 'beruehrstellen',
     title: 'Berührstellen',
-    question: 'Löse die Gleichung nach $u$. An welchen Stellen berühren die Tangenten durch $P$ den Graphen?',
-    correct,
-    wrongs,
-    hint: 'Fasse zu einer Gleichung $\\ldots = 0$ in $u$ zusammen und löse sie. Jede Lösung ist eine Berührstelle, meist gibt es mehr als eine.',
-    explanation: { detailed: `${prep} (wenn nötig mit einer Zahl malnehmen): ${solve} ${count}`, short: 'Jede Lösung $u$ ist eine Berührstelle.' },
-    established: [us.map((u) => `u = ${u}`).join(',\\quad ')],
+    question: 'Löse die Gleichung. An welchen Stellen berühren die Tangenten durch $P$ den Graphen?',
+    roots,
+    name: 'x_0',
+    wrongs: spec.rootWrongs,
+    hint: spec.hint,
+    how: spec.how,
     card: CURVE_CARD.tanDurch,
   })
-}
-
-type Line = { readonly m: EVal; readonly b: EVal }
-const linesText = (ls: readonly Line[], one = false) => listText(ls.map((l, i) => `$${one ? 't' : tName(i, ls.length)}(x) = ${lineLatex(l.m, l.b)}$`))
-const sameLine = (a: Line, b: Line) => evEq(a.m, b.m) && evEq(a.b, b.b)
-
-function throughLinesStep(rng: Rng, s: Through, ys: readonly EVal[], ms: readonly EVal[], lines: readonly Line[]): GuidedStep {
-  const { fn, px, py, us } = s
-  const wrongs: Wrong[] = []
-  // mehrere falsche Geraden: nicht zweimal dieselbe und nicht genau die richtigen (Zufall bei u = 0)
-  const addLines = (ls: readonly Line[], rule: string) => {
-    const doubled = ls.some((l, i) => ls.findIndex((k) => sameLine(k, l)) !== i)
-    const same = ls.every((l) => lines.some((k) => sameLine(k, l)))
-    if (!doubled && !same) wrongs.push({ content: linesText(ls), rule })
-  }
-  addLines(us.map((u, i) => ({ m: ms[i], b: evAdd(ys[i], evScale(ms[i], rat(u))) })), 'unt-tan-eq-sign')
-  addLines(us.map((_, i) => ({ m: ms[i], b: ys[i] })), 'unt-tan-eq-intercept')
-  addLines(us.map((u, i) => ({ m: ys[i], b: evSub(ms[i], evScale(ys[i], rat(u))) })), 'unt-tan-swap')
-  const mp = termExact(fn.d, px)
-  if (mp && !evIsZero(mp)) {
-    const l = { m: mp, b: evSub(py, evScale(mp, rat(px))) }
-    if (evOk(l.b) && !lines.some((k) => sameLine(k, l))) wrongs.push({ content: linesText([l], true), rule: 'unt-tan-p-slope' })
-  }
-  if (lines.length >= 2) wrongs.push({ content: linesText([lines[0]], true), rule: 'unt-tan-p-one' })
-  const each = us.map((u, i) => `$u = ${u}$: $f(${u}) = ${evLatex(ys[i])}$, $f'(${u}) = ${evLatex(ms[i])}$, also $${tName(i, us.length)}(x) = ${lineLatex(lines[i].m, lines[i].b)}$`)
-  return choiceStep(rng, {
-    id: 'tangenten-p',
-    title: 'Tangenten durch P',
-    question: `Wie ${us.length === 1 ? 'lautet die Tangente' : 'lauten die Tangenten'} durch $P$?`,
-    correct: linesText(lines),
+  const names = touches.length === 2 ? ['t_1', 't_2'] : ['t']
+  const wrongs = lineWrongs(names, touches)
+  const atP = tangentAt(fn, xP)
+  if (atP) wrongs.push({ content: math(`t(x) = ${lineLatex(atP.m, atP.b)}`), rule: 'unt-tan-point-p' })
+  const lines = choiceStep(rng, {
+    id: 'tangenten',
+    title: touches.length === 2 ? 'Die beiden Tangenten' : 'Die Tangente',
+    question: touches.length === 2 ? 'Wie lauten die Gleichungen der beiden Tangenten durch $P$?' : 'Wie lautet die Gleichung der Tangente durch $P$?',
+    correct: linesText(names, touches),
     wrongs,
-    hint: 'Für jede Berührstelle $u$: Höhe $f(u)$ und Steigung $f\'(u)$ in $t(x) = f\'(u)\\,(x - u) + f(u)$ einsetzen. Die Steigung kommt von der Berührstelle, nicht von $P$.',
-    explanation: {
-      detailed: `${each.join('. ')}. Probe: ${listText(us.map((_, i) => `$${tName(i, us.length)}(${px}) = ${evLatex(py)}$`))}, jede Tangente geht durch $P$.`,
-      short: 'Je Berührstelle $u$: $t(x) = f\'(u)\\,(x - u) + f(u)$.',
-    },
-    established: lines.map((l, i) => `${tName(i, lines.length)}(x) = ${lineLatex(l.m, l.b)}`),
+    hint: 'Für jede Berührstelle $x_0$: Höhe $f(x_0)$ und Steigung $f\'(x_0)$, dann $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$.',
+    explanation: { detailed: `${lineHow(names, touches)} Probe: ${touches.length === 2 ? 'Beide gehen' : 'Sie geht'} durch $P$, z. B. $${names[0]}(${xP}) = ${yl}$.`, short: 'Je Berührstelle: $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$.' },
+    established: touches.map((l, i) => `${names[i]}(x) = ${lineLatex(l.m, l.b)}`),
     card: CURVE_CARD.tanDurch,
   })
-}
-
-function buildThrough(rng: Rng, level: Level, family: TangentFamily): KindBuilt | null {
-  const s = throughSetup(rng, level, family)
-  if (!s) return null
-  const { fn, px, py, us } = s
-  const ys = us.map((u) => termExact(fn.f, u))
-  const ms = us.map((u) => termExact(fn.d, u))
-  if (!ys.every(evOk) || !ms.every(evOk) || ms.some(evIsZero)) return null
-  const lines: Line[] = us.map((u, i) => ({ m: ms[i], b: evSub(ys[i], evScale(ms[i], rat(u))) }))
-  if (!lines.every((l) => evOk(l.b))) return null
-  const steps = [derivStep(rng, fn), ansatzStep(rng, s), touchStep(rng, s), throughLinesStep(rng, s, ys, ms, lines)]
-  const n = us.length
-  const pyL = evLatex(py)
-  const graphLines: TangentLine[] = lines.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: tName(i, n) }))
-  const points: TangentPoint[] = [...us.map((u, i) => ({ x: u, y: evNumber(ys[i]), label: bName(i, n) })), { x: px, y: evNumber(py), label: 'P' }]
-  const mp = termExact(fn.d, px)
-  // nur, wenn diese Gerade keine der Tangenten ist (f' kann bei x_P denselben Wert haben wie an einer Berührstelle)
-  const pLine = mp && !evIsZero(mp) ? { m: mp, b: evSub(py, evScale(mp, rat(px))) } : null
-  const mistake = mp && pLine && !lines.some((l) => sameLine(l, pLine)) ? { line: { m: evNumber(mp), b: evNumber(py) - evNumber(mp) * px }, caption: `Rot: die Gerade durch $P$ mit der Steigung $f'(${px})$. Sie berührt den Graphen nicht: $P$ ist kein Punkt des Graphen, die Steigung gehört zur Berührstelle.` } : undefined
-  const caption = n === 1 ? 'Durch $P$ geht genau eine Tangente; sie berührt den Graphen in $B$.' : `Durch $P$ gehen ${n === 2 ? 'zwei' : 'drei'} Tangenten; jede berührt den Graphen in ihrem eigenen Punkt.`
-  const resultGraph = tangentGraph(fn, graphLines, points, caption, mistake ? { mistake } : {})
-  const touches = us.map((u, i) => ({ u, y: evNumber(ys[i]), m: evNumber(ms[i]), b: evNumber(lines[i].b), name: tName(i, n), pointName: bName(i, n), latex: `${tName(i, n)}(x) = ${lineLatex(lines[i].m, lines[i].b)}` }))
+  const steps = [derivStep(rng, fn), ansatz, solve, lines]
+  // hit: Nummer der Lösung beim Ziehen der Berührstelle (M13 Schritt 7d); B und die Tangente erscheinen dort erst, wenn gefunden
+  const points: TangentPoint[] = [...touches.map((l, i) => ({ x: l.x0, y: evNumber(l.y0), label: touches.length === 2 ? `B_${i + 1}` : 'B', hit: i })), { x: xP, y: Y, label: 'P', color: 'b' as const }]
+  const graphLines: TangentLine[] = touches.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: names[i], hit: i }))
+  const mistake = atP
+    ? { line: { m: evNumber(atP.m), b: evNumber(atP.b) }, caption: `Rot: die Tangente an der Stelle $x_P = ${xP}$. Sie berührt den Graphen in $\\left(${xP} \\mid ${evLatex(atP.y0)}\\right)$, geht aber nicht durch $P$.` }
+    : undefined
+  const caption = touches.length === 2 ? 'Von $P$ aus gibt es zwei Tangenten an den Graphen; sie berühren ihn in $B_1$ und $B_2$.' : 'Von $P$ aus gibt es genau eine Tangente an den Graphen; sie berührt ihn in $B$.'
+  const stellen = listText(touches.map((l) => `$x_0 = ${l.x0}$`))
+  const sweep = {
+    point: [xP, Y] as const,
+    pointName: 'P',
+    hits: touches.map((l, i) => ({ x0: l.x0, name: names[i], text: `Berührstelle $x_0 = ${l.x0}$: Die Tangente geht durch $P$, das ist $${names[i]}(x) = ${lineLatex(l.m, l.b)}$.` })),
+    intro: 'Zieh die Berührstelle $x_0$ mit dem Regler: Die Tangente an dieser Stelle dreht sich mit. Wo geht sie durch $P$?',
+    done: `Gefunden: Nur an ${touches.length === 2 ? `den Stellen ${stellen}` : `der Stelle ${stellen}`} geht die Tangente durch $P$, überall sonst an $P$ vorbei.`,
+  }
   return {
-    instruction: `Bestimme alle Tangenten an den Graphen von $f$, die durch den Punkt $P\\left(${px} \\mid ${pyL}\\right)$ gehen. $P$ liegt nicht auf dem Graphen.`,
+    instruction: `Vom Punkt $P\\left(${xP} \\mid ${yl}\\right)$ aus, der nicht auf dem Graphen liegt, sollen Tangenten an den Graphen von $f$ gelegt werden. Bestimme die Berührstellen und die Tangentengleichungen.`,
     steps,
     functionLatex: `f(x) = ${fn.f.latex}`,
-    resultLatex: `\\begin{gathered}${[`f'(x) = ${fn.d.latex}`, ...us.map((u, i) => `${pt(bName(i, n), u, ys[i])}\\colon\\ ${tName(i, n)}(x) = ${lineLatex(lines[i].m, lines[i].b)}`)].join(' \\\\ ')}\\end{gathered}`,
-    resultGraph,
-    resultTouch: touchInput(resultGraph, fn.f, fn.d, { x: px, y: evNumber(py), latex: pt('P', px, py) }, touches),
+    resultLatex: `\\begin{gathered}${[`f'(x) = ${fn.d.latex}`, spec.simplified, roots.map((v) => `x_0 = ${v}`).join(',\\quad '), ...touches.map((l, i) => `${names[i]}(x) = ${lineLatex(l.m, l.b)}`)].join(' \\\\ ')}\\end{gathered}`,
+    resultGraph: tangentGraph(fn, graphLines, points, caption, mistake, undefined, undefined, sweep),
     ruleHint: {
-      short: 'Tangente an der unbekannten Stelle $u$: $t(x) = f\'(u)\\,(x - u) + f(u)$; $P$ einsetzen und nach $u$ auflösen.',
-      detailed: 'Weil $P$ nicht auf dem Graphen liegt, ist die Berührstelle unbekannt. Nenne sie $u$: Die Tangente dort ist $t(x) = f\'(u)\\,(x - u) + f(u)$. $P$ liegt auf ihr, wenn $t(x_P) = y_P$ ist. Diese Gleichung in $u$ lösen; jede Lösung gibt eine Tangente.',
+      short: 'Tangente durch $P$: $y_P = f\'(x_0)\\,(x_P - x_0) + f(x_0)$ nach $x_0$ lösen.',
+      detailed: 'Die Berührstelle $x_0$ ist unbekannt. Schreibe die Tangente an der Stelle $x_0$ allgemein auf und setze $P$ ein: $y_P = f\'(x_0)\\,(x_P - x_0) + f(x_0)$. Löse diese Gleichung nach $x_0$ (oft zwei Lösungen) und stelle für jede Lösung die Tangente auf.',
     },
     fn,
     x0: null,
-    point: { x: px, y: py, name: 'P' },
-    shape: fn.shape,
-    pattern: `D${n}${sgn(px)}${polyDeg(s.T)}`,
-    formLatex: fn.f.latex,
+    pattern: `${roots.length}${sign(xP)}${sign(Y)}`,
+    point: { x: xP, y: yP },
+    touch: roots,
+  }
+}
+
+// ---------------------------------------------------------------- Parameter so wählen
+
+// f_a = g + a·h, f_a' = dg + a·dh
+type ParWrong = { readonly latex: string; readonly g: TTerm; readonly h: TTerm; readonly rule: string }
+type ParFn = {
+  readonly family: TangentFamily
+  readonly shape: string
+  readonly g: TTerm
+  readonly h: TTerm
+  readonly dg: TTerm
+  readonly dh: TTerm
+  readonly fLatex: string
+  readonly dLatex: string
+  readonly dWrongs: readonly ParWrong[]
+  readonly dHow: string
+  readonly dHint: string
+  readonly at: (a: Rational) => TFn
+  // a, für das die Funktion zerfällt (z. B. Zähler und Nenner mit gemeinsamem Faktor)
+  readonly bad?: (a: Rational) => boolean
+  readonly x0s: readonly number[]
+  readonly polys?: { readonly g: Poly; readonly h: Poly }
+}
+
+const T = (parts: TTerm['parts'], den?: TTerm['den']): TTerm => ({ parts, ...(den ? { den } : {}), latex: '' })
+const NONE: TTerm = T([])
+// g + a·h als ein Term (beide mit demselben Nenner)
+const withA = (g: TTerm, h: TTerm, a: number): TTerm => T([...g.parts, ...h.parts.map((p) => ({ ...p, poly: polyScale(p.poly, rat(Math.round(a * 1000), 1000)) }))], g.den ?? h.den)
+const aCoef = (c: Rational) => (c.n === c.d ? 'a' : c.n === -c.d ? '-a' : `${ratLatex(c)}a`)
+// H·a + G als LaTeX
+export function linALatex(H: Rational, G: Rational): string {
+  if (isZero(H)) return ratLatex(G)
+  return isZero(G) ? aCoef(H) : plusLatex(aCoef(H), ratLatex(G))
+}
+const monomial = (c: Rational, k: number): Poly => Array.from({ length: k + 1 }, (_, i) => (i === k ? c : ZERO))
+// Polynom g + a·h absteigend, das Glied mit a an seiner Stelle
+function parPolyLatex(g: Poly, h: Poly): string {
+  const terms: string[] = []
+  for (let k = Math.max(g.length, h.length) - 1; k >= 0; k--) {
+    const [hc, gc] = [coef(h, k), coef(g, k)]
+    if (!isZero(hc)) terms.push(`${aCoef(hc)}${k === 0 ? '' : k === 1 ? 'x' : `x^{${k}}`}`)
+    if (!isZero(gc)) terms.push(ratPolyLatex(monomial(gc, k)))
+  }
+  return terms.length === 0 ? '0' : terms.reduce((acc, t) => plusLatex(acc, t))
+}
+const powerExpPoly = (p: Poly): Poly => p.map((v, k) => (k === 0 ? ZERO : ratMul(v, rat(k))))
+const PAR_HINT = 'Behandle $a$ wie eine feste Zahl: Sie bleibt als Faktor stehen und fällt nur weg, wenn sie allein (ohne $x$) dasteht.'
+
+function parPoly(rng: Rng, level: Level): ParFn | null {
+  const hDeg = level === 3 ? rng.pick([1, 2]) : rng.pick([1, 2, 3])
+  const hc = rat(rng.pick([1, 1, 2, -1]))
+  const gDeg = level === 3 ? rng.pick([2, 3]) : level === 4 ? 3 : rng.pick([3, 4])
+  const gs = Array.from({ length: gDeg + 1 }, (_, k) => rat(k === gDeg ? rng.pick([1, -1, 2, -2]) : rng.int(-4, 4)))
+  if (hDeg <= gDeg) gs[hDeg] = ZERO
+  const g = poly(...gs)
+  const h = monomial(hc, hDeg)
+  if (gs.filter((c) => !isZero(c)).length < 2 || polyDeg(g) < 2) return null
+  const [dg, dh] = [differentiate(g), differentiate(h)]
+  const P = (p: Poly) => T([{ poly: p, k: 0 }])
+  const wrong = (gw: Poly, hw: Poly, rule: string): ParWrong => ({ latex: parPolyLatex(gw, hw), g: P(gw), h: P(hw), rule })
+  const dLatex = parPolyLatex(dg, dh)
+  return {
+    family: 'polynome',
+    shape: `ap${hDeg}${gDeg}`,
+    g: P(g),
+    h: P(h),
+    dg: P(dg),
+    dh: P(dh),
+    fLatex: parPolyLatex(g, h),
+    dLatex,
+    dWrongs: [
+      wrong(dg, [], 'unt-tan-param-lost'),
+      wrong(powerExpPoly(g), powerExpPoly(h), 'unt-tan-d-power-exp'),
+      wrong(g.slice(1), h.slice(1), 'unt-tan-d-power-factor'),
+      ...(isZero(coef(g, 0)) ? [] : [wrong(polyAdd(dg, poly(coef(g, 0))), dh, 'unt-tan-d-const')]),
+    ],
+    dHow: `$a$ ist eine feste Zahl und bleibt als Faktor stehen: $\\left(a\\,x^{n}\\right)' = a \\cdot n\\,x^{n - 1}$. Jede Potenz mit der Potenzregel, die Zahl ohne $x$ fällt weg: $f'(x) = ${dLatex}$.`,
+    dHint: PAR_HINT,
+    at: (a) => plainFn('polynome', 'ap', polyBasics(polyAdd(g, polyScale(h, a)))),
+    x0s: level === 3 ? [-1, 1, 2] : [-2, -1, 0, 1, 2],
+    polys: { g, h },
+  }
+}
+
+// (x + a)/(x − r) oder (a·x + q)/(x − r)
+function parQuot(rng: Rng, level: Level): ParFn | null {
+  const ax = rng.chance(level >= 5 ? 0.5 : 0.35)
+  const r = rng.int(-3, 3)
+  if (ax && r === 0) return null
+  const q = rng.pick([1, 2, -1, 3, -2])
+  const [gN, hN] = ax ? [poly(q), poly(0, 1)] : [poly(0, 1), poly(1)]
+  const D = poly(-r, 1)
+  // Zähler der Ableitung von (p·x + q)/(x − r): p·(x − r) − (p·x + q) = −(p·r + q)
+  const dK = (N: Poly) => ratNeg(ratAdd(ratMul(coef(N, 1), rat(r)), coef(N, 0)))
+  const [G, H] = [dK(gN), dK(hN)]
+  const den1 = linLatex(r)
+  const den2 = r === 0 ? 'x^{2}' : `(${linLatex(r)})^{2}`
+  const signed = (h: Rational, g: Rational, den: string) => {
+    const neg = ratSign(h) < 0 || (isZero(h) && ratSign(g) < 0)
+    return `${neg ? '-' : ''}\\frac{${linALatex(neg ? ratNeg(h) : h, neg ? ratNeg(g) : g)}}{${den}}`
+  }
+  const Q = (c: Rational, power: number) => T([{ poly: poly(c), k: 0 }], { poly: D, power })
+  const numLatex = ax ? plusLatex('ax', `${q}`) : 'x + a'
+  const dLatex = signed(H, G, den2)
+  const top = (N: Poly) => (isZero(coef(N, 1)) ? NONE : T([{ poly: poly(coef(N, 1)), k: 0 }]))
+  return {
+    family: 'gebrochen',
+    shape: ax ? 'aq-ax' : 'aq-xa',
+    g: T([{ poly: gN, k: 0 }], { poly: D, power: 1 }),
+    h: T([{ poly: hN, k: 0 }], { poly: D, power: 1 }),
+    dg: Q(G, 2),
+    dh: Q(H, 2),
+    fLatex: `\\frac{${numLatex}}{${den1}}`,
+    dLatex,
+    dWrongs: [
+      { latex: signed(ratNeg(H), ratNeg(G), den2), g: Q(ratNeg(G), 2), h: Q(ratNeg(H), 2), rule: 'unt-tan-d-quot-sign' },
+      { latex: signed(H, G, den1), g: Q(G, 1), h: Q(H, 1), rule: 'unt-tan-d-quot-square' },
+      { latex: linALatex(coef(hN, 1), coef(gN, 1)), g: top(gN), h: top(hN), rule: 'unt-tan-d-quot-separate' },
+    ],
+    dHow: `Quotientenregel $\\left(\\frac{u}{v}\\right)' = \\frac{u' \\cdot v - u \\cdot v'}{v^{2}}$; $a$ ist eine feste Zahl. Mit $u = ${numLatex}$, $u' = ${ax ? 'a' : '1'}$, $v = ${den1}$, $v' = 1$: Zähler $${ax ? 'a' : ''}${r === 0 ? 'x' : `(${den1})`} - (${numLatex}) = ${linALatex(H, G)}$, also $f'(x) = ${dLatex}$.`,
+    dHint: 'Quotientenregel: $\\frac{u\'v - uv\'}{v^2}$, den Nenner quadrieren. $a$ ist eine feste Zahl.',
+    at: (a) => {
+      const N = polyAdd(gN, polyScale(hN, a))
+      const f = T([{ poly: N, k: 0 }], { poly: D, power: 1 })
+      return plainFn('gebrochen', 'aq', {
+        f: { ...f, latex: `\\frac{${ratPolyLatex(N)}}{${den1}}` },
+        d: { ...T([{ poly: poly(dK(N)), k: 0 }], { poly: D, power: 2 }), latex: signed(ZERO, dK(N), den2) },
+        dWrongs: [],
+        dHow: '',
+        dHint: '',
+        expr: termExpr(f),
+      })
+    },
+    bad: (a) => isZero(polyAt(polyAdd(gN, polyScale(hN, a)), rat(r))),
+    x0s: [-2, -1, 0, 1, 2, 3].filter((v) => v !== r),
+  }
+}
+
+// (x + a)·e^{kx} oder a·e^{kx} + q(x); Stelle immer 0
+function parExp(rng: Rng, level: Level): ParFn | null {
+  const k = level >= 4 ? rng.pick([1, -1, 2, -2]) : rng.pick([1, -1])
+  const E = expLatex(k)
+  const e = (p: Poly) => ({ poly: p, k })
+  if (rng.chance(0.5)) {
+    const xk = k === 1 ? 'x' : k === -1 ? '-x' : `${k}x`
+    const dLatex = `\\left(${plusLatex(plusLatex(xk, aCoef(rat(k))), '1')}\\right)${E}`
+    const dg = T([e(poly(1, k))])
+    return {
+      family: 'efunktion',
+      shape: `ae-p${k}`,
+      g: T([e(poly(0, 1))]),
+      h: T([e(poly(1))]),
+      dg,
+      dh: T([e(poly(k))]),
+      fLatex: `\\left(x + a\\right)${E}`,
+      dLatex,
+      dWrongs: [
+        { latex: E, g: T([e(poly(1))]), h: NONE, rule: 'unt-tan-d-product-half' },
+        { latex: `${coefLatex(rat(k))}\\left(x + a\\right)${E}`, g: T([e(poly(0, k))]), h: T([e(poly(k))]), rule: 'unt-tan-d-product-half' },
+        { latex: `${coefLatex(rat(k))}${E}`, g: T([e(poly(k))]), h: NONE, rule: 'unt-tan-d-product-times' },
+        ...(k !== 1 ? [{ latex: `\\left(x + a + 1\\right)${E}`, g: T([e(poly(1, 1))]), h: T([e(poly(1))]), rule: 'unt-tan-d-chain' }] : []),
+        { latex: `\\left(${plusLatex(xk, '1')}\\right)${E}`, g: dg, h: NONE, rule: 'unt-tan-param-lost' },
+      ],
+      dHow: `Produktregel $(u \\cdot v)' = u' \\cdot v + u \\cdot v'$ mit $u = x + a$, $u' = 1$ ($a$ ist eine feste Zahl) und $v = ${E}$, $v' = ${coefLatex(rat(k))}${E}$ (Kettenregel): $f'(x) = ${plusLatex(E, `${coefLatex(rat(k))}\\left(x + a\\right)${E}`)}$. Ausklammern: $f'(x) = ${dLatex}$.`,
+      dHint: 'Produktregel mit $u = x + a$ und $v = e^{kx}$; $a$ ist eine feste Zahl, also $u\' = 1$. Danach $e^{kx}$ ausklammern.',
+      at: (a) => plainFn('efunktion', 'ae', polyExpBasics(poly(a, ONE), k)),
+      x0s: [0],
+    }
+  }
+  const q = poly(rng.int(-4, 4), rng.pick([1, -1, 2, -2, 3]), level >= 4 && rng.chance(0.5) ? rng.pick([1, -1]) : 0)
+  const dq = differentiate(q)
+  const aE = (c: Rational) => `${aCoef(c)}\\,${E}`
+  const dLatex = plusLatex(aE(rat(k)), ratPolyLatex(dq))
+  const P0 = (p: Poly) => ({ poly: p, k: 0 })
+  return {
+    family: 'efunktion',
+    shape: `ae-s${k}${polyDeg(q)}`,
+    g: T([P0(q)]),
+    h: T([e(poly(1))]),
+    dg: T([P0(dq)]),
+    dh: T([e(poly(k))]),
+    fLatex: plusLatex(aE(ONE), ratPolyLatex(q)),
+    dLatex,
+    dWrongs: [
+      ...(k !== 1 ? [{ latex: plusLatex(aE(ONE), ratPolyLatex(dq)), g: T([P0(dq)]), h: T([e(poly(1))]), rule: 'unt-tan-d-chain' }] : []),
+      { latex: ratPolyLatex(dq), g: T([P0(dq)]), h: NONE, rule: 'unt-tan-param-lost' },
+      ...(isZero(coef(q, 0)) || polyAdd(dq, poly(coef(q, 0))).length === 0 ? [] : [{ latex: plusLatex(aE(rat(k)), ratPolyLatex(polyAdd(dq, poly(coef(q, 0))))), g: T([P0(polyAdd(dq, poly(coef(q, 0))))]), h: T([e(poly(k))]), rule: 'unt-tan-d-const' }]),
+      { latex: plusLatex(aE(rat(k)), ratPolyLatex(powerExpPoly(q))), g: T([P0(powerExpPoly(q))]), h: T([e(poly(k))]), rule: 'unt-tan-d-power-exp' },
+    ],
+    dHow: `$a$ ist eine feste Zahl und bleibt als Faktor stehen: $\\left(a\\,${E}\\right)' = ${aE(rat(k))}$ (Kettenregel). $\\left(${ratPolyLatex(q)}\\right)' = ${ratPolyLatex(dq)}$. Zusammen: $f'(x) = ${dLatex}$.`,
+    dHint: `${PAR_HINT} Die Ableitung von $e^{kx}$ ist $k\\,e^{kx}$.`,
+    at: (a) => {
+      const f = T([e(poly(a)), P0(q)])
+      const d = T([e(poly(ratMul(a, rat(k)))), P0(dq)])
+      const basics: FnBasics = {
+        f: { ...f, latex: plusLatex(`${coefLatex(a)}${E}`, ratPolyLatex(q)) },
+        d: { ...d, latex: plusLatex(`${coefLatex(ratMul(a, rat(k)))}${E}`, ratPolyLatex(dq)) },
+        dWrongs: [],
+        dHow: '',
+        dHint: '',
+        expr: termExpr(f),
+      }
+      return plainFn('efunktion', 'ae', basics)
+    },
+    x0s: [0],
+  }
+}
+
+const PAR_AS = [1.7, -0.6]
+const sameParTerm = (g1: TTerm, h1: TTerm, g2: TTerm, h2: TTerm) => PAR_AS.every((a) => sameTerm(withA(g1, h1, a), withA(g2, h2, a)))
+const ratValue = (t: TTerm, x: number, mode?: 'zero'): Rational | null => {
+  const v = termExact(t, x, mode)
+  return v ? evRational(v) : null
+}
+// Wert mit dem Fehler x^n = n · x
+const powerTimesAt = (p: Poly, x0: number): Rational => p.reduce<Rational>((s, c, k) => ratAdd(s, ratMul(c, rat(k >= 2 ? k * x0 : k === 1 ? x0 : 1))), ZERO)
+
+function buildParameter(rng: Rng, level: Level, pf: ParFn): MoreTask | null {
+  const x0 = rng.pick(pf.x0s)
+  const [G0, H0, G1, H1] = [ratValue(pf.g, x0), ratValue(pf.h, x0), ratValue(pf.dg, x0), ratValue(pf.dh, x0)]
+  if (!G0 || !H0 || !G1 || !H1) return null
+  const a = rat(rng.pick(level >= 4 ? [-3, -2, -1, 1, 2, 3, 4] : [-2, -1, 1, 2, 3]))
+  if (pf.bad?.(a)) return null
+  const xQ = rng.pick([-3, -2, -1, 0, 1, 2, 3, 4].filter((v) => v !== x0))
+  const dx = rat(xQ - x0)
+  const lin = (c1: Rational, c0: Rational, d: Rational) => ratAdd(ratMul(c1, d), c0)
+  const [H, G] = [lin(H1, H0, dx), lin(G1, G0, dx)]
+  if (isZero(H)) return null
+  const yQ = ratAdd(G, ratMul(a, H))
+  if (!isInteger(yQ) || Math.abs(num(yQ)) > 30) return null
+  const fn = pf.at(a)
+  const m = evOf(ratAdd(G1, ratMul(a, H1)))
+  const y0 = evOf(ratAdd(G0, ratMul(a, H0)))
+  const b = interceptOf(x0, y0, m)
+  if (!evOk(y0) || !evOk(m) || !evOk(b) || evIsZero(m)) return null
+  // Q liegt nicht auf dem Graphen (sonst führte auch „Q in f eingesetzt“ zum richtigen a)
+  const fQ = termExact(fn.f, xQ)
+  if (fQ && evEq(fQ, evOf(yQ))) return null
+  const yQl = ratLatex(yQ)
+  // Schritt 1: Ableitung mit Parameter
+  const deriv = choiceStep(rng, {
+    id: 'ableitung',
+    title: 'Ableitung mit Parameter',
+    question: 'Bestimme die Ableitung $f\'(x)$. Der Parameter $a$ ist eine feste Zahl.',
+    correct: math(`f'(x) = ${pf.dLatex}`),
+    wrongs: pf.dWrongs.filter((w) => !sameParTerm(w.g, w.h, pf.dg, pf.dh)).map((w) => ({ content: math(`f'(x) = ${w.latex}`), rule: w.rule })),
+    hint: pf.dHint,
+    explanation: { detailed: pf.dHow, short: pf.dHint },
+    established: [`f'(x) = ${pf.dLatex}`],
+    card: CURVE_CARD.tanAbleiten,
+  })
+  // Schritt 2: Höhe und Steigung an der Stelle, mit a
+  const values = (h0: Rational, g0: Rational, h1: Rational, g1: Rational) => math(`f(${x0}) = ${linALatex(h0, g0)},\\quad f'(${x0}) = ${linALatex(h1, g1)}`)
+  const valueWrongs: Wrong[] = [{ content: values(H1, G1, H0, G0), rule: 'unt-tan-swap' }]
+  if (!isZero(H1)) valueWrongs.push({ content: values(H0, G0, ZERO, G1), rule: 'unt-tan-param-lost' })
+  if (x0 !== 0) {
+    const m4 = [ratValue(pf.g, -x0), ratValue(pf.h, -x0), ratValue(pf.dg, -x0), ratValue(pf.dh, -x0)]
+    if (m4.every((v) => v !== null)) valueWrongs.push({ content: values(m4[1]!, m4[0]!, m4[3]!, m4[2]!), rule: 'unt-tan-y-minus' })
+  }
+  if (pf.family === 'efunktion') {
+    const z = [ratValue(pf.g, 0, 'zero'), ratValue(pf.h, 0, 'zero'), ratValue(pf.dg, 0, 'zero'), ratValue(pf.dh, 0, 'zero')]
+    if (z.every((v) => v !== null)) valueWrongs.push({ content: values(z[1]!, z[0]!, z[3]!, z[2]!), rule: 'unt-tan-e0' })
+  }
+  if (pf.polys && x0 !== 0 && x0 !== 1) {
+    const { g, h } = pf.polys
+    valueWrongs.push({ content: values(powerTimesAt(h, x0), powerTimesAt(g, x0), powerTimesAt(differentiate(h), x0), powerTimesAt(differentiate(g), x0)), rule: 'unt-tan-power-times' })
+  }
+  const valueStep = choiceStep(rng, {
+    id: 'werte',
+    title: 'Höhe und Steigung mit $a$',
+    question: `Berechne $f(${x0})$ und $f'(${x0})$. Das Ergebnis enthält noch $a$.`,
+    correct: values(H0, G0, H1, G1),
+    wrongs: valueWrongs,
+    hint: 'Setze die Stelle in $f$ und in $f\'$ ein; $a$ bleibt als Buchstabe stehen.',
+    explanation: {
+      detailed: `Höhe: $f(${x0}) = ${linALatex(H0, G0)}$. Steigung: $f'(${x0}) = ${linALatex(H1, G1)}$.`,
+      short: 'Höhe aus $f$, Steigung aus $f\'$, mit $a$.',
+    },
+    established: [values(H0, G0, H1, G1).slice(1, -1)],
+    card: CURVE_CARD.tangente,
+  })
+  // Schritt 3: Q einsetzen und nach a auflösen
+  const solveA = (hh: Rational, gg: Rational): Rational | null => (isZero(hh) ? null : ratDiv(ratSub(yQ, gg), hh))
+  const aWrongs: { a: Rational | null; rule: string }[] = []
+  const [gQ, hQ] = [ratValue(pf.g, xQ), ratValue(pf.h, xQ)]
+  if (gQ && hQ) aWrongs.push({ a: solveA(hQ, gQ), rule: 'unt-tan-point-graph' })
+  if (x0 !== 0) aWrongs.push({ a: solveA(lin(H1, H0, rat(xQ + x0)), lin(G1, G0, rat(xQ + x0))), rule: 'unt-tan-eq-sign' })
+  const dx1 = ratAdd(dx, ONE)
+  if (!isZero(dx1) && !isZero(H0)) aWrongs.push({ a: ratDiv(ratSub(ratDiv(yQ, dx1), G0), H0), rule: 'unt-tan-no-prime' })
+  if (!isZero(G)) aWrongs.push({ a: ratDiv(ratAdd(yQ, G), H), rule: 'unt-tan-param-solve' })
+  aWrongs.push({ a: solveA(lin(H0, H1, dx), lin(G0, G1, dx)), rule: 'unt-tan-swap' })
+  const dxl = num(dx) < 0 ? `(${num(dx)})` : `${num(dx)}`
+  const substituted = `${paren(linALatex(H1, G1))} \\cdot ${dxl}`
+  const solveStep = choiceStep(rng, {
+    id: 'parameter',
+    title: 'Parameter bestimmen',
+    question: `Für welches $a$ geht die Tangente an der Stelle $x_0 = ${x0}$ durch $Q\\left(${xQ} \\mid ${yQl}\\right)$?`,
+    correct: math(`a = ${ratLatex(a)}`),
+    wrongs: aWrongs.filter((w): w is { a: Rational; rule: string } => w.a !== null && w.a.d <= 12n && Math.abs(num(w.a)) <= 60).map((w) => ({ content: math(`a = ${ratLatex(w.a)}`), rule: w.rule })),
+    hint: 'Setze $Q$ in die Tangente an der Stelle $x_0$ ein: $y_Q = f\'(x_0)\\,(x_Q - x_0) + f(x_0)$. Das ist eine Gleichung für $a$.',
+    explanation: {
+      detailed: `$Q$ liegt auf der Tangente, wenn $t(${xQ}) = ${yQl}$ ist: $${yQl} = f'(${x0}) \\cdot (${xQ} - ${paren(`${x0}`)}) + f(${x0})$, also $${yQl} = ${isZero(H0) && isZero(G0) ? substituted : plusLatex(substituted, linALatex(H0, G0))}$. Zusammenfassen: $${yQl} = ${linALatex(H, G)}$, also $a = ${ratLatex(a)}$.`,
+      short: '$Q$ in $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$ einsetzen, nach $a$ auflösen.',
+    },
+    established: [`a = ${ratLatex(a)}`],
+    card: CURVE_CARD.tanDurch,
+  })
+  const steps = [deriv, valueStep, solveStep, equationStep(rng, x0, y0, m)]
+  const [mn, bn] = [evNumber(m), evNumber(b)]
+  return {
+    instruction: `Für welchen Wert des Parameters $a$ geht die Tangente an den Graphen von $f$ an der Stelle $x_0 = ${x0}$ durch den Punkt $Q\\left(${xQ} \\mid ${yQl}\\right)$? Gib für diesen Wert die Tangentengleichung an.`,
+    steps,
+    functionLatex: `f(x) = ${pf.fLatex}`,
+    resultLatex: `\\begin{gathered}${[`f'(x) = ${pf.dLatex}`, `a = ${ratLatex(a)}`, `f(x) = ${fn.f.latex}`, `t(x) = ${lineLatex(m, b)}`].join(' \\\\ ')}\\end{gathered}`,
+    resultGraph: tangentGraph(
+      fn,
+      [{ m: mn, b: bn, label: 't' }],
+      [
+        { x: x0, y: evNumber(y0), label: 'B' },
+        { x: xQ, y: num(yQ), label: 'Q', color: 'b' },
+      ],
+      `Mit $a = ${ratLatex(a)}$ geht die Tangente an der Stelle $x_0 = ${x0}$ durch $Q$.`,
+    ),
+    ruleHint: {
+      short: 'Parameter: $y_Q = f\'(x_0)\\,(x_Q - x_0) + f(x_0)$ mit $a$ aufstellen und nach $a$ lösen.',
+      detailed: 'Leite $f$ ab und behandle $a$ dabei wie eine Zahl. Berechne $f(x_0)$ und $f\'(x_0)$ (beide enthalten $a$), setze $Q$ in die Tangente ein: $y_Q = f\'(x_0)\\,(x_Q - x_0) + f(x_0)$. Diese Gleichung nach $a$ auflösen, dann die Tangente mit diesem $a$ aufstellen.',
+    },
+    fn,
+    x0,
+    // Stelle, Vorzeichen von a, Q links oder rechts der Stelle, f(x₀) ohne a
+    pattern: `${sign(x0)}${sign(num(a))}${sign(xQ - x0)}${isZero(H0) ? 'h' : ''}`,
+    point: { x: xQ, y: yQ },
+    param: a,
   }
 }
 
 // ---------------------------------------------------------------- parallele Tangenten
 
-type Parallel = { readonly fn: TFn; readonly g: TFn; readonly gWrongs: readonly { readonly latex: string; readonly rule: string }[]; readonly gHow: string; readonly xs: readonly number[]; readonly solve: string; readonly onlyF: { readonly xs?: readonly Rational[]; readonly text?: string } | null; readonly gKind: string; readonly hd?: Poly; readonly hc?: Rational }
-
-function nonZero(rng: Rng, lo: number, hi: number): number {
-  const v = rng.int(lo, hi - 1)
-  return v >= 0 ? v + 1 : v
+type ParallelSpec = {
+  readonly f: TFn
+  readonly g: TFn
+  readonly roots: readonly number[]
+  // g ist eine Gerade (dann zwei Tangenten an f statt je einer an f und g)
+  readonly line: boolean
+  readonly how: string
+  readonly rootWrongs: readonly RootWrong[]
 }
 
-// f'(x) = 0 lösen (der Fehler „g vergessen“): Stellen, „keine Stelle“ oder null, wenn die Lösungen nicht rational sind
-function onlyFOf(fd: Poly): Parallel['onlyF'] {
-  const rr = rationalRoots(fd)
-  if (!rr) return null
-  if (rr.length === 0) return { text: 'keine Stelle' }
-  return smallRats(rr) ? { xs: rr } : null
+// Schnittstellen von f und g (typischer Fehler f = g statt f' = g'), nur wenn alle ganz sind und zwischen −6 und 6 liegen: Jeder
+// Vorzeichenwechsel von f − g zwischen −30 und 30 muss an einer gefundenen Stelle liegen, sonst gibt es diese falsche Antwort nicht
+function crossings(f: TFn, g: TFn): Rational[] {
+  const out: number[] = []
+  for (let x = -6; x <= 6; x++) {
+    const [u, v] = [termExact(f.f, x), termExact(g.f, x)]
+    if (u && v && evEq(u, v)) out.push(x)
+  }
+  const h = (x: number) => termValue(f.f, x) - termValue(g.f, x)
+  for (let i = -3000; i < 3000; i++) {
+    const [a, b] = [i / 100 + 0.0031, (i + 1) / 100 + 0.0031]
+    if (Math.sign(h(a)) !== Math.sign(h(b)) && !out.some((r) => r > a - 0.02 && r < b + 0.02)) return []
+  }
+  return out.map((v) => rat(v))
 }
 
-function parallelSetup(rng: Rng, level: Level, family: TangentFamily): Parallel | null {
-  if (family === 'gebrochen') {
-    const [m, s, a, r] = [rng.pick([1, -1, 2, -2, 3]), rng.pick([1, 2]), rng.pick([1, 2, -1, 3]), rng.int(-2, 2)]
-    const z = m * s * s
-    const b = -a * r - z
-    if (b === 0 || Math.abs(b) > 12) return null
-    const fn = quot1Of(a, b, r)
-    if (!fn) return null
-    const g = polyTFn(poly(rng.int(-4, 4), m), 'gl')
-    const den = r === 0 ? 'x^{2}' : `(${linLatex(r)})^{2}`
-    const xs = [r - s, r + s]
-    return {
-      fn,
-      g,
-      gWrongs: isZero(g.polyF![0]) ? [] : [{ latex: ratPolyLatex(polyAdd(poly(m), poly(g.polyF![0]))), rule: 'unt-tan-d-const' }],
-      gHow: `Eine Gerade hat überall dieselbe Steigung: $g'(x) = ${m}$.`,
-      xs,
-      solve: `Parallel heißt: gleiche Steigung. $f'(x) = g'(x)$: $${fn.d.latex} = ${m}$. Mit $${den}$ malnehmen${m === 1 ? '' : ` und durch $${m}$ teilen`}: $${den} = ${s * s}$, also $${linLatex(r)} = ${s}$ oder $${linLatex(r)} = ${-s}$: ${xsText(xs)}.`,
-      onlyF: { text: 'keine Stelle' },
-      gKind: 'l',
-    }
-  }
-  if (family === 'efunktion') {
-    const k = level >= 4 ? rng.pick([1, -1, 2, -2]) : rng.pick([1, -1])
-    const roots = level === 3 && rng.chance(0.4) ? [rng.int(-3, 3)] : pickDistinct(rng, 2, -3, 3)
-    if (!roots) return null
-    const ld = rng.pick([1, -1, 2])
-    const Q = polyFromRoots(rat(ld), roots)
-    const P = solveForP(Q, k)
-    if (maxDen(P) > (level >= 4 ? 2 : 1) || maxNum(P) > 20) return null
-    const c = rng.pick([1, 2, -1, 3, -2])
-    const fP = polyAdd(P, poly(c))
-    if (polyDeg(fP) < 1) return null
-    const fn = polyExpTFn(fP, k, `pe${polyDeg(fP)}`)
-    const g = polyExpTFn(poly(c), k, 'ge')
-    const eL = expLatex(k)
-    return {
-      fn,
-      g,
-      gWrongs: k !== 1 ? [{ latex: `${coefLatex(rat(c))}${eL}`, rule: 'unt-tan-d-chain' }] : [],
-      gHow: `Kettenregel: $\\left(e^{kx}\\right)' = k\\,e^{kx}$, also $g'(x) = ${g.d.latex}$.`,
-      xs: [...roots].sort((u, v) => u - v),
-      solve: `Parallel heißt: gleiche Steigung. $f'(x) = g'(x)$: $${fn.d.latex} = ${g.d.latex}$. Alles auf eine Seite, $${eL}$ ausklammern: $${polyDeg(Q) === 0 ? ratPolyLatex(Q) : `\\left(${ratPolyLatex(Q)}\\right)`}${eL} = 0$. $${eL}$ ist nie $0$: $${ratPolyLatex(Q)} = ${factoredLatex(rat(ld), roots)} = 0$, also ${xsText([...roots].sort((u, v) => u - v))}.`,
-      onlyF: onlyFOf(fn.d.parts[0].poly),
-      gKind: 'e',
-      hd: Q,
-      hc: rat(ld),
-    }
-  }
-  // Polynome: g Gerade (Stufe 3), Parabel oder kubisch; f = g + h mit h' aus ganzen Nullstellen
-  const gDeg = level === 3 ? rng.pick([1, 1, 2]) : level === 4 ? rng.pick([1, 2]) : rng.pick([2, 3, 1])
-  const gPoly =
-    gDeg === 1 ? poly(rng.int(-5, 5), nonZero(rng, -4, 4)) : gDeg === 2 ? poly(rng.int(-4, 4), rng.int(-4, 4), nonZero(rng, -2, 2)) : poly(rng.int(-3, 3), rng.int(-3, 3), rng.int(-2, 2), rng.pick([1, -1]))
-  const roots = level === 3 && rng.chance(0.3) ? [rng.int(-3, 3)] : pickDistinct(rng, 2, -3, 4)
-  if (!roots) return null
+function parallelPoly(rng: Rng, level: Level): ParallelSpec | null {
+  const three = level === 5 && rng.chance(0.5)
+  const ab = pickDistinct(rng, 2, -3, 3, three ? [0] : [])
+  if (!ab) return null
+  const roots = (three ? [0, ...ab] : ab).sort((u, v) => u - v)
+  if (Math.max(...roots) === 0) return null
   const base = polyFromRoots(ONE, roots)
-  const M = integrate(base, ZERO).reduce((m, c) => (m / gcd(m, c.d)) * c.d, 1n)
-  const c = rat(Number(M) * (rng.chance(0.3) ? 2 : 1) * (rng.chance(0.4) ? -1 : 1))
+  const M = integrate(base, ZERO).reduce((m, c) => lcm(m, c.d), 1n)
+  const c = rat(Number(M) * rng.pick([1, -1, 2]))
   const hd = polyScale(base, c)
-  const fPoly = polyAdd(integrate(hd, rat(rng.int(-4, 4))), gPoly)
-  if (polyDeg(fPoly) < 2 || maxNum(fPoly) > 40 || !fPoly.every(isInteger)) return null
-  const fn = polyTFn(fPoly, `d${polyDeg(fPoly)}`)
-  const g = polyTFn(gPoly, `g${gDeg}`)
-  const xs = [...roots].sort((u, v) => u - v)
-  const fdL = fn.d.latex
-  const gdL = g.d.latex
-  const hdL = ratPolyLatex(hd)
-  const diff = `${polyDeg(fn.d.parts[0].poly) === 0 ? fdL : `\\left(${fdL}\\right)`} - ${polyDeg(gPoly) <= 1 ? paren(gdL) : `\\left(${gdL}\\right)`}`
-  const solved = roots.length === 1 ? `$${hdL} = 0$ hat die Lösung ${xsText(xs)}.` : `$${hdL} = ${factoredLatex(c, roots)} = 0$, also ${xsText(xs)}.`
+  const gDeg = level === 3 ? 2 : 3
+  const g = poly(...Array.from({ length: gDeg + 1 }, (_, k) => rat(k === gDeg ? rng.pick([1, -1, 2, -2]) : rng.int(-5, 5))))
+  const fd = polyAdd(differentiate(g), hd)
+  const f = integrate(fd, rat(rng.int(-5, 5)))
+  if (!allInteger(f) || polyDeg(f) < 2 || maxNum(f) > 40 || maxNum(g) > 40 || maxNum(fd) > 80 || polyDeg(g) < 1) return null
+  const [fn, gn] = [plainFn('polynome', `pp${polyDeg(f)}${polyDeg(g)}`, polyBasics(f)), plainFn('polynome', 'pp', polyBasics(g))]
   return {
-    fn,
-    g,
-    gWrongs: g.dWrongs.filter((w) => !sameTerm(w.term, g.d)).map((w) => ({ latex: w.term.latex, rule: w.rule })),
-    gHow: gDeg === 1 ? `Eine Gerade hat überall dieselbe Steigung: $g'(x) = ${gdL}$.` : `Potenzregel: $g'(x) = ${gdL}$.`,
-    xs,
-    solve: `Parallel heißt: gleiche Steigung. $f'(x) = g'(x) \\;\\Leftrightarrow\\; f'(x) - g'(x) = 0$: $${diff} = ${hdL}$. ${solved}`,
-    onlyF: onlyFOf(fn.d.parts[0].poly),
-    gKind: `p${gDeg}`,
-    hd,
-    hc: c,
+    f: fn,
+    g: gn,
+    roots,
+    line: false,
+    how: `$f'(x) = g'(x)$ heißt $f'(x) - g'(x) = 0$: $${ratPolyLatex(fd)} - \\left(${ratPolyLatex(differentiate(g))}\\right) = ${ratPolyLatex(hd)} = ${factoredLatex(c, roots)} = 0$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: ${xsText(roots.map((v) => rat(v)))}.`,
+    rootWrongs: [...commonRootWrongs(rng, roots), { xs: crossings(fn, gn), rule: 'unt-tan-parallel-fg' }],
   }
 }
 
-function parallelDerivStep(rng: Rng, p: Parallel): GuidedStep {
-  const { fn, g } = p
-  const both = (fd: string, gd: string) => `f'(x) = ${fd},\\quad g'(x) = ${gd}`
-  const wrongs: Wrong[] = [
-    ...fn.dWrongs.filter((w) => !sameTerm(w.term, fn.d)).map((w) => ({ content: math(both(w.term.latex, g.d.latex)), rule: w.rule })),
-    ...p.gWrongs.map((w) => ({ content: math(both(fn.d.latex, w.latex)), rule: w.rule })),
-  ]
-  return choiceStep(rng, {
-    id: 'ableitungen',
-    title: 'Ableitungen',
-    question: 'Bestimme die Ableitungen $f\'(x)$ und $g\'(x)$.',
-    correct: math(both(fn.d.latex, g.d.latex)),
-    wrongs,
-    hint: fn.dHint,
-    explanation: { detailed: `${fn.dHow} Für $g$: ${p.gHow}`, short: fn.dHint },
-    established: [both(fn.d.latex, g.d.latex)],
-    card: CURVE_CARD.tanAbleiten,
-  })
-}
-
-function parallelSolveStep(rng: Rng, p: Parallel, line: boolean): GuidedStep {
-  const xs = p.xs.map((x) => rat(x))
-  const wrongs: Wrong[] = []
-  const add = (ws: readonly Rational[] | null, rule: string) => {
-    if (ws && ws.length > 0 && !sameRats(ws, xs)) wrongs.push({ content: ratsText([...ws].sort(ratCmp)), rule })
-  }
-  add(xs.map((x) => ratNeg(x)), 'unt-root-sign')
-  if (xs.length >= 2) add([xs[rng.int(0, xs.length - 1)]], 'unt-tan-par-missing')
-  if (xs.length >= 2 && xs.some((x) => isZero(x))) add(xs.filter((x) => !isZero(x)), 'unt-x-lost')
-  if (p.hd && polyDeg(p.hd) === 1 && !isZero(p.hd[0])) add([ratNeg(p.hd[0])], 'unt-tan-par-divide')
-  if (p.onlyF?.text) wrongs.push({ content: p.onlyF.text, rule: 'unt-tan-par-only-f' })
-  else if (p.onlyF?.xs) add(p.onlyF.xs, 'unt-tan-par-only-f')
-  return choiceStep(rng, {
-    id: 'stellen-par',
-    title: 'Stellen mit parallelen Tangenten',
-    question: line ? 'An welchen Stellen ist die Tangente an den Graphen von $f$ parallel zur Geraden $g$?' : 'An welchen Stellen haben die Graphen von $f$ und $g$ parallele Tangenten?',
-    correct: xsText(p.xs),
-    wrongs,
-    hint: 'Parallele Geraden haben dieselbe Steigung. Löse also $f\'(x) = g\'(x)$, nicht $f\'(x) = 0$.',
-    explanation: { detailed: p.solve, short: 'Parallel: $f\'(x) = g\'(x)$.' },
-    established: [p.xs.map((x) => `x = ${x}`).join(',\\quad ')],
-    card: CURVE_CARD.tanParallel,
-  })
-}
-
-function parallelSlopeStep(rng: Rng, p: Parallel, ms: readonly EVal[]): GuidedStep {
-  const { fn, xs } = p
-  const text = (vs: readonly EVal[]) => listText(xs.map((x, i) => `bei $x = ${x}$: $m = ${evLatex(vs[i])}$`))
-  const wrongs: Wrong[] = []
-  if (ms.some((m) => !evIsZero(m))) wrongs.push({ content: text(xs.map(() => [])), rule: 'unt-tan-par-zero' })
-  const fs = xs.map((x) => termExact(fn.f, x))
-  if (fs.every((v): v is EVal => v !== null) && fs.some((v, i) => !evEq(v, ms[i]))) wrongs.push({ content: text(fs), rule: 'unt-tan-swap' })
-  const minus = xs.map((x) => termExact(fn.d, -x))
-  if (xs.some((x) => x !== 0) && minus.every((v): v is EVal => v !== null)) wrongs.push({ content: text(minus), rule: 'unt-tan-y-minus' })
-  const times = xs.map((x) => powerTimes(fn, x, true) ?? termExact(fn.d, x))
-  if (fn.polyF && times.every((v): v is EVal => v !== null)) wrongs.push({ content: text(times), rule: 'unt-tan-power-times' })
-  return choiceStep(rng, {
-    id: 'steigung',
-    title: 'Gemeinsame Steigung',
-    question: 'Welche Steigung haben die parallelen Tangenten an diesen Stellen?',
-    correct: text(ms),
-    wrongs,
-    hint: 'Setze jede Stelle in $f\'$ ein (oder in $g\'$: An diesen Stellen kommt dasselbe heraus).',
-    explanation: {
-      detailed: `${listText(xs.map((x, i) => `$f'(${x}) = g'(${x}) = ${evLatex(ms[i])}$`))}. Die beiden Tangenten an einer Stelle haben dieselbe Steigung, sind aber verschiedene Geraden: Sie liegen parallel nebeneinander.`,
-      short: 'Steigung $m = f\'(x_0) = g\'(x_0)$.',
-    },
-    established: xs.map((x, i) => `x = ${x}\\colon\\ m = ${evLatex(ms[i])}`),
-    card: CURVE_CARD.tanParallel,
-  })
-}
-
-function buildParallel(rng: Rng, level: Level, family: TangentFamily): KindBuilt | null {
-  const p = parallelSetup(rng, level, family)
-  if (!p) return null
-  const { fn, g, xs } = p
-  if (new Set(xs).size !== xs.length || xs.some((x) => Math.abs(x) > 4)) return null
-  const ms = xs.map((x) => termExact(fn.d, x))
-  const fs = xs.map((x) => termExact(fn.f, x))
-  const gs = xs.map((x) => termExact(g.f, x))
-  if (!ms.every(evOk) || !fs.every(evOk) || !gs.every(evOk)) return null
-  // Gegenprobe der Konstruktion: f' = g' an jeder Stelle, und die Graphen haben dort verschiedene Punkte
-  if (xs.some((x, i) => { const gd = termExact(g.d, x); return !gd || !evEq(ms[i], gd) || evEq(fs[i], gs[i]) })) return null
-  const line = p.gKind === 'l' || p.gKind === 'p1'
-  const steps = [parallelDerivStep(rng, p), parallelSolveStep(rng, p, line), parallelSlopeStep(rng, p, ms)]
-  const graphLines: TangentLine[] = []
-  const points: TangentPoint[] = []
-  xs.forEach((x, i) => {
-    const m = evNumber(ms[i])
-    for (const y of [evNumber(fs[i]), evNumber(gs[i])]) {
-      graphLines.push({ m, b: y - m * x, short: x })
-      points.push({ x, y })
-    }
-  })
-  const instruction = line
-    ? 'An welchen Stellen ist die Tangente an den Graphen von $f$ parallel zur Geraden $g$? Gib dort die Steigung an.'
-    : 'An welchen Stellen haben die Graphen von $f$ und $g$ parallele Tangenten? Gib dort die Steigung an.'
+// f = P·e^{kx}, g = R·e^{kx}: f' = g' ⇔ (P − R)' + k(P − R) = 0, e^{kx} kürzt sich
+function parallelExp(rng: Rng, level: Level): ParallelSpec | null {
+  const k = level >= 5 ? rng.pick([1, -1]) : 1
+  const roots = pickDistinct(rng, 2, -3, 3)?.sort((u, v) => u - v)
+  if (!roots || Math.max(...roots) === 0 || Math.max(...roots) > 2) return null
+  const c = rat(rng.pick([1, -1, 2]))
+  const Qd = polyFromRoots(c, roots)
+  const R = level >= 5 && rng.chance(0.4) ? poly(rng.int(-3, 3), rng.int(-2, 2), rng.pick([1, -1])) : poly(rng.int(-3, 3), rng.pick([1, -1, 2]))
+  const P = polyAdd(R, solveForP(Qd, k))
+  if (!allInteger(P) || !allInteger(R) || maxNum(P) > 20 || polyDeg(P) < 1 || polyDeg(R) < 1) return null
+  const [fn, gn] = [plainFn('efunktion', `pe${k}${polyDeg(P)}${polyDeg(R)}`, polyExpBasics(P, k)), plainFn('efunktion', 'pe', polyExpBasics(R, k))]
+  const qf = polyAdd(differentiate(P), polyScale(P, rat(k)))
+  const qg = polyAdd(differentiate(R), polyScale(R, rat(k)))
+  const diff = polySub(P, R)
+  const crossing = polyRoots(diff)
   return {
-    instruction,
-    steps,
-    functionLatex: `f(x) = ${fn.f.latex},\\quad g(x) = ${g.f.latex}`,
-    resultLatex: `\\begin{gathered}${[`f'(x) = ${fn.d.latex},\\quad g'(x) = ${g.d.latex}`, ...xs.map((x, i) => `x = ${x}\\colon\\ m = f'(${x}) = g'(${x}) = ${evLatex(ms[i])}`)].join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: tangentGraph(fn, graphLines, points, line ? 'An diesen Stellen hat der Graph von $f$ dieselbe Steigung wie die Gerade $g$: Die Tangente ist parallel zu $g$.' : 'An diesen Stellen haben $f$ und $g$ dieselbe Steigung: Die Tangenten an beide Graphen sind parallel.', { second: g, focus: true, margin: 2 }),
-    ruleHint: {
-      short: 'Parallele Tangenten: gleiche Steigung, also $f\'(x) = g\'(x)$.',
-      detailed: 'Zwei Geraden sind parallel, wenn sie dieselbe Steigung haben. Die Tangente an $f$ hat die Steigung $f\'(x)$, die an $g$ die Steigung $g\'(x)$. Löse also $f\'(x) = g\'(x)$ (bei einer Geraden $g$ ist $g\'$ ihre Steigung) und setze die Stellen in $f\'$ ein.',
-    },
-    fn,
-    g,
-    x0: null,
-    shape: `${fn.shape}${p.gKind}`,
-    pattern: `P${xs.length}${p.gKind}${xs.map(sgn).join('')}`,
-    formLatex: `${fn.f.latex};${g.f.latex}`,
-  }
-}
-
-// ---------------------------------------------------------------- Funktionenschar mit Parameter
-
-// f_a = a · u + v; Schreibweisen mit dem Buchstaben a bzw. mit einem Wert
-type ParamFn = {
-  readonly shape: string
-  readonly family: TangentFamily
-  readonly u: TTerm
-  readonly du: TTerm
-  readonly v: TTerm
-  readonly dv: TTerm
-  readonly latex: string
-  readonly dLatex: string
-  // falsche Ableitungen (mit dem Buchstaben a)
-  readonly dWrongs: readonly { readonly latex: string; readonly rule: string }[]
-  readonly dHow: string
-  // die Funktion mit einem Wert für a
-  readonly at: (a: Rational) => TFn
-}
-
-const T = (parts: TTerm['parts'], den?: TTerm['den']): TTerm => ({ parts, ...(den ? { den } : {}), latex: '' })
-const mono = (c: Rational, n: number): Poly => poly(...Array.from({ length: n }, () => ZERO), c)
-// Glieder absteigend nach der Hochzahl zu einer Summe (jedes Glied mit eigenem Vorzeichen)
-const joinTerms = (ts: readonly string[]) => ts.reduce((acc, t) => (acc === '' ? t : plusLatex(acc, t)), '')
-// Polynom V mit a · x^n an seinem Platz
-function polyWithA(V: Poly, n: number, aBody: string): string {
-  const terms: [number, string][] = []
-  V.forEach((c, k) => {
-    if (!isZero(c)) terms.push([k, ratPolyLatex(mono(c, k))])
-  })
-  terms.push([n, aBody])
-  return joinTerms(terms.sort((p, q) => q[0] - p[0]).map(([, t]) => t))
-}
-const xPow = (n: number) => (n === 0 ? '' : n === 1 ? 'x' : `x^{${n}}`)
-
-function concreteFn(family: TangentFamily, shape: string, f: TTerm, d: TTerm, polyF?: Poly): TFn {
-  return { family, shape, f, d, dWrongs: [], dHow: '', dHint: '', crit: null, solve: '', solveWrongs: [], x0s: [], expr: termExpr(f), ...(polyF ? { polyF } : {}) }
-}
-
-function paramFn(rng: Rng, level: Level, family: TangentFamily): ParamFn | null {
-  if (family === 'polynome') {
-    const n = rng.pick([2, 3, 1, 2])
-    const top = rng.pick([2, 3])
-    const V = poly(...Array.from({ length: Math.max(top, n) + 1 }, (_, k) => (k === n ? 0 : k === top && k !== n ? rng.pick([1, -1, 2]) : rng.int(-4, 4))))
-    if (polyDeg(polyAdd(V, mono(ONE, n))) < 2 || polyDeg(V) < 1) return null
-    const dV: Poly = V.slice(1).map((c, k) => ratMul(c, rat(k + 1)))
-    const dvPoly = dV.length === 0 ? [ZERO] : dV
-    const aD = n === 1 ? 'a' : `${n === 2 ? '2' : '3'}a${xPow(n - 1)}`
-    const dLatex = polyWithA(poly(...dvPoly), n - 1, aD)
-    const withOne = ratPolyLatex(polyAdd(poly(...dvPoly), mono(rat(n), n - 1)))
-    const dWrongs = [
-      { latex: xPow(n), rule: 'unt-tan-a-wrt' },
-      { latex: withOne, rule: 'unt-tan-a-drop' },
-      ...(isZero(V[0]) ? [] : [{ latex: plusLatex(dLatex, ratLatex(V[0])), rule: 'unt-tan-d-const' }]),
-    ]
-    return {
-      shape: `a${n}${polyDeg(V)}`,
-      family,
-      u: T([{ poly: mono(ONE, n), k: 0 }]),
-      du: T([{ poly: mono(rat(n), n - 1), k: 0 }]),
-      v: T([{ poly: V, k: 0 }]),
-      dv: T([{ poly: poly(...dvPoly), k: 0 }]),
-      latex: polyWithA(V, n, `a${xPow(n)}`),
-      dLatex,
-      dWrongs,
-      dHow: `Abgeleitet wird nach $x$; $a$ ist eine feste Zahl und bleibt als Faktor stehen: $\\left(a${xPow(n)}\\right)' = ${aD}$. Die übrigen Glieder mit der Potenzregel, die Zahl ohne $x$ fällt weg. Zusammen: $f_a'(x) = ${dLatex}$.`,
-      at: (a) => {
-        const F = polyAdd(V, mono(a, n))
-        const tf = polyTFn(F, 'a')
-        return concreteFn('polynome', 'a', tf.f, tf.d, F)
-      },
-    }
-  }
-  if (family === 'efunktion') {
-    const k = level >= 4 ? rng.pick([1, -1, 2, -2]) : rng.pick([1, -1])
-    const eL = expLatex(k)
-    if (level >= 4 && rng.chance(0.4)) {
-      // f_a = c · e^{kx} + a · x
-      const c = rng.pick([1, 2, -1, 3])
-      const cE = `${coefLatex(rat(c))}${eL}`
-      const dcE = `${coefLatex(rat(c * k))}${eL}`
-      const dLatex = plusLatex(dcE, 'a')
-      return {
-        shape: `ax${k}`,
-        family,
-        u: T([{ poly: poly(0, 1), k: 0 }]),
-        du: T([{ poly: poly(1), k: 0 }]),
-        v: T([{ poly: poly(c), k }]),
-        dv: T([{ poly: poly(c * k), k }]),
-        latex: plusLatex(cE, 'ax'),
-        dLatex,
-        dWrongs: [
-          { latex: 'x', rule: 'unt-tan-a-wrt' },
-          { latex: plusLatex(dcE, '1'), rule: 'unt-tan-a-drop' },
-          ...(k !== 1 ? [{ latex: plusLatex(cE, 'a'), rule: 'unt-tan-d-chain' }] : []),
-        ],
-        dHow: `Abgeleitet wird nach $x$; $a$ ist eine feste Zahl: $(a\\,x)' = a$. Kettenregel: $\\left(${cE}\\right)' = ${dcE}$. Zusammen: $f_a'(x) = ${dLatex}$.`,
-        at: (a) => {
-          const f = T([{ poly: poly(c), k }, { poly: poly(ZERO, a), k: 0 }])
-          const d = T([{ poly: poly(c * k), k }, { poly: poly(a), k: 0 }])
-          return concreteFn('efunktion', 'ax', { ...f, latex: plusLatex(cE, ratPolyLatex(poly(ZERO, a))) }, { ...d, latex: plusLatex(dcE, ratLatex(a)) })
-        },
-      }
-    }
-    // f_a = a · e^{kx} + V(x)
-    const V = rng.chance(0.5) ? poly(rng.int(-4, 4), nonZero(rng, -3, 3)) : poly(rng.int(-3, 3), rng.int(-3, 3), rng.pick([1, -1]))
-    const dV: Poly = V.slice(1).map((c, j) => ratMul(c, rat(j + 1)))
-    const aE = `a\\,${eL}`
-    const daE = `${k === 1 ? '' : k === -1 ? '-' : k}a\\,${eL}`
-    const dLatex = plusLatex(daE, ratPolyLatex(poly(...dV)))
-    const dWrongs = [
-      { latex: eL, rule: 'unt-tan-a-wrt' },
-      { latex: plusLatex(`${coefLatex(rat(k))}${eL}`, ratPolyLatex(poly(...dV))), rule: 'unt-tan-a-drop' },
-      ...(k !== 1 ? [{ latex: plusLatex(aE, ratPolyLatex(poly(...dV))), rule: 'unt-tan-d-chain' }] : []),
-      ...(isZero(V[0]) ? [] : [{ latex: plusLatex(dLatex, ratLatex(V[0])), rule: 'unt-tan-d-const' }]),
-    ]
-    return {
-      shape: `ae${polyDeg(V)}${k}`,
-      family,
-      u: T([{ poly: poly(1), k }]),
-      du: T([{ poly: poly(k), k }]),
-      v: T([{ poly: V, k: 0 }]),
-      dv: T([{ poly: poly(...dV), k: 0 }]),
-      latex: plusLatex(aE, ratPolyLatex(V)),
-      dLatex,
-      dWrongs,
-      dHow: `Abgeleitet wird nach $x$; $a$ ist eine feste Zahl und bleibt als Faktor stehen. Kettenregel: $\\left(a\\,${eL}\\right)' = ${daE}$. Die übrigen Glieder mit der Potenzregel, die Zahl ohne $x$ fällt weg. Zusammen: $f_a'(x) = ${dLatex}$.`,
-      at: (a) => {
-        const f = T([{ poly: poly(a), k }, { poly: V, k: 0 }])
-        const d = T([{ poly: poly(ratMul(a, rat(k))), k }, { poly: poly(...dV), k: 0 }])
-        return concreteFn('efunktion', 'ae', { ...f, latex: plusLatex(`${coefLatex(a)}${eL}`, ratPolyLatex(V)) }, { ...d, latex: plusLatex(`${coefLatex(ratMul(a, rat(k)))}${eL}`, ratPolyLatex(poly(...dV))) })
-      },
-    }
-  }
-  // gebrochen-rational: f_a = V + a/(x − r) oder (x + a)/(x − r)
-  const r = rng.int(-2, 2)
-  const D = poly(-r, 1)
-  const den = linLatex(r)
-  const den2 = r === 0 ? 'x^{2}' : `(${den})^{2}`
-  if (rng.chance(0.5)) {
-    const V = poly(rng.int(-4, 4), nonZero(rng, -3, 3))
-    const m = V[1]
-    const dLatex = plusLatex(ratLatex(m), `-${fracLatex('a', den2)}`)
-    return {
-      shape: `ag1${sgn(r)}`,
-      family,
-      u: T([{ poly: poly(1), k: 0 }], { poly: D, power: 1 }),
-      du: T([{ poly: poly(-1), k: 0 }], { poly: D, power: 2 }),
-      v: T([{ poly: V, k: 0 }]),
-      dv: T([{ poly: poly(m), k: 0 }]),
-      latex: plusLatex(ratPolyLatex(V), fracLatex('a', den)),
-      dLatex,
-      dWrongs: [
-        { latex: fracLatex('1', den), rule: 'unt-tan-a-wrt' },
-        { latex: plusLatex(ratLatex(m), `-${fracLatex('1', den2)}`), rule: 'unt-tan-a-drop' },
-        ...(isZero(V[0]) ? [] : [{ latex: plusLatex(dLatex, ratLatex(V[0])), rule: 'unt-tan-d-const' }]),
-      ],
-      dHow: `Abgeleitet wird nach $x$; $a$ ist eine feste Zahl und bleibt als Faktor stehen: $\\left(${fracLatex('a', den)}\\right)' = -${fracLatex('a', den2)}$ (wie $\\left(\\frac{1}{x}\\right)' = -\\frac{1}{x^{2}}$). Zusammen: $f_a'(x) = ${dLatex}$.`,
-      at: (a) => {
-        const f = T([{ poly: polyAdd(poly(a), polyMul(V, D)), k: 0 }], { poly: D, power: 1 })
-        const d = T([{ poly: polyAdd(poly(ratNeg(a)), polyScale(polyMul(D, D), m)), k: 0 }], { poly: D, power: 2 })
-        const fr = (c: Rational, bottom: string) => (ratSign(c) < 0 ? `-${fracLatex(ratLatex(ratNeg(c)), bottom)}` : fracLatex(ratLatex(c), bottom))
-        return concreteFn('gebrochen', 'ag1', { ...f, latex: plusLatex(ratPolyLatex(V), fr(a, den)) }, { ...d, latex: plusLatex(ratLatex(m), fr(ratNeg(a), den2)) })
-      },
-    }
-  }
-  // (x + a)/(x − r): f' = (−a − r)/(x − r)²
-  const top = 'x + a'
-  const dTop = r === 0 ? 'a' : r > 0 ? `a + ${r}` : `a - ${-r}`
-  const dLatex = `-${fracLatex(dTop, den2)}`
-  return {
-    shape: `ag2${sgn(r)}`,
-    family,
-    u: T([{ poly: poly(1), k: 0 }], { poly: D, power: 1 }),
-    du: T([{ poly: poly(-1), k: 0 }], { poly: D, power: 2 }),
-    v: T([{ poly: poly(0, 1), k: 0 }], { poly: D, power: 1 }),
-    dv: T([{ poly: poly(-r), k: 0 }], { poly: D, power: 2 }),
-    latex: fracLatex(top, den),
-    dLatex,
-    dWrongs: [
-      { latex: fracLatex('1', den), rule: 'unt-tan-a-wrt' },
-      { latex: r === 0 ? '0' : r > 0 ? `-${fracLatex(`${r}`, den2)}` : fracLatex(`${-r}`, den2), rule: 'unt-tan-a-drop' },
-      { latex: fracLatex(dTop, den2), rule: 'unt-tan-d-quot-sign' },
+    f: fn,
+    g: gn,
+    roots,
+    line: false,
+    how: `$${fn.d.latex} = ${gn.d.latex}$. Teile durch $${expLatex(k)}$ (das ist nie $0$): $${ratPolyLatex(qf)} = ${ratPolyLatex(qg)}$, also $${ratPolyLatex(Qd)} = ${factoredLatex(c, roots)} = 0$: ${xsText(roots.map((v) => rat(v)))}.`,
+    rootWrongs: [
+      ...commonRootWrongs(rng, roots),
+      ...(roots.includes(0) ? [] : [{ xs: [ZERO, ...roots.map((v) => rat(v))], rule: 'unt-tan-exp-zero' }]),
+      ...(crossing && crossing.roots.length > 0 && crossing.roots.every((v) => v.d <= 4n) ? [{ xs: crossing.roots, rule: 'unt-tan-parallel-fg' }] : []),
     ],
-    dHow: `Quotientenregel mit $u = x + a$, $u' = 1$ ($a$ ist eine feste Zahl), $v = ${den}$, $v' = 1$: Zähler $${r === 0 ? 'x' : `(${den})`} - (x + a) =${r === 0 ? '-a' : r > 0 ? `-a - ${r}` : `-a + ${-r}`}$, also $f_a'(x) = ${dLatex}$.`,
-    at: (a) => {
-      const f = T([{ poly: poly(a, 1), k: 0 }], { poly: D, power: 1 })
-      const z = ratSub(rat(-r), a)
-      const d = T([{ poly: poly(z), k: 0 }], { poly: D, power: 2 })
-      return concreteFn('gebrochen', 'ag2', { ...f, latex: fracLatex(ratPolyLatex(poly(a, 1)), den) }, { ...d, latex: ratSign(z) < 0 ? `-${fracLatex(ratLatex(ratNeg(z)), den2)}` : fracLatex(ratLatex(z), den2) })
-    },
   }
 }
 
-// a · A + B mit dem Buchstaben a
-type ALin = { readonly a: EVal; readonly b: EVal }
-const aLatex = (l: ALin) => (evIsZero(l.a) ? evLatex(l.b) : lineLatex(l.a, l.b, 'a'))
-const aAt = (l: ALin, a: Rational) => evAdd(evScale(l.a, a), l.b)
-// a aus a · A + B = y (null, wenn A eine Summe oder 0 ist)
-function solveA(l: ALin, y: EVal): EVal | null {
-  if (evIsZero(l.a)) return null
-  return evDiv(evSub(y, l.b), l.a)
-}
-
-function buildParameter(rng: Rng, level: Level, family: TangentFamily): KindBuilt | null {
-  const pf = paramFn(rng, level, family)
-  if (!pf) return null
-  const pole = pf.u.den ? Number(ratNeg(pf.u.den.poly[0]).n) : null
-  const x0 = rng.int(-2, 2)
-  const px = rng.int(-3, 3)
-  if (px === x0 || x0 === pole || px === pole) return null
-  const ex = (t: TTerm, x: number) => termExact(t, x)
-  const [U0, dU0, V0, dV0] = [ex(pf.u, x0), ex(pf.du, x0), ex(pf.v, x0), ex(pf.dv, x0)]
-  if (!U0 || !dU0 || !V0 || !dV0) return null
-  const Y: ALin = { a: U0, b: V0 }
-  const M: ALin = { a: dU0, b: dV0 }
-  // P liegt auf t: a · (U'(x₀)(px − x₀) + U(x₀)) + V'(x₀)(px − x₀) + V(x₀) = py
-  const lin = (d: number): ALin => ({ a: evAdd(evScale(dU0, rat(d)), U0), b: evAdd(evScale(dV0, rat(d)), V0) })
-  const S = lin(px - x0)
-  if (evIsZero(S.a) || S.a.length !== 1) return null
-  const as = level >= 5 ? [1, -1, 2, -2, 3, -3].map((v) => rat(v)).concat([rat(1, 2), rat(-1, 2), rat(3, 2)]) : [1, -1, 2, -2, 3, -3, 4].map((v) => rat(v))
-  const a = family === 'gebrochen' ? rat(rng.pick([1, -1, 2, -2, 3, -3, 4])) : rng.pick(as)
-  const py = aAt(S, a)
-  const y0 = aAt(Y, a)
-  const m = aAt(M, a)
-  if (!evOk(py) || !evOk(y0) || !evOk(m) || evIsZero(m)) return null
-  const b = evSub(y0, evScale(m, rat(x0)))
-  if (!evOk(b)) return null
-  const fn = pf.at(a)
-  // g2 mit a = −r wäre konstant
-  if (pf.shape.startsWith('ag2') && ratEq(a, rat(-pole!))) return null
-  const aVal = evOf(a)
-  const pyL = evLatex(py)
-
-  // Schritt 1: Ableitung mit a
-  const derivA = choiceStep(rng, {
-    id: 'ableitung-a',
-    title: 'Ableitung mit Parameter',
-    question: 'Bestimme $f_a\'(x)$. Der Parameter $a$ ist eine feste Zahl.',
-    correct: math(`f_a'(x) = ${pf.dLatex}`),
-    wrongs: pf.dWrongs.map((w) => ({ content: math(`f_a'(x) = ${w.latex}`), rule: w.rule })),
-    hint: 'Abgeleitet wird nach $x$. $a$ behandelst du wie eine Zahl: Als Faktor bleibt $a$ stehen, allein (ohne $x$) fällt es weg.',
-    explanation: { detailed: pf.dHow, short: '$a$ wie eine feste Zahl behandeln.' },
-    established: [`f_a'(x) = ${pf.dLatex}`],
-    card: CURVE_CARD.tanParameter,
-  })
-
-  // Schritt 2: Höhe und Steigung an x₀ mit a
-  const pc = (y: ALin, mm: ALin) => math(`f_a(${x0}) = ${aLatex(y)},\\quad f_a'(${x0}) = ${aLatex(mm)}`)
-  const pointWrongs: Wrong[] = []
-  if (!(evEq(Y.a, M.a) && evEq(Y.b, M.b))) pointWrongs.push({ content: pc(M, Y), rule: 'unt-tan-swap' })
-  if (x0 !== 0) {
-    const [u1, du1, v1, dv1] = [ex(pf.u, -x0), ex(pf.du, -x0), ex(pf.v, -x0), ex(pf.dv, -x0)]
-    if (u1 && du1 && v1 && dv1) pointWrongs.push({ content: pc({ a: u1, b: v1 }, { a: du1, b: dv1 }), rule: 'unt-tan-y-minus' })
-  }
-  pointWrongs.push({ content: pc(Y, { a: [], b: evAdd(dU0, dV0) }), rule: 'unt-tan-a-drop' })
-  const pointA = choiceStep(rng, {
-    id: 'punkt-a',
-    title: 'Höhe und Steigung mit Parameter',
-    question: `Berechne $f_a(${x0})$ und $f_a'(${x0})$. Das Ergebnis enthält noch $a$.`,
-    correct: pc(Y, M),
-    wrongs: pointWrongs,
-    hint: 'Setze $x_0$ in $f_a$ und in $f_a\'$ ein; $a$ bleibt als Buchstabe stehen.',
-    explanation: { detailed: `Mit $x = ${x0}$: $f_a(${x0}) = ${aLatex(Y)}$ und $f_a'(${x0}) = ${aLatex(M)}$.`, short: 'Höhe aus $f_a$, Steigung aus $f_a\'$.' },
-    established: [`f_a(${x0}) = ${aLatex(Y)},\\quad f_a'(${x0}) = ${aLatex(M)}`],
-    card: CURVE_CARD.tanParameter,
-  })
-
-  // Schritt 3: a bestimmen
-  const aWrongs: Wrong[] = []
-  const addA = (v: EVal | null, rule: string) => {
-    if (v && evOk(v) && !evEq(v, aVal)) aWrongs.push({ content: `$a = ${evLatex(v)}$`, rule })
-  }
-  const [uP, vP] = [ex(pf.u, px), ex(pf.v, px)]
-  if (uP && vP) addA(solveA({ a: uP, b: vP }, py), 'unt-tan-p-touch')
-  addA(solveA(lin(x0 - px), py), 'unt-tan-p-order')
-  if (!evIsZero(S.b)) addA(evDiv(evAdd(py, S.b), S.a), 'unt-tan-a-sign')
-  if (x0 !== 0) addA(solveA(lin(px), py), 'unt-tan-eq-intercept')
-  // ohne „+ 0“, wenn f_a(x₀) = 0 ist
-  const plusY = (head: string) => (evIsZero(Y.a) && evIsZero(Y.b) ? head : plusLatex(head, aLatex(Y)))
-  const setIn = plusY(times(aLatex(M), `${px - x0}`))
-  const tA = plusY(times(aLatex(M), x0 === 0 ? 'x' : `(${linX(x0)})`))
-  const aStep = choiceStep(rng, {
-    id: 'parameter',
-    title: 'Parameter bestimmen',
-    question: `Für welches $a$ geht die Tangente an der Stelle $x_0 = ${x0}$ durch $P\\left(${px} \\mid ${pyL}\\right)$?`,
-    correct: `$a = ${evLatex(aVal)}$`,
-    wrongs: aWrongs,
-    hint: 'Stelle die Tangente mit $a$ auf: $t(x) = f_a\'(x_0)\\,(x - x_0) + f_a(x_0)$. Setze dann $P$ ein ($x = x_P$, $t(x_P) = y_P$) und löse nach $a$.',
-    explanation: {
-      detailed: `Tangente: $t(x) = ${tA}$. $P$ einsetzen: $${pyL} = ${setIn}$. Zusammenfassen: $${aLatex(S)} = ${pyL}$, also $a = ${evLatex(aVal)}$.`,
-      short: '$P$ in die Tangente mit $a$ einsetzen, nach $a$ lösen.',
-    },
-    established: [`a = ${evLatex(aVal)}`],
-    card: CURVE_CARD.tanParameter,
-  })
-
-  // Schritt 4: Tangente mit diesem a
-  const eqStep = equationStep(rng, x0, y0, m)
-  const steps = [derivA, pointA, aStep, eqStep]
-  const aSub = `f_{${evLatex(aVal)}}`
-  const caption = `Mit $a = ${evLatex(aVal)}$ geht die Tangente an der Stelle $x_0 = ${x0}$ durch $P$.`
+// Hyperbel (a·x + b)/(x − r) und Gerade g(x) = m·x + c mit m = z/s²: Stellen r ± s
+function parallelLine(rng: Rng, level: Level): ParallelSpec | null {
+  const fn = buildShape(rng, level, 'q1')
+  if (!fn?.f.den) return null
+  const z = num(fn.d.parts[0].poly[0])
+  const r = -num(fn.f.den.poly[0])
+  const s = rng.pick([1, 2, 3])
+  if (z % (s * s) !== 0) return null
+  const m = z / (s * s)
+  const gp = poly(rng.int(-4, 4), m)
+  const gn = plainFn('gebrochen', 'pq', polyBasics(gp))
+  const roots = [r - s, r + s]
+  const sq = r === 0 ? 'x^{2}' : `(${linLatex(r)})^{2}`
+  const N = fn.f.parts[0].poly
+  const cross = polyRoots(polySub(N, polyMul(gp, fn.f.den.poly)))
   return {
-    instruction: `Gegeben ist die Funktionenschar $f_a$ mit einer Zahl $a \\ne 0$. Bestimme $a$ so, dass die Tangente an den Graphen von $f_a$ an der Stelle $x_0 = ${x0}$ durch den Punkt $P\\left(${px} \\mid ${pyL}\\right)$ geht, und gib diese Tangente an.`,
-    steps,
-    functionLatex: `f_a(x) = ${pf.latex}`,
-    resultLatex: `\\begin{gathered}${[`f_a'(x) = ${pf.dLatex}`, `a = ${evLatex(aVal)}\\colon\\ ${aSub}(x) = ${fn.f.latex}`, `${pointLatex('B', x0, y0)},\\ m = ${evLatex(m)}`, `t(x) = ${lineLatex(m, b)}`].join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: tangentGraph(fn, [{ m: evNumber(m), b: evNumber(b), label: 't' }], [{ x: x0, y: evNumber(y0), label: 'B' }, { x: px, y: evNumber(py), label: 'P' }], caption),
-    ruleHint: {
-      short: 'Tangente mit $a$ aufstellen, $P$ einsetzen, nach $a$ lösen.',
-      detailed: 'Leite $f_a$ nach $x$ ab ($a$ bleibt eine Zahl). An der Stelle $x_0$: Höhe $f_a(x_0)$ und Steigung $f_a\'(x_0)$, beide mit $a$. Die Tangente $t(x) = f_a\'(x_0)\\,(x - x_0) + f_a(x_0)$ soll durch $P$ gehen: $t(x_P) = y_P$ ist eine Gleichung für $a$.',
-    },
-    fn,
-    x0,
-    point: { x: px, y: py, name: 'P' },
-    shape: pf.shape,
-    pattern: `A${sgn(x0)}${sgn(px)}${ratSign(a) < 0 ? 'm' : 'p'}${isInteger(a) ? '' : 'f'}`,
-    formLatex: pf.latex,
+    f: fn,
+    g: gn,
+    roots,
+    line: true,
+    how: `Die Gerade hat überall die Steigung $${m}$. Also $f'(x) = ${m}$: $${fn.d.latex} = ${m}$. Mit $${sq}$ malnehmen und durch $${m}$ teilen: $${sq} = ${s * s}$, also $${linLatex(r)} = ${s}$ oder $${linLatex(r)} = -${s}$: ${xsText(roots.map((v) => rat(v)))}.`,
+    rootWrongs: [
+      ...commonRootWrongs(rng, roots),
+      ...(cross && cross.roots.length > 0 && cross.roots.every((v) => v.d <= 4n) ? [{ xs: cross.roots, rule: 'unt-tan-parallel-fg' }] : []),
+    ],
   }
 }
 
-// ---------------------------------------------------------------- Liegt ein Punkt auf der Tangente?
-
-function buildOnLine(rng: Rng, level: Level, family: TangentFamily): KindBuilt | null {
-  const shapes = TANGENT_SHAPES[level][family]
-  const total = shapes.reduce((s, [, w]) => s + w, 0)
-  let r = rng.next() * total
-  const shape = shapes.find(([, w]) => (r -= w) < 0)?.[0] ?? shapes[0][0]
-  const fn = buildShape(rng, level, shape)
-  if (!fn) return null
-  const options = fn.x0s.filter((v) => !(fn.crit ?? []).some((c) => c.x === v))
-  if (options.length === 0) return null
-  const x0 = rng.pick(options)
-  const y0 = termExact(fn.f, x0)
-  const m = termExact(fn.d, x0)
-  if (!evOk(y0) || !evOk(m) || evIsZero(m)) return null
-  const b = evSub(y0, evScale(m, rat(x0)))
-  if (!evOk(b)) return null
-  const qx = rng.int(-3, 4)
-  if (qx === x0) return null
-  const fv = termExact(fn.f, qx)
-  const tAt = (x: number, mm: EVal, bb: EVal) => evAdd(evScale(mm, rat(x)), bb)
-  const tv = tAt(qx, m, b)
-  const small = (v: EVal | null): v is EVal => evOk(v) && Math.abs(evNumber(v)) <= 120
-  if (!small(fv) || !small(tv) || evEq(fv, tv)) return null
-  const on = rng.chance(0.5)
-  const qy = on ? tv : fv
-  const qyL = evLatex(qy)
-  const yes = (name: string) => `Ja: $${name}(${qx}) = ${qyL}$`
-  const no = (name: string, v: EVal) => `Nein: $${name}(${qx}) = ${evLatex(v)} \\ne ${qyL}$`
-  const verdict = (name: string, v: EVal) => (evEq(v, qy) ? yes(name) : no(name, v))
-  const wrongs: Wrong[] = [{ content: verdict('f', fv), rule: 'unt-tan-q-graph' }]
-  if (x0 !== 0) {
-    wrongs.push({ content: verdict('t', tAt(qx, m, evAdd(y0, evScale(m, rat(x0))))), rule: 'unt-tan-eq-sign' })
-    wrongs.push({ content: verdict('t', tAt(qx, m, y0)), rule: 'unt-tan-eq-intercept' })
+function buildParallel(rng: Rng, spec: ParallelSpec): MoreTask | null {
+  const { f, g, roots, line } = spec
+  const xs = roots.map((v) => rat(v))
+  const steps: GuidedStep[] = []
+  if (line) steps.push(derivStep(rng, f))
+  else {
+    const text = (fd: string, gd: string) => `$f'(x) = ${fd}$ und $g'(x) = ${gd}$`
+    const wrongs: Wrong[] = [
+      ...f.dWrongs.filter((w) => !sameTerm(w.term, f.d)).map((w) => ({ content: text(w.term.latex, g.d.latex), rule: w.rule })),
+      ...g.dWrongs.filter((w) => !sameTerm(w.term, g.d)).map((w) => ({ content: text(f.d.latex, w.term.latex), rule: w.rule })),
+    ]
+    steps.push(
+      choiceStep(rng, {
+        id: 'ableitungen',
+        title: 'Ableitungen',
+        question: 'Bestimme die Ableitungen $f\'(x)$ und $g\'(x)$.',
+        correct: text(f.d.latex, g.d.latex),
+        wrongs,
+        hint: f.dHint,
+        explanation: { detailed: `$f$: ${f.dHow} $g$: ${g.dHow.replace(/f'\(x\)/g, "g'(x)")}`, short: f.dHint },
+        established: [`f'(x) = ${f.d.latex}`, `g'(x) = ${g.d.latex}`],
+        card: CURVE_CARD.tanAbleiten,
+      }),
+    )
   }
-  if (on) wrongs.push({ content: 'Nein: Auf der Tangente liegt nur der Berührpunkt $B$', rule: 'unt-tan-q-only-b' })
-  const inv = evRecip(m)
-  if (!on && x0 === 0 && inv) wrongs.push({ content: verdict('t', tAt(qx, evNeg(inv), evAdd(y0, evScale(inv, rat(x0))))), rule: 'unt-tan-eq-normal' })
-  const calc = plusLatex(times(evLatex(m), `${qx}`), evLatex(b))
-  const steps = [
-    derivStep(rng, fn),
-    pointStep(rng, fn, x0, y0, m),
-    equationStep(rng, x0, y0, m),
-    choiceStep(rng, {
-      id: 'liegt',
-      title: 'Punkt auf der Tangente?',
-      question: `Liegt der Punkt $Q\\left(${qx} \\mid ${qyL}\\right)$ auf der Tangente?`,
-      correct: on ? yes('t') : no('t', tv),
-      wrongs,
-      hint: 'Setze die $x$-Koordinate von $Q$ in die Tangente $t$ ein (nicht in $f$) und vergleiche mit der $y$-Koordinate von $Q$.',
-      explanation: {
-        detailed: `$t(${qx}) = ${evIsZero(b) ? times(evLatex(m), `${qx}`) : calc} = ${evLatex(tv)}$. ${on ? `Das ist die $y$-Koordinate von $Q$: $Q$ liegt auf der Tangente (aber nicht auf dem Graphen, denn $f(${qx}) = ${evLatex(fv)}$).` : `Die $y$-Koordinate von $Q$ ist aber $${qyL}$: $Q$ liegt nicht auf der Tangente, nur auf dem Graphen.`}`,
-        short: 'Punktprobe mit der Tangente: $t(x_Q) = y_Q$?',
-      },
-      established: [on ? `t(${qx}) = ${qyL}\\colon\\ Q \\text{ liegt auf } t` : `t(${qx}) = ${evLatex(tv)} \\ne ${qyL}\\colon\\ Q \\text{ liegt nicht auf } t`],
-      card: CURVE_CARD.tangente,
+  steps.push(
+    rootStep(rng, {
+      id: 'stellen',
+      title: 'Stellen mit gleicher Steigung',
+      question: line ? 'An welchen Stellen hat die Tangente an $f$ dieselbe Steigung wie die Gerade $g$?' : 'An welchen Stellen haben die Graphen von $f$ und $g$ dieselbe Steigung?',
+      roots,
+      name: 'x',
+      wrongs: spec.rootWrongs,
+      hint: line ? 'Parallel heißt gleiche Steigung: Setze $f\'(x)$ gleich der Steigung der Geraden.' : 'Parallele Tangenten haben dieselbe Steigung: Löse $f\'(x) = g\'(x)$.',
+      how: spec.how,
+      card: CURVE_CARD.tanParallel,
     }),
-  ]
-  const [yn, mn, bn] = [evNumber(y0), evNumber(m), evNumber(b)]
-  const mistake =
-    x0 !== 0
-      ? { line: { m: mn, b: yn + mn * x0 }, caption: `Rot: $t(x) = m\\,(x + ${x0 < 0 ? `(${x0})` : x0}) + f(${x0})$ mit dem falschen Vorzeichen geht nicht durch $B$.` }
-      : { line: { m: -1 / mn, b: yn }, caption: 'Rot: die Normale mit der Steigung $-\\frac{1}{m}$. Sie steht senkrecht auf der Tangente, berührt den Graphen also nicht.' }
+  )
+  let lines: TangentLine[]
+  let points: TangentPoint[]
+  let resultLines: string[]
+  let caption: string
+  if (line) {
+    const touches: Line[] = []
+    for (const x of roots) {
+      const l = tangentAt(f, x)
+      if (!l) return null
+      touches.push(l)
+    }
+    const names = ['t_1', 't_2']
+    const gLine = { m: termExact(g.d, 0)!, b: termExact(g.f, 0)! }
+    // die Gerade g ist selbst keine der Tangenten (sonst wäre sie nicht nur parallel, sondern gleich)
+    if (touches.some((l) => evEq(l.b, gLine.b))) return null
+    steps.push(
+      choiceStep(rng, {
+        id: 'tangenten',
+        title: 'Die parallelen Tangenten',
+        question: 'Wie lauten die Gleichungen der Tangenten an diesen Stellen?',
+        correct: linesText(names, touches),
+        wrongs: [...lineWrongs(names, touches), { content: listText(names.map((n) => `$${n}(x) = ${lineLatex(gLine.m, gLine.b)}$`)), rule: 'unt-tan-parallel-height' }],
+        hint: 'Für jede Stelle: Höhe $f(x_0)$ und Steigung $f\'(x_0)$ (die Steigung der Geraden), dann $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$.',
+        explanation: { detailed: `${lineHow(names, touches)} Beide haben die Steigung der Geraden $g$, also sind sie zu $g$ parallel.`, short: 'Je Stelle: $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$.' },
+        established: touches.map((l, i) => `${names[i]}(x) = ${lineLatex(l.m, l.b)}`),
+        card: CURVE_CARD.tanParallel,
+      }),
+    )
+    lines = [...touches.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: names[i] })), { m: evNumber(gLine.m), b: evNumber(gLine.b), label: 'g', color: 'b' as const }]
+    points = touches.map((l, i) => ({ x: l.x0, y: evNumber(l.y0), label: `B_${i + 1}` }))
+    resultLines = [`f'(x) = ${f.d.latex}`, roots.map((v) => `x = ${v}`).join(',\\quad '), ...touches.map((l, i) => `${names[i]}(x) = ${lineLatex(l.m, l.b)}`)]
+    caption = `An beiden Stellen hat die Tangente an $f$ die Steigung $${evLatex(gLine.m)}$ der Geraden $g$.`
+  } else {
+    const x1 = Math.max(...roots)
+    const [tf, tg] = [tangentAt(f, x1), tangentAt(g, x1)]
+    if (!tf || !tg || !evEq(tf.m, tg.m)) return null
+    // an keiner Stelle berühren sich die Graphen (dann wären beide Tangenten dieselbe Gerade, nicht parallel)
+    if (roots.some((x) => Math.abs(termValue(f.f, x) - termValue(g.f, x)) < 1e-9)) return null
+    const text = pairText
+    const wrongs: Wrong[] = [
+      { content: text(tf, tf), rule: 'unt-tan-parallel-height' },
+      { content: text(tg, tg), rule: 'unt-tan-parallel-height' },
+    ]
+    if (x1 !== 0) {
+      const sh = (l: Line) => ({ m: l.m, b: evAdd(l.y0, evScale(l.m, rat(x1))) })
+      wrongs.push({ content: text(sh(tf), sh(tg)), rule: 'unt-tan-eq-sign' })
+      wrongs.push({ content: text({ m: tf.m, b: tf.y0 }, { m: tg.m, b: tg.y0 }), rule: 'unt-tan-eq-intercept' })
+    }
+    steps.push(
+      choiceStep(rng, {
+        id: 'paar',
+        title: 'Die beiden Tangenten',
+        question: `Wie lauten die Tangenten an $f$ und an $g$ an der größten dieser Stellen, $x = ${x1}$?`,
+        correct: text(tf, tg),
+        wrongs,
+        hint: 'Beide Tangenten haben dieselbe Steigung $f\'(x_1) = g\'(x_1)$, aber jede geht durch ihren eigenen Punkt: $f(x_1)$ bzw. $g(x_1)$.',
+        explanation: {
+          detailed: `Gemeinsame Steigung $m = f'(${x1}) = g'(${x1}) = ${evLatex(tf.m)}$. Höhen: $f(${x1}) = ${evLatex(tf.y0)}$ und $g(${x1}) = ${evLatex(tg.y0)}$. Also $t_f(x) = ${lineLatex(tf.m, tf.b)}$ und $t_g(x) = ${lineLatex(tg.m, tg.b)}$: gleiche Steigung, verschiedene Höhe, also parallel.`,
+          short: 'Gleiche Steigung, eigene Höhe: $t_f$ durch $\\left(x_1 \\mid f(x_1)\\right)$, $t_g$ durch $\\left(x_1 \\mid g(x_1)\\right)$.',
+        },
+        established: [`t_f(x) = ${lineLatex(tf.m, tf.b)}`, `t_g(x) = ${lineLatex(tg.m, tg.b)}`],
+        card: CURVE_CARD.tanParallel,
+      }),
+    )
+    lines = [
+      { m: evNumber(tf.m), b: evNumber(tf.b), label: 't_f' },
+      { m: evNumber(tg.m), b: evNumber(tg.b), label: 't_g' },
+    ]
+    // Punkte an allen Stellen, damit der Ausschnitt sie zeigt; beschriftet nur an der Stelle der Tangenten
+    points = [
+      { x: x1, y: evNumber(tf.y0) },
+      { x: x1, y: evNumber(tg.y0) },
+      ...roots.filter((x) => x !== x1).flatMap((x) => [{ x, y: termValue(f.f, x) }, { x, y: termValue(g.f, x) }]),
+    ]
+    resultLines = [`f'(x) = ${f.d.latex}`, `g'(x) = ${g.d.latex}`, roots.map((v) => `x = ${v}`).join(',\\quad '), `t_f(x) = ${lineLatex(tf.m, tf.b)}`, `t_g(x) = ${lineLatex(tg.m, tg.b)}`]
+    caption = `An der Stelle $x = ${x1}$ haben $f$ und $g$ dieselbe Steigung $${evLatex(tf.m)}$: Die Tangenten sind parallel.`
+  }
   return {
-    instruction: `Bestimme die Tangente an den Graphen von $f$ an der Stelle $x_0 = ${x0}$ und prüfe, ob der Punkt $Q\\left(${qx} \\mid ${qyL}\\right)$ auf ihr liegt.`,
+    instruction: line
+      ? 'An welchen Stellen ist die Tangente an den Graphen von $f$ parallel zur Geraden $g$? Bestimme die Gleichungen dieser Tangenten.'
+      : 'An welchen Stellen haben die Graphen von $f$ und $g$ parallele Tangenten? Bestimme an der größten dieser Stellen beide Tangentengleichungen.',
     steps,
-    functionLatex: `f(x) = ${fn.f.latex}`,
-    resultLatex: `\\begin{gathered}${[`f'(x) = ${fn.d.latex}`, `${pointLatex('B', x0, y0)},\\ m = ${evLatex(m)}`, `t(x) = ${lineLatex(m, b)}`, on ? `t(${qx}) = ${qyL}\\colon\\ Q \\text{ liegt auf } t` : `t(${qx}) = ${evLatex(tv)} \\ne ${qyL}\\colon\\ Q \\text{ liegt nicht auf } t`].join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: tangentGraph(
-      fn,
-      [{ m: mn, b: bn, label: 't' }],
-      [{ x: x0, y: yn, label: 'B' }, { x: qx, y: evNumber(qy), label: 'Q' }],
-      on ? '$Q$ liegt auf der Tangente, aber nicht auf dem Graphen.' : '$Q$ liegt auf dem Graphen, aber nicht auf der Tangente: Ob ein Punkt auf $t$ liegt, entscheidet nur $t(x_Q)$.',
-      { mistake, ...(fn.periodic ? { margin: 0.6 } : {}) },
-    ),
+    functionLatex: `\\begin{gathered}f(x) = ${f.f.latex} \\\\ g(x) = ${g.f.latex}\\end{gathered}`,
+    resultLatex: `\\begin{gathered}${resultLines.join(' \\\\ ')}\\end{gathered}`,
+    resultGraph: tangentGraph(f, lines, points, caption, undefined, undefined, line ? undefined : g),
     ruleHint: {
-      short: 'Tangente: $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$; $Q$ liegt auf $t$, wenn $t(x_Q) = y_Q$.',
-      detailed: 'Bestimme die Tangente wie immer: Höhe $f(x_0)$, Steigung $f\'(x_0)$, Punkt-Steigungs-Form. Ob $Q$ auf ihr liegt, zeigt die Punktprobe mit $t$: $x_Q$ in $t$ einsetzen und mit $y_Q$ vergleichen.',
+      short: 'Parallele Tangenten: gleiche Steigung, $f\'(x) = g\'(x)$.',
+      detailed: 'Zwei Geraden sind parallel, wenn sie dieselbe Steigung haben. Die Steigung der Tangente ist die Ableitung: Löse $f\'(x) = g\'(x)$ (bei einer Geraden $g$: $f\'(x) = $ ihre Steigung). An jeder Lösung haben die Tangenten dieselbe Steigung, aber eigene Höhen.',
     },
-    fn,
-    x0,
-    point: { x: qx, y: qy, name: 'Q' },
-    shape: fn.shape,
-    pattern: `L${on ? 'on' : 'off'}${sgn(x0)}`,
-    formLatex: fn.f.latex,
+    fn: f,
+    x0: null,
+    pattern: `${line ? 'L' : 'G'}${roots.length}${xs.some((x) => isZero(x)) ? '0' : ''}`,
+    g,
+    touch: roots,
   }
 }
 
-export function buildNewKind(rng: Rng, level: Level, family: TangentFamily, kind: NewKind): KindBuilt | null {
-  switch (kind) {
-    case 'durch':
-      return buildThrough(rng, level, family)
-    case 'parallel':
-      return buildParallel(rng, level, family)
-    case 'parameter':
-      return buildParameter(rng, level, family)
-    case 'liegt':
-      return buildOnLine(rng, level, family)
+// ---------------------------------------------------------------- Auswahl
+
+export function buildMore(rng: Rng, level: Level, family: TangentFamily, kind: MoreKind): MoreTask | null {
+  if (kind === 'durch') {
+    const spec = family === 'polynome' ? durchParabola(rng, level) : family === 'gebrochen' ? durchHyperbola(rng, level) : durchExp(rng, level)
+    return spec ? buildDurch(rng, spec) : null
   }
+  if (kind === 'parameter') {
+    const pf = family === 'polynome' ? parPoly(rng, level) : family === 'gebrochen' ? parQuot(rng, level) : parExp(rng, level)
+    return pf ? buildParameter(rng, level, pf) : null
+  }
+  const spec = family === 'polynome' ? parallelPoly(rng, level) : family === 'gebrochen' ? parallelLine(rng, level) : parallelExp(rng, level)
+  return spec ? buildParallel(rng, spec) : null
 }

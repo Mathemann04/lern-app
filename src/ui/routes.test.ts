@@ -36,6 +36,11 @@ describe('parseRoute', () => {
     expect(parseRoute('/thema/potenzen')).toEqual({ page: 'home' })
     // Integralrechnung kommt bald
     expect(parseRoute('/gebiet/integralrechnung')).toEqual({ page: 'home' })
+    // Gliederung von Mathe (M14 Schritt 1): neues Gebiet mit spielbarem Thema, neues Gebiet, das noch kommt
+    expect(parseRoute('/gebiet/grenzwerte-stetigkeit')).toEqual({ page: 'area', id: 'grenzwerte-stetigkeit' })
+    expect(parseRoute('/gebiet/mathe-grundlagen')).toEqual({ page: 'home' })
+    expect(parseRoute('/thema/grenzwerte')).toEqual({ page: 'course', id: 'grenzwerte' })
+    expect(parseRoute('/thema/potenzen-wurzeln')).toEqual({ page: 'home' })
     expect(parseRoute('/gebiet/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(parseRoute('/thema/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(areaHref('differentialrechnung')).toBe('#/gebiet/differentialrechnung')
@@ -65,6 +70,36 @@ describe('parseRoute', () => {
     expect(parseRoute('/ueben/potenzen/1')).toEqual({ page: 'home' })
     expect(taskHref('brueche', { level: 1, seed: 4711 })).toBe('#/ueben/brueche/1-4711')
     expect(practiceHref('brueche', 2)).toBe('#/ueben/brueche/2')
+  })
+
+  it('führt alte Adressen aus „Matrizen und Gleichungssysteme“ zum Thema ihres Bausteins (M14 Schritt 2)', () => {
+    const det = parseRoute('/ueben/matrizen/determinante.4-3')
+    expect(det).toMatchObject({ page: 'practice', course: 'determinanten', mode: 'guided', level: 4 })
+    expect(taskHref('determinanten', { level: 4, seed: (det as { seed: number }).seed })).toBe('#/ueben/determinanten/determinante.4-3')
+    expect(parseRoute('/frei/matrizen/gauss.1-12')).toMatchObject({ page: 'practice', course: 'gleichungssysteme', mode: 'free', level: 1 })
+    expect(parseRoute('/ueben/matrizen/lgsparam.5-81?wiederholen=mathe')).toMatchObject({ course: 'gleichungssysteme', review: 'mathe' })
+    expect(parseRoute('/ueben/determinanten/inverse.2-1')).toMatchObject({ course: 'matrizen', level: 2 })
+    // was im Thema bleibt, bleibt dort; neue Aufgaben ohne Nummer gehören zum genannten Thema
+    expect(parseRoute('/ueben/matrizen/matrix.2-1')).toMatchObject({ course: 'matrizen', level: 2 })
+    expect(parseRoute('/ueben/matrizen/3')).toMatchObject({ course: 'matrizen', level: 3, seed: null })
+    expect(parseRoute('/thema/determinanten')).toEqual({ page: 'course', id: 'determinanten' })
+    expect(parseRoute('/thema/gleichungssysteme')).toEqual({ page: 'course', id: 'gleichungssysteme' })
+  })
+
+  it('führt alte Adressen aus „Grenzwerte“ und „Funktion untersuchen“ zum neuen Thema (M14 Schritt 3)', () => {
+    expect(parseRoute('/ueben/grenzwerte/hospital.1-11')).toMatchObject({ page: 'practice', course: 'hospital', mode: 'guided', level: 1 })
+    expect(parseRoute('/ueben/grenzwerte/umformen.5-2')).toMatchObject({ course: 'hospital', level: 5 })
+    expect(parseRoute('/frei/grenzwerte/einseitig.1-1')).toMatchObject({ course: 'einseitig', mode: 'free', level: 1 })
+    expect(parseRoute('/ueben/grenzwerte/kuerzen.1-3')).toMatchObject({ course: 'grenzwerte', level: 1 })
+    // „Funktion untersuchen“: Nummern tragen die erste Frage, „tangenten“ oder „diskussion“
+    const rational = parseRoute('/ueben/untersuchen/luecken.4-44')
+    expect(rational).toMatchObject({ course: 'rationale-funktionen', level: 4 })
+    expect(taskHref('rationale-funktionen', { level: 4, seed: (rational as { seed: number }).seed })).toBe('#/ueben/rationale-funktionen/luecken.4-44')
+    expect(parseRoute('/ueben/untersuchen/skizze.1-1')).toMatchObject({ course: 'rationale-funktionen' })
+    expect(parseRoute('/ueben/untersuchen/tangenten.3-47')).toMatchObject({ course: 'tangenten', level: 3 })
+    expect(parseRoute('/ueben/untersuchen/diskussion.5-304')).toMatchObject({ course: 'untersuchen', level: 5 })
+    expect(parseRoute('/ueben/untersuchen/2')).toMatchObject({ course: 'untersuchen', level: 2, seed: null })
+    for (const id of ['einseitig', 'hospital', 'rationale-funktionen', 'tangenten']) expect(parseRoute(`/thema/${id}`)).toEqual({ page: 'course', id })
   })
 
   it('führt ältere Adressen ohne Thema zum Ableiten', () => {
@@ -108,9 +143,9 @@ describe('Themen mischen', () => {
     expect(parseRoute('/mischen/chemie/4')).toEqual({ page: 'mix', subject: 'chemie' })
     expect(parseRoute('/mischen/chemie/x')).toEqual({ page: 'mix', subject: 'chemie' })
     expect(parseRoute('/mischen/chemie/1-500')).toEqual({ page: 'mix', subject: 'chemie' })
-    // Mathe und Physik haben (noch) keine Mischung, andere gibt es nicht
-    expect(parseRoute('/mischen/mathe')).toEqual({ page: 'home' })
-    expect(parseRoute('/mischen/mathe/1')).toEqual({ page: 'home' })
+    // Mathe mischt seit M14 Schritt 3 (Klausuraufgabe 7, noch ohne Kachel), Physik (noch) nicht, andere gibt es nicht
+    expect(parseRoute('/mischen/mathe')).toEqual({ page: 'mix', subject: 'mathe' })
+    expect(parseRoute('/mischen/mathe/4')).toEqual({ page: 'mixPractice', subject: 'mathe', level: 4 })
     expect(parseRoute('/mischen/physik')).toEqual({ page: 'home' })
     expect(parseRoute('/mischen/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(parseRoute('/mischen')).toEqual({ page: 'home' })
@@ -134,7 +169,8 @@ describe('Themen mischen', () => {
     expect(parseRoute(`/frei/${ATOMBAU}/1-101?mischen=chemie`)).toMatchObject({ mode: 'free', mix: 'chemie' })
     // falsches Fach, Fach ohne Mischung, unbekannt oder leer: ohne Mischung
     expect(parseRoute('/ueben/brueche/1-4711?mischen=chemie')).toMatchObject({ course: 'brueche', mix: null, review: null })
-    expect(parseRoute('/ueben/brueche/1-4711?mischen=mathe')).toMatchObject({ course: 'brueche', mix: null, review: null })
+    expect(parseRoute('/ueben/brueche/1-4711?mischen=physik')).toMatchObject({ course: 'brueche', mix: null, review: null })
+    expect(parseRoute('/ueben/grenzwerte/kuerzen.4-7?mischen=mathe')).toMatchObject({ course: 'grenzwerte', mix: 'mathe' })
     expect(parseRoute(`/ueben/${ATOMBAU}/1-101?mischen=gibt-es-nicht`)).toMatchObject({ mix: null, review: null })
     expect(parseRoute(`/ueben/${ATOMBAU}/1-101?mischen=`)).toMatchObject({ mix: null, review: null })
     // gezielt üben und Mischung zusammen: nur gezielt
@@ -178,10 +214,9 @@ describe('Klausuraufgabe üben (S4c)', () => {
     expect(parseRoute('/klausur/chemie/aufgabe/4')).toEqual({ page: 'examTask', subject: 'chemie', task: 4, seed: null })
     expect(parseRoute('/klausur/chemie/aufgabe/4/123')).toEqual({ page: 'examTask', subject: 'chemie', task: 4, seed: 123 })
     expect(parseRoute('/klausur/chemie/aufgabe/9')).toEqual({ page: 'home' })
-    // Mathe (M13): nur Bausteine mit fertiger Klausuraufgabe, Nummern bis 13
-    expect(parseRoute('/klausur/mathe/aufgabe/6')).toEqual({ page: 'home' })
-    // seit M13 Schritt 7c: Tangenten
-    expect(parseRoute('/klausur/mathe/aufgabe/5')).toEqual({ page: 'examTask', subject: 'mathe', task: 5, seed: null })
+    // Mathe (M13): nur Bausteine mit fertiger Klausuraufgabe, Nummern bis 13 (seit Schritt 8b-3 alle 13 fertig)
+    expect(parseRoute('/klausur/mathe/aufgabe/14')).toEqual({ page: 'home' })
+    expect(parseRoute('/klausur/mathe/aufgabe/6/20')).toEqual({ page: 'examTask', subject: 'mathe', task: 6, seed: 20 })
     // seit M13 Schritt 4b-1: Ableitungen
     expect(parseRoute('/klausur/mathe/aufgabe/4')).toEqual({ page: 'examTask', subject: 'mathe', task: 4, seed: null })
     expect(parseRoute('/klausur/mathe/aufgabe/13/55')).toEqual({ page: 'examTask', subject: 'mathe', task: 13, seed: 55 })

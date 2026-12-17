@@ -19,6 +19,7 @@ const T = String.raw
 const EINHEITEN = 'phys-einheiten'
 const BEWEGUNG = 'phys-bewegung'
 const KRAEFTE = 'phys-kraefte'
+const DIAGRAMME = 'phys-diagramme'
 
 export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   // ---------------------------------------------------------------- Einheiten umrechnen
@@ -169,7 +170,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Einen Vorsatz vor dem Einsetzen nicht umgerechnet',
     wrongFormula: T`P = \frac{1{,}8\,\mathrm{kJ}}{30\,\mathrm{ms}} = \frac{1800\,\mathrm{J}}{30\,\mathrm{s}}`,
     why: {
-      detailed: T`Bevor Werte in eine Formel kommen, gehören **alle** Vorsätze in Zehnerpotenzen umgerechnet (oder alle Größen in SI-Einheiten). Bleibt ein Milli, Zenti oder Kilo stehen, liegt das Ergebnis um eine oder mehrere Zehnerpotenzen daneben, obwohl die Formel stimmt.`,
+      detailed: T`Bevor Werte in eine Formel kommen, gehören **alle** Vorsätze in Zehnerpotenzen umgerechnet (oder alle Größen in SI-Einheiten). Bleibt ein Milli oder Kilo stehen, liegt das Ergebnis um einen Faktor 1000 oder mehr daneben, obwohl die Formel stimmt.`,
       short: 'Vor dem Einsetzen jeden Vorsatz umrechnen.',
     },
   },
@@ -2821,183 +2822,1642 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   },
   // ---------------------------------------------------------------- Kräfte: Gewicht und Gravitation (Schritt 3a-3)
   {
-    id: 'phys-grav-mal-geteilt',
-    course: KRAEFTE,
-    name: T`Bei $F_\mathrm{G} = m\,g$ mal und geteilt verwechselt`,
-    wrongFormula: T`F_\mathrm{G} = \frac{m}{g}`,
-    why: {
-      detailed: T`In $F_\mathrm{G} = m\,g$ steht die Gewichtskraft allein, Masse und Fallbeschleunigung sind Faktoren. Gesucht ist die Kraft? Dann malnehmen. Gesucht ist die Masse? Dann die Kraft durch $g$ teilen. Die Einheit zeigt den Fehler: $\frac{\mathrm{kg}}{\mathrm{m/s^2}}$ ist keine Kraft, $\mathrm{N} \cdot \mathrm{m/s^2}$ keine Masse.`,
-      short: T`$F_\mathrm{G} = m\,g$: Kraft gesucht, malnehmen; Masse gesucht, teilen.`,
-    },
-  },
-  {
-    id: 'phys-grav-kehrwert',
-    course: KRAEFTE,
-    name: T`$F_\mathrm{G} = m\,g$ falsch herum umgestellt`,
-    wrongFormula: T`m = \frac{g}{F_\mathrm{G}}`,
-    why: {
-      detailed: T`Aus $F_\mathrm{G} = m\,g$ folgt durch Teilen durch $g$: Die Gewichtskraft steht im Zähler. Andersherum wird ein schwerer Körper leichter gerechnet als ein leichter, und die Einheit kommt verkehrt heraus.`,
-      short: 'Die Gewichtskraft gehört in den Zähler.',
-    },
-  },
-  {
     id: 'phys-grav-masse-gewicht',
     course: KRAEFTE,
-    name: 'Masse und Gewichtskraft gleichgesetzt',
-    wrongFormula: T`m = 20\,\mathrm{kg} \Rightarrow F_\mathrm{G} = 20\,\mathrm{N}`,
+    name: 'Masse und Gewichtskraft verwechselt',
+    wrongFormula: T`F_\mathrm{G} = 70\,\mathrm{N} \text{ für } m = 70\,\mathrm{kg}`,
     why: {
-      detailed: T`Masse (in $\mathrm{kg}$) und Gewichtskraft (in $\mathrm{N}$) sind verschiedene Größen. Die Masse sagt, wie viel Stoff ein Körper hat und wie träge er ist; die Gewichtskraft, wie stark ein Himmelskörper an ihm zieht. Verbunden sind sie über $F_\mathrm{G} = m\,g$: Auf der Erde gehören zu $1\,\mathrm{kg}$ etwa $9{,}81\,\mathrm{N}$.`,
-      short: T`Masse in kg, Gewichtskraft in N: $F_\mathrm{G} = m\,g$.`,
+      detailed: T`Die Masse (in $\mathrm{kg}$) gehört zum Körper: Sie sagt, wie träge er ist und wie viel Stoff er hat, und sie ist überall gleich. Die Gewichtskraft (in $\mathrm{N}$) ist die Kraft, mit der ein Himmelskörper ihn anzieht: $F_\mathrm{G} = m\,g$. Zwischen beiden steht immer die Fallbeschleunigung $g$ des Orts, darum sind die Zahlen verschieden.`,
+      short: T`$F_\mathrm{G} = m\,g$: Zwischen Masse und Gewichtskraft steht $g$.`,
     },
   },
   {
-    id: 'phys-grav-falsches-g',
+    id: 'phys-grav-g-erde',
     course: KRAEFTE,
-    name: T`Mit dem $g$ des falschen Himmelskörpers gerechnet`,
-    wrongFormula: T`F_\mathrm{G,Mond} = m\,g_\mathrm{Erde}`,
+    name: T`Mit $g$ der Erde statt mit $g$ des Himmelskörpers gerechnet`,
+    wrongFormula: T`F_\mathrm{G} = m \cdot 9{,}81\,\mathrm{m/s^2} \text{ auf dem Mond}`,
     why: {
-      detailed: T`$g$ hängt vom Himmelskörper ab, auf dem der Körper gerade ist. Wurde die Gewichtskraft auf dem Mond gemessen, gehört $g_\mathrm{Mond}$ in die Rechnung; ist die Gewichtskraft auf dem Mars gesucht, $g_\mathrm{Mars}$. Schreibe an jedes $g$ und jedes $F_\mathrm{G}$ den Ort.`,
-      short: 'Jedes g gehört zu seinem Himmelskörper.',
+      detailed: T`Die Fallbeschleunigung hängt vom Himmelskörper ab: Auf dem Mond ist sie viel kleiner als auf der Erde, auf dem Jupiter größer. Für die Gewichtskraft an einem Ort zählt das $g$ dieses Orts. Auch die Gewichtskraft von der Erde gilt dort nicht mehr; gleich bleibt nur die Masse.`,
+      short: T`Am anderen Ort mit dessen $g$ rechnen.`,
     },
   },
   {
     id: 'phys-grav-masse-aendert',
     course: KRAEFTE,
-    name: 'Masse mit dem Ort umgerechnet',
-    wrongFormula: T`m_\mathrm{Mond} = m_\mathrm{Erde} \cdot \frac{g_\mathrm{Mond}}{g_\mathrm{Erde}}`,
+    name: 'Masse umgerechnet, als hinge sie vom Ort ab',
+    wrongFormula: T`m_\mathrm{Mond} = m \cdot \frac{g_\mathrm{Mond}}{g}`,
     why: {
-      detailed: 'Die Masse ist eine Eigenschaft des Körpers: wie viel Stoff er hat und wie träge er ist. Sie ist auf der Erde, auf dem Mond und im Weltall dieselbe. Mit dem Ort ändert sich nur die Gewichtskraft, weil ein anderer Himmelskörper anders stark zieht.',
-      short: 'Die Masse ist überall dieselbe.',
+      detailed: T`Die Masse eines Körpers ist überall gleich: auf der Erde, auf dem Mond und im Weltraum. Sie misst seine Trägheit und die Menge an Stoff, und beides ändert sich nicht, wenn man ihn woandershin bringt. Mit dem Ort ändert sich nur die Gewichtskraft, weil sich $g$ ändert.`,
+      short: 'Die Masse ist überall gleich.',
     },
   },
   {
-    id: 'phys-grav-gewicht-gleich',
+    id: 'phys-grav-gewicht-eingesetzt',
     course: KRAEFTE,
-    name: 'Gewichtskraft unverändert übernommen',
-    wrongFormula: T`F_\mathrm{G,Mond} = F_\mathrm{G,Erde}`,
+    name: T`Gewichtskraft statt Masse in $F_\mathrm{G} = m\,g$ eingesetzt`,
+    wrongFormula: T`F_\mathrm{Mond} = F_\mathrm{G} \cdot g_\mathrm{Mond}`,
     why: {
-      detailed: T`Die Gewichtskraft hängt davon ab, wie stark der Himmelskörper an dieser Stelle zieht: $F_\mathrm{G} = m\,g$ mit dem $g$ des Orts, und $g$ fällt mit dem Abstand vom Mittelpunkt. Gleich bleibt nur die Masse; die Kraft muss neu ausgerechnet werden.`,
-      short: 'Die Gewichtskraft hängt vom Ort ab.',
+      detailed: T`In $F_\mathrm{G} = m\,g$ gehört die Masse in Kilogramm. Ist nur die Gewichtskraft auf der Erde bekannt, holt man daraus zuerst die Masse und rechnet erst dann mit dem $g$ des anderen Orts. Die Einheit zeigt den Fehler: $\mathrm{N} \cdot \mathrm{m/s^2}$ ist keine Kraft.`,
+      short: 'Erst die Masse, dann mit dem neuen $g$.',
     },
   },
   {
-    id: 'phys-grav-verhaeltnis-kehrwert',
+    id: 'phys-grav-r-nicht-quadriert',
     course: KRAEFTE,
-    name: 'Verhältnis falsch herum angewendet',
-    wrongFormula: T`F_\mathrm{G,Mond} = F_\mathrm{G,Erde} \cdot \frac{g_\mathrm{Erde}}{g_\mathrm{Mond}}`,
+    name: 'Abstand nicht quadriert',
+    wrongFormula: T`F_\mathrm{G} = G\,\frac{m_1\,m_2}{r}`,
     why: {
-      detailed: 'Prüfe die Richtung mit dem gesunden Menschenverstand: Wo der Himmelskörper schwächer zieht oder der Abstand größer ist, wird die Gewichtskraft kleiner, und dieselbe Kraft trägt mehr Masse. Überlege vor dem Rechnen, ob das Ergebnis größer oder kleiner werden muss, und wähle den Faktor so, dass es passt.',
-      short: 'Richtung prüfen: kleiner oder größer als vorher?',
+      detailed: T`Die Gravitation fällt mit dem **Quadrat** des Abstands der Mittelpunkte: Doppelter Abstand gibt ein Viertel der Kraft, nicht die Hälfte. Das gilt auch für die Fallbeschleunigung eines Himmelskörpers und für jede Faktorfrage dazu. Die Einheit prüft es: Nur mit $r^2$ im Nenner ergibt $G$ in $\mathrm{m^3/(kg{\cdot}s^2)}$ eine Kraft in Newton.`,
+      short: T`Der Abstand steht als $r^2$ im Nenner.`,
     },
   },
   {
-    id: 'phys-grav-nicht-quadriert',
+    id: 'phys-grav-oberflaeche',
     course: KRAEFTE,
-    name: T`Abstand im Gravitationsgesetz nicht quadriert`,
-    wrongFormula: T`F = G\,\frac{m_1\,m_2}{r}`,
+    name: 'Abstand der Oberflächen bzw. Höhe statt Abstand der Mittelpunkte',
+    wrongFormula: T`r = h`,
     why: {
-      detailed: T`Die Gravitationskraft, und damit auch $g$, fällt mit dem **Quadrat** des Abstands vom Mittelpunkt: $F = G\,\frac{m_1\,m_2}{r^2}$. Das gilt auch für jedes Verhältnis zweier Abstände. Mit $r$ statt $r^2$ stimmt auch die Einheit nicht mehr.`,
-      short: T`Im Nenner steht $r^2$.`,
+      detailed: T`Im Gravitationsgesetz ist $r$ der Abstand der **Mittelpunkte** der beiden Körper, nicht der Abstand ihrer Oberflächen und nicht die Höhe über dem Boden. Vom Mittelpunkt eines Himmelskörpers bis zu seiner Oberfläche ist es noch einmal sein Radius. Umgekehrt ist die Höhe über dem Boden kleiner als der Abstand der Mittelpunkte.`,
+      short: T`$r$ ist der Abstand der Mittelpunkte.`,
+    },
+  },
+  {
+    id: 'phys-grav-luecke-vergessen',
+    course: KRAEFTE,
+    name: 'Höhe bzw. freien Abstand beim Abstand der Mittelpunkte vergessen',
+    wrongFormula: T`r = R \text{ für einen Satelliten}`,
+    why: {
+      detailed: T`Der Abstand der Mittelpunkte setzt sich aus allen Stücken der Verbindungslinie zusammen: Radius, freier Abstand bzw. Höhe und, bei zwei Kugeln, der zweite Radius. Nur mit den Radien rechnet man so, als lägen die Körper aneinander bzw. als läge der Satellit auf dem Boden.`,
+      short: 'Alle Stücke der Verbindungslinie zählen.',
     },
   },
   {
     id: 'phys-grav-summe',
     course: KRAEFTE,
     name: 'Massen addiert statt malgenommen',
-    wrongFormula: T`F = G\,\frac{m_1 + m_2}{r^2}`,
+    wrongFormula: T`F_\mathrm{G} = G\,\frac{m_1 + m_2}{r^2}`,
     why: {
-      detailed: T`Im Gravitationsgesetz steht das **Produkt** der Massen, $m_1\,m_2$: Verdoppelt man eine der Massen, verdoppelt sich die Kraft. Eine Summe hätte auch die falsche Einheit, $\mathrm{N/kg}$ statt $\mathrm{N}$.`,
+      detailed: T`Im Gravitationsgesetz stehen die Massen als Produkt: Verdoppelt man eine von beiden, verdoppelt sich die Kraft. Mit der Summe stimmt auch die Einheit nicht: $\frac{\mathrm{m^3}}{\mathrm{kg{\cdot}s^2}} \cdot \frac{\mathrm{kg}}{\mathrm{m^2}} = \mathrm{m/s^2}$ ist eine Beschleunigung, keine Kraft.`,
       short: 'Die Massen werden malgenommen.',
     },
   },
   {
-    id: 'phys-grav-g-statt-G',
+    id: 'phys-grav-g-statt-gamma',
     course: KRAEFTE,
     name: T`Fallbeschleunigung $g$ statt Gravitationskonstante $G$`,
-    wrongFormula: T`F = 9{,}81 \cdot \frac{m_1\,m_2}{r^2}`,
+    wrongFormula: T`F_\mathrm{G} = g\,\frac{m_1\,m_2}{r^2}`,
     why: {
-      detailed: T`Im Gravitationsgesetz steht die Gravitationskonstante $G = 6{,}67 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$, eine winzige Zahl, die überall gilt. Die Fallbeschleunigung ist keine allgemeine Konstante: $9{,}81\,\mathrm{m/s^2}$ gilt nur an der Erdoberfläche, und jedes $g$ folgt erst aus dem Gesetz, $g = G\,\frac{M}{R^2}$.`,
-      short: T`$G$ ist nicht $g$.`,
+      detailed: T`Groß-$G$ ist die Gravitationskonstante, $G = 6{,}674 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$, für alle Körper dieselbe. Klein-$g$ ist die Fallbeschleunigung an einem bestimmten Ort, etwa $9{,}81\,\mathrm{m/s^2}$ an der Erdoberfläche; sie folgt erst aus dem Gravitationsgesetz. Mit $g$ wird die Kraft um viele Zehnerpotenzen zu groß, und die Einheit stimmt nicht.`,
+      short: T`Im Gravitationsgesetz steht Groß-$G$.`,
     },
   },
   {
-    id: 'phys-grav-m-nicht-gekuerzt',
+    id: 'phys-grav-r-im-zaehler',
     course: KRAEFTE,
-    name: T`Masse des Körpers in $g$ stehen gelassen`,
-    wrongFormula: T`g = G\,\frac{m\,M}{R^2}`,
+    name: 'Abstand bzw. Radius in den Zähler gesetzt',
+    wrongFormula: T`F_\mathrm{G} = G\,m_1\,m_2\,r^2`,
     why: {
-      detailed: T`Setzt man $m\,g = G\,\frac{m\,M}{R^2}$, steht die Masse $m$ des Körpers auf beiden Seiten als Faktor und kürzt sich heraus. In $g$ gehört sie also gar nicht hinein, weder als Faktor noch zu $M$ addiert. Darum hängt $g$ nur vom Himmelskörper ab, und auf ihm fallen alle Körper gleich schnell.`,
-      short: T`$m$ kürzt sich: $g = G\,\frac{M}{R^2}$.`,
-    },
-  },
-  {
-    id: 'phys-grav-durchmesser',
-    course: KRAEFTE,
-    name: 'Durchmesser statt Radius genommen',
-    wrongFormula: T`R = D`,
-    why: {
-      detailed: 'Abstände im Gravitationsgesetz zählen vom Mittelpunkt aus. Bis zur Oberfläche einer Kugel ist das der Radius, also der halbe Durchmesser. Mit dem ganzen Durchmesser liegt der Abstand zu weit draußen, und die Kraft kommt viel zu klein heraus.',
-      short: 'Radius = halber Durchmesser.',
-    },
-  },
-  {
-    id: 'phys-grav-oberflaeche',
-    course: KRAEFTE,
-    name: 'Abstand der Oberflächen statt der Mittelpunkte',
-    wrongFormula: T`r = d`,
-    why: {
-      detailed: 'Für Kugeln gilt das Gravitationsgesetz so, als säße die ganze Masse im Mittelpunkt. $r$ ist darum der Abstand der Mittelpunkte: die Lücke zwischen den Oberflächen und dazu beide Radien.',
-      short: '$r$ reicht von Mittelpunkt zu Mittelpunkt.',
-    },
-  },
-  {
-    id: 'phys-grav-hoehe-statt-abstand',
-    course: KRAEFTE,
-    name: 'Höhe über dem Boden statt Abstand vom Mittelpunkt',
-    wrongFormula: T`r = h`,
-    why: {
-      detailed: 'Im Gravitationsgesetz zählt der Abstand vom Mittelpunkt des Himmelskörpers, nicht die Höhe über seiner Oberfläche. Ein Satellit in der Höhe $h$ ist $r = R + h$ vom Mittelpunkt entfernt. Mit $r = h$ wäre die Kraft am Boden unendlich groß.',
-      short: '$r = R + h$, nicht $h$.',
-    },
-  },
-  {
-    id: 'phys-grav-hoehe-vergessen',
-    course: KRAEFTE,
-    name: 'Höhe über dem Boden vergessen',
-    wrongFormula: T`r = R`,
-    why: {
-      detailed: 'Der Radius $R$ ist der Abstand vom Mittelpunkt bis zur Oberfläche. Ein Körper in der Höhe $h$ ist um diese Höhe weiter weg, also $r = R + h$. Mit $r = R$ rechnet man die Kraft am Boden.',
-      short: 'Die Höhe kommt zum Radius dazu.',
-    },
-  },
-  {
-    id: 'phys-grav-schwerer-staerker',
-    course: KRAEFTE,
-    name: 'Kraft und Gegenkraft nach den Massen verschieden groß',
-    wrongFormula: T`F_{\text{Erde} \to \text{Mond}} > F_{\text{Mond} \to \text{Erde}}`,
-    why: {
-      detailed: T`Im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ stehen beide Massen gleichberechtigt: Es gibt nur **eine** Kraft für beide Körper. Nach dem 3. Axiom ziehen sie sich gleich stark an. Verschieden ist nur die Wirkung: Der leichtere Körper wird stärker beschleunigt, $a = \frac{F}{m}$.`,
-      short: 'Beide ziehen gleich stark.',
+      detailed: T`Mit wachsendem Abstand wird die Gravitation schwächer, also steht der Abstand im **Nenner**. Für die Oberfläche eines Himmelskörpers heißt das: Bei gleicher Masse hat ein Himmelskörper mit größerem Radius ein kleineres $g$, weil man weiter von seinem Mittelpunkt entfernt steht.`,
+      short: 'Größerer Abstand, schwächere Gravitation: Nenner.',
     },
   },
   {
     id: 'phys-grav-wurzel-vergessen',
     course: KRAEFTE,
-    name: 'Wurzel beim Abstand vergessen',
-    wrongFormula: T`\frac{F}{4} \Rightarrow 4\,r`,
+    name: 'Wurzel vergessen (Abstand wie die Kraft geändert)',
+    wrongFormula: T`\frac{r}{R} = 4 \text{ für ein Viertel der Kraft}`,
     why: {
-      detailed: T`Die Kraft hängt von $\frac{1}{r^2}$ ab. Soll sie auf ein $k$-tel fallen, muss $r^2$ $k$-mal so groß werden, der Abstand selbst also nur $\sqrt{k}$-mal.`,
-      short: T`Faktor beim Abstand: die Wurzel des Faktors der Kraft.`,
+      detailed: T`Die Kraft fällt mit $\frac{1}{r^2}$. Soll sie auf ein $k$-tel sinken, muss $r^2$ auf das $k$-Fache wachsen, der Abstand $r$ selbst also nur auf das $\sqrt{k}$-Fache. Ohne Wurzel landet der Abstand viel zu weit draußen.`,
+      short: T`$r$ wächst nur mit der Wurzel des Faktors.`,
     },
   },
   {
-    id: 'phys-grav-abstand-statt-hoehe',
+    id: 'phys-grav-falsch-umgestellt',
     course: KRAEFTE,
-    name: 'Abstand vom Mittelpunkt als Höhe angegeben',
-    wrongFormula: T`h = r`,
+    name: 'Gravitationsgesetz falsch umgestellt',
+    wrongFormula: T`M = \frac{G\,R^2}{g}`,
     why: {
-      detailed: T`Die Rechnung liefert den Abstand $r$ vom Mittelpunkt. Gefragt ist die Höhe über der Oberfläche: Davon geht der Radius noch ab, $h = r - R$.`,
-      short: '$h = r - R$.',
+      detailed: 'Stelle Schritt für Schritt um: Was im Nenner steht, bringt man durch Malnehmen auf die andere Seite, einen Faktor durch Teilen. Prüfe danach die Einheit und die Richtung: Mehr Masse muss mehr Anziehung geben, ein größerer Abstand weniger.',
+      short: 'Einheit und Richtung prüfen.',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte addieren und zerlegen (Schritt 3b-1)
+  {
+    id: 'phys-zer-betraege-addiert',
+    course: KRAEFTE,
+    name: 'Beträge der Kräfte einfach addiert',
+    wrongFormula: T`F_1 = 3\,\mathrm{N},\ F_2 = 4\,\mathrm{N} \text{ im rechten Winkel}\colon\ F_\mathrm{R} = 7\,\mathrm{N}`,
+    why: {
+      detailed: T`Kräfte sind Vektoren: Sie addieren sich mit ihrer Richtung, nicht mit ihren Beträgen. Die Summe der Beträge kommt nur heraus, wenn beide Kräfte in dieselbe Richtung zeigen. Sonst ist die resultierende Kraft die Diagonale des Kräfteparallelogramms und kürzer; im Krafteck ist der direkte Weg vom Anfang zur letzten Spitze kürzer als der Umweg über die einzelnen Pfeile. Rechne mit den Komponenten oder mit dem Winkel zwischen den Kräften.`,
+      short: 'Kräfte mit ihrer Richtung addieren: Diagonale des Parallelogramms.',
+    },
+  },
+  {
+    id: 'phys-zer-betraege-abgezogen',
+    course: KRAEFTE,
+    name: 'Beträge der Kräfte abgezogen',
+    wrongFormula: T`F_\mathrm{R} = \left|F_1 - F_2\right| \text{ im rechten Winkel}`,
+    why: {
+      detailed: T`Die Differenz der Beträge gilt nur, wenn die beiden Kräfte genau entgegengesetzt zeigen. Stehen sie im rechten Winkel, heben sie sich überhaupt nicht auf: Die resultierende Kraft ist dann sogar größer als jede einzelne, sie ist die Hypotenuse des rechtwinkligen Dreiecks aus beiden.`,
+      short: 'Nur entgegengesetzte Kräfte ziehen sich ab.',
+    },
+  },
+  {
+    id: 'phys-zer-wurzel-vergessen',
+    course: KRAEFTE,
+    name: 'Wurzel beim Betrag vergessen',
+    wrongFormula: T`F_\mathrm{R} = F_1^2 + F_2^2`,
+    why: {
+      detailed: T`$F_x^2 + F_y^2$ ist das **Quadrat** der resultierenden Kraft, es hätte sogar die Einheit $\mathrm{N^2}$. Erst die Wurzel daraus ist die Kraft. Prüfe die Größenordnung: Die resultierende Kraft ist nie größer als die Summe der Beträge der einzelnen Kräfte.`,
+      short: 'Zum Schluss die Wurzel ziehen.',
+    },
+  },
+  {
+    id: 'phys-zer-rechter-winkel',
+    course: KRAEFTE,
+    name: 'Gerechnet, als stünden die Kräfte senkrecht aufeinander',
+    wrongFormula: T`\varphi = 60^\circ\colon\ F_\mathrm{R} = \sqrt{F_1^2 + F_2^2}`,
+    why: {
+      detailed: T`Der Satz des Pythagoras und $\tan\gamma = \frac{F_2}{F_1}$ gelten nur, wenn die beiden Kräfte einen rechten Winkel einschließen. Bei jedem anderen Winkel trägt die eine Kraft auch längs der anderen bei; im Kräfteparallelogramm kommt dafür das Glied mit $\cos\varphi$ dazu. Einen rechten Winkel darfst du nur annehmen, wo die Aufgabe ihn nennt.`,
+      short: 'Pythagoras nur bei einem rechten Winkel.',
+    },
+  },
+  {
+    id: 'phys-zer-kosinus-vorzeichen',
+    course: KRAEFTE,
+    name: 'Minus statt Plus im Kräfteparallelogramm (Winkel des Kraftecks genommen)',
+    wrongFormula: T`F_\mathrm{R} = \sqrt{F_1^2 + F_2^2 - 2\,F_1 F_2 \cos\varphi}`,
+    why: {
+      detailed: T`Mit Minus ist das der Kosinussatz für den Winkel **im Krafteck**, zwischen $F_1$ und dem an seine Spitze gehängten $F_2$; dieser Winkel ist $180^\circ - \varphi$. Gegeben ist aber der Winkel $\varphi$ zwischen den Kräften am gemeinsamen Angriffspunkt, und mit ihm steht ein Plus da. Probe: Bei $\varphi = 0^\circ$ (gleiche Richtung) müssen sich die Beträge addieren.`,
+      short: T`Probe bei $\varphi = 0^\circ$: Die Beträge müssen sich addieren.`,
+    },
+  },
+  {
+    id: 'phys-zer-winkel-bezug',
+    course: KRAEFTE,
+    name: 'Winkel gegen die falsche Bezugsrichtung gemessen',
+    wrongFormula: T`\tan\gamma = \frac{F_1}{F_2}`,
+    why: {
+      detailed: T`Der Tangens ist Gegenkathete durch Ankathete. Gesucht ist der Winkel an der Bezugsrichtung (an $F_1$ bzw. an der $x$-Achse oder der Waagerechten): Was längs dieser Richtung liegt, liegt am Winkel an und gehört in den Nenner. Mit dem Kehrwert bekommst du den Winkel gegen die andere Richtung, die beiden ergänzen sich zu $90^\circ$.`,
+      short: 'Die Seite längs der Bezugsrichtung gehört in den Nenner.',
+    },
+  },
+  {
+    id: 'phys-zer-sin-statt-tan',
+    course: KRAEFTE,
+    name: 'Sinus mit zwei Katheten gebildet',
+    wrongFormula: T`\sin\gamma = \frac{F_2}{F_1}`,
+    why: {
+      detailed: T`Der Sinus ist Gegenkathete durch **Hypotenuse**. $F_1$ und $F_2$ sind im Kräfteparallelogramm aber beide Katheten; die Hypotenuse ist die resultierende Kraft. Das Verhältnis der beiden Katheten ist der Tangens.`,
+      short: 'Zwei Katheten: Tangens.',
+    },
+  },
+  {
+    id: 'phys-zer-komponente-vergessen',
+    course: KRAEFTE,
+    name: T`Anteil von $F_2$ längs $F_1$ vergessen`,
+    wrongFormula: T`\tan\gamma = \frac{F_2 \sin\varphi}{F_1}`,
+    why: {
+      detailed: T`Liegt $F_1$ auf der $x$-Achse, trägt auch die schräge Kraft $F_2$ zur $x$-Richtung bei, nicht nur zur Querrichtung. Im Nenner muss die ganze $x$-Komponente der resultierenden Kraft stehen, also auch dieser Anteil von $F_2$.`,
+      short: T`Auch $F_2$ hat einen Anteil längs $F_1$.`,
+    },
+  },
+  {
+    id: 'phys-zer-quadrant',
+    course: KRAEFTE,
+    name: 'Quadrant übersehen',
+    wrongFormula: T`F_x < 0\colon\ \gamma = \arctan\frac{F_y}{F_x}`,
+    why: {
+      detailed: T`Der Taschenrechner gibt mit $\arctan$ nur Winkel zwischen $-90^\circ$ und $90^\circ$, also immer eine Richtung mit einem Anteil nach rechts. Ist die $x$-Komponente negativ, zeigt die Kraft nach links, und $\gamma$ liegt zwischen $90^\circ$ und $270^\circ$: Dann kommen $180^\circ$ dazu. Lies den Quadranten an den Vorzeichen der beiden Komponenten ab.`,
+      short: 'Den Quadranten an den Vorzeichen der Komponenten ablesen.',
+    },
+  },
+  {
+    id: 'phys-zer-sin-cos',
+    course: KRAEFTE,
+    name: 'sin und cos vertauscht',
+    wrongFormula: T`\alpha \text{ gegen die Waagerechte}\colon\ F_x = F \sin\alpha`,
+    why: {
+      detailed: T`Der Kosinus gehört zur Komponente **längs** der Richtung, von der aus der Winkel gemessen wird (sie liegt am Winkel an), der Sinus zur Komponente senkrecht dazu (sie liegt ihm gegenüber). Probe: Bei einem kleinen Winkel ist die Kraft fast parallel zur Bezugsrichtung, die Komponente längs dieser Richtung muss dann fast so groß sein wie die ganze Kraft.`,
+      short: 'Kosinus an der Bezugsrichtung, Sinus senkrecht dazu.',
+    },
+  },
+  {
+    id: 'phys-zer-winkel-achse',
+    course: KRAEFTE,
+    name: 'Winkel gegen die Senkrechte wie gegen die Waagerechte genommen',
+    wrongFormula: T`\beta \text{ gegen die Senkrechte}\colon\ F_x = F \cos\beta`,
+    why: {
+      detailed: T`Liegt der Winkel an der **Senkrechten**, ist die senkrechte Komponente die am Winkel anliegende; sie bekommt den Kosinus, die waagerechte liegt ihm gegenüber und bekommt den Sinus. Schau vor dem Rechnen, an welcher Linie der Winkel liegt, oder rechne erst den Winkel gegen die Waagerechte aus: $90^\circ - \beta$.`,
+      short: 'Am Winkel liegt die senkrechte Komponente: Kosinus.',
+    },
+  },
+  {
+    id: 'phys-zer-ganze-kraft',
+    course: KRAEFTE,
+    name: 'Ganze Kraft statt ihrer Komponente genommen',
+    wrongFormula: T`F_x = F`,
+    why: {
+      detailed: T`Eine schräge Kraft wirkt in jede Richtung nur mit einem Teil. Ihre Komponente längs einer Richtung ist kleiner als die Kraft selbst, außer sie zeigt genau in diese Richtung. Zerlege die Kraft mit $\cos$ und $\sin$ des Winkels.`,
+      short: 'Eine schräge Kraft wirkt nur mit einem Teil.',
+    },
+  },
+  {
+    id: 'phys-zer-bogenmass',
+    course: KRAEFTE,
+    name: 'Taschenrechner im Bogenmaß (RAD statt DEG)',
+    wrongFormula: T`\cos 30 = 0{,}154 \text{ (im Bogenmaß gerechnet)}`,
+    why: {
+      detailed: T`Der Taschenrechner stand auf Bogenmaß (RAD): $30$ hieß für ihn $30\,\mathrm{rad}$, also fast fünf volle Umdrehungen, nicht $30^\circ$. Ebenso gibt $\arctan$ dann einen Winkel in Radiant aus. Stelle ihn auf Grad (DEG). Probe: $\sin 30^\circ = 0{,}5$.`,
+      short: 'Taschenrechner auf Grad (DEG) stellen.',
+    },
+  },
+  {
+    id: 'phys-zer-komponente-vorzeichen',
+    course: KRAEFTE,
+    name: 'Richtung der Komponenten nicht beachtet (Vorzeichen)',
+    wrongFormula: T`F_x = \left|F_1 \cos\alpha_1\right| + \left|F_2 \cos\alpha_2\right|`,
+    why: {
+      detailed: T`Komponenten haben ein Vorzeichen: Nach links und nach unten zählen sie negativ. Misst man alle Winkel gegen die $x$-Achse gegen den Uhrzeigersinn, liefern $\cos$ und $\sin$ das Vorzeichen von selbst. Rechnet man mit Beträgen, müssen entgegengesetzte Anteile abgezogen werden, und eine Summe aus lauter positiven Beträgen kann nicht $0$ ergeben.`,
+      short: 'Nach links und nach unten zählen Komponenten negativ.',
+    },
+  },
+  {
+    id: 'phys-zer-gleichgewicht-vorzeichen',
+    course: KRAEFTE,
+    name: 'Haltende Kraft nicht umgedreht',
+    wrongFormula: T`\vec F_3 = \vec F_1 + \vec F_2`,
+    why: {
+      detailed: T`Im Gleichgewicht heben sich **alle** Kräfte auf. Die gesuchte Kraft muss die Resultierende der übrigen aufheben: Sie ist gleich groß, zeigt aber genau entgegengesetzt. Ihre Komponenten haben darum die umgekehrten Vorzeichen, ihre Richtung unterscheidet sich um $180^\circ$.`,
+      short: 'Die haltende Kraft zeigt der Resultierenden genau entgegen.',
+    },
+  },
+  {
+    id: 'phys-zer-faktor-zwei',
+    course: KRAEFTE,
+    name: 'Nur ein Seil gerechnet (Faktor 2 vergessen)',
+    wrongFormula: T`F_\mathrm{S} \sin\alpha = F_\mathrm{G}`,
+    why: {
+      detailed: T`Die Last hängt an zwei gleichen Seilen, und beide tragen mit: Jedes zieht mit seiner senkrechten Komponente nach oben. Ohne den Faktor 2 trüge ein einziges Seil die ganze Last, und die Seilkraft käme doppelt so groß heraus.`,
+      short: 'Beide Seile tragen mit.',
+    },
+  },
+  {
+    id: 'phys-zer-last-halbiert',
+    course: KRAEFTE,
+    name: 'Last gleichmäßig verteilt, Neigung der Seile nicht beachtet',
+    wrongFormula: T`2\,F_\mathrm{S} = F_\mathrm{G}`,
+    why: {
+      detailed: T`Ein schräges Seil trägt nur mit seiner senkrechten Komponente. Damit diese die Last hält, muss die Seilkraft selbst größer sein, umso mehr, je flacher das Seil verläuft. Verschieden geneigte Seile tragen außerdem verschieden viel; ob zwei Seilkräfte gleich groß sind, hängt von ihren Winkeln ab.`,
+      short: 'Ein schräges Seil trägt nur mit seiner senkrechten Komponente.',
+    },
+  },
+  {
+    id: 'phys-zer-seile-vertauscht',
+    course: KRAEFTE,
+    name: 'Winkel der beiden Seile vertauscht',
+    wrongFormula: T`F_1 = \frac{F_\mathrm{G} \cos\alpha}{\sin(\alpha + \beta)}`,
+    why: {
+      detailed: T`Beim Auflösen der beiden Gleichgewichtsbedingungen sind die Winkel der Seile durcheinandergeraten. Probe: Das steilere Seil muss die größere Kraft tragen; bei einem fast senkrechten Seil trägt es fast die ganze Last. Prüfe mit dieser Probe, welcher Winkel im Zähler stehen muss.`,
+      short: 'Probe: Das steilere Seil trägt mehr.',
+    },
+  },
+  {
+    id: 'phys-zer-durchhang-halb',
+    course: KRAEFTE,
+    name: 'Ganze Spannweite statt der halben genommen',
+    wrongFormula: T`\tan\alpha = \frac{f}{l}`,
+    why: {
+      detailed: T`Hängt die Last in der Mitte, überbrückt jede Seilhälfte waagerecht nur die halbe Spannweite $\frac{l}{2}$ und fällt dabei um den Durchhang $f$. Das rechtwinklige Dreieck einer Seilhälfte hat also die Katheten $f$ und $\frac{l}{2}$.`,
+      short: 'Jede Seilhälfte überbrückt nur die halbe Spannweite.',
+    },
+  },
+  {
+    id: 'phys-zer-umlenk-winkel',
+    course: KRAEFTE,
+    name: 'Ablenkwinkel statt Winkel zwischen den Seilkräften genommen',
+    wrongFormula: T`\varphi = \delta`,
+    why: {
+      detailed: T`Der Ablenkwinkel $\delta$ sagt, um wie viel das Seil an der Rolle seine Richtung ändert. Die beiden Seilkräfte auf die Rolle zeigen aber von ihr weg: Das ankommende Seil zieht entgegen seiner Laufrichtung. Überlege, welchen Winkel die beiden Seilkräfte einschlössen, wenn das Seil gar nicht umgelenkt würde.`,
+      short: 'Die Seilkräfte zeigen von der Rolle weg.',
+    },
+  },
+  {
+    id: 'phys-zer-umlenk-eine-kraft',
+    course: KRAEFTE,
+    name: 'Nur eine Seilkraft auf die Achse gerechnet',
+    wrongFormula: T`F_\mathrm{A} = F_\mathrm{S}`,
+    why: {
+      detailed: T`An einer Umlenkrolle ziehen **beide** Seilstücke an der Achse, jedes mit der Seilkraft $F_\mathrm{S}$ in seine Richtung. Die Kraft auf die Achse ist ihre Resultierende aus dem Kräfteparallelogramm; je nach Winkel liegt sie zwischen $0$ und $2\,F_\mathrm{S}$.`,
+      short: 'Beide Seilstücke ziehen an der Achse.',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: Seile und Rollen (Schritt 3b-2)
+  {
+    id: 'phys-rol-a-g',
+    course: KRAEFTE,
+    name: T`Hängender Körper fällt frei ($a = g$)`,
+    wrongFormula: T`a = g`,
+    why: {
+      detailed: T`Der hängende Körper fällt nicht frei: Das Seil zieht ihn nach oben, und seine Gewichtskraft muss auch den anderen Körper mitbeschleunigen. Mit $g$ rechnet man nur bei einem Körper, an dem außer der Gewichtskraft nichts zieht.`,
+      short: 'Das Seil hält den hängenden Körper zurück.',
+    },
+  },
+  {
+    id: 'phys-rol-nur-eine-masse',
+    course: KRAEFTE,
+    name: 'Nur eine Masse beschleunigt',
+    wrongFormula: T`a = \frac{m_2}{m_1}\,g`,
+    why: {
+      detailed: 'Die antreibende Kraft muss **alle** Körper beschleunigen, die am Seil hängen, denn sie werden gemeinsam schneller. Im Nenner steht darum die Summe aller Massen, nicht die Masse eines einzelnen Körpers.',
+      short: 'Alle Massen am Seil werden beschleunigt.',
+    },
+  },
+  {
+    id: 'phys-rol-massen-vertauscht',
+    course: KRAEFTE,
+    name: 'Falsche Masse treibt an',
+    wrongFormula: T`a = \frac{m_1}{m_1 + m_2}\,g`,
+    why: {
+      detailed: 'Angetrieben werden die Körper von der Gewichtskraft des **hängenden** Körpers. Der Körper auf dem Tisch wird nur mitgezogen; seine Gewichtskraft trägt der Tisch.',
+      short: 'Es zieht die Gewichtskraft des hängenden Körpers.',
+    },
+  },
+  {
+    id: 'phys-rol-gegengewicht-vergessen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft des anderen Körpers vergessen',
+    wrongFormula: T`a = \frac{m_2}{m_1 + m_2}\,g`,
+    why: {
+      detailed: 'Auch der leichtere Körper hängt und wird von seiner Gewichtskraft nach unten gezogen, auf der anderen Seite der Rolle. Antreibend wirkt nur der **Unterschied** der beiden Gewichtskräfte.',
+      short: 'Beide Gewichtskräfte ziehen, gegeneinander.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-gewicht',
+    course: KRAEFTE,
+    name: 'Seilkraft gleich der Gewichtskraft des hängenden Körpers',
+    wrongFormula: T`F_\mathrm{S} = m_2\,g`,
+    why: {
+      detailed: T`So groß wäre die Seilkraft nur, wenn der Körper ruht oder gleichförmig läuft. Wird er schneller, ist die Summe der Kräfte an ihm nicht $0$, sondern $m\,a$: Seilkraft und Gewichtskraft sind dann verschieden groß.`,
+      short: 'Er wird schneller, also kein Gleichgewicht.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-gesamtmasse',
+    course: KRAEFTE,
+    name: 'Seilkraft mit der Masse beider Körper',
+    wrongFormula: T`F_\mathrm{S} = (m_1 + m_2)\,a`,
+    why: {
+      detailed: T`Das Seil zieht waagerecht nur am Körper auf dem Tisch; den hängenden Körper treibt seine Gewichtskraft. $(m_1 + m_2)\,a$ ist die resultierende Kraft auf beide Körper zusammen, nicht die Kraft im Seil.`,
+      short: 'Das Seil beschleunigt nur den Körper, an dem es allein zieht.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-vorzeichen',
+    course: KRAEFTE,
+    name: 'Richtung der Beschleunigung im Ansatz vertauscht',
+    wrongFormula: T`F_\mathrm{S} = m_2\,(g + a)`,
+    why: {
+      detailed: 'Lege die Achse in die Richtung, in die der Körper schneller wird: Kräfte in diese Richtung zählen positiv, Kräfte dagegen negativ, und ihre Summe ist $m\\,a$. Die Kraft in Richtung der Beschleunigung ist dann die größere.',
+      short: 'Die größere Kraft zeigt in Richtung der Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-ohne-g',
+    course: KRAEFTE,
+    name: 'Gewichtskraft am hängenden Körper vergessen',
+    wrongFormula: T`F_\mathrm{S} = m_1\,a`,
+    why: {
+      detailed: 'An einem hängenden Körper zieht außer dem Seil auch seine Gewichtskraft. Beide gehören in die Summe der Kräfte; das Seil allein beschleunigt ihn nicht.',
+      short: 'Am hängenden Körper zieht auch die Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-masse',
+    course: KRAEFTE,
+    name: 'Reibung mit der falschen Masse',
+    wrongFormula: T`F_\mathrm{R} = \mu\,m_2\,g`,
+    why: {
+      detailed: T`Reibung entsteht dort, wo ein Körper aufliegt. Die Normalkraft ist die Kraft, mit der **dieser** Körper auf die Unterlage drückt; nur seine Masse gehört in $\mu\,F_\mathrm{N}$. In einer Kette reibt jeder Körper, der aufliegt.`,
+      short: 'Nur aufliegende Körper reiben, jeder mit seiner Masse.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-gesamt',
+    course: KRAEFTE,
+    name: 'Reibung auch am hängenden Körper',
+    wrongFormula: T`F_\mathrm{R} = \mu\,(m_1 + m_2)\,g`,
+    why: {
+      detailed: 'Der hängende Körper berührt keine Unterlage: An ihm gibt es keine Normalkraft und darum keine Reibung.',
+      short: 'Der hängende Körper liegt nirgends auf.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-plus',
+    course: KRAEFTE,
+    name: 'Reibung mit falschem Vorzeichen',
+    wrongFormula: T`m_1\,a = F_\mathrm{S} + \mu\,m_1\,g`,
+    why: {
+      detailed: 'Reibung wirkt immer gegen die Bewegung. Sie bremst und wird darum von der antreibenden Kraft abgezogen, nicht addiert.',
+      short: 'Reibung bremst.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-vergessen',
+    course: KRAEFTE,
+    name: 'Reibung vergessen',
+    wrongFormula: T`a = \frac{m_2\,g}{m_1 + m_2}`,
+    why: {
+      detailed: 'Der Körper rutscht oder rollt über eine Unterlage mit Reibung. Die Reibungskraft wirkt gegen die Bewegung und gehört in den Ansatz; ohne sie stimmt die Summe der Kräfte nicht.',
+      short: 'Die Reibung gehört in die Summe der Kräfte.',
+    },
+  },
+  {
+    id: 'phys-rol-gleit-statt-haft',
+    course: KRAEFTE,
+    name: 'Gleitreibungszahl beim Haften',
+    wrongFormula: T`F_\mathrm{H,max} = \mu_\mathrm{G}\,m_1\,g`,
+    why: {
+      detailed: T`Solange der Körper ruht, entscheidet die Haftreibung: Sie kann höchstens $\mu_\mathrm{H}\,F_\mathrm{N}$ aufbringen. Die Gleitreibungszahl gilt erst, wenn er rutscht.`,
+      short: 'Ruht er, gilt die Haftreibungszahl.',
+    },
+  },
+  {
+    id: 'phys-rol-anlaufen-immer',
+    course: KRAEFTE,
+    name: 'Körper setzt sich immer in Bewegung',
+    wrongFormula: T`m_2 > 0 \Rightarrow a > 0`,
+    why: {
+      detailed: 'Ein hängender Körper zieht zwar immer, aber die Haftreibung hält dagegen, bis zu ihrem Höchstwert. Erst wenn die ziehende Kraft größer ist als die größte Haftreibungskraft, rutscht der Körper los.',
+      short: 'Die Haftreibung kann ihn festhalten.',
+    },
+  },
+  {
+    id: 'phys-rol-anlaufen-massen',
+    course: KRAEFTE,
+    name: 'Massen statt Kräfte verglichen',
+    wrongFormula: T`m_2 > m_1`,
+    why: {
+      detailed: T`Ob der Körper losrutscht, entscheidet der Vergleich zweier Kräfte: der ziehenden Kraft $m_2\,g$ mit der größten Haftreibungskraft $\mu_\mathrm{H}\,m_1\,g$. Auch ein leichter hängender Körper kann einen schweren auf glatter Unterlage ziehen.`,
+      short: 'Kräfte vergleichen, nicht Massen.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-gleit',
+    course: KRAEFTE,
+    name: 'Haftreibungszahl beim Gleiten',
+    wrongFormula: T`F_\mathrm{R} = \mu_\mathrm{H}\,m_1\,g`,
+    why: {
+      detailed: T`Rutscht der Körper, wirkt Gleitreibung mit $\mu_\mathrm{G}$. Die Haftreibungszahl sagt nur, wie viel Kraft nötig ist, damit er überhaupt losrutscht.`,
+      short: 'Beim Rutschen gilt die Gleitreibungszahl.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-maximal',
+    course: KRAEFTE,
+    name: T`Haftreibung immer gleich $\mu_\mathrm{H}\,F_\mathrm{N}$`,
+    wrongFormula: T`F_\mathrm{H} = \mu_\mathrm{H}\,m_1\,g`,
+    why: {
+      detailed: T`$\mu_\mathrm{H}\,F_\mathrm{N}$ ist nur der **Höchstwert** der Haftreibung. Ruht der Körper, ist die Summe der Kräfte an ihm $0$: Die Haftreibung ist nur so groß, wie sie dafür sein muss.`,
+      short: 'Die Haftreibung ist nur so groß wie nötig.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-gleich-last',
+    course: KRAEFTE,
+    name: 'Gleitreibung gleich der ziehenden Kraft',
+    wrongFormula: T`F_\mathrm{R} = m_2\,g`,
+    why: {
+      detailed: T`Gleich groß wären Reibung und Zug nur, wenn der Körper ruht oder gleichförmig rutscht. Hier wird er schneller; die Gleitreibung hängt nur von $\mu_\mathrm{G}$ und der Normalkraft ab.`,
+      short: 'Gleitreibung ist μ_G mal Normalkraft.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-unbegrenzt',
+    course: KRAEFTE,
+    name: 'Haftreibung ohne Höchstwert',
+    wrongFormula: T`F_\mathrm{H} > \mu_\mathrm{H}\,F_\mathrm{N}`,
+    why: {
+      detailed: T`Die Haftreibung passt sich an, aber nur bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Zieht man stärker, kann sie nicht mehr mithalten, und der Körper rutscht.`,
+      short: 'Die Haftreibung hat einen Höchstwert.',
+    },
+  },
+  {
+    id: 'phys-rol-anteil-umgedreht',
+    course: KRAEFTE,
+    name: 'Verhältnis der Massen umgedreht',
+    wrongFormula: T`F_{\mathrm{S},1} = \frac{m_1 + m_2 + m_3}{m_2 + m_3}\,F`,
+    why: {
+      detailed: 'Ein Seil zieht den Teil der Kette, der hinter ihm hängt, und ein Teil braucht nur einen Teil der Kraft: Im Verhältnis steht die Masse dahinter oben, die ganze Masse unten. Umgedreht käme eine Seilkraft heraus, die größer ist als die Zugkraft vorn.',
+      short: 'Masse dahinter durch ganze Masse.',
+    },
+  },
+  {
+    id: 'phys-rol-teilmasse-davor',
+    course: KRAEFTE,
+    name: 'Masse vor dem Seil statt dahinter',
+    wrongFormula: T`F_{\mathrm{S},1} = m_1\,a`,
+    why: {
+      detailed: T`Ein Seil zieht nur die Körper, die **hinter** ihm hängen. Die Körper davor werden von der Zugkraft vorn gezogen, nicht von diesem Seil.`,
+      short: 'Das Seil zieht, was hinter ihm hängt.',
+    },
+  },
+  {
+    id: 'phys-rol-nur-naechster',
+    course: KRAEFTE,
+    name: 'Nur den nächsten Körper gezählt',
+    wrongFormula: T`F_{\mathrm{S},1} = m_2\,a`,
+    why: {
+      detailed: 'Das Seil muss alle Körper hinter sich beschleunigen, auch die, die an weiteren Seilen hängen: Deren Seil zieht am nächsten Körper nach hinten.',
+      short: 'Alle Körper dahinter zählen.',
+    },
+  },
+  {
+    id: 'phys-rol-teilmasse-dazu',
+    course: KRAEFTE,
+    name: 'Körper vor dem Seil mitgezählt',
+    wrongFormula: T`F_{\mathrm{S},2} = (m_2 + m_3)\,a`,
+    why: {
+      detailed: 'Der Körper direkt vor dem Seil wird von dem Seil vor ihm gezogen. Ein Seil zieht nur, was hinter ihm hängt.',
+      short: 'Der Körper davor gehört nicht dazu.',
+    },
+  },
+  {
+    id: 'phys-rol-ganze-kraft',
+    course: KRAEFTE,
+    name: 'In jedem Seil die ganze Zugkraft',
+    wrongFormula: T`F_{\mathrm{S},1} = F`,
+    why: {
+      detailed: T`Die Zugkraft $F$ beschleunigt die ganze Kette. Jedes Seil muss nur den Teil hinter sich ziehen; je weiter hinten, desto weniger Masse hängt daran und desto kleiner ist die Kraft im Seil.`,
+      short: 'Jedes Seil zieht nur einen Teil der Kette.',
+    },
+  },
+  {
+    id: 'phys-rol-kette-hinten',
+    course: KRAEFTE,
+    name: 'Hinterstes Seil trägt am meisten',
+    wrongFormula: T`F_{\mathrm{S},2} > F_{\mathrm{S},1}`,
+    why: {
+      detailed: 'Am hintersten Seil hängt nur der letzte Körper. Weiter vorn muss ein Seil mehr Körper ziehen; dort ist die Kraft am größten.',
+      short: 'Vorn hängt mehr Masse am Seil.',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: Federn (Schritt 3b-3)
+  {
+    id: 'phys-fed-mal-geteilt',
+    course: KRAEFTE,
+    name: T`Bei $F = D\,x$ mal und geteilt verwechselt`,
+    wrongFormula: T`x = F \cdot D`,
+    why: {
+      detailed: T`Im Hookeschen Gesetz $F = D\,x$ steht die Kraft allein, Federkonstante und Auslenkung sind Faktoren. Ist ein Faktor gesucht, teilt man die Kraft durch den anderen; ist die Kraft gesucht, nimmt man beide mal. Die Einheit zeigt den Fehler: $\mathrm{N} \cdot \mathrm{N/m}$ ist keine Länge, $\frac{\mathrm{N/m}}{\mathrm{m}}$ keine Kraft.`,
+      short: T`$F = D\,x$: Faktor gesucht, also teilen.`,
+    },
+  },
+  {
+    id: 'phys-fed-kehrwert',
+    course: KRAEFTE,
+    name: T`$F = D\,x$ falsch herum umgestellt (Kehrwert)`,
+    wrongFormula: T`x = \frac{D}{F}`,
+    why: {
+      detailed: T`Aus $F = D\,x$ folgt durch Teilen: Die Kraft steht im Zähler. Andersherum kommt die Einheit verkehrt heraus, etwa $\frac{\mathrm{N/m}}{\mathrm{N}} = \frac{1}{\mathrm{m}}$ statt $\mathrm{m}$. Eine härtere Feder (größeres $D$) dehnt sich bei derselben Kraft **weniger**, eine größere Kraft dehnt sie **mehr**.`,
+      short: 'Die Kraft gehört in den Zähler.',
+    },
+  },
+  {
+    id: 'phys-fed-cm-nicht-m',
+    course: KRAEFTE,
+    name: 'Meter und Zentimeter bzw. Millimeter nicht umgerechnet',
+    wrongFormula: T`F = 50\,\tfrac{\mathrm{N}}{\mathrm{m}} \cdot 4\,\mathrm{cm} = 200\,\mathrm{N}`,
+    why: {
+      detailed: T`Die Federkonstante in $\mathrm{N/m}$ gibt die Kraft für einen **Meter** Auslenkung. Eine Auslenkung in Zentimetern oder Millimetern rechnet man vor dem Einsetzen in Meter um, und eine Auslenkung, die in Metern herauskommt, danach wieder in Zentimeter oder Millimeter ($1\,\mathrm{cm} = 0{,}01\,\mathrm{m}$, $1\,\mathrm{mm} = 0{,}001\,\mathrm{m}$). Sonst ist das Ergebnis um den Faktor $100$ bzw. $1000$ falsch.`,
+      short: 'Längen zur Einheit von D passend umrechnen.',
+    },
+  },
+  {
+    id: 'phys-fed-einheit-d',
+    course: KRAEFTE,
+    name: T`Federkonstante in $\mathrm{N/cm}$ oder $\mathrm{N/mm}$ wie $\mathrm{N/m}$ eingesetzt`,
+    wrongFormula: T`2{,}5\,\tfrac{\mathrm{N}}{\mathrm{cm}} \to 2{,}5\,\tfrac{\mathrm{N}}{\mathrm{m}}`,
+    why: {
+      detailed: T`Technische Federn gibt man oft in $\mathrm{N/cm}$ oder $\mathrm{N/mm}$ an. $1\,\mathrm{N/cm}$ heißt: $1\,\mathrm{N}$ für jeden Zentimeter, also $100\,\mathrm{N}$ für einen Meter. So ist $1\,\mathrm{N/cm} = 100\,\mathrm{N/m}$ und $1\,\mathrm{N/mm} = 1000\,\mathrm{N/m}$. Rechne alle Angaben in dieselben Einheiten um, bevor du einsetzt.`,
+      short: T`$1\,\mathrm{N/cm} = 100\,\mathrm{N/m}$.`,
+    },
+  },
+  {
+    id: 'phys-fed-laenge-auslenkung',
+    course: KRAEFTE,
+    name: 'Länge der Feder und Auslenkung verwechselt',
+    wrongFormula: T`D = \frac{F}{l}`,
+    why: {
+      detailed: T`Im Hookeschen Gesetz steht die **Längenänderung** $x = l - l_0$, nicht die Länge der Feder. Eine entspannte Feder ist schon $l_0$ lang und übt trotzdem keine Kraft aus. Ziehe die Länge ohne Last ab, bevor du $F = D\,x$ verwendest, und zähle sie wieder dazu, wenn die Länge gesucht ist.`,
+      short: 'Nur die Längenänderung zählt.',
+    },
+  },
+  {
+    id: 'phys-fed-druck-plus',
+    course: KRAEFTE,
+    name: 'Zusammengedrückte Feder länger gerechnet',
+    wrongFormula: T`l = l_0 + x`,
+    why: {
+      detailed: T`Eine Druckfeder wird unter Last **kürzer**: Die Auslenkung geht von der Länge ohne Last ab. Dazu kommt sie nur, wenn die Feder gedehnt wird.`,
+      short: 'Gedrückt wird die Feder kürzer.',
+    },
+  },
+  {
+    id: 'phys-fed-beide-enden-doppelt',
+    course: KRAEFTE,
+    name: 'Kräfte an beiden Enden addiert',
+    wrongFormula: T`F_\mathrm{F} = 2\,F`,
+    why: {
+      detailed: T`Eine Feder dehnt sich nur, wenn an **beiden** Enden gezogen wird; zieht nur eine Hand, wandert die Feder mit. Hängt sie an einer Wand oder an einem Haken, zieht der genauso stark zurück. Gespannt ist die Feder mit der Kraft an **einem** Ende, nicht mit der Summe.`,
+      short: 'Gespannt ist die Feder mit der Kraft an einem Ende.',
+    },
+  },
+  {
+    id: 'phys-fed-beide-enden-halb',
+    course: KRAEFTE,
+    name: 'Kraft auf beide Enden verteilt',
+    wrongFormula: T`F_\mathrm{F} = \frac{F}{2}`,
+    why: {
+      detailed: T`Jedes Ende der Feder wird mit der ganzen Kraft gezogen; die Kraft wird nicht auf die Enden verteilt. Die Feder ist genau so gespannt, als hinge ihr eines Ende an einem Haken und am anderen zöge dieselbe Kraft.`,
+      short: 'An jedem Ende wirkt die ganze Kraft.',
+    },
+  },
+  {
+    id: 'phys-fed-kraefte-aufheben',
+    course: KRAEFTE,
+    name: 'Kräfte an beiden Enden heben sich auf, die Feder bleibt entspannt',
+    wrongFormula: T`F_\mathrm{F} = 0`,
+    why: {
+      detailed: T`Dass sich die beiden Kräfte aufheben, heißt nur: Die Feder als Ganzes wird nicht beschleunigt. Gedehnt wird sie trotzdem, denn an jedem Ende zieht eine Kraft von der Feder weg. So ist jede ruhende Feder gespannt: Auch eine Feder am Haken wird oben vom Haken und unten von der Last gezogen.`,
+      short: 'Ruhen heißt nicht entspannt sein.',
+    },
+  },
+  {
+    id: 'phys-fed-l0-erste-messung',
+    course: KRAEFTE,
+    name: 'Erste Messung für die Länge ohne Last gehalten',
+    wrongFormula: T`l_0 = l_1`,
+    why: {
+      detailed: T`Schon bei der ersten Messung hängt eine Last an der Feder; sie ist also schon gedehnt. Die Länge ohne Last liegt darunter: Ziehe die Auslenkung ab, die diese Last bewirkt. In der Kennlinie ist es die Stelle, an der die Gerade die Achse $F = 0$ schneidet.`,
+      short: 'Auch bei der ersten Messung ist die Feder gedehnt.',
+    },
+  },
+  {
+    id: 'phys-fed-parallel-wie-reihe',
+    course: KRAEFTE,
+    name: 'Parallele Federn wie Federn in Reihe gerechnet',
+    wrongFormula: T`\frac{1}{D_\mathrm{ges}} = \frac{1}{D_1} + \frac{1}{D_2}\ \text{(parallel)}`,
+    why: {
+      detailed: T`Nebeneinander (parallel) dehnen sich alle Federn **gleich weit**, und jede trägt einen Teil der Last: Die Kräfte addieren sich, also auch die Federkonstanten. Zwei Federn nebeneinander sind härter als jede allein.`,
+      short: 'Parallel: gleiche Auslenkung, Kräfte addieren sich.',
+    },
+  },
+  {
+    id: 'phys-fed-reihe-wie-parallel',
+    course: KRAEFTE,
+    name: 'Federn in Reihe wie parallele Federn addiert',
+    wrongFormula: T`D_\mathrm{ges} = D_1 + D_2\ \text{(in Reihe)}`,
+    why: {
+      detailed: T`Hintereinander (in Reihe) trägt jede Feder die **ganze** Last, und jede dehnt sich um ihr eigenes Stück: Die Auslenkungen addieren sich, also die Kehrwerte der Federkonstanten. Zwei Federn hintereinander sind weicher als jede allein.`,
+      short: 'In Reihe: gleiche Kraft, Auslenkungen addieren sich.',
+    },
+  },
+  {
+    id: 'phys-fed-mittelwert',
+    course: KRAEFTE,
+    name: 'Mittelwert der Federkonstanten genommen',
+    wrongFormula: T`D_\mathrm{ges} = \frac{D_1 + D_2}{2}`,
+    why: {
+      detailed: T`Zwei Federn zusammen sind nicht „eine mittlere Feder“. Parallel tragen beide die Last gemeinsam, die Anordnung ist härter als jede einzelne; in Reihe dehnen sich beide, sie ist weicher als jede einzelne. Der Mittelwert liegt dazwischen und passt zu keiner der beiden Anordnungen.`,
+      short: 'Parallel härter, in Reihe weicher als jede einzelne.',
+    },
+  },
+  {
+    id: 'phys-fed-kehrwert-vergessen',
+    course: KRAEFTE,
+    name: T`$\frac{1}{D_\mathrm{ges}}$ für $D_\mathrm{ges}$ gehalten`,
+    wrongFormula: T`D_\mathrm{ges} = \frac{1}{D_1} + \frac{1}{D_2}`,
+    why: {
+      detailed: T`Die Summe der Kehrwerte ist erst der Kehrwert der gesuchten Federkonstante, mit der Einheit $\mathrm{m/N}$. Zum Schluss nimmt man davon noch einmal den Kehrwert.`,
+      short: 'Zum Schluss den Kehrwert nehmen.',
+    },
+  },
+  {
+    id: 'phys-fed-last-halbiert',
+    course: KRAEFTE,
+    name: 'Last auf parallele Federn gleich verteilt',
+    wrongFormula: T`F_{\mathrm{F},1} = \frac{F_\mathrm{G}}{2}`,
+    why: {
+      detailed: T`Parallele Federn dehnen sich gleich weit; jede zieht mit $D_i\,x$. Die härtere Feder trägt darum den größeren Teil der Last. Gleich verteilt ist die Last nur, wenn beide Federn gleich hart sind.`,
+      short: 'Die härtere Feder trägt mehr.',
+    },
+  },
+  {
+    id: 'phys-fed-reihe-kraft-geteilt',
+    course: KRAEFTE,
+    name: 'Last auf Federn in Reihe verteilt',
+    wrongFormula: T`x_1 = \frac{F_\mathrm{G}}{2\,D_1}`,
+    why: {
+      detailed: T`In Reihe hängt die untere Feder an der oberen: Jede Feder trägt die **ganze** Last (die Federn haben keine Masse). Jede dehnt sich darum so weit, wie es die ganze Last mit ihrer eigenen Federkonstante ergibt; die weichere um mehr.`,
+      short: 'In Reihe trägt jede Feder die ganze Last.',
+    },
+  },
+  {
+    id: 'phys-fed-anzahl-vergessen',
+    course: KRAEFTE,
+    name: 'Nur eine von mehreren gleichen Federn gezählt',
+    wrongFormula: T`D_\mathrm{ges} = D`,
+    why: {
+      detailed: T`Bei $n$ gleichen Federn nebeneinander trägt jede nur den $n$-ten Teil der Last, die Anordnung ist $n$-mal so hart. Hintereinander dehnt sich jede um dasselbe Stück, die Anordnung ist $n$-mal so weich. Zähle, wie viele Federn wirklich mitarbeiten.`,
+      short: 'Alle Federn zählen.',
+    },
+  },
+  {
+    id: 'phys-fed-haelfte-halb',
+    course: KRAEFTE,
+    name: 'Stück einer Feder weicher gerechnet (Federkonstante geteilt)',
+    wrongFormula: T`D_\mathrm{halb} = \frac{D}{2}`,
+    why: {
+      detailed: T`Die ganze Feder besteht aus ihren Stücken **in Reihe**: Jedes trägt dieselbe Kraft und dehnt sich nur um seinen Teil der ganzen Auslenkung. Für dieselbe Kraft dehnt sich ein Stück also weniger weit als die ganze Feder; es ist härter, nicht weicher.`,
+      short: 'Ein Stück ist härter als die ganze Feder.',
+    },
+  },
+  {
+    id: 'phys-fed-haelfte-gleich',
+    course: KRAEFTE,
+    name: 'Stück einer Feder so hart wie die ganze Feder',
+    wrongFormula: T`D_\mathrm{halb} = D`,
+    why: {
+      detailed: T`Die Federkonstante hängt auch von der Länge der Feder ab. Die ganze Feder ist wie ihre Stücke in Reihe; jedes Stück dehnt sich bei derselben Kraft nur um seinen Teil der ganzen Auslenkung.`,
+      short: 'Die Länge der Feder zählt mit.',
+    },
+  },
+  {
+    id: 'phys-fed-gruppen-vertauscht',
+    course: KRAEFTE,
+    name: 'Falsche Federn zusammengefasst',
+    wrongFormula: T`D_\mathrm{ges} = \frac{D_1\,D_2}{D_1 + D_2} + D_3`,
+    why: {
+      detailed: T`Fasse zuerst die Federn zusammen, die **direkt** nebeneinander zwischen denselben zwei Stangen hängen (parallel) bzw. direkt hintereinander (in Reihe), dann die Ersatzfedern weiter. Prüfe dabei: Dehnen sich zwei Federn gleich weit (parallel) oder tragen sie dieselbe Kraft (in Reihe)?`,
+      short: 'Zuerst die direkt parallelen oder direkt hintereinander.',
+    },
+  },
+  {
+    id: 'phys-fed-umstellen-vorzeichen',
+    course: KRAEFTE,
+    name: T`Beim Umstellen von $\frac{1}{D_\mathrm{ges}} = \frac{1}{D_1} + \frac{1}{D_2}$ das Vorzeichen vergessen`,
+    wrongFormula: T`\frac{1}{D_2} = \frac{1}{D_\mathrm{ges}} + \frac{1}{D_1}`,
+    why: {
+      detailed: T`Bringt man $\frac{1}{D_1}$ auf die andere Seite, ändert sich sein Vorzeichen. Probe: In Reihe ist jede einzelne Feder härter als die ganze Anordnung; eine zweite Feder, die weicher herauskommt als $D_\mathrm{ges}$, kann nicht stimmen.`,
+      short: 'Auf die andere Seite gebracht, ändert sich das Vorzeichen.',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: schiefe Ebene (Schritt 3c-1)
+  {
+    id: 'phys-se-sin-cos',
+    course: KRAEFTE,
+    name: 'Schiefe Ebene: sin und cos vertauscht',
+    wrongFormula: T`F_\mathrm{H} = m\,g\cos\alpha`,
+    why: {
+      detailed: T`Sinus und Kosinus sind vertauscht. Der Winkel zwischen der Gewichtskraft und der Senkrechten zur Ebene ist der Neigungswinkel $\alpha$; prüfe, welcher Teil der Gewichtskraft an diesem Winkel liegt und welcher ihm gegenüber. Probe mit einer fast waagerechten Ebene: Dort zieht kaum etwas längs der Ebene, und die Ebene trägt fast die ganze Gewichtskraft. Welche Winkelfunktion ist bei kleinem Winkel fast $0$, welche fast $1$?`,
+      short: 'Probe: Auf einer flachen Ebene ist der Hangabtrieb klein.',
+    },
+  },
+  {
+    id: 'phys-se-ganze-last',
+    course: KRAEFTE,
+    name: 'Ganze Gewichtskraft statt Hangabtrieb',
+    wrongFormula: T`F = m\,g`,
+    why: {
+      detailed: 'Auf der schiefen Ebene trägt die Ebene einen Teil der Last. Längs der Ebene wirkt nur der Hangabtrieb, ein Teil der Gewichtskraft; nur er muss gehalten oder überwunden werden. Die ganze Gewichtskraft bräuchte man erst an einer senkrechten Wand.',
+      short: 'Längs der Ebene wirkt nur ein Teil der Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-se-tan',
+    course: KRAEFTE,
+    name: 'Hangabtrieb mit tan statt sin',
+    wrongFormula: T`F_\mathrm{H} = m\,g\tan\alpha`,
+    why: {
+      detailed: T`Im Dreieck aus der Gewichtskraft und ihren beiden Teilen ist die Gewichtskraft die längste Seite. Ein Teil von ihr ist darum die Gewichtskraft mal einer Winkelfunktion, die nie größer als $1$ wird. Der Tangens wird größer als $1$: Mit ihm wäre der Hangabtrieb an steilen Ebenen größer als die ganze Gewichtskraft.`,
+      short: 'Ein Teil kann nicht größer sein als das Ganze.',
+    },
+  },
+  {
+    id: 'phys-se-normal-mg',
+    course: KRAEFTE,
+    name: T`Normalkraft $m\,g$ auch auf der Schräge`,
+    wrongFormula: T`F_\mathrm{N} = m\,g`,
+    why: {
+      detailed: T`Die Normalkraft ist nur auf waagerechtem Boden so groß wie die Gewichtskraft. Auf der Schräge drückt der Körper nur mit einem Teil seiner Gewichtskraft auf die Ebene, dem Teil senkrecht zu ihr; so groß ist dort die Normalkraft. Mit ihr rechnet man auch die Gleitreibung und die größte Haftreibung.`,
+      short: 'Auf der Schräge drückt nur ein Teil der Gewichtskraft auf die Ebene.',
+    },
+  },
+  {
+    id: 'phys-se-mass-sin-tan',
+    course: KRAEFTE,
+    name: 'Neigung aus Maßen: sin und tan verwechselt',
+    wrongFormula: T`\tan\alpha = \frac{h}{l}`,
+    why: {
+      detailed: T`Sinus und Tangens sind verwechselt. Höhe $h$, waagerechte Strecke $b$ und Schräge $l$ bilden ein rechtwinkliges Dreieck; die Schräge ist die längste Seite. Beide Winkelfunktionen haben hier die Höhe im Zähler, sie unterscheiden sich im Nenner: beim Sinus die längste Seite, beim Tangens die Seite am Winkel. Schau, welche Strecke gegeben ist: längs der Schräge gemessen oder waagerecht.`,
+      short: 'Ist die Strecke längs der Schräge oder waagerecht gemessen?',
+    },
+  },
+  {
+    id: 'phys-se-mass-seiten',
+    course: KRAEFTE,
+    name: 'Neigung aus Maßen: Höhe und Seite am Winkel vertauscht',
+    wrongFormula: T`\tan\alpha = \frac{b}{h}`,
+    why: {
+      detailed: T`Der Neigungswinkel $\alpha$ liegt am Fuß der Rampe, zwischen der waagerechten Strecke und der Schräge. Die Höhe liegt ihm gegenüber, sie ist keine Seite am Winkel. Probe: Eine flache Rampe hat eine kleine Höhe und einen kleinen Winkel; wird die Höhe größer, muss auch der Winkel wachsen.`,
+      short: 'Die Höhe liegt dem Winkel gegenüber.',
+    },
+  },
+  {
+    id: 'phys-se-prozent-grad',
+    course: KRAEFTE,
+    name: 'Steigung in Prozent als Winkel in Grad gelesen',
+    wrongFormula: T`p = 12\,\% \Rightarrow \alpha = 12^\circ`,
+    why: {
+      detailed: T`Eine Steigung in Prozent ist kein Winkel, sondern ein Verhältnis zweier Strecken: Höhe durch waagerechte Strecke, mal $100\,\%$. Den Winkel bekommt man daraus erst mit einer Winkelfunktion. Probe: $100\,\%$ Steigung heißt gleich viel hoch wie weit, das sind $45^\circ$, nicht $100^\circ$.`,
+      short: 'Prozent ist ein Verhältnis, kein Winkel.',
+    },
+  },
+  {
+    id: 'phys-se-a-g',
+    course: KRAEFTE,
+    name: T`Auf der schiefen Ebene $a = g$ angenommen`,
+    wrongFormula: T`a = g`,
+    why: {
+      detailed: T`Mit $g$ fällt ein Körper nur frei. Auf der Ebene beschleunigt ihn nur der Hangabtrieb, ein Teil der Gewichtskraft; den anderen Teil hält die Ebene. Die Beschleunigung längs der Ebene ist darum kleiner als $g$, außer bei einer senkrechten Wand.`,
+      short: 'Nur der Hangabtrieb beschleunigt längs der Ebene.',
+    },
+  },
+  {
+    id: 'phys-se-hang-vergessen',
+    course: KRAEFTE,
+    name: 'Hangabtrieb im Ansatz vergessen',
+    wrongFormula: T`m\,a = F_\mathrm{S}`,
+    why: {
+      detailed: 'Längs der Ebene wirkt immer auch der Hangabtrieb, die Ebene hinab, ob der Körper ruht, hinauf- oder hinabgleitet. Er gehört in die Summe der Kräfte längs der Ebene, zusammen mit Seilkraft und Reibung.',
+      short: 'Der Hangabtrieb gehört immer in den Ansatz.',
+    },
+  },
+  {
+    id: 'phys-se-waagerecht-laengs',
+    course: KRAEFTE,
+    name: 'Waagerechte Kraft wie eine Kraft längs der Ebene genommen',
+    wrongFormula: T`F = m\,g\sin\alpha`,
+    why: {
+      detailed: T`Eine waagerechte Kraft zeigt nicht längs der Ebene, sie schließt mit ihr den Winkel $\alpha$ ein. Nur ihr Teil längs der Ebene hält dem Hangabtrieb das Gleichgewicht; der andere Teil drückt den Körper gegen die Ebene. Zerlege sie wie die Gewichtskraft.`,
+      short: 'Auch die waagerechte Kraft zerlegen.',
+    },
+  },
+  {
+    id: 'phys-se-normal-fest',
+    course: KRAEFTE,
+    name: 'Normalkraft trotz zusätzlicher Kraft nicht angepasst',
+    wrongFormula: T`F_\mathrm{N} = m\,g\cos\alpha \text{ (trotz } F\text{)}`,
+    why: {
+      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf die Ebene drückt. Hat eine zusätzliche Kraft einen Teil senkrecht zur Ebene, drückt sie ihn fester an (oder hebt ihn etwas ab); die Normalkraft ändert sich um diesen Teil. Zerlege darum jede Kraft auch senkrecht zur Ebene.`,
+      short: 'Jede Kraft quer zur Ebene ändert die Normalkraft.',
+    },
+  },
+  {
+    id: 'phys-se-hoehe-strecke',
+    course: KRAEFTE,
+    name: 'Höhe und Strecke längs der Ebene verwechselt',
+    wrongFormula: T`s = \frac{v_0^2}{2\,g}`,
+    why: {
+      detailed: 'Verwechselt sind die Höhe, um die der Körper steigt, und der Weg, den er dabei längs der Ebene zurücklegt. Beide hängen über den Neigungswinkel zusammen: Der Weg längs der Ebene ist länger als die Höhe, außer an einer senkrechten Wand. Schau, welche der beiden Größen gefragt ist.',
+      short: 'Höhe oder Weg längs der Ebene?',
+    },
+  },
+  {
+    id: 'phys-se-reibung-richtung',
+    course: KRAEFTE,
+    name: 'Reibung in die falsche Richtung',
+    wrongFormula: T`a = g\,(\sin\alpha + \mu_\mathrm{G}\cos\alpha)\ \text{(beim Hinabgleiten)}`,
+    why: {
+      detailed: 'Gleitreibung wirkt immer gegen die Bewegung relativ zur Unterlage: Gleitet der Körper die Ebene hinab, zeigt sie hinauf; gleitet er hinauf oder wird er hinaufgezogen, zeigt sie hinab, in dieselbe Richtung wie der Hangabtrieb. Prüfe vor dem Ansatz, wohin sich der Körper bewegt.',
+      short: 'Reibung wirkt gegen die Bewegung.',
+    },
+  },
+  {
+    id: 'phys-se-rutscht-immer',
+    course: KRAEFTE,
+    name: 'Auf jeder Schräge rutscht der Körper los',
+    wrongFormula: T`\alpha > 0 \Rightarrow \text{rutscht}`,
+    why: {
+      detailed: T`Der Hangabtrieb zieht zwar bei jeder Neigung, aber die Haftreibung hält dagegen, bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Erst wenn der Hangabtrieb größer ist, also oberhalb des Grenzwinkels, rutscht der Körper los.`,
+      short: 'Die Haftreibung hält bis zum Grenzwinkel.',
+    },
+  },
+  {
+    id: 'phys-se-schwer-rutscht',
+    course: KRAEFTE,
+    name: 'Die Masse entscheidet, ob der Körper rutscht',
+    wrongFormula: T`m \text{ groß} \Rightarrow \text{haftet bzw. rutscht}`,
+    why: {
+      detailed: T`Hangabtrieb $m\,g\sin\alpha$ und größte Haftreibung $\mu_\mathrm{H}\,m\,g\cos\alpha$ wachsen beide mit der Masse. Beim Vergleich kürzt sie sich: Es entscheiden nur der Winkel und die Haftreibungszahl. Ein schwerer und ein leichter Körper aus demselben Stoff rutschen bei derselben Neigung los.`,
+      short: 'Die Masse kürzt sich beim Vergleich.',
+    },
+  },
+  {
+    id: 'phys-se-mu-ohne-a',
+    course: KRAEFTE,
+    name: T`$\mu_\mathrm{G} = \tan\alpha$ trotz Beschleunigung`,
+    wrongFormula: T`\mu_\mathrm{G} = \tan\alpha`,
+    why: {
+      detailed: T`$\mu = \tan\alpha$ gilt nur, wenn Reibung und Hangabtrieb gleich groß sind: beim Haften am Grenzwinkel oder beim gleichförmigen Rutschen. Wird der Körper schneller, ist der Hangabtrieb größer als die Gleitreibung; die Beschleunigung gehört in den Ansatz.`,
+      short: T`$\tan\alpha$ nur ohne Beschleunigung.`,
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: Reibung (Schritt 3c-2)
+  {
+    id: 'phys-rb-mu-vergessen',
+    course: KRAEFTE,
+    name: 'Reibungszahl vergessen',
+    wrongFormula: T`F_\mathrm{R} = m\,g`,
+    why: {
+      detailed: T`Wie stark zwei Flächen aneinander haften oder reiben, sagt die Reibungszahl; sie gehört in jede Reibungskraft. Auf glattem Eis ist sie sehr klein, bei Gummi auf trockenem Beton sogar größer als $1$. Ohne sie tut die Rechnung so, als wäre die Reibung bei jedem Stoffpaar genau so groß wie die Normalkraft.`,
+      short: 'Die Reibungszahl gehört in die Reibungskraft.',
+    },
+  },
+  {
+    id: 'phys-rb-mu-kehrwert',
+    course: KRAEFTE,
+    name: 'Reibungszahl als Kehrwert',
+    wrongFormula: T`\mu = \frac{m\,g}{F_\mathrm{R}}`,
+    why: {
+      detailed: 'Prüfe mit einem Grenzfall: Ist die gemessene Reibung sehr klein, etwa auf Eis, muss auch die Reibungszahl klein sein. Was liefert deine Formel dann?',
+      short: 'Probe: kleine Reibung, kleine Reibungszahl?',
+    },
+  },
+  {
+    id: 'phys-rb-bewegt-immer',
+    course: KRAEFTE,
+    name: 'Jede Kraft setzt den Körper in Bewegung',
+    wrongFormula: T`F > 0 \Rightarrow a > 0`,
+    why: {
+      detailed: T`Ein ruhender Körper bleibt liegen, solange die Haftreibung dagegenhalten kann: bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Bis dahin ist die Haftreibung so groß wie der Zug, die Summe der Kräfte bleibt $0$. Erst ein Zug über dem Höchstwert reißt ihn los.`,
+      short: 'Die Haftreibung hält bis zu ihrem Höchstwert dagegen.',
+    },
+  },
+  {
+    id: 'phys-rb-masse-nicht-geteilt',
+    course: KRAEFTE,
+    name: 'Kraft nicht durch die Masse geteilt',
+    wrongFormula: T`a = \mu_\mathrm{G}\,m\,g`,
+    why: {
+      detailed: T`Nach dem 2. Axiom ist die Beschleunigung die resultierende Kraft geteilt durch die Masse, $a = \frac{F}{m}$. Eine Kraft in Newton ist keine Beschleunigung in $\mathrm{m/s^2}$; die Einheit zeigt den Fehler.`,
+      short: T`$a = \frac{F}{m}$: durch die Masse teilen.`,
+    },
+  },
+  {
+    id: 'phys-rb-g-vergessen',
+    course: KRAEFTE,
+    name: T`Fallbeschleunigung $g$ vergessen`,
+    wrongFormula: T`a = \mu_\mathrm{G}`,
+    why: {
+      detailed: T`Eine Reibungszahl hat keine Einheit, eine Beschleunigung schon. Prüfe die Einheit: Woher kommt in der Reibungskraft das $\mathrm{m/s^2}$, und was davon bleibt nach dem Teilen durch die Masse?`,
+      short: 'Prüfe die Einheit.',
+    },
+  },
+  {
+    id: 'phys-rb-haft-gleit-vertauscht',
+    course: KRAEFTE,
+    name: 'Haft- und Gleitreibung bei der Messung vertauscht',
+    wrongFormula: T`\mu_\mathrm{H} = \frac{F_\mathrm{RG}}{m\,g}`,
+    why: {
+      detailed: 'Haften und Gleiten gehören zu verschiedenen Abschnitten der Messung: das Haften zur Zeit bis zum Losreißen, das Gleiten zur Zeit danach. Überlege, welcher Wert in welchem Abschnitt gemessen wurde.',
+      short: 'Haften bis zum Losreißen, Gleiten danach.',
+    },
+  },
+  {
+    id: 'phys-rb-zugkraft-abgelesen',
+    course: KRAEFTE,
+    name: 'Zugkraft statt Reibungskraft abgelesen',
+    wrongFormula: T`F_\mathrm{R} = F_\mathrm{max}`,
+    why: {
+      detailed: 'Im Diagramm steht die Kraft, mit der gezogen wird, an der waagerechten Achse, die Reibungskraft an der senkrechten. Die gesuchte Reibung liest man an der Höhe der Kurve ab, nicht an der Stelle, bis zu der die Messung reicht.',
+      short: 'Die Reibung steht an der senkrechten Achse.',
+    },
+  },
+  {
+    id: 'phys-rb-masse-vergessen',
+    course: KRAEFTE,
+    name: 'Nur eine der Massen genommen',
+    wrongFormula: T`F_\mathrm{N} = m\,g \text{ (ohne Wagen)}`,
+    why: {
+      detailed: 'Überlege, was alles auf den Rädern steht und mit ihnen rollt. Die Normalkraft gehört zu allem, was auf die Räder drückt, und mit ihr die Rollreibung.',
+      short: 'Was drückt alles auf die Räder?',
+    },
+  },
+  {
+    id: 'phys-rb-abs-vertauscht',
+    course: KRAEFTE,
+    name: 'Mit ABS Gleitreibung, blockiert Haftreibung',
+    wrongFormula: T`a_\mathrm{ABS} = \mu_\mathrm{G}\,g`,
+    why: {
+      detailed: 'Überlege, ob die Stelle des Reifens, die gerade die Straße berührt, über die Straße rutscht, wenn das Rad rollt, und wenn es blockiert. Welche Reibung wirkt an einer Stelle, die ruht, und welche an einer, die rutscht?',
+      short: 'Rutscht die Berührstelle oder nicht?',
+    },
+  },
+  {
+    id: 'phys-rb-kehrwert-differenz',
+    course: KRAEFTE,
+    name: 'Differenz der Kehrwerte als Kehrwert der Differenz',
+    wrongFormula: T`\frac{1}{\mu_\mathrm{G}} - \frac{1}{\mu_\mathrm{H}} = \frac{1}{\mu_\mathrm{H} - \mu_\mathrm{G}}`,
+    why: {
+      detailed: T`Brüche zieht man nicht ab, indem man die Nenner abzieht. Auf einen Nenner gebracht ist $\frac{1}{\mu_\mathrm{G}} - \frac{1}{\mu_\mathrm{H}} = \frac{\mu_\mathrm{H} - \mu_\mathrm{G}}{\mu_\mathrm{G}\,\mu_\mathrm{H}}$. Probe mit Zahlen: $\frac{1}{2} - \frac{1}{4} = \frac{1}{4}$, aber $\frac{1}{4 - 2} = \frac{1}{2}$.`,
+      short: 'Auf einen Nenner bringen, nicht die Nenner abziehen.',
+    },
+  },
+  {
+    id: 'phys-rb-normal-fest',
+    course: KRAEFTE,
+    name: 'Normalkraft beim schrägen Ziehen oder Drücken nicht angepasst',
+    wrongFormula: T`F_\mathrm{N} = m\,g \text{ (trotz } F\sin\beta\text{)}`,
+    why: {
+      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf den Boden drückt. Eine schräge Kraft hat auch einen Teil quer zum Boden, und der ändert, wie stark der Körper auf den Boden drückt; mit der Normalkraft ändert sich die Reibung. Zerlege darum jede schräge Kraft.`,
+      short: 'Zerlege die schräge Kraft auch quer zum Boden.',
+    },
+  },
+  {
+    id: 'phys-rb-quer-vorzeichen',
+    course: KRAEFTE,
+    name: 'Teil quer zum Boden mit falschem Vorzeichen',
+    wrongFormula: T`F_\mathrm{N} = m\,g + F\sin\beta \text{ (gezogen)}`,
+    why: {
+      detailed: T`Überlege, wohin der Teil $F\sin\beta$ quer zum Boden zeigt: zum Boden hin oder vom Boden weg? Und drückt der Körper dann stärker oder schwächer auf den Boden als ohne diese Kraft?`,
+      short: T`Wohin zeigt der Teil $F\sin\beta$?`,
+    },
+  },
+  {
+    id: 'phys-rb-winkel-kehrwert',
+    course: KRAEFTE,
+    name: T`Günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$`,
+    wrongFormula: T`\tan\beta = \frac{1}{\mu_\mathrm{G}}`,
+    why: {
+      detailed: T`Prüfe die Bedingung mit einem Grenzfall: Ohne Reibung ($\mu = 0$) braucht man den Körper nicht anzuheben und zieht am besten waagerecht, also mit $\beta = 0$. Welchen Winkel liefert deine Bedingung für $\mu = 0$?`,
+      short: T`Probe: Ohne Reibung ist waagerecht am besten.`,
+    },
+  },
+  {
+    id: 'phys-rb-winkel-sin',
+    course: KRAEFTE,
+    name: T`Günstigster Winkel mit $\sin\beta = \mu$`,
+    wrongFormula: T`\sin\beta = \mu_\mathrm{G}`,
+    why: {
+      detailed: T`Prüfe die Bedingung mit einem Grenzfall: Mit $\mu = 1$ hieße $\sin\beta = 1$ ein Winkel von $90^\circ$. Dann zöge man senkrecht nach oben, und längs des Bodens zöge gar nichts. Beim Nullsetzen der Ableitung bleiben zwei Winkelfunktionen stehen; beide gehören in die Bedingung.`,
+      short: T`Probe mit $\mu = 1$: senkrecht ziehen?`,
+    },
+  },
+  {
+    id: 'phys-rb-winkel-45',
+    course: KRAEFTE,
+    name: T`Günstigster Winkel immer $45^\circ$`,
+    wrongFormula: T`\beta = 45^\circ`,
+    why: {
+      detailed: T`$45^\circ$ ist der günstigste Wurfwinkel, nicht der günstigste Zugwinkel. Wie steil man ziehen sollte, hängt von der Reibung ab: Je kleiner sie ist, desto weniger bringt es, den Körper anzuheben, und desto flacher zieht man am besten.`,
+      short: 'Der Winkel hängt von der Reibungszahl ab.',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: Aufzug und Trägheitskräfte (Schritt 3d-1)
+  {
+    id: 'phys-af-fahrtrichtung',
+    course: KRAEFTE,
+    name: 'Nach der Fahrtrichtung statt nach der Beschleunigung geurteilt',
+    wrongFormula: T`\text{fährt nach unten und bremst:}\ F_\mathrm{N} = m\,(g - a)`,
+    why: {
+      detailed: T`Für die Kräfte zählt die Richtung der **Beschleunigung**, nicht die der Fahrt. Die Beschleunigung zeigt dorthin, wohin sich die Geschwindigkeit ändert: Wird der Aufzug schneller, zeigt sie in Fahrtrichtung, wird er langsamer, zeigt sie gegen die Fahrt. Bestimme erst ihre Richtung, dann das Vorzeichen.`,
+      short: 'Die Richtung der Beschleunigung zählt, nicht die der Fahrt.',
+    },
+  },
+  {
+    id: 'phys-af-vorzeichen',
+    course: KRAEFTE,
+    name: 'Vorzeichen der Beschleunigung falsch',
+    wrongFormula: T`\text{nach oben beschleunigt:}\ F_\mathrm{N} = m\,(g - a)`,
+    why: {
+      detailed: T`Lege die Achse nach oben und schreibe das 2. Axiom: Kraft nach oben minus Gewichtskraft ist $m\,a$, mit dem Vorzeichen der Beschleunigung. Zeigt sie nach oben, muss die Kraft von unten **mehr** als die Gewichtskraft liefern, denn sie trägt den Körper und beschleunigt ihn noch dazu; zeigt sie nach unten, weniger.`,
+      short: 'Beschleunigung nach oben: Die tragende Kraft ist größer als $m\\,g$.',
+    },
+  },
+  {
+    id: 'phys-af-a-wie-traegheit',
+    course: KRAEFTE,
+    name: 'Beschleunigung mit der Richtung verwechselt, in die man gedrückt wird',
+    wrongFormula: T`\text{fährt nach oben an:}\ \vec a\ \text{nach unten}`,
+    why: {
+      detailed: 'Was man im Aufzug spürt, ist die Trägheitskraft: Fährt er nach oben an, wird man in den Boden gedrückt, fährt er nach unten an, fühlt man sich leichter. Die Trägheitskraft zeigt **entgegen** der Beschleunigung. Die Beschleunigung selbst zeigt dorthin, wohin der Aufzug schneller wird.',
+      short: 'Was man spürt, zeigt gegen die Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-af-keine-beschleunigung',
+    course: KRAEFTE,
+    name: 'Keine Beschleunigung, obwohl sich die Geschwindigkeit ändert',
+    wrongFormula: T`a = 0`,
+    why: {
+      detailed: 'Beschleunigung heißt: Die Geschwindigkeit ändert sich. Beim Anfahren wird der Aufzug schneller, beim Bremsen langsamer; in beiden Fällen ist die Beschleunigung nicht $0$. Nur bei gleichbleibender Geschwindigkeit (oder in Ruhe) ist sie $0$.',
+      short: 'Anfahren und Bremsen sind Beschleunigungen.',
+    },
+  },
+  {
+    id: 'phys-af-a-vergessen',
+    course: KRAEFTE,
+    name: 'Beschleunigung vergessen, gerechnet wie in Ruhe',
+    wrongFormula: T`F_\mathrm{N} = m\,g`,
+    why: {
+      detailed: 'So wäre es nur in Ruhe oder bei gleichbleibender Geschwindigkeit. Wird der Körper beschleunigt, heben sich die Kräfte nicht auf: Ihre Summe ist $m\\,a$ (bzw. im beschleunigten System kommt die Trägheitskraft dazu). Die Beschleunigung gehört in den Ansatz.',
+      short: 'Mit Beschleunigung heben sich die Kräfte nicht auf.',
+    },
+  },
+  {
+    id: 'phys-af-g-vergessen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft vergessen',
+    wrongFormula: T`F_\mathrm{N} = m\,a`,
+    why: {
+      detailed: 'Auch im beschleunigten Aufzug zieht die Erde den Körper mit $m\\,g$ nach unten. Die Kraft von unten (Boden oder Seil) ist darum um $m\\,a$ größer oder kleiner als die Gewichtskraft; ohne die Gewichtskraft fehlt der größte Teil.',
+      short: 'Die Gewichtskraft wirkt immer mit.',
+    },
+  },
+  {
+    id: 'phys-af-anzeige-newton',
+    course: KRAEFTE,
+    name: 'Anzeige der Waage in Kilogramm mit der Kraft in Newton verwechselt',
+    wrongFormula: T`m_\mathrm{A} = m\,(g + a)`,
+    why: {
+      detailed: 'Eine Personenwaage misst eine Kraft, ist aber in Kilogramm beschriftet: Sie teilt die Kraft, mit der sie gedrückt wird, durch $g$. Eine Kraft in Newton ist keine Masse in Kilogramm; die Einheit zeigt den Fehler.',
+      short: 'Die Waage zeigt die Kraft geteilt durch $g$.',
+    },
+  },
+  {
+    id: 'phys-af-gewicht-nicht-abgezogen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft nicht abgezogen',
+    wrongFormula: T`a = \frac{F}{m}`,
+    why: {
+      detailed: 'Im 2. Axiom steht die **Summe** der Kräfte: Kraft von unten (Seil oder Boden) minus Gewichtskraft. Nur dieser Unterschied beschleunigt, nach oben oder nach unten. Probe: Ist die Kraft von unten genau so groß wie die Gewichtskraft, darf keine Beschleunigung herauskommen.',
+      short: 'Es beschleunigt nur der Unterschied zur Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-af-falsche-masse',
+    course: KRAEFTE,
+    name: 'Durch die angezeigte statt durch die wahre Masse geteilt',
+    wrongFormula: T`a = \frac{m_\mathrm{A} - m}{m_\mathrm{A}}\,g`,
+    why: {
+      detailed: 'Die Masse ändert sich im Aufzug nicht; nur die Anzeige der Waage ändert sich. Im 2. Axiom steht die wahre Masse des Körpers, und durch sie wird geteilt.',
+      short: 'Geteilt wird durch die wahre Masse.',
+    },
+  },
+  {
+    id: 'phys-af-kabinenmasse',
+    course: KRAEFTE,
+    name: 'Masse der Kabine statt der Person',
+    wrongFormula: T`F_\mathrm{N} = m_\mathrm{K}\,(g + a)`,
+    why: {
+      detailed: 'Die Waage drückt nur auf die Person. Schneide die Person frei: Auf sie wirken ihre eigene Gewichtskraft und die Normalkraft, und beide zusammen beschleunigen nur ihre Masse. Die Masse der Kabine steckt schon in der Beschleunigung.',
+      short: 'Freigeschnitten ist die Person, nicht die Kabine.',
+    },
+  },
+  {
+    id: 'phys-af-vielfaches-ohne-gewicht',
+    course: KRAEFTE,
+    name: 'Beim Vielfachen der Gewichtskraft die Gewichtskraft selbst vergessen',
+    wrongFormula: T`n = \frac{a}{g}`,
+    why: {
+      detailed: 'Der Boden muss die Person tragen **und** abbremsen. Teilt man die Normalkraft durch die Gewichtskraft, steckt darin der Anteil fürs Tragen (genau einmal die Gewichtskraft) und der Anteil fürs Bremsen. Probe: Ohne Bremsen muss das Vielfache $1$ sein, nicht $0$.',
+      short: 'Ohne Bremsen ist das Vielfache 1.',
+    },
+  },
+  {
+    id: 'phys-af-traegheit-richtung',
+    course: KRAEFTE,
+    name: 'Trägheitskraft in Richtung der Beschleunigung',
+    wrongFormula: T`\vec F_\mathrm{T} = m\,\vec a`,
+    why: {
+      detailed: T`Die Trägheitskraft ist $\vec F_\mathrm{T} = -m\,\vec a$: Sie zeigt **entgegen** der Beschleunigung des Fahrzeugs. Darum wird man beim Anfahren in den Sitz gedrückt und beim Bremsen nach vorn in den Gurt, und ein Lot schlägt entgegen der Beschleunigung aus.`,
+      short: 'Die Trägheitskraft zeigt gegen die Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-af-traegheit-gewicht',
+    course: KRAEFTE,
+    name: 'Trägheitskraft mit der Gewichtskraft verwechselt',
+    wrongFormula: T`F_\mathrm{T} = m\,g`,
+    why: {
+      detailed: T`Die Gewichtskraft $m\,g$ zieht immer senkrecht nach unten, auch im Stand. Die Trägheitskraft gibt es nur im beschleunigten System; sie hängt von der Beschleunigung des Fahrzeugs ab und zeigt ihr entgegen, bei waagerechter Fahrt also waagerecht.`,
+      short: 'Die Trägheitskraft kommt von der Beschleunigung, nicht von $g$.',
+    },
+  },
+  {
+    id: 'phys-af-waagerecht-g',
+    course: KRAEFTE,
+    name: 'Fallbeschleunigung in die waagerechte Trägheitskraft gemischt',
+    wrongFormula: T`F_\mathrm{T} = m\,(g + a)`,
+    why: {
+      detailed: 'Im Aufzug zeigen Gewichtskraft und Beschleunigung längs derselben Linie, darum stehen dort $g$ und $a$ zusammen in einer Klammer. Bei waagerechter Fahrt steht die Gewichtskraft senkrecht zur Beschleunigung; längs der Fahrt zählt nur die Beschleunigung.',
+      short: 'Waagerecht gehört $g$ nicht dazu.',
+    },
+  },
+  {
+    id: 'phys-af-sin-statt-tan',
+    course: KRAEFTE,
+    name: 'Ausschlag eines Lots mit dem Sinus statt dem Tangens',
+    wrongFormula: T`\sin\varphi = \frac{a}{g}`,
+    why: {
+      detailed: T`Zeichne das Kräftedreieck im Fahrzeug: Gewichtskraft $m\,g$ senkrecht und Trägheitskraft $m\,a$ waagerecht sind die beiden **Katheten**, die Fadenkraft ist die Hypotenuse. Gegenkathete geteilt durch Ankathete ist der Tangens, nicht der Sinus.`,
+      short: '$m\\,a$ und $m\\,g$ sind beide Katheten.',
+    },
+  },
+  {
+    id: 'phys-af-tan-kehrwert',
+    course: KRAEFTE,
+    name: 'Tangens des Ausschlags als Kehrwert',
+    wrongFormula: T`\tan\varphi = \frac{g}{a}`,
+    why: {
+      detailed: T`Der Winkel $\varphi$ wird gegen die Senkrechte gemessen. Gegenüber liegt ihm die waagerechte Trägheitskraft, an ihm die senkrechte Gewichtskraft. Probe mit einem Grenzfall: Bei sehr kleiner Beschleunigung hängt das Lot fast senkrecht, $\varphi$ muss also klein sein.`,
+      short: 'Probe: kleine Beschleunigung, kleiner Ausschlag?',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: Kreisbewegung (Schritt 3d-2)
+  {
+    id: 'phys-kr-v-statt-v2',
+    course: KRAEFTE,
+    name: 'Geschwindigkeit nicht quadriert',
+    wrongFormula: T`a_r = \frac{v}{r}`,
+    why: {
+      detailed: T`Die Geschwindigkeit steht in der Zentripetalbeschleunigung **im Quadrat**: Doppelt so schnell heißt viermal so viel Kraft zur Mitte. Ebenso steht $2\pi\,n$ im Quadrat, wenn man die Drehzahl einsetzt. Die Einheit zeigt den Fehler: $\frac{\mathrm{m/s}}{\mathrm{m}} = \frac{1}{\mathrm{s}}$ ist keine Beschleunigung.`,
+      short: 'Die Geschwindigkeit steht im Quadrat.',
+    },
+  },
+  {
+    id: 'phys-kr-mal-r',
+    course: KRAEFTE,
+    name: 'Radius auf der falschen Seite des Bruchs',
+    wrongFormula: T`a_r = v^2\,r`,
+    why: {
+      detailed: T`Prüfe, wo der Radius hingehört. In der Zentripetalbeschleunigung steht er im Nenner: Ein größerer Kreis ist eine sanftere Kurve und braucht bei gleicher Geschwindigkeit weniger Kraft zur Mitte. Stellt man nach $v$ um, wandert er darum in den Zähler. Die Einheit zeigt den Fehler.`,
+      short: 'Wo steht der Radius? Einheit prüfen.',
+    },
+  },
+  {
+    id: 'phys-kr-kehrwert',
+    course: KRAEFTE,
+    name: 'Formel falsch herum (Kehrwert)',
+    wrongFormula: T`a_r = \frac{r}{v^2}`,
+    why: {
+      detailed: 'Zähler und Nenner sind vertauscht. Prüfe die Einheit, sie kommt dann verkehrt heraus, und mach eine Probe mit dem Gefühl: Schneller im Kreis braucht mehr Kraft zur Mitte, ein größerer Kreis weniger, eine längere Umlaufzeit heißt langsamer.',
+      short: 'Zähler und Nenner vertauscht: Einheit prüfen.',
+    },
+  },
+  {
+    id: 'phys-kr-nach-aussen',
+    course: KRAEFTE,
+    name: 'Kraft nach außen, von außen betrachtet',
+    wrongFormula: T`\vec a\ \text{nach außen}`,
+    why: {
+      detailed: 'Von außen betrachtet gibt es keine Kraft nach außen: Kein anderer Körper zieht den Körper vom Kreis weg. Ohne Kraft liefe er geradeaus weiter; damit er auf dem Kreis bleibt, muss ihn eine Kraft ständig **zur Mitte** ziehen. Die Zentrifugalkraft nach außen gibt es nur mitbewegt betrachtet, als Trägheitskraft.',
+      short: 'Von außen zeigt die Kraft zur Mitte.',
+    },
+  },
+  {
+    id: 'phys-kr-tangential',
+    course: KRAEFTE,
+    name: 'Beschleunigung oder Kraft längs der Bahn',
+    wrongFormula: T`\vec a\ \text{in Bewegungsrichtung}`,
+    why: {
+      detailed: 'Längs der Bahn ändert sich das Tempo nicht, darum gibt es dort keine Beschleunigung. Was sich ändert, ist die Richtung der Geschwindigkeit: Sie dreht sich ständig zur Mitte hin. Beschleunigung und Kraft zeigen darum quer zur Bewegung zur Mitte; mitbewegt zeigt die Zentrifugalkraft genau entgegen, nach außen.',
+      short: 'Bei gleichem Tempo gibt es nichts längs der Bahn.',
+    },
+  },
+  {
+    id: 'phys-kr-unbeschleunigt',
+    course: KRAEFTE,
+    name: 'Gleichförmige Kreisbewegung für unbeschleunigt gehalten',
+    wrongFormula: T`|\vec v| = \text{konst.} \Rightarrow \vec a = \vec 0`,
+    why: {
+      detailed: 'Beschleunigung ist jede Änderung der Geschwindigkeit, auch ihrer **Richtung**. Auf dem Kreis dreht sich die Richtung ständig, auch wenn das Tempo gleich bleibt. Ohne Kraft würde der Körper nach dem 1. Axiom geradeaus weiterfliegen.',
+      short: 'Auch eine Richtungsänderung ist eine Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-kr-gewicht',
+    course: KRAEFTE,
+    name: 'Gewichtskraft oder Normalkraft als Kraft zur Mitte',
+    wrongFormula: T`F_\mathrm{zp} = m\,g`,
+    why: {
+      detailed: 'Gewichtskraft und Normalkraft zeigen senkrecht, nach unten bzw. nach oben, und heben sich auf einer waagerechten Bahn auf. Zur Mitte zeigt keine von beiden. Die Kraft zur Mitte kommt von etwas, das waagerecht zieht oder drückt: Schnur, Haftreibung, Schienen, Sitz oder Wand.',
+      short: 'Gewichts- und Normalkraft zeigen senkrecht, nicht zur Mitte.',
+    },
+  },
+  {
+    id: 'phys-kr-2pi-vergessen',
+    course: KRAEFTE,
+    name: T`Umfang ohne $2\pi$`,
+    wrongFormula: T`v = \frac{r}{T}`,
+    why: {
+      detailed: T`In einer Runde legt der Körper den ganzen Umfang zurück, nicht nur einen Radius: Der Umfang ist $2\pi$ mal der Radius. Ebenso gehört zu jeder Umdrehung der Weg $2\pi\,r$.`,
+      short: T`Eine Runde ist der Umfang $2\pi\,r$.`,
+    },
+  },
+  {
+    id: 'phys-kr-durchmesser',
+    course: KRAEFTE,
+    name: 'Durchmesser als Radius genommen',
+    wrongFormula: T`r = d`,
+    why: {
+      detailed: T`Der Durchmesser geht einmal ganz durch den Kreis, der Radius nur von der Mitte bis zum Rand: $r = \frac{d}{2}$. In den Formeln der Kreisbewegung steht immer der Radius.`,
+      short: 'Der Radius ist der halbe Durchmesser.',
+    },
+  },
+  {
+    id: 'phys-kr-drehzahl-minuten',
+    course: KRAEFTE,
+    name: 'Umdrehungen pro Minute nicht in pro Sekunde umgerechnet',
+    wrongFormula: T`n = 30\,\mathrm{U/min} \to 30\,\tfrac{1}{\mathrm{s}}`,
+    why: {
+      detailed: T`In SI-Einheiten rechnet man mit Umdrehungen pro Sekunde. Eine Minute hat 60 Sekunden, also ist $1\,\mathrm{U/min} = \frac{1}{60}\,\frac{\mathrm{U}}{\mathrm{s}}$. Kommt eine Drehzahl in Umdrehungen pro Sekunde heraus, gibt mal 60 Umdrehungen pro Minute. Sonst liegt das Ergebnis um den Faktor 60 daneben, im Quadrat sogar um 3600.`,
+      short: 'Erst in Umdrehungen pro Sekunde umrechnen.',
+    },
+  },
+  {
+    id: 'phys-kr-zentrifugal-innen',
+    course: KRAEFTE,
+    name: 'Zentrifugalkraft zur Mitte gerichtet',
+    wrongFormula: T`\vec F_\mathrm{Z}\ \text{zur Mitte}`,
+    why: {
+      detailed: 'Die Zentrifugalkraft ist eine Trägheitskraft: Sie zeigt **entgegen** der Zentripetalbeschleunigung, also von der Mitte weg. Das spürt man in der Kurve: Man wird gegen die äußere Tür gedrückt, nicht zur Kurvenmitte.',
+      short: 'Trägheitskraft: entgegen der Beschleunigung, nach außen.',
+    },
+  },
+  {
+    id: 'phys-kr-gegenkraft',
+    course: KRAEFTE,
+    name: 'Zentrifugalkraft als Gegenkraft nach dem 3. Axiom',
+    wrongFormula: T`\vec F_\mathrm{Z}\ \text{als Gegenkraft zu}\ \vec F`,
+    why: {
+      detailed: 'Kraft und Gegenkraft nach dem 3. Axiom wirken immer auf **zwei verschiedene** Körper. Die Zentrifugalkraft wirkt aber auf denselben Körper wie die Kraft zur Mitte, und es gibt sie nur mitbewegt betrachtet, als Trägheitskraft. Die echte Gegenkraft wirkt auf das, was den Körper hält: Griff, Sitz, Wand oder Schnur.',
+      short: 'Gegenkräfte wirken auf zwei verschiedene Körper.',
+    },
+  },
+  {
+    id: 'phys-kr-beide-systeme',
+    course: KRAEFTE,
+    name: 'Von außen und mitbewegt vermischt',
+    wrongFormula: T`F - F_\mathrm{Z} = m\,a_r`,
+    why: {
+      detailed: T`Entscheide dich für eine Sicht. Von außen wirkt nur die echte Kraft zur Mitte; sie ist Masse mal Zentripetalbeschleunigung. Mitbewegt ruht der Körper, die Zentrifugalkraft kommt dazu, und die Summe der Kräfte ist $0$. Beides zugleich zählt die Trägheit doppelt.`,
+      short: T`Entweder von außen mit $m\,a_r$ oder mitbewegt mit $F_\mathrm{Z}$.`,
+    },
+  },
+  {
+    id: 'phys-kr-wie-bremsweg',
+    course: KRAEFTE,
+    name: 'Faktor 2 wie beim Bremsweg',
+    wrongFormula: T`r_\mathrm{min} = \frac{v^2}{2\,\mu_\mathrm{H}\,g}`,
+    why: {
+      detailed: T`Die 2 kommt beim Bremsweg aus der Bewegungsgleichung $v^2 = 2\,a\,s$. In der Kurve steht keine Bewegungsgleichung, sondern das 2. Axiom zur Mitte: Masse mal Zentripetalbeschleunigung gleich größte Haftreibung. Dort gibt es keinen Faktor 2.`,
+      short: 'In der Kurve gibt es keine 2 wie beim Bremsweg.',
+    },
+  },
+  {
+    id: 'phys-kr-masse-nicht-gekuerzt',
+    course: KRAEFTE,
+    name: 'Masse nicht gekürzt',
+    wrongFormula: T`v_\mathrm{max} = \sqrt{\mu_\mathrm{H}\,m\,g\,r}`,
+    why: {
+      detailed: 'Die Masse steht auf beiden Seiten der Gleichung: in der Zentripetalkraft und in der größten Haftreibung. Sie kürzt sich heraus, darum rutscht ein schweres Auto in derselben Kurve bei derselben Geschwindigkeit wie ein leichtes. Die Einheit zeigt den Fehler: Unter der Wurzel bliebe ein Kilogramm übrig.',
+      short: 'Die Masse steht auf beiden Seiten und kürzt sich.',
+    },
+  },
+  // ---------------------------------------------------------------- Diagramme (M10 Schritt 4a-1, Baustein „Steigung und Fläche“)
+  {
+    id: 'phys-dia-kehrwert',
+    course: DIAGRAMME,
+    name: 'Steigung falsch herum',
+    wrongFormula: T`v = \frac{\Delta t}{\Delta x}`,
+    why: {
+      detailed: T`Die Steigung ist „hoch durch quer“: Änderung an der senkrechten Achse geteilt durch die Änderung an der Zeitachse. Falsch herum gerechnet kommt auch die Einheit verkehrt heraus, etwa $\mathrm{s/m}$ statt $\mathrm{m/s}$.`,
+      short: 'Steigung ist „hoch durch quer“: senkrechte Änderung durch Zeitspanne.',
+    },
+  },
+  {
+    id: 'phys-dia-wert-statt-steigung',
+    course: DIAGRAMME,
+    name: 'Wert abgelesen statt Steigung',
+    wrongFormula: T`v = x(t)`,
+    why: {
+      detailed: T`Hier ist die Steigung gefragt, nicht der Wert an der senkrechten Achse. Im $x$-$t$-Diagramm sagt die Höhe, wo der Körper ist; wie schnell er ist, zeigt erst die Steigung. Im $v$-$t$-Diagramm entsprechend: Die Höhe ist $v$, die Steigung ist $a$.`,
+      short: 'Gefragt ist die Steigung, nicht die Höhe der Kurve.',
+    },
+  },
+  {
+    id: 'phys-dia-endwert',
+    course: DIAGRAMME,
+    name: 'Endwerte statt Änderungen',
+    wrongFormula: T`v = \frac{x_\mathrm{E}}{t_\mathrm{E}}`,
+    why: {
+      detailed: T`Für die Steigung braucht man Änderungen: $\Delta x = x_\mathrm{E} - x_\mathrm{A}$ und $\Delta t = t_\mathrm{E} - t_\mathrm{A}$, jeweils „Ende minus Anfang“ des Abschnitts. Die Werte am Ende allein geben die Gerade vom Ursprung zu diesem Punkt, nicht die Kurve selbst.`,
+      short: 'Steigung aus Änderungen: Ende minus Anfang, oben und unten.',
+    },
+  },
+  {
+    id: 'phys-dia-vorzeichen',
+    course: DIAGRAMME,
+    name: 'Vorzeichen verloren',
+    wrongFormula: T`a = \frac{|\Delta v|}{\Delta t}`,
+    why: {
+      detailed: T`Fällt die Kurve, ist die Änderung „Ende minus Anfang“ negativ, und mit ihr die Steigung. Ein negatives $v$ heißt: Der Körper bewegt sich gegen die Achsrichtung. Ein negatives $a$ heißt: $v$ nimmt ab. Das Vorzeichen gehört zum Ergebnis.`,
+      short: 'Fällt die Kurve, ist die Steigung negativ.',
+    },
+  },
+  {
+    id: 'phys-dia-flaeche-statt-steigung',
+    course: DIAGRAMME,
+    name: 'Fläche statt Steigung',
+    wrongFormula: T`a = \Delta v \cdot \Delta t`,
+    why: {
+      detailed: T`Ein Produkt aus Wert und Zeit ist eine Fläche unter der Kurve, keine Steigung. Die Steigung ist ein Quotient: senkrechte Änderung geteilt durch die Zeitspanne. Prüfe die Einheit: Aus $\mathrm{m/s} \cdot \mathrm{s}$ wird eine Länge.`,
+      short: 'Steigung ist ein Quotient, kein Produkt.',
+    },
+  },
+  {
+    id: 'phys-dia-steigung-statt-flaeche',
+    course: DIAGRAMME,
+    name: 'Steigung statt Fläche',
+    wrongFormula: T`\Delta x = \frac{v}{\Delta t}`,
+    why: {
+      detailed: T`Gefragt ist die Fläche unter der Kurve. Der Quotient aus Höhe und Zeitspanne ist die Steigung, eine andere Größe. Prüfe die Einheit: Eine Fläche unter $v(t)$ hat $\mathrm{m/s} \cdot \mathrm{s} = \mathrm{m}$, eine unter $a(t)$ hat $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$; geteilt durch die Zeit käme $\mathrm{m/s^2}$ bzw. $\mathrm{m/s^3}$ heraus.`,
+      short: 'Für die Fläche nicht durch die Zeitspanne teilen: Das gäbe die Steigung.',
+    },
+  },
+  {
+    id: 'phys-dia-halb-vergessen',
+    course: DIAGRAMME,
+    name: 'Dreieck als Rechteck gezählt',
+    wrongFormula: T`\Delta x = v_1\,t_1`,
+    why: {
+      detailed: T`Eine schräge Gerade schließt mit der Zeitachse ein Dreieck ein (bzw. ein Trapez), kein Rechteck. Ein Dreieck ist ein halbes Rechteck: $\frac{1}{2} \cdot \text{Höhe} \cdot \text{Breite}$, ein Trapez mittlere Höhe mal Breite.`,
+      short: T`Dreieck: $\frac{1}{2}$ mal Höhe mal Breite.`,
+    },
+  },
+  {
+    id: 'phys-dia-startwert',
+    course: DIAGRAMME,
+    name: 'Anfangswert vergessen',
+    wrongFormula: T`x = \Delta x`,
+    why: {
+      detailed: T`Fläche und Steigungsdreieck geben nur Änderungen. Wo der Körper ist oder wie schnell er ist, hängt auch vom Anfang ab: $x = x_0 + \Delta x$, $v = v_0 + \Delta v$. Geht es von einem Punkt des Diagramms aus weiter, ist dieser Punkt der Anfang.`,
+      short: T`Wert = Anfangswert + Änderung.`,
+    },
+  },
+  {
+    id: 'phys-dia-unter-achse',
+    course: DIAGRAMME,
+    name: 'Fläche unter der Achse positiv gezählt',
+    wrongFormula: T`\Delta x = A_1 + |A_2|`,
+    why: {
+      detailed: T`Unter der Zeitachse ist der Wert negativ: Im $v$-$t$-Diagramm bewegt sich der Körper dort zurück, im $a$-$t$-Diagramm nimmt $v$ ab. Diese Flächen zählen für die Änderung negativ.`,
+      short: 'Fläche unter der Zeitachse zählt negativ.',
+    },
+  },
+  {
+    id: 'phys-dia-weg-verrechnet',
+    course: DIAGRAMME,
+    name: 'Weg mit Verschiebung verwechselt',
+    wrongFormula: T`s = A_1 + A_2`,
+    why: {
+      detailed: T`Der Weg ist die ganze zurückgelegte Strecke, hin und zurück. Er zählt jede Teilfläche mit ihrem Betrag. Mit Vorzeichen addiert ergibt sich die Verschiebung, also nur, wie weit Anfang und Ende auseinanderliegen.`,
+      short: 'Weg: alle Teilflächen als Beträge addieren.',
+    },
+  },
+  {
+    id: 'phys-dia-einheit-achse',
+    course: DIAGRAMME,
+    name: 'Einheiten der Achsen nicht umgerechnet',
+    wrongFormula: T`a = \frac{\Delta v}{\Delta t}\ \text{in}\ \frac{\mathrm{km/h}}{\mathrm{s}}`,
+    why: {
+      detailed: T`Die Zahl aus dem Diagramm hat die Einheiten der Achsen, etwa $\frac{\mathrm{km}}{\mathrm{min}}$ oder $\frac{\mathrm{km/h}}{\mathrm{s}}$. Für die gefragte Einheit muss man umrechnen: $1\,\mathrm{h} = 60\,\mathrm{min}$, $1\,\mathrm{km/h} = \frac{1}{3{,}6}\,\mathrm{m/s}$.`,
+      short: 'Einheiten der Achsen in die gefragte Einheit umrechnen.',
+    },
+  },
+  {
+    id: 'phys-dia-zeitversatz',
+    course: DIAGRAMME,
+    name: 'Zeitpunkt und Zeitspanne verwechselt',
+    wrongFormula: T`\Delta t = t_2`,
+    why: {
+      detailed: T`Ein Zeitpunkt ist ein Wert an der Zeitachse, eine Zeitspanne der Abstand zweier Zeitpunkte: $\Delta t = t_2 - t_1$. Beginnt ein Abschnitt nicht bei $t = 0$, ist seine Dauer kürzer als sein Endzeitpunkt. Umgekehrt: Wer eine Dauer ausrechnet, muss den Startzeitpunkt noch dazuzählen.`,
+      short: T`Zeitspanne $\Delta t = t_2 - t_1$, nicht der Zeitpunkt.`,
+    },
+  },
+  {
+    id: 'phys-dia-mittel-arithmetisch',
+    course: DIAGRAMME,
+    name: 'Mittelwert der Geschwindigkeiten statt Strecke durch Zeit',
+    wrongFormula: T`\bar v = \frac{v_1 + v_2 + v_3}{3}`,
+    why: {
+      detailed: T`Die mittlere Geschwindigkeit ist Verschiebung durch Zeit, $\bar v = \frac{\Delta x}{\Delta t}$. Der Mittelwert der Geschwindigkeiten zählt jeden Abschnitt gleich, egal wie lange er dauert; ein langer Abschnitt muss aber mehr zählen.`,
+      short: T`$\bar v = \frac{\Delta x}{\Delta t}$, nicht der Mittelwert der Geschwindigkeiten.`,
+    },
+  },
+  {
+    id: 'phys-dia-rechteck-ganz',
+    course: DIAGRAMME,
+    name: 'Ganze Fläche als ein Rechteck',
+    wrongFormula: T`\Delta x = v_\mathrm{max}\,t`,
+    why: {
+      detailed: T`Die Kurve ist nicht überall gleich hoch: Beim Anfahren und Bremsen ist der Körper langsamer. Die Fläche muss man an den Ecken in Rechtecke, Dreiecke und Trapeze zerlegen und die Teile addieren.`,
+      short: 'Fläche an den Ecken zerlegen: Rechtecke, Dreiecke, Trapeze.',
+    },
+  },
+  {
+    id: 'phys-dia-falsche-groesse',
+    course: DIAGRAMME,
+    name: T`Fläche unter $a(t)$ als Verschiebung`,
+    wrongFormula: T`\Delta x = \frac{1}{2}\,a\,\Delta t^2`,
+    why: {
+      detailed: T`Die Fläche unter $a(t)$ hat die Einheit $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$: Sie ist die Änderung der Geschwindigkeit. Die Verschiebung ist die Fläche unter $v(t)$, eine Stufe tiefer.`,
+      short: T`Fläche unter $a(t)$ ist $\Delta v$, nicht $\Delta x$.`,
+    },
+  },
+  // ---------------------------------------------------------------- Diagramme (M10 Schritt 4a-2, Baustein „Sekante und Tangente“)
+  {
+    id: 'phys-sek-sekante-statt-tangente',
+    course: DIAGRAMME,
+    name: 'Mittlerer statt momentaner Wert',
+    wrongFormula: T`v(t_2) = \frac{x_2 - x_1}{t_2 - t_1}`,
+    why: {
+      detailed: 'Eine Sekante verbindet zwei Punkte der Kurve. Ihre Steigung ist der Mittelwert über die ganze Zeitspanne dazwischen. Der Wert in einem einzigen Moment ist die Steigung der Tangente: Sie berührt die Kurve nur an dieser Stelle. Ist die Kurve gekrümmt, sind beide verschieden.',
+      short: 'Momentan: Steigung der Tangente. Mittel: Steigung der Sekante.',
+    },
+  },
+  {
+    id: 'phys-sek-tangente-statt-sekante',
+    course: DIAGRAMME,
+    name: 'Momentaner statt mittlerer Wert',
+    wrongFormula: T`\bar v = v(t_2)`,
+    why: {
+      detailed: 'Gefragt ist der Mittelwert über eine Zeitspanne, also die Steigung der Sekante durch die beiden Punkte der Kurve. Die Tangente an einer Stelle gibt nur den Wert in diesem einen Moment. Bei einer gekrümmten Kurve ist er größer oder kleiner als das Mittel.',
+      short: 'Mittelwert: Steigung der Sekante, nicht der Tangente.',
+    },
+  },
+  {
+    id: 'phys-sek-falsche-stelle',
+    course: DIAGRAMME,
+    name: 'Tangente an der falschen Stelle',
+    wrongFormula: T`v(t_1) = v(t_2)`,
+    why: {
+      detailed: 'Eine Tangente gehört zu genau einem Punkt der Kurve: Sie berührt die Kurve dort und hat dieselbe Steigung wie sie. Eine Tangente an einer anderen Stelle hat eine andere Steigung, weil sich die Steigung der gekrümmten Kurve von Stelle zu Stelle ändert.',
+      short: 'Die Tangente muss die Kurve im gefragten Punkt berühren.',
+    },
+  },
+  {
+    id: 'phys-sek-mitte-ohne-start',
+    course: DIAGRAMME,
+    name: 'Halbe Dauer statt Zeitpunkt in der Mitte',
+    wrongFormula: T`t_\mathrm{m} = \frac{t_2 - t_1}{2}`,
+    why: {
+      detailed: T`$\frac{t_2 - t_1}{2}$ ist die halbe Dauer, also eine Zeitspanne. Gefragt ist ein Zeitpunkt an der Zeitachse: Die halbe Dauer zählt erst ab dem Anfang der Zeitspanne, nicht ab $t = 0$.`,
+      short: 'Die halbe Dauer zählt ab dem Anfang der Zeitspanne.',
+    },
+  },
+  {
+    id: 'phys-sek-mittel-am-ende',
+    course: DIAGRAMME,
+    name: 'Mittelwert erst am Ende der Zeitspanne',
+    wrongFormula: T`t_\mathrm{m} = t_2`,
+    why: {
+      detailed: 'Am Ende der Zeitspanne ist der Wert am größten oder am kleinsten, nicht gleich dem Mittel. Ändert er sich gleichmäßig, liegt der Mittelwert zwischen Anfangs- und Endwert, also auch der Zeitpunkt, zu dem er erreicht wird: zwischen Anfang und Ende der Zeitspanne.',
+      short: 'Das Mittel wird nicht am Ende der Zeitspanne erreicht.',
+    },
+  },
+  {
+    id: 'phys-sek-mittel-faktor',
+    course: DIAGRAMME,
+    name: 'Mittlere Geschwindigkeit halbiert statt verdoppelt',
+    wrongFormula: T`v_2 = \frac{\bar v}{2}`,
+    why: {
+      detailed: T`Ändert sich $v$ gleichmäßig, liegt das Mittel in der Mitte zwischen $0$ und dem größten Wert. Der größte Wert ist also größer als das Mittel, nicht kleiner.`,
+      short: 'Der größte Wert ist größer als das Mittel, nicht kleiner.',
+    },
+  },
+  {
+    id: 'phys-sek-steigung-als-a',
+    course: DIAGRAMME,
+    name: T`Steigung im $x$-$t$-Diagramm als Beschleunigung`,
+    wrongFormula: T`a = \frac{x_2 - x_1}{t_2 - t_1}`,
+    why: {
+      detailed: T`Die Steigung im $x$-$t$-Diagramm ist Ort durch Zeit, also eine Geschwindigkeit. Die Beschleunigung ist die Änderung der Geschwindigkeit je Zeit: Dafür braucht man zwei Geschwindigkeiten, hier die Steigungen der beiden Tangenten.`,
+      short: 'Ort durch Zeit ist eine Geschwindigkeit, keine Beschleunigung.',
     },
   },
 ]
@@ -3019,6 +4479,8 @@ export const KRAEFTE_BORROWED: readonly string[] = [
   'phys-bew-faktor-linear',
   'phys-bew-faktor-quadrat',
   'phys-bew-faktor-kehrwert',
+  // seit 3b-2 (Seile und Rollen): Fallzeit an der Rolle
+  'phys-bew-wurzel-vergessen',
 ]
 
 export function physErrorRule(id: string): PhysErrorRule {

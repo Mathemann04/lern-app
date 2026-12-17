@@ -4,7 +4,7 @@ import type { Level } from '../engine/tasks/taskNumber.ts'
 import { setCourseLevel, setSkippedParts, useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
-import { courseById, hasLevelNames, levelName, playableLevel } from './catalog.ts'
+import { courseById, hasLevelNames, levelName, playableLevel, savedLevel } from './catalog.ts'
 import { loadCourseEngine } from './courseEngines.ts'
 import { CourseLinks, LevelProgressLine, ModeSwitch } from './CourseParts.tsx'
 import { StaticsFigure } from './draw/StaticsFigure.tsx'
@@ -12,7 +12,7 @@ import { FitWidth } from './FitWidth.tsx'
 import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
 import { RichText } from './RichText.tsx'
-import { playgroundHref, practiceHref, subjectHref } from './routes.ts'
+import { areaHref, playgroundHref, practiceHref, subjectHref } from './routes.ts'
 import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, playableLevels, selectedParts } from './selection.ts'
 
 // Seite einer Tätigkeit mit Bausteinen (M6 Schritt 3, docs/PLAN-M6.md „Bedienung"): „Was soll drankommen?" mit den Bausteinen
@@ -21,15 +21,16 @@ import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, play
 // levels), die Art gilt für alle. Gibt es zur Auswahl in der Stufe keine Aufgaben, ist der Knopf gesperrt und ein Hinweis
 // sagt, was fehlt.
 export default function ActivityScreen({ id }: { id: string }) {
-  const { subject, course } = courseById(id)!
+  const { subject, area, course } = courseById(id)!
   const settings = useSettings()
-  const selected = playableLevel(course, settings.levels[id])
+  const selected = playableLevel(course, savedLevel(course, settings.levels))
   const mode = modeAt(course, selected, settings.practiceMode)
   const playable = isSelectionPlayable(course, settings, selected)
   const words = partWords(course)
-  // angekreuzte Bausteine (über alle Stufen): „· 3 Bausteine", alle: „· alle Bausteine"
+  // angekreuzte Bausteine (über alle Stufen): „· 3 Bausteine", alle: „· alle Bausteine" (bei einem Thema mit nur einem, wie
+  // Determinanten seit M14 Schritt 2: „· 1 Baustein")
   const checked = checkedParts(course, settings).length
-  const allChecked = checked === (course.parts ?? []).length
+  const allChecked = checked === (course.parts ?? []).length && checked > 1
   const blocksLabel = allChecked ? `alle ${words.many}` : `${checked} ${checked === 1 ? words.one : words.many}`
   const practiceLabel = `${levelName(id, selected)} ${mode === 'free' ? 'frei' : 'geführt'} üben · ${blocksLabel}`
   const allIds = (course.parts ?? []).map((part) => part.id)
@@ -40,7 +41,8 @@ export default function ActivityScreen({ id }: { id: string }) {
   return (
     <main className="space-y-6">
       <div className="space-y-3">
-        <BackLink href={subjectHref(subject.id)} label={subject.title} />
+        {/* Tätigkeiten auf der Seite des Fachs (Physik, Mechanik) zurück zum Fach, Themen eines Gebiets (Mathe seit M14 Schritt 1) zum Gebiet */}
+        {subject.activities ? <BackLink href={subjectHref(subject.id)} label={subject.title} /> : <BackLink href={areaHref(area.id)} label={area.title} />}
         <div className="flex items-center gap-4">
           <AreaIcon kind={course.icon} className="size-16 shrink-0" />
           <div className="min-w-0 space-y-1">
@@ -77,6 +79,12 @@ export default function ActivityScreen({ id }: { id: string }) {
             Eine Aufgabe kommt nur dran, wenn alle ihre {words.many} angekreuzt sind. Deine Auswahl gilt für alle Stufen.
           </p>
           <PartPicker course={course} level={selected} settings={settings} />
+          {/* Unterthemen der Gliederung, die noch fehlen (M14 Schritt 3, z. B. Linearisierung) */}
+          {course.later && (
+            <p className="px-2 pt-3 text-sm text-pretty text-zinc-500" data-testid="later">
+              Kommt noch: {course.later}
+            </p>
+          )}
         </section>
 
         <div className="border-t border-zinc-100">

@@ -40,7 +40,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isCurveExample, isTangentExample, isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isLogExample, isVectorExample, isWkExample,
+  isCurveExample, isTangentExample, isDiscExample, isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isLogExample, isVectorExample, isWkExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -70,6 +70,8 @@ const latexOf = (e: CardExample): string =>
     ? `unt:${e.unt.questions.join('+')}:${e.unt.level}-${e.unt.seed}`
     : isTangentExample(e)
     ? `tan:${e.tan.family ?? ''}:${e.tan.kind ?? ''}:${e.tan.level}-${e.tan.seed}`
+    : isDiscExample(e)
+    ? `disk:${e.disk.family ?? ''}:${(e.disk.questions ?? []).join('+')}:${e.disk.level}-${e.disk.seed}`
     : isLogExample(e)
     ? `log:${e.logs.family}:${e.logs.level}-${e.logs.seed}`
     : isChemExample(e)
@@ -102,12 +104,15 @@ const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 // Werkstoffkunde (M5): Wissenskarten wie Chemie, Beispiele als Text oder aus dem Baukasten (Tests in wk/gruppen.test.ts)
 const WK_CARDS = CARDS.filter((c) => c.topic.startsWith('wk-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || isDiscExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 
 function expectRenderable(text: string, context: string) {
   expect(text, context).not.toMatch(/undefined|NaN(?![A-Z0-9])|\[object|null/)
+  // Steuerzeichen: ein einfacher Backslash im Text (z. B. „\right“ wird zu Wagenrücklauf und „ight“, „\left“ zu „left“)
+  // eslint-disable-next-line no-control-regex
+  expect(text, context).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/)
   for (const segment of parseRichText(text).flat()) {
     if (segment.kind === 'math') expect(latexProblem(segment.latex, { checkUgly: false }), context).toBeNull()
   }

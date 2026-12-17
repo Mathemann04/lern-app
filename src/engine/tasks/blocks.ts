@@ -44,6 +44,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tm-schnitt', title: 'Lager und Kontakte' },
   // Freischneiden, Stufe 4 (M11 Schritt 2c-1)
   { id: 'tm-teile', title: 'Mehrere Teile' },
+  // Freischneiden, „Vom echten Ding zum Modell“ (M11 Schritt 2d-1)
+  { id: 'tm-ding', title: 'Modellieren' },
   // Tätigkeit „Ableiten“ (M13 Schritt 4a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
   { id: 'abl-funktionen', title: 'Funktionen' },
   { id: 'abl-regeln', title: 'Regeln' },
@@ -53,6 +55,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'phys-bewegung', title: 'Bewegungen' },
   // Physik, Tätigkeit „Kräfte“ (M10 Schritt 3a)
   { id: 'phys-kraefte', title: 'Kräfte' },
+  // Physik, Tätigkeit „Diagramme“ (M10 Schritt 4a)
+  { id: 'phys-diagramme', title: 'Diagramme' },
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1)
   { id: 'fkt-bausteine', title: 'Funktionen' },
   // Tätigkeit „Terme umformen“ (M13 Schritt 5c-1, früher „Vereinfachen“); dazu die Gruppen „Funktionen“ und „Aus späteren
@@ -165,35 +169,48 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
 }
 
 // Funktionen (M13 Schritt 5a-1): „Umkehrfunktion“, seit Schritt 5a-3 „Definitionsbereich und Wertemenge“, seit Schritt 5b-1
-// „Graph ablesen“
+// „Graph ablesen“; seit M14 Schritt 4 ist „Graph ablesen“ geteilt: „ablesen“ sind nur noch die Schwingungen (Id und Nummern
+// bleiben), dazu „Arkustangens ablesen“ (ab Stufe 3) und „Exponentialfunktion ablesen“ (seit M14-4 in allen Stufen)
 export const FUNCTION_BLOCKS: readonly Block[] = [
   { id: 'umkehr', title: 'Umkehrfunktion', note: 'umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen, mit e, ln, Wurzeln und Brüchen', group: 'fkt-bausteine' },
   { id: 'bereiche', title: 'Definitionsbereich und Wertemenge', note: 'Bedingungen aufschreiben, Ungleichungen lösen (auch quadratisch und mit Brüchen), schneiden; Wertemenge über die Ränder und über die Umkehrfunktion', group: 'fkt-bausteine' },
-  { id: 'ablesen', title: 'Graph ablesen', note: 'Schwingungen: Ruhelage, Amplitude, Periode, Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel, Sinus- und Kosinusform; Arkustangens mit Asymptoten', group: 'fkt-bausteine' },
+  { id: 'ablesen', title: 'Schwingungen ablesen', note: 'Ruhelage, Amplitude, Periode, Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel, Sinus- und Kosinusform ineinander umrechnen', group: 'fkt-bausteine' },
+  { id: 'arkustangens', title: 'Arkustangens ablesen', note: 'Asymptoten und Mitte, Faktor vor dem Arkustangens, Verschiebung nach rechts oder links, die passende Formel', group: 'fkt-bausteine' },
+  { id: 'exponential', title: 'Exponentialfunktion ablesen', note: 'r mal 2 hoch ax plus b: Asymptote, Wert bei x = 0, Verdopplung oder Halbierung des Abstands; in die e-Funktion umrechnen', group: 'fkt-bausteine' },
 ]
 
 export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['umkehr', 'bereiche', 'ablesen'],
-  2: ['umkehr', 'bereiche', 'ablesen'],
-  3: ['umkehr', 'bereiche', 'ablesen'],
-  4: ['umkehr', 'bereiche', 'ablesen'],
-  5: ['umkehr', 'bereiche', 'ablesen'],
+  1: ['umkehr', 'bereiche', 'ablesen', 'exponential'],
+  2: ['umkehr', 'bereiche', 'ablesen', 'exponential'],
+  3: ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'],
+  4: ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'],
+  5: ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'],
 }
 
-// Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (e-Funktion, ln und Polynome kommen mit Schritt 8),
+// Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (seit 7a Polynome und e-Funktion für Tangenten, seit 8a-1
+// e-Funktion und ln für die Kurvendiskussion),
 // Fragen „Definitionsbereich und Lücken“, „Nullstellen mit Ordnung“, seit Schritt 6a-2 „Vorzeichen“ und seit 6b-1 „Asymptoten und
-// Randverhalten“, seit 6b-3 „Skizze“ (Monotonie … folgen). Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
+// Randverhalten“, seit 6b-3 „Skizze“, seit 8a-1 „Monotonie und Extrema“, seit 8b-1 „Krümmung und Wendepunkte“, seit 8b-2a „Wertemenge und globale Extrema“. Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
 // (curve/curveTasks.ts, curvePlan)
 export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'gebrochen', title: 'Gebrochen-rational', note: 'Zähler und Nenner sind Polynome: zerlegen mit x ausklammern, binomischen Formeln, Vieta und Nullstelle raten, kürzen', group: 'unt-funktionen' },
   // M13 Schritt 7a: bisher nur mit der Frage „Tangenten“
   { id: 'polynome', title: 'Polynome', note: 'ganzrationale Funktionen bis zum fünften Grad: Potenzregel, Nullstellen der Ableitung durch Ausklammern und Zerlegen (bisher nur mit Tangenten)', group: 'unt-funktionen' },
-  { id: 'efunktion', title: 'Mit e-Funktion', note: 'Polynom mal e hoch kx, e hoch kx mal Sinus oder Kosinus: Produkt- und Kettenregel, e hoch kx ist nie 0 (bisher nur mit Tangenten)', group: 'unt-funktionen' },
-  { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke', group: 'unt-fragen' },
-  { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors', group: 'unt-fragen' },
+  { id: 'efunktion', title: 'Mit e-Funktion', note: 'Polynom mal e hoch kx, e hoch quadratisch, e hoch kx durch (e hoch kx + 1)², mal Sinus oder Kosinus: Produkt-, Quotienten- und Kettenregel, e hoch etwas ist nie 0', group: 'unt-funktionen' },
+  // M13 Schritt 8a-1: Kurvendiskussion mit ln (bisher Definitionsbereich, Nullstellen, Monotonie und Extrema)
+  { id: 'lnfunktion', title: 'Mit ln', note: 'ln x durch x oder durch Wurzel x, x mal (ln x − c), Wurzel x mal ln x, Polynome in ln x, x durch ln x: nur für x > 0, ln x = c heißt x = e hoch c', group: 'unt-funktionen' },
+  { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke; bei e und ln mit den Nullstellen zusammen', group: 'unt-fragen' },
+  { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors; e hoch etwas ist nie 0', group: 'unt-fragen' },
   { id: 'vorzeichen', title: 'Vorzeichen', note: 'Vorzeichenschema mit Nullstellen und Polen: Start rechts mit dem Leitterm, Wechsel nur bei ungerader Ordnung', group: 'unt-fragen' },
-  { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten', group: 'unt-fragen' },
-  { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
+  { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten; bei e und ln die Grenzwerte an den Rändern mit Begründung (e-Funktion vor Potenz vor ln)', group: 'unt-fragen' },
+  // M13 Schritt 8a-1: bisher mit e-Funktion und ln
+  { id: 'monotonie', title: 'Monotonie und Extrema', note: 'Ableitung ausrechnen oder nachweisen, f′(x) = 0 lösen, Vorzeichen von f′: steigend, fallend, Hoch- und Tiefpunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
+  // M13 Schritt 8b-1: bisher mit e-Funktion und ln
+  { id: 'kruemmung', title: 'Krümmung und Wendepunkte', note: 'zweite Ableitung ausrechnen oder nachweisen, f″(x) = 0 lösen, Vorzeichen von f″: links- oder rechtsgekrümmt, Wendepunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
+  // M13 Schritt 8b-2a: bisher mit e-Funktion und ln
+  { id: 'wertemenge', title: 'Wertemenge und globale Extrema', note: 'Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen: globales Maximum und Minimum, Wertemenge mit eckiger Klammer an angenommenen Werten und runder an Grenzwerten (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
+  // M13 Schritt 8b-2b: auch mit e-Funktion und ln
+  { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen; bei e und ln Nullstellen, Hoch- und Tiefpunkte und die Ränder', group: 'unt-fragen' },
   { id: 'tangenten', title: 'Tangenten', note: 'Tangente an einer Stelle, waagrechte Tangenten mit Hoch-, Tief- oder Sattelpunkt über den Vorzeichenwechsel der Ableitung', group: 'unt-fragen' },
 ]
 
@@ -218,12 +235,25 @@ const CURVE_MIXED = [
   'gebrochen+vorzeichen+asymptoten+skizze',
   'gebrochen+luecken+nullstellen+vorzeichen+asymptoten+skizze',
 ]
+// Kurvendiskussion mit e und ln (M13 Schritt 8a-1, curve/discTasks.ts, discSetsAt): bis Stufe 2 Nullstellen (auch mit dem
+// Definitionsbereich), Monotonie oder (seit 8a-2) Randverhalten, ab Stufe 3 auch zusammen
+const DISC_BASE = ['nullstellen', 'luecken+nullstellen', 'monotonie', 'nullstellen+monotonie', 'luecken+nullstellen+monotonie']
+const DISC_WITH_EDGES = ['nullstellen+asymptoten', 'luecken+nullstellen+asymptoten', 'asymptoten+monotonie', 'nullstellen+asymptoten+monotonie', 'luecken+nullstellen+asymptoten+monotonie']
+// Krümmung (8b-1): bis Stufe 2 allein, ab Stufe 3 auch nach der Monotonie
+const DISC_WITH_CURV = [...[...DISC_BASE, ...DISC_WITH_EDGES].filter((q) => q.endsWith('monotonie')), 'kruemmung'].map((q) => (q === 'kruemmung' ? q : `${q}+kruemmung`))
+// Wertemenge und globale Extrema (8b-2a): bis Stufe 2 allein, ab Stufe 3 auch nach jeder Menge mit der Monotonie (auch mit Krümmung)
+const DISC_WITH_RANGE = [...[...DISC_BASE, ...DISC_WITH_EDGES, ...DISC_WITH_CURV].filter((q) => q.includes('monotonie')), 'wertemenge'].map((q) => (q === 'wertemenge' ? q : `${q}+wertemenge`))
+// Skizze (8b-2b): bis Stufe 2 allein, ab Stufe 3 auch zum Schluss jeder Menge mit Nullstellen, Randverhalten und Monotonie
+const fullStudy = (q: string) => ['nullstellen', 'asymptoten', 'monotonie'].every((p) => q.split('+').includes(p))
+const DISC_WITH_SKETCH = [...[...DISC_BASE, ...DISC_WITH_EDGES, ...DISC_WITH_CURV, ...DISC_WITH_RANGE].filter(fullStudy), 'skizze'].map((q) => (q === 'skizze' ? q : `${q}+skizze`))
+const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE.slice(0, 3), 'asymptoten', 'kruemmung', 'wertemenge', 'skizze'].map((q) => `${f}+${q}`))
+const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE, 'asymptoten', ...DISC_WITH_EDGES, ...DISC_WITH_CURV, ...DISC_WITH_RANGE, ...DISC_WITH_SKETCH].map((q) => `${f}+${q}`))
 export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: CURVE_SINGLE,
-  2: CURVE_SINGLE,
-  3: CURVE_MIXED,
-  4: CURVE_MIXED,
-  5: CURVE_MIXED,
+  1: [...CURVE_SINGLE, ...DISC_SINGLE],
+  2: [...CURVE_SINGLE, ...DISC_SINGLE],
+  3: [...CURVE_MIXED, ...DISC_MIXED],
+  4: [...CURVE_MIXED, ...DISC_MIXED],
+  5: [...CURVE_MIXED, ...DISC_MIXED],
 }
 
 // Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
@@ -287,7 +317,14 @@ export const LAGER_BLOCKS: readonly Block[] = [
   { id: 'schraeglager', title: 'Schräges Loslager und Pendelstütze', note: 'Lagerkraft senkrecht zur Gleitfläche bzw. längs der Stütze', group: 'tm-lager' },
   { id: 'seil', title: 'Seile und Rollen', note: 'Seil als Lager, Gewicht über eine feste Rolle', group: 'tm-lager' },
   { id: 'rahmen', title: 'Winkel und Rahmen', note: 'geknickte Tragwerke, waagrechte Kräfte mit Hebelarm', group: 'tm-tragwerk' },
+  // Schritt 3a: in allen Stufen, immer allein (mech/bestimmtTasks.ts)
+  { id: 'bestimmt', title: 'Statische Bestimmtheit', note: 'Teile, Lager- und Zwischenreaktionen abzählen, Ausnahmefälle: parallel, durch einen Punkt, auf einer Geraden, ein Teil ohne Halt; Gelenkträger entwerfen', group: 'tm-tragwerk' },
+  // Schritt 3b: ab Stufe 4, immer allein (mech/gelenkTasks.ts); Stufe 5 mit Buchstaben seit Schritt 3c-1 (mech/gelenkLetters.ts)
+  { id: 'mehrteilig', title: 'Mehrteilig mit Gelenk', note: 'Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen: im Gelenk trennen, am Teil um das Gelenk, am Ganzen um ein Lager, Gelenkkräfte; in Stufe 5 mit Buchstaben, auch Streckenlast über dem Gelenk', group: 'tm-tragwerk' },
 ]
+
+// „Statische Bestimmtheit“ (Schritt 3a): in jeder Stufe, nie mit anderen Bausteinen zusammen
+const LAGER_BESTIMMT = 'bestimmt'
 
 const LAGER_SINGLE = ['einzelkraft', 'einzelmoment', 'streckenlast', 'einspannung']
 const LAGER_PAIRS = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).map((b) => `${a}+${b}`))
@@ -301,37 +338,43 @@ const LAGER4_PAIRS = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).
 const LAGER4_TRIPLES = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).flatMap((b, j) => LAGER4_SINGLE.slice(i + j + 2).map((c) => [a, b, c]))).filter(fits)
 
 export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: LAGER_SINGLE,
-  2: [...LAGER_SINGLE, ...LAGER_PAIRS],
-  3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES],
-  4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
-  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
+  1: [...LAGER_SINGLE, LAGER_BESTIMMT],
+  2: [...LAGER_SINGLE, ...LAGER_PAIRS, LAGER_BESTIMMT],
+  3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES, LAGER_BESTIMMT],
+  // „Mehrteilig mit Gelenk“: immer allein, in Stufe 4 mit Zahlen (Schritt 3b), in Stufe 5 mit Buchstaben (Schritt 3c-1)
+  4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig'],
+  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig'],
 }
 
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
 // zweites Lager ist kein Baustein, sondern immer dabei (wie Fest- und Loslager bei den Lagerkräften). Stufe 3 (Schritt 2b-1)
 // kombiniert: Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten. Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk,
 // immer mit dem Baustein „Gelenke und mehrere Teile“, dazu die Bausteine ihrer besonderen Lager (Einspannung, Pendelstütze,
-// schräges Loslager, Seil, Feder, glatte Fläche; ein Fest- oder Loslager zählt nicht). Stufe 5 und „Vom echten Ding zum Modell“
-// kommen mit den Schritten 2c-2 und 2d.
+// schräges Loslager, Seil, Feder, glatte Fläche; ein Fest- oder Loslager zählt nicht). Stufe 5 seit Schritt 2c-2; „Vom echten
+// Ding zum Modell“ (Schritt 2d-1) in den Stufen 1 bis 3, immer allein; in den Stufen 4 und 5 Dinge aus mehreren Teilen (Schritt 2d-2a).
 export const FREI_BLOCKS: readonly Block[] = [
   { id: 'lagerarten', title: 'Lager', note: 'Festlager, Loslager auch schräg, Einspannung, Pendelstütze; Wertigkeit', group: 'tm-schnitt' },
   { id: 'seilefedern', title: 'Seile, Rollen und Federn', note: 'Seil nur auf Zug, Seil über eine feste Rolle, Feder', group: 'tm-schnitt' },
   { id: 'kontakt', title: 'Glatte Berührung', note: 'senkrecht zur Berührfläche, nur Druck; Ecke an der Wand, Balken auf einer Kante', group: 'tm-schnitt' },
   { id: 'gelenke', title: 'Gelenke und mehrere Teile', note: 'ganzes Tragwerk oder im Gelenk getrennt, gegengleiche Gelenkkräfte', group: 'tm-teile' },
+  { id: 'modell', title: 'Vom echten Ding zum Modell', note: 'Leiter, Brücke, Tür, Kran, Regal; ab Stufe 4 Halle, Dach, Stehleiter, Rohre: welches Lager wo, welche Last wo', group: 'tm-ding' },
 ]
 
 const FREI_SINGLE = ['lagerarten', 'seilefedern', 'kontakt']
+const FREI_MODELL = 'modell'
 const FREI_PAIRS = ['lagerarten+seilefedern', 'lagerarten+kontakt', 'seilefedern+kontakt']
 // Stufe 4: Gelenke allein oder mit den Bausteinen der besonderen Lager (mit Einspannung auch zwei, etwa Einspannung und Seil)
 const FREI4 = ['gelenke', 'lagerarten+gelenke', 'seilefedern+gelenke', 'kontakt+gelenke', 'lagerarten+seilefedern+gelenke', 'lagerarten+kontakt+gelenke']
 
 export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: FREI_SINGLE,
-  2: FREI_SINGLE,
-  3: [...FREI_SINGLE, ...FREI_PAIRS],
-  4: FREI4,
-  5: [],
+  1: [...FREI_SINGLE, FREI_MODELL],
+  2: [...FREI_SINGLE, FREI_MODELL],
+  3: [...FREI_SINGLE, ...FREI_PAIRS, FREI_MODELL],
+  // „Vom echten Ding zum Modell“ ab Stufe 4 mit Dingen aus mehreren Teilen (Schritt 2d-2a), immer allein
+  4: [...FREI4, FREI_MODELL],
+  // Stufe 5 (M11 Schritt 2c-2a): drei Teile mit zwei Gelenken, besondere Lager wie in Stufe 4; seit Schritt 2c-2b dazu Walzen und
+  // Stehleiter (Seil und glatte Berührung zusammen)
+  5: [...FREI4, 'seilefedern+kontakt+gelenke', FREI_MODELL],
 }
 
 // Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2
@@ -385,14 +428,36 @@ export const KRAEFTE_BLOCKS: readonly Block[] = [
   { id: 'freikoerper', title: 'Freikörperbild', note: 'Kräfte antippen, Gegenkraft und Hangabtrieb erkennen, resultierende Kraft, Aufzug und Rolle', group: 'phys-kraefte' },
   { id: 'axiome', title: 'Newtons Axiome', note: 'Trägheitsprinzip, Kraft und Beschleunigung, Kraft und Gegenkraft, Inertialsystem', group: 'phys-kraefte' },
   { id: 'grundgesetz', title: 'Kraft und Beschleunigung', note: 'Kraft, Masse und Beschleunigung, Brems- und Antriebskraft aus Weg oder Zeit, Fahrwiderstand, Faktorfragen', group: 'phys-kraefte' },
-  // seit Schritt 3a-3
-  { id: 'gravitation', title: 'Gewicht und Gravitation', note: 'Masse und Gewichtskraft, Gewicht auf Mond und Mars, Gravitationsgesetz mit dem Abstand der Mittelpunkte, Gewicht in der Höhe', group: 'phys-kraefte' },
+  { id: 'gravitation', title: 'Gewicht und Gravitation', note: 'Masse und Gewichtskraft, g auf Mond und Planeten, Gravitationsgesetz mit dem Abstand der Mittelpunkte, Satelliten, Faktorfragen', group: 'phys-kraefte' },
+  { id: 'zerlegen', title: 'Kräfte addieren und zerlegen', note: 'Kräfteparallelogramm, Kräfte im rechten und im schiefen Winkel, Komponenten, Gleichgewicht, Last an zwei Seilen, Umlenkrolle', group: 'phys-kraefte' },
+  { id: 'rollen', title: 'Seile und Rollen', note: 'Körper auf dem Tisch über eine Rolle, auch mit Reibung, zwei Körper über einer Rolle, Seilkraft, Kette von Körpern am Seil, Haften oder Gleiten', group: 'phys-kraefte' },
+  { id: 'federn', title: 'Federn', note: 'Hookesches Gesetz, Kennlinie, Länge der Feder, an beiden Enden gezogen, parallel und in Reihe, Ersatzfeder, Messreihe', group: 'phys-kraefte' },
+  { id: 'ebene', title: 'Schiefe Ebene', note: 'Hangabtrieb und Normalkraft, Neigung aus Höhe und Länge oder Steigung in Prozent, Grenzwinkel, Haften oder Rutschen, Beschleunigung beim Gleiten, Kraft zum Hinaufziehen', group: 'phys-kraefte' },
+  { id: 'reibung', title: 'Reibung', note: 'Haft-, Gleit- und Rollreibung, Reibung bei wachsender Zugkraft, Reibungszahl messen, Ausgleiten und Bremsen mit ABS, schräg gezogen oder gedrückt, Stick-Slip, Stribeck-Kurve', group: 'phys-kraefte' },
+  { id: 'aufzug', title: 'Aufzug und Trägheitskräfte', note: 'Waage im Aufzug, Seilkraft, Gegengewicht, größte Beschleunigung am Seil, Fangvorrichtung, Trägheitskraft im Fahrzeug, Lot im Wagen, Ladung auf dem Lkw, d’Alembert', group: 'phys-kraefte' },
+  { id: 'kreis', title: 'Kreisbewegung', note: 'Zentripetalbeschleunigung und Zentripetalkraft, Umlaufzeit und Drehzahl, Schnur reißt, Zentrifugalkraft mitbewegt, Kurvenfahrt mit Haftreibung, Drehscheibe, Kurve bei Nässe', group: 'phys-kraefte' },
 ]
 
 export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
-  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
-  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
+  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
+  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
+  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
+  4: [],
+  5: [],
+}
+
+// Physik (M10): Tätigkeit „Diagramme“. Seit Schritt 4a-1 „Steigung und Fläche“ (x-t-, v-t- und a-t-Diagramme lesen, Steigung,
+// Fläche mit Vorzeichen, Weg und Verschiebung, über das Diagramm hinaus rechnen); seit 4a-2 „Sekante und Tangente“ (gekrümmte Kurven:
+// mittlere Größe als Steigung der Sekante, momentane als Steigung der Tangente).
+export const DIAGRAMME_BLOCKS: readonly Block[] = [
+  { id: 'steigung-flaeche', title: 'Steigung und Fläche', note: 'Geschwindigkeit und Beschleunigung als Steigung, Verschiebung und Änderung der Geschwindigkeit als Fläche, unter der Zeitachse, Weg und Verschiebung, mittlere Geschwindigkeit, über das Diagramm hinaus', group: 'phys-diagramme' },
+  { id: 'sekante-tangente', title: 'Sekante und Tangente', note: 'Gekrümmte Kurven: mittlere Geschwindigkeit und Beschleunigung als Steigung der Sekante, momentane als Steigung der Tangente, Umkehr, Einheiten umrechnen, Tangente parallel zur Sekante, Anfahren', group: 'phys-diagramme' },
+]
+
+export const DIAGRAMME_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['steigung-flaeche', 'sekante-tangente'],
+  2: ['steigung-flaeche', 'sekante-tangente'],
+  3: ['steigung-flaeche', 'sekante-tangente'],
   4: [],
   5: [],
 }
@@ -492,6 +557,12 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   umkehr: 62,
   // Freischneiden, Stufe 4 (M11 Schritt 2c-1): „gelenke.4-4711“
   gelenke: 63,
+  // Freischneiden, „Vom echten Ding zum Modell“ (M11 Schritt 2d-1): „modell.2-4711“
+  modell: 64,
+  // Lagerkräfte, „Statische Bestimmtheit“ (M11 Schritt 3a): „bestimmt.2-4711“
+  bestimmt: 65,
+  // Lagerkräfte, „Mehrteilig mit Gelenk“ (M11 Schritt 3b): „mehrteilig.4-4711“
+  mehrteilig: 66,
   // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
   // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
   bereiche: 70,
@@ -527,4 +598,10 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   skizze: 90,
   // M13 Schritt 7a: Frage „Tangenten“ („tangenten.3-4711“); „polynome“ und „efunktion“ haben keine eigenen Nummern
   tangenten: 91,
+  // M13 Schritt 8a-1: Kurvendiskussion mit e und ln („diskussion.3-4711“; Funktion und Fragen aus der Nummer, curve/discTasks.ts)
+  diskussion: 92,
+  // M14 Schritt 4: „Graph ablesen“ geteilt, Arkustangens und Exponentialfunktion mit eigenen Nummern („arkustangens.3-4711“,
+  // „exponential.3-4711“); die Schwingungen behalten „ablesen“
+  arkustangens: 93,
+  exponential: 94,
 }

@@ -28,6 +28,10 @@ paths:
 
 # Notizen: Matrizen und Gleichungssysteme (M7 ab Schritt 8a)
 
+Seit M14 Schritt 2 drei Themen aus dieser Tätigkeit (`gliederung.md`): Matrizen (`matrizen`: matrix, inverse, matgleichung),
+Determinanten (`determinanten`), Lineare Gleichungssysteme (`gleichungssysteme`: gauss, einsetzen, cramer, lgsparam); Engine, Bausteine,
+Lernkarten-Ordner `matrizen` und Fehler-Katalog bleiben gemeinsam.
+
 Plan: docs/PLAN-M7.md. Dieselbe Engine wie bei Vektoren (`.claude/rules/engine-vektoren.md`: `taskKit.ts`, `choiceStep`,
 freier Modus `vectorFree.ts`, `buildVectorTask` wählt die Arten nach dem Baustein in der Nummer).
 
@@ -94,7 +98,7 @@ freier Modus `vectorFree.ts`, `buildVectorTask` wählt die Arten nach dem Bauste
   die übrigen Spalten nicht den vollen Rang haben), `valueStep` (die unteren höchstens zwei Stufen einzeln, ohne genug falsche Antworten rechnet sie `loesung` mit, von unten nach oben; Werte `Aff`
   linear in den Parametern, Fehler über `backSolve` mit `Slip`), `loesung` (Vektor bzw. `L\colon \vec x = … + t …`).
   Falsche Tabellen nie gleichwertig: `equivalent` vergleicht die reduzierte Stufenform, ohne Lösung nur genau dieselbe
-  Tabelle. Tabellen als `\begin{array}{c|rrr|rl}` mit Kopfzeile und Zeilennamen; Kommazahlen mit `{,}` (`decLatex`).
+  Tabelle oder eine mit Vielfachen ihrer Zeilen (`scaledRows`, M13 Schritt 10). Tabellen als `\begin{array}{c|rrr|rl}` mit Kopfzeile und Zeilennamen; Kommazahlen mit `{,}` (`decLatex`).
   Ergebnis „keine Lösung“ als Auswahl (`CHOICE_SETS` in `vectorFree.ts` mit `LGS_CASE_RULES`); Lösungsmenge im freien Modus
   wie eine Gerade bzw. Ebene (jede Darstellung zählt; zwei Parameter nur im Raum). 34 Fehler `gauss-…` in
   `linalg/gaussErrorRules.ts`, vier Karten in `explain/gaussCards.ts`. Tests in `linalg/gaussTasks.test.ts` (Gegenprobe

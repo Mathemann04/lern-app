@@ -44,6 +44,7 @@ test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Au
   await expectCleanPage(page, 'Mathematik MB1')
 
   // „Terme umformen" (bis M13 Schritt 5c-1 „Vereinfachen") ist die Seite der Brüche, seit 5c-1 mit Bausteinen
+  await page.getByRole('link', { name: /^Algebra/ }).click()
   await page.getByRole('link', { name: /^Terme umformen/ }).click()
   await expect(page).toHaveURL(/#\/thema\/brueche$/)
   await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()

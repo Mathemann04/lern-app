@@ -2,8 +2,10 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
-**Schritt 3a fertig** (20.11.2026, 3a-1 Freikörperbild und Newtons Axiome; 3a-2 Kraft und Beschleunigung; 3a-3 Gewicht und Gravitation); als
-Nächstes 3b (Kräfte addieren und zerlegen, Seile und Rollen, Federn).
+**Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
+Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen), **3b-3 fertig**
+(29.11.2026, Federn), **3c-1 fertig** (29.11.2026, schiefe Ebene mit Neigungsregler), **3c-2 fertig** (30.11.2026, Reibung mit Zugkraft-Regler), **3d-1 fertig** (01.12.2026, Aufzug und Trägheitskräfte), **3d-2 fertig** (02.12.2026,
+Kreisbewegung); damit ist Schritt 3 fertig, als Nächstes 4 (Diagramme).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -467,27 +469,210 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        der Fahrt“ (Freikörperbild mit den waagrechten Kräften im Verhältnis der Beträge, Pfeile für $v$ und $a$; im Ansatz und beim Ergebnis) und
        „Bewegung abspielen“. 8 Wissensfragen, 10 neue Rechenfehler (dazu 12 aus den Bewegungen und Einheiten und „resultierende Kraft null“ aus
        3a-1), 6 Denkfehler, vier Lernkarten. Die Tätigkeit „Kräfte“ hat jetzt den freien Modus (Freikörperbild und Axiome bleiben geführt).
-     - **3a-3 (fertig, 20.11.2026):** Baustein „Gewicht und Gravitation“ (Id `gravitation`) mit zwei Rechenarten, alles auch frei. „gewicht“:
-       Grundlagen $F_\mathrm{G} = m\,g$ (Gewichtskraft oder Masse, auf der Erde mit 18 Körpern vom Koffer bis zur Tafel Schokolade oder auf neun
-       anderen Himmelskörpern: Mond, Mars, Venus, Merkur, Titan, Europa, Ganymed, Pluto, Ceres, mit zehn Körpern für den Weltraum wie Gesteinsprobe,
-       Erkundungsfahrzeug, Landesonde); Vertiefung Gewichtskraft von einem Himmelskörper auf einen anderen umrechnen (Masse, „Masse dort?“,
-       Gewichtskraft dort) und „Wie viel Masse kann man dort mit derselben Kraft heben?“; Klausurniveau $g = G\,\frac{M}{R^2}$ aus Masse und
-       Radius bzw. Durchmesser des Himmelskörpers (Ansatz, Radius in Metern, $g$, Gewichtskraft). „gravitationsgesetz“: Grundlagen
-       $F = G\,\frac{m_1\,m_2}{r^2}$ mit 15 Paaren (Drehwaage, Kugeln, Personen, Öltanker, Erde und Mond, Sonne und Planeten, Monde von Mars bis
-       Neptun), auch „Mit welcher Kraft zieht der leichtere den schwereren an?“; Vertiefung $r$ aus der Lage (zwei Kugeln aus Stahl, Blei, Messing,
-       Granit oder Beton mit Lücke zwischen den Oberflächen; 15 Satelliten und Sonden in der Höhe $h$, $r = R + h$); Klausurniveau Gewichtskraft an
-       Bord eines Raumschiffs in der Höhe $h$ über $\left(\frac{R}{R + h}\right)^2$ und „In welcher Höhe ist die Gewichtskraft nur noch ein
-       $k$-tel?“ ($\frac{r}{R} = \sqrt{k}$, $h = r - R$). Bilder: Gewichtskraft am Kraftmesser auf zwei Himmelskörpern nebeneinander (gleiche Masse,
-       Pfeile im Verhältnis der $g$; beim Heben gleich lang), Himmelskörper mit Körper an der Oberfläche und Radius, zwei Körper mit gleich langen
-       Kräften aufeinander zu und Maßlinien für $r$, $R$, $h$, $d$ und die halben Durchmesser (im Abstands-Schritt schon in der Frage; Bahnen
-       maßstäblich, wo es geht, sonst mit Hinweis). Der freie Modus zeigt jetzt auch Kräftebilder (auch bei „Kraft und Beschleunigung“).
-       9 Wissensfragen, 18 neue Rechenfehler (dazu „Masse nicht in kg“ und „Vorsatz nicht umgerechnet“), 9 neue Denkfehler, vier Lernkarten.
-   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
-   - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
-   - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
-     Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
+     - **3a-3 (fertig, 26.11.2026, lokal ohne GitHub):** Baustein „Gewicht und Gravitation“ (Id `gravitation`) mit zwei Rechenarten, beide frei.
+       „gewicht“: Grundlagen $F_\mathrm{G} = m\,g$ auf der Erde (Gewichtskraft oder Masse, Formel wählen, einsetzen) und Masse und Gewicht auf einem
+       anderen Himmelskörper (erst „Masse dort“, dann die Gewichtskraft); Vertiefung Gewichtskraft von der Erde umrechnen (über die Masse, auch in kN),
+       größte Masse beim Heben mit derselben Kraft (auch in t), $g$ mit Wägestück und Kraftmesser messen (auch in g); Klausurniveau $g$ aus einem
+       Fallversuch ($g = \frac{2\,h}{t^2}$), dann Gewichtskraft oder Masse, Faktorfragen Steighöhe ($h \sim \frac{1}{g}$) und Fallzeit
+       ($t \sim \frac{1}{\sqrt g}$). „gravitationsgesetz“: Grundlagen $F_\mathrm{G} = G\,\frac{m_1\,m_2}{r^2}$ mit 11 Paaren (Drehwaage, Personen,
+       Schiffe, Lkw, Asteroiden, Erde und Mond, Sonne und Erde, Mensch auf der Erde = Gewichtskraft …) und zwei Kugeln mit freiem Abstand $d$ (erst
+       $r = R_1 + d + R_2$ wählen); Vertiefung $g = G\,\frac{M}{R^2}$ für zwölf Himmelskörper (auch mit Gewichtskraft dort) und Kraft bzw. $g$ in der
+       Höhe (ISS, Hubble, GPS, geostationär, Flugzeug, Mount Everest, Mond- und Marssonde; erst $r = R + h$ wählen, Anteil am Wert am Boden im
+       Ergebnis); Klausurniveau Höhe für einen Bruchteil der Gewichtskraft ($r = R\,\sqrt k$, dann $h = r - R$), $g$ eines Planeten aus Vielfachen von
+       Masse und Radius der Erde, Masse eines Himmelskörpers aus $g$ und $R$ („die Erde wiegen“). Bilder als Freikörperbild: „Masse bleibt, Gewicht
+       ändert sich“ (derselbe Körper am Kraftmesser auf der Erde und am anderen Ort, Pfeile im Verhältnis der $g$-Werte) und „Abstand der
+       Mittelpunkte“ (zwei Kugeln mit Maßlinien $r$, $R$, $h$ bzw. $d$, beide Gravitationskräfte gleich lang zueinander); das Bild erscheint jetzt
+       auch im freien Modus nach „Richtig!“. 8 Wissensfragen, 12 neue Rechenfehler (dazu 10 aus „Kraft und Beschleunigung“, Einheiten und
+       Bewegungen), 6 Denkfehler, fünf Lernkarten.
+   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn. Geteilt (27.11.2026):
+     - **3b-1 (fertig, 27.11.2026, lokal ohne GitHub):** Baustein „Kräfte addieren und zerlegen“ (Id `zerlegen`) mit zwei Rechenarten, beide frei. „kraefte-addieren“: Grundlagen
+       zwei Kräfte im rechten Winkel (Betrag mit Pythagoras oder Winkel $\gamma$ gegen $F_1$ mit $\arctan$; Eckpfosten, Schlepper, Umlenkrolle um
+       $90^\circ$ …); Vertiefung zwei Kräfte unter dem Winkel $\varphi$ (Betrag mit $F_\mathrm{R} = \sqrt{F_1^2 + F_2^2 + 2\,F_1 F_2 \cos\varphi}$ oder
+       Richtung über die Komponenten längs und quer zu $F_1$, auch über $90^\circ$ mit Quadrant); Klausurniveau drei Kräfte mit Winkeln gegen
+       die $x$-Achse (Komponenten summieren, Betrag, Richtung mit Quadrant), dritte Kraft für das Gleichgewicht (Betrag und Richtung) und Kraft
+       auf die Achse einer Umlenkrolle aus dem Ablenkwinkel. „kraefte-zerlegen“: Grundlagen Komponente einer schrägen Kraft (Winkel gegen die
+       Waagerechte; Schlitten, Koffer, Rasenmäher, Treidelkahn …); Vertiefung Winkel gegen die Senkrechte und Last an zwei gleich geneigten
+       Seilen ($2\,F_\mathrm{S} \sin\alpha = F_\mathrm{G}$, auch mit der Masse); Klausurniveau Last an zwei verschieden geneigten Seilen (beide
+       Gleichgewichtsbedingungen, allgemein lösen, einsetzen) und Seil mit Durchhang (Winkel aus Durchhang und Spannweite, dann die
+       Seilkraft). Neues Bild „Kräfteparallelogramm“ (Vektor-Bild wie in Mathe: Kräfte am gemeinsamen Punkt, gestrichelte Parallelen,
+       Resultierende, Winkelbögen; „Abspielen“ hängt die Pfeile zum Krafteck hintereinander, „Typischen Fehler zeigen“ die Summe der
+       Beträge), „Zerlegen“ (Kraft mit Komponenten und Winkel gegen die Waagerechte oder Senkrechte) und „Last an zwei Seilen“ (Lageplan mit
+       Knoten, beim Ergebnis das geschlossene Krafteck zum Abspielen; beim Durchhang als Skizze, Durchhang überhöht). Gebaut mit Situationen
+       wie geplant (Eckpfosten, Schlepper, Strommast, Federkraftmesser, Umlenkrolle, Boot vor Anker …; Schlitten, Koffer, Rasenmäher,
+       Treidelkahn, Drachen …; Kran, Abspannseil, Schaukel …; Ampel, Lampe, Bild am Nagel, Hängematte, Zweistranggehänge, Seilbahn, zwei Krane;
+       Hochseil, Slackline, Wäscheleine, Querseil), je mit Varianten der Gegenstände. Während der Aufgabe zeigen die Bilder nur das Gegebene
+       (keine Resultierende, keine Seilkräfte, keine Komponenten), das Krafteck mit drei Kräften steht beim Ergebnis rechts neben den Kräften.
+       Winkel als Ergebnis frei in Grad (Toleranz 0,3 % oder 0,1°, eine Richtung darf auch negativ eingetippt werden). 8 Wissensfragen,
+       21 Rechenfehler (dazu Masse statt Gewicht, mal und geteilt verwechselt, Tonnen nicht umgerechnet aus 3a), 9 Denkfehler, fünf
+       Lernkarten.
+     - **3b-2 (fertig, 28.11.2026, lokal ohne GitHub):** Baustein „Seile und Rollen“ (Id `rollen`) mit zwei Rechenarten, beide frei.
+       „koerper-rolle“: Grundlagen Körper auf dem glatten Tisch über eine Rolle mit hängendem Körper (Formel für $a$ wählen und einsetzen;
+       Seilkraft $F_\mathrm{S} = m_1\,a$) und zwei Körper über einer Rolle ($a = \frac{m_2 - m_1}{m_1 + m_2}\,g$); Vertiefung Tisch mit Gleit-
+       oder Rollreibung (erst $F_\mathrm{R}$, dann $a$), Seilkraft bei zwei Körpern über den Ansatz für den steigenden oder den sinkenden
+       Körper, Fallzeit oder Geschwindigkeit nach der Höhe $h$ (mit $a$, nicht mit $g$); Klausurniveau je Körper ein Ansatz, allgemein
+       lösen, Grenzfall prüfen, einsetzen (Seilkraft auf dem Tisch mit Reibung, Seilkraft bei zwei Körpern mit Grenzfall „gleich schwer“
+       oder „einer viel schwerer“, nötige Masse für eine Beschleunigung) und „Läuft er los?“ (größte Haftreibung, Entscheidung, dann
+       Gleitreibung oder Haftreibung so groß wie der Zug). „seilkette“: Grundlagen Beschleunigung einer Kette aus zwei oder drei Körpern und
+       Kraft im Seil (Masse dahinter); Vertiefung mit gleicher Reibungszahl für alle und Seilkraft als Anteil der Zugkraft (Reibungszahl
+       fällt heraus); Klausurniveau größte Zugkraft und größte Beschleunigung, wenn ein Seil nur $F_\mathrm{S,max}$ hält (welches Seil
+       reißt zuerst, Ansatz hinter dem Schnitt, Grenzfall). Situationen: Labortisch, Fahrbahn, Luftkissenbahn, Werkbank, Gletscherspalte,
+       Lore am Schacht, Maschinentisch, Gerüst; Fallmaschine, Lastenaufzug, Brunnen, Bühne, Lagerhalle, Gerüst; Schlitten, Baumstämme,
+       Experimentierwagen, Rollbretter, Rodel am Schneemobil, Lastkähne, je mit Varianten der Gegenstände. Neues Bild „Körper über eine
+       Rolle“ als Freikörperbild mit „Abspielen“ (Tisch, zwei Körper, Kette): in den Schritten nur die Gewichtskräfte bzw. die Zugkraft,
+       beim Ergebnis alle Kräfte im Verhältnis der Beträge, Pfeile für $a$; „Abspielen“ lässt die Körper gleichmäßig beschleunigt
+       loslaufen (Seile werden länger oder kürzer), darunter $t$, $v$, $s$ und ein Regler; ohne Abspielen beim Haften. 8 Wissensfragen,
+       25 Rechenfehler (dazu sieben aus Einheiten, Bewegungen und Kräften), 13 Denkfehler, vier Lernkarten.
+     - **3b-3 (fertig, 29.11.2026, lokal ohne GitHub):** Baustein „Federn“ (Id `federn`) mit zwei Rechenarten, beide frei. „feder“:
+       Grundlagen $F_\mathrm{F} = D\,x$ nach Kraft, Auslenkung oder Federkonstante (Formel wählen, einsetzen; $D$ auch in $\mathrm{N/cm}$ und
+       $\mathrm{N/mm}$, Auslenkung in cm oder mm); Vertiefung Last mit Masse (erst $F_\mathrm{G}$), Länge der Feder gedehnt oder
+       zusammengedrückt und Federkonstante aus zwei Längen, Kennlinie ablesen (Steigung am Punkt $P$, dann Kraft oder Auslenkung außerhalb
+       des Bilds), Gummiband oder Feder an beiden Enden gezogen bzw. an der Wand („Mit welcher Kraft ist sie gespannt?“); Klausurniveau
+       Messreihe als Tabelle ($D$ aus zwei Zeilen, Länge ohne Last, Vorhersage von Länge oder Kraft; Kennlinie mit $l_0$ beim Ergebnis),
+       Kraftmesser zwischen zwei Lasten über Rollen (zeigt $m\,g$), Kennlinien zweier Federn ablesen und parallel bzw. in Reihe
+       kombinieren. „ersatzfeder“: Grundlagen $D_\mathrm{ges}$ parallel bzw. in Reihe, zwei gleiche Federn; Vertiefung parallele Federn mit
+       Last (Auslenkung oder Kraft der Feder 1: die härtere trägt mehr), Federn in Reihe mit Last (ganze Auslenkung oder die einer Feder),
+       $n$ gleiche Federn (Maschine, Matratze, Federkette); Klausurniveau gemischte Anordnung (zwei parallele an einer dritten, Auto mit
+       Feder und Reifen in Reihe an vier Rädern), Feder in zwei oder drei Stücke schneiden (alle nebeneinander oder eines allein),
+       zweite Feder in Reihe auslegen (Ansatz, allgemein lösen, Grenzfall, einsetzen). Situationen: Labor, Kraftmesser, Marktwaage,
+       Küchen- und Personenwaage, Kranwaage, Sattel, Fahrwerk, Ventil, Kugelschreiber, Spielzeugkanone, Trampolin, Garagentor; Babyhopser,
+       Lampe am Gummiband, Anhänger, Federgabel, Maschinenfuß, Bürostuhl, Rad; Gummiband, Expander, Tauziehen, Hundeleine; Turnhalle,
+       Gerüst, Werkstatt, je mit Varianten der Wörter. Neues Bild „Ersatzfeder“ als Freikörperbild: in den Schritten die entspannten
+       Federn mit Namen und die Last bzw. die ziehende Kraft, beim Ergebnis gedehnt mit Federkräften im Verhältnis (parallel trägt die
+       härtere mehr), Maßlinien $x$ und $x_1$, $x_2$, rechts die Ersatzfeder mit derselben Last, die genauso weit sinkt; „Last anhängen“
+       (Kraft und Auslenkung wachsen gleichmäßig, Anzeige $F$ und $x$, Regler „Last verschieben“). Dazu Feder waagerecht an beiden Enden
+       bzw. an der Wand und Kraftmesser zwischen zwei Rollen; Kennlinie als Diagramm mit Namen der Achsen. 10 Wissensfragen, 21 Rechenfehler
+       (dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und geteilt verwechselt, Grenzfall), 17 Denkfehler, vier Lernkarten.
+   - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler. Geteilt (29.11.2026):
+     - **3c-1 (fertig, 29.11.2026, lokal ohne GitHub):** Baustein „Schiefe Ebene“ (Id `ebene`) mit zwei Rechenarten, beide frei.
+       „hangabtrieb“ (ohne Reibung): Grundlagen Hangabtrieb $F_\mathrm{H} = m\,g\sin\alpha$ oder Normalkraft $F_\mathrm{N} = m\,g\cos\alpha$
+       (Formel wählen, einsetzen), Kraft längs der Ebene zum Festhalten, gleichförmigen Hinaufziehen oder Hinablassen; Vertiefung Neigung aus
+       Höhe und Länge ($\sin\alpha = \frac{h}{l}$), Höhe und waagerechter Strecke ($\tan\alpha = \frac{h}{b}$) oder Steigung in Prozent, dann
+       die Kraft; steilste Neigung, die ein Seil noch hält; glatte Ebene hinab ($a = g\sin\alpha$, dann Zeit oder Geschwindigkeit);
+       Klausurniveau Ansatz längs der Ebene, allgemein lösen, Grenzfall, einsetzen: Hinaufziehen mit $a$ (auch aus $v$ und $s$), waagerechte
+       Kraft hält den Körper ($F = m\,g\tan\alpha$, Normalkraft $\frac{m\,g}{\cos\alpha}$), Hinaufrollen (Strecke oder Höhe, die Höhe hängt
+       nicht vom Winkel ab). „rutschen“ (mit Reibung): Grundlagen Grenzwinkel $\tan\alpha_\mathrm{grenz} = \mu_\mathrm{H}$ bzw.
+       Haftreibungszahl aus dem Grenzwinkel, Haftreibung auf einen ruhenden Körper; Vertiefung Beschleunigung beim Gleiten
+       ($a = g\,(\sin\alpha - \mu_\mathrm{G}\cos\alpha)$), „Rutscht er los?“ mit der Reibungskraft (haftet oder gleitet), Zeit oder
+       Geschwindigkeit nach einer Strecke; Klausurniveau Hinaufziehen mit Gleitreibung (gleichförmig oder beschleunigt), angestoßen hinauf
+       (Weg bis zum Stillstand, beim Ergebnis, ob er zurückrutscht), Gleitreibungszahl aus einer Messung. Situationen: Laderampe, Brett im
+       Labor, Dach, Paketrutsche, Schlittenhang, Kipper, Auffahrrampe, Bergstraße, Standseilbahn, Slipanlage, Rollstuhlrampe, je mit
+       Varianten der Gegenstände. Neues Bild „Schiefe Ebene“ als Freikörperbild: Keil mit Winkel, in den Schritten nur Körper und
+       $F_\mathrm{G}$ (bei Maßen die Maßlinien), beim Ergebnis alle Kräfte im Verhältnis, die Komponenten von $F_\mathrm{G}$ gestrichelt;
+       Regler „Neigung verändern“ (Bild und Anzeige zu jedem Winkel neu, bis zum Grenzwinkel haftet der Körper, darüber rutscht er,
+       „Loslassen“). 10 Wissensfragen, 16 Rechenfehler (dazu Masse statt Gewicht, Masse nicht in kg, Grenzfall, Bogenmaß, ganze Kraft statt
+       Komponente, drei aus den Bewegungen und sechs zur Reibung aus „Seile und Rollen“), 16 Denkfehler (dazu zwei aus 3a-1), vier Lernkarten.
+     - **3c-2 (fertig, 30.11.2026, lokal ohne GitHub):** Baustein „Reibung“ (Id `reibung`) mit zwei Rechenarten, beide frei.
+       „reibungskraft“ (waagerechte Unterlage): Grundlagen Kraft zum gleichförmigen Ziehen ($F = \mu_\mathrm{G}\,m\,g$, beim Wagen
+       $\mu_\mathrm{R}\,m\,g$), Kraft beim Losreißen ($\mu_\mathrm{H}\,m\,g$), Reibungszahl aus zwei Anzeigen eines Kraftmessers (kurz vor dem
+       Losrutschen $F_1$, beim Gleiten $F_2$); Vertiefung Reibung bei wachsender Zugkraft (größte Haftreibung, „Rutscht er los?“ mit zwei „Ja“
+       und zwei „Nein“, Reibungskraft: haftet so groß wie der Zug, gleitet $\mu_\mathrm{G}\,F_\mathrm{N}$), Beschleunigung beim Ziehen,
+       Ausgleiten bis zum Stillstand (Verzögerung $\mu_\mathrm{G}\,g$, dann Weg oder Zeit; Puck, Curlingstein, Buch, Paket, Rodel, Skifahrer in
+       km/h), beladener Wagen (Normalkraft aus Wagen und Ladung, dann $\mu_\mathrm{R}\,F_\mathrm{N}$); Klausurniveau Beschleunigung beim Losreißen
+       (Ansatz, allgemein $a = (\mu_\mathrm{H} - \mu_\mathrm{G})\,g$, Grenzfall, einsetzen), Messung als Diagramm in der Aufgabe (Werte auf dem
+       Gitter ablesen, dann $\mu_\mathrm{H}$, $\mu_\mathrm{G}$ oder die Beschleunigung gleich nach dem Losreißen), Bremsweg mit und ohne ABS
+       (rollende Räder haften: $\mu_\mathrm{H}\,g$, blockierte gleiten: $\mu_\mathrm{G}\,g$; Unterschied allgemein, Grenzfall, einsetzen).
+       „schraeg“ (Kraft unter $\beta$ gegen die Waagerechte, am Seil nach oben gezogen oder mit Stange, Stiel oder Schiebestange von oben
+       gedrückt): Grundlagen Normalkraft $m\,g \mp F\sin\beta$ bzw. Gleitreibung $\mu_\mathrm{G}\,(m\,g \mp F\sin\beta)$; Vertiefung
+       Beschleunigung (Normalkraft, Gleitreibung, $a$ mit $F\cos\beta$), „Rutscht er los?“ ($F\cos\beta$ gegen $\mu_\mathrm{H}\,F_\mathrm{N}$);
+       Klausurniveau Kraft für gleichförmiges Gleiten (Ansatz, $F = \frac{\mu_\mathrm{G}\,m\,g}{\cos\beta \pm \mu_\mathrm{G}\sin\beta}$, Grenzfall
+       $\beta = 0$, einsetzen) und günstigster Zugwinkel ($\tan\beta = \mu_\mathrm{G}$, dann Winkel oder kleinste Kraft). Situationen: Lager,
+       Praktikum mit Kraftmesser, Werkbank, Möbel auf Parkett, Maschine mit Seilwinde (Tonnen, kN), Lastschlitten, Eis, Palette, Gummimatte
+       ($\mu > 1$), Buch auf dem Tisch; Rollwagen, Bollerwagen, Einkaufswagen, Güterwagen, liegengebliebenes Auto, Gepäckwagen; Schlitten,
+       Kiste am Gurt, Sack, Reifen, Baumstamm, Kiste mit Besenstiel, Schneeschieber, Schiebeschlitten, je mit Varianten der Gegenstände. Neues
+       Bild „Reibungskraft gegen Zugkraft“ (`phys/friction.ts`): oben das Freikörperbild (Kiste oder Wagen, Seil bzw. Stange mit Winkelbogen,
+       $F_\mathrm{G}$, $F_\mathrm{N}$, Reibung und $F$ im Verhältnis), darunter das Diagramm der Reibungskraft über der Kraft $F$ (schräg bis
+       $F_\mathrm{RH,max}$, gestrichelter Sprung auf die Gleitreibung, Punkt zur Kraft des Reglers), Anzeige, Regler „Kraft verändern“ (von
+       $0$ bis gut über die Kraft beim Losreißen), „Kraft langsam steigern“ (3,5 s, bei „Bewegung reduzieren“ sofort am Ende), „Zurück auf …“.
+       Der Regler steht bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird; gleichförmiges Gleiten, Ausgleiten und Bremsen zeigen das
+       fertige Bild mit Pfeilen für $v$ und $a$. In den Schritten nur das Gegebene ($F_\mathrm{G}$, die Kraft nur, wenn sie im Text steht).
+       13 Wissensfragen, 15 Rechenfehler (dazu 16 aus Seilen und Rollen, Zerlegen, Bewegungen und Kraft und Beschleunigung), 21 Denkfehler
+       (dazu „Normalkraft immer gleich der Gewichtskraft“), vier Lernkarten.
+   - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung. Geteilt (01.12.2026):
+     - **3d-1 (fertig, 01.12.2026, lokal ohne GitHub):** Baustein „Aufzug und Trägheitskräfte“ (Id `aufzug`) mit zwei Rechenarten, beide
+       frei. „aufzug“: Grundlagen Normalkraft auf der Personenwaage, Anzeige der Waage in kg ($m_\mathrm{A} = \frac{F_\mathrm{N}}{g}$) und
+       Seilkraft der Kabine (auch in t und kN), je zuerst „Wohin zeigt die Beschleunigung?“ (anfahren oder bremsen, nach oben oder
+       unten), dann $m\,(g \pm a)$ wählen, einsetzen; Vertiefung Beschleunigung aus der Anzeige der Waage, Normalkraft nach dem Anfahren
+       aus $v$ und $t$ bzw. beim Bremsen aus $v$ und $s$ (schnelle Aufzüge in km/h); Klausurniveau Aufzug mit Gegengewicht ohne Motor
+       (allgemein $a = \frac{m_\mathrm{G} - m_\mathrm{K}}{m_\mathrm{G} + m_\mathrm{K}}\,g$, Grenzfall, dann die Normalkraft auf die Person),
+       größte Beschleunigung am Seil beim Heben oder beim Abbremsen der Abwärtsfahrt ($a = \frac{F_\mathrm{max}}{m} - g$, Grenzfall) und
+       Fangvorrichtung (Vielfaches der Gewichtskraft $n = 1 + \frac{v^2}{2\,g\,s}$, Grenzfall). „traegheit“ (waagerecht beschleunigte
+       Fahrzeuge): Grundlagen Trägheitskraft auf einen Fahrgast oder Gegenstand (Richtung gegen die Beschleunigung, Betrag $m\,a$) und
+       Beschleunigung aus der Kraft von Lehne, Gurt oder Netz; Vertiefung Lot im Fahrzeug ($\tan\varphi = \frac{a}{g}$ bzw. $a$ aus dem
+       Winkel) und Ladung auf der Ladefläche (größte Beschleunigung $\mu_\mathrm{H}\,g$, „Rutscht sie?“ mit zwei „Ja“ und zwei „Nein“,
+       Reibungskraft); Klausurniveau kürzester Bremsweg mit loser Ladung (Ansatz, allgemein, Grenzfall „doppelte Masse“, einsetzen in
+       km/h) und Fadenkraft eines Lots ($a$ aus $v$ und $t$, Ansatz in beiden Richtungen, $F_\mathrm{S} = m\,\sqrt{g^2 + a^2}$, Grenzfall).
+       Situationen: acht Gebäude, sieben Personen, Prüferinnen und Prüfer; Lastenaufzug, Förderkorb, Bauaufzug, Bettenaufzug,
+       Autoaufzug, Hubpodium; Kran, Hubschrauber, Seilwinde, Fördermaschine, Kranwagen, Kettenzug; Bus, Straßenbahn, Auto, Zug,
+       Achterbahn, Flugzeug, Rennwagen; Lampe, Duftbaum, Kugel, Haltegriff, Werkzeugbeutel, Lot; Lkw, Pick-up, Transporter, Anhänger,
+       Gabelstapler, Kombi, je mit Varianten. Neues Bild „Aufzug und Trägheitskraft“ (`phys/inertia.ts`): Person auf der Waage in der
+       Kabine im Schacht mit Seil über zwei Rollen und Gegengewicht (Anzeige der Waage im Bild), Kabine samt Ladung am Seil, Lot im
+       Wagen, Kiste auf der Ladefläche, Fahrgast im Wagen, Last am Seil; Kräfte im Verhältnis der Beträge, Pfeile für $v$ und $a$; Knöpfe „Von außen“ (nur
+       echte Kräfte, ihre Summe ist $m\,a$) und „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Mitbewegt“ (dazu die Trägheitskraft
+       gestrichelt, alles hebt sich auf), Regler „Beschleunigung verändern“ (im Aufzug bis zum freien Fall: Waage zeigt $0$), im Aufzug
+       „Fahrt abspielen“ (anfahren 2 s, gleichförmig 1,6 s, bremsen 2 s; die Kabine fährt im Schacht, Kräfte und Anzeige folgen; bei
+       „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Gegebene (Körper und $F_\mathrm{G}$, das Lot hängt senkrecht).
+       12 Wissensfragen, 16 Rechenfehler (dazu 24 aus Einheiten, Bewegungen, Kraft und Beschleunigung, Zerlegen, Seile und Rollen und
+       Reibung), 12 Denkfehler (dazu fünf aus 3a-1), vier Lernkarten.
+     - **3d-2 (fertig, 02.12.2026, lokal ohne GitHub):** Baustein „Kreisbewegung“ (Id `kreis`) mit zwei Rechenarten, beide frei, ohne
+       Winkelgeschwindigkeit (kommt mit Schritt 7), mit Umlaufzeit und Drehzahl über den Umfang. „zentripetal“: Grundlagen Richtung und
+       Betrag der Zentripetalbeschleunigung, „Welche Kraft hält … auf der Kreisbahn?“ (Schnur, Draht, Haftreibung, Schienen, Sitz, Wand) und
+       die Zentripetalkraft; Vertiefung Bahngeschwindigkeit aus Umlaufzeit oder Drehzahl (auch mit Durchmesser), dann Beschleunigung oder
+       Kraft, größte Geschwindigkeit an einer Schnur, Faktorfragen (Geschwindigkeit, Radius bei gleichem Tempo, Radius bei gleicher
+       Umlaufzeit); Klausurniveau kürzeste Umlaufzeit, bevor die Schnur reißt (Ansatz, allgemein, Grenzfall, einsetzen), und die Kraft auf
+       eine Person im Karussell, im Rotor oder in der Trainingszentrifuge mitbewegt betrachtet (Zentrifugalkraft als Trägheitskraft, keine
+       Gegenkraft). „kurve“ (Haftreibung liefert die Kraft zur Mitte): Grundlagen Zentrifugalkraft auf einen Fahrgast und Haftreibung in
+       der Kurve; Vertiefung größte Geschwindigkeit in km/h, kleinster Radius, nötige Haftreibungszahl; Klausurniveau Körper auf der
+       Drehscheibe (größte Drehzahl in U/min oder größter Abstand) und dieselbe Kurve bei Nässe, Schnee oder Glatteis, je mit Ansatz,
+       allgemeiner Lösung und Grenzfall. Situationen: Hammerwurf, Kugel an der Schnur, Fesselflug, Schleuder, Kreisverkehr, Radfahrerin,
+       Gleisbogen, Karussell, Salatschleuder, Laborzentrifuge (alle mit senkrechter Achse); sechs Fahrzeuge auf bis zu vier Fahrbahnen;
+       Drehscheibe im Praktikum, Töpferscheibe, Kinderkarussell, Rundtisch. Neues Bild „Kreisbewegung“ (`phys/circular.ts`, von oben): Kreisbahn mit Radius, Körper an
+       der Schnur, Auto auf der Fahrbahn oder Körper auf der Drehscheibe; in den Schritten nur das Gegebene, beim Ergebnis die Kraft zur
+       Mitte und $a_r$, Knöpfe „Von außen“ und „Mitbewegt“ (dazu die Zentrifugalkraft gestrichelt, Summe $0$), Regler „Geschwindigkeit
+       verändern“ (über der Grenze reißt die Schnur bzw. reicht die Haftreibung nicht), „Abspielen“ (ein Umlauf; reicht die Kraft nicht,
+       beginnt die Bewegung tangential, nicht nach außen: an der gerissenen Schnur geradeaus, beim Rutschen auf einem schwach
+       gekrümmten Bogen, den die Gleitreibung noch biegt; bei „Bewegung reduzieren“ gleich am Ende). 12 Wissensfragen, 15
+       Rechenfehler (dazu neun aus Einheiten, Bewegungen, Kraft und Beschleunigung, Seile und Rollen und Reibung), 13 Denkfehler (dazu
+       einer aus 3a-1), vier Lernkarten. Damit ist Schritt 3 („Kräfte“) fertig.
+     - **Nachtrag Gravitation (vorgemerkt am 17.12.2026, „Mittel“, jederzeit zwischen zwei Schritten):** Während der Sperre
+       wurde 3a-3 auf GitHub ein zweites Mal gebaut (Merge von #245, `a13d590`, in der Geschichte von `main` erreichbar); es gilt
+       die Fassung vom PC (Entscheidung des Nutzers beim Rückweg zu GitHub). Aus der GitHub-Fassung fehlen am PC vier Rechenfehler,
+       die dazukommen sollen, je mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte: Durchmesser statt Radius in
+       das Gravitationsgesetz eingesetzt (GitHub: `phys-grav-durchmesser`), Gewichtskraft unverändert übernommen, obwohl sich
+       Ort oder Körper ändert (`phys-grav-gewicht-gleich`), Verhältnis falsch herum gebildet (`phys-grav-verhaeltnis-kehrwert`),
+       Masse des Körpers in g stehen gelassen (`phys-grav-m-nicht-gekuerzt`). Was die PC-Fassung schon unter anderem Namen hat, nicht doppelt anlegen.
 4. **Diagramme**
-   - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
+   - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben). Geteilt in zwei Schritte (Entscheidung vom 04.12.2026):
+     - **4a-1 (fertig, 04.12.2026, lokal ohne GitHub):** neue Tätigkeit „Diagramme“ (Id `phys-diagramme`, Ton `sky`, Gebiet Kinematik)
+       mit dem Baustein „Steigung und Fläche“ (Id `steigung-flaeche`) und zwei Rechenarten, beide frei. Die Diagramme sind Streckenzüge
+       mit Ecken auf dem Gitter, alle Angaben liest man ab. „steigung“: Grundlagen Geschwindigkeit aus einer Geraden im $x$-$t$-Diagramm
+       und Beschleunigung aus einer Geraden im $v$-$t$-Diagramm (Formel, ablesen, einsetzen); Vertiefung ein Abschnitt eines Streckenzugs
+       aus drei Stücken mit Steigungsdreieck ($v$ in km/h aus km und min, $a$ in m/s² aus km/h und s, auch fallende Abschnitte und
+       Stillstand); Klausurniveau „er fährt nach dem Diagramm so weiter“ (wann erreicht er einen Ort, wann steht er), mit Ansatz.
+       „flaeche“: Grundlagen Dreieck und Rechteck unter $v(t)$, Rechteck unter $a(t)$ ($\Delta v$); Vertiefung ganze Fahrt in Teilflächen,
+       mittlere Geschwindigkeit (Verschiebung durch Zeit, nicht Mittel der Werte), Endgeschwindigkeit aus einem $a$-$t$-Diagramm mit
+       Anfangsgeschwindigkeit (auch Flächen unter der Achse); Klausurniveau Bewegung mit Umkehr (Fläche unter der Achse zählt negativ:
+       Verschiebung, Weg, Ort am Ende) und „nach welcher Zeit ist eine Strecke geschafft“ (Ansatz über das Diagramm hinaus). Situationen:
+       18 Körper von Radfahrerin bis Rangierlok, je mit passenden Einheiten (m und s, km und min, km/h und s). Neues Bild „Diagramm zum
+       Verschieben“ (`phys/diagram.ts`, `ui/phys/DiagramFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, auf Lernkarten:
+       Regler „Zeit verschieben“; bei der Steigung wandert ein Steigungsdreieck mit dem Abschnitt unter dem Regler, die Anzeige rechnet
+       $\frac{\Delta x}{\Delta t}$ bzw. $\frac{\Delta v}{\Delta t}$; bei der Fläche füllt sie sich bis zum Regler (über der Achse blau,
+       darunter violett), Anzeige der Fläche bis dahin (dazu Weg und Ort, wo die Aufgabe danach fragt), Knopf „Fläche füllen“ (2,5 s; bei
+       „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Diagramm ohne Dreieck und Fläche, Lösungen „über das Diagramm
+       hinaus“ liegen außerhalb des gezeigten Ausschnitts. 12 Wissensfragen, 15 Rechenfehler, 17 Denkfehler, vier Lernkarten.
+     - **4a-2 (fertig, 07.12.2026, lokal ohne GitHub):** zweiter Baustein „Sekante und Tangente“ (Id `sekante-tangente`) mit zwei
+       Rechenarten, beide frei. Die Kurven sind Parabeln (gleichmäßig beschleunigt bzw. gleichmäßig wachsende oder sinkende
+       Beschleunigung) oder Sättigungskurven (Anfahren, die Beschleunigung wird kleiner); Punkte zum Ablesen liegen auf Gitterpunkten,
+       ebenso zwei Punkte auf jeder eingezeichneten Tangente. „sekante“: Grundlagen mittlere Geschwindigkeit bzw. Beschleunigung zwischen
+       zwei Zeitpunkten (Formel, ablesen); Vertiefung mit Umkehr (Vorzeichen, Weg statt Verschiebung) bzw. Achsen in km und min bzw. km/h
+       und s; Klausurniveau „wann ist die Tangente parallel zur Sekante“ (gleichmäßig: in der Mitte der Zeitspanne) und „Geschwindigkeit
+       am Ende aus der mittleren“ (aus dem Stand bzw. bis zum Stillstand das Doppelte). „tangente“: Grundlagen Steigung einer
+       eingezeichneten Tangente ($v$ an $x(t)$, $a$ an $v(t)$); Vertiefung „welche von drei Geraden ist die Tangente“ (Sekante, Tangente
+       an einer anderen Stelle, Gerade zum Ursprung) und Tangente nach der Umkehr; Klausurniveau Beschleunigung aus zwei Tangenten und
+       Anfahrbeschleunigung aus der Tangente bei $t = 0$ (umrechnen). Neues Bild „Sekante wird zur Tangente“ (`phys/secant.ts`,
+       `ui/phys/SecantFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, auf Lernkarten: Regler „Punkt Q verschieben“
+       bzw. „Berührpunkt verschieben“, Knopf „Q an P heranführen“ (die Sekante dreht sich zur Tangente) bzw. „Tangente wandern lassen“
+       (parallel zur Sekante nur im Moment mit dem mittleren Wert), bei „Bewegung reduzieren“ gleich am Ende. 12 Wissensfragen,
+       7 Rechenfehler, 10 Denkfehler, vier Lernkarten.
    - **4b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
 5. **Würfe**
    - **5a:** waagerecht und schief bei gleicher Höhe, Verständnisfragen; Bild „Wurf abspielen“ mit Winkelregler.
@@ -921,14 +1106,80 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   vergessen; Masse nicht in Kilogramm; Fahrwiderstand mit falschem Vorzeichen; Masse in der allgemeinen Lösung vergessen; Grenzfall falsch
   gelesen. Denkfehler: Masse und Kraft verwechselt, mehr Masse beschleunigt oder bremst besser, Masse spielt keine Rolle, bei gleichbleibender
   Geschwindigkeit keine Antriebskraft, größte Kraft als resultierende, Kräfte ohne Richtung addiert.
-  Seit 3a-3 (`phys-grav-…`, Prüfung in `phys/gravitation.test.ts`): bei $F_\mathrm{G} = m\,g$ mal und geteilt verwechselt, falsch herum
-  umgestellt, Masse und Gewichtskraft gleichgesetzt, $g$ des falschen Himmelskörpers, Masse mit dem Ort umgerechnet, Gewichtskraft unverändert
-  übernommen, Verhältnis falsch herum; im Gravitationsgesetz $r$ nicht quadriert, Massen addiert, $g$ statt $G$, Masse des Körpers in $g$ stehen
-  gelassen; Durchmesser statt Radius, Abstand der Oberflächen statt der Mittelpunkte, Höhe statt Abstand vom Mittelpunkt, Höhe vergessen, Kraft
-  und Gegenkraft nach den Massen verschieden groß, Wurzel beim Abstand vergessen, Abstand vom Mittelpunkt als Höhe. Denkfehler: Masse hängt vom Ort
-  ab, im Weltraum keine Gravitation, Anziehung fällt einfach mit dem Abstand, hängt nur von den Massen ab oder wächst mit dem Abstand (wie ein
-  Gummiband), Abstand von der Oberfläche, Federwaage zeigt überall die Masse, $g$ hängt nur von der Masse ab, ein kleinerer Himmelskörper hat immer
-  das kleinere $g$.
+  Seit 3b-1 (`phys-zer-…`, Katalogbeispiele in `phys/zerlegen.test.ts` über die Gegenprobe): Beträge addiert, Beträge abgezogen, Wurzel
+  vergessen, gerechnet wie bei rechtem Winkel, Minus statt Plus im Kräfteparallelogramm (Winkel des Kraftecks), Winkel gegen die falsche
+  Bezugsrichtung, Sinus mit zwei Katheten, Anteil von $F_2$ längs $F_1$ vergessen, Quadrant übersehen, sin und cos vertauscht, Winkel gegen die
+  Senkrechte wie gegen die Waagerechte, ganze Kraft statt Komponente, Taschenrechner im Bogenmaß, Vorzeichen der Komponenten nicht beachtet,
+  haltende Kraft nicht umgedreht, Faktor 2 bei zwei Seilen vergessen, Last gleichmäßig verteilt, Winkel der Seile vertauscht, ganze statt halbe
+  Spannweite, Ablenkwinkel statt Winkel zwischen den Seilkräften, nur eine Seilkraft auf die Achse. Denkfehler: Resultierende immer größer,
+  immer Pythagoras, Komponenten als zusätzliche Kräfte, Komponente quer zur Bewegung wirkungslos, Reihenfolge im Krafteck, jedes Seil trägt
+  die Hälfte, flaches Seil trägt leichter, Kraft auf eine Umlenkrolle unterschätzt, Seilkräfte an der Rolle in Laufrichtung.
+  Seit 3b-2 (`phys-rol-…`, Katalogbeispiele in `phys/rollen.test.ts` über die Gegenprobe): hängender Körper fällt frei ($a = g$), nur eine
+  Masse beschleunigt, falsche Masse treibt an, Gewichtskraft des anderen Körpers vergessen, Seilkraft gleich der Gewichtskraft, Seilkraft
+  mit beiden Massen, Richtung der Beschleunigung im Ansatz vertauscht, Gewichtskraft am hängenden Körper vergessen, Reibung mit der falschen
+  Masse, Reibung auch am hängenden Körper, Reibung mit falschem Vorzeichen, Reibung vergessen, Gleitreibungszahl beim Haften,
+  Haftreibungszahl beim Gleiten, Haftreibung immer $\mu_\mathrm{H} F_\mathrm{N}$, Haftreibung ohne Höchstwert, Gleitreibung gleich der
+  Last, „setzt sich immer in Bewegung“, Massen statt Kräfte verglichen, Verhältnis der Massen umgedreht, Masse vor dem Seil, nur der nächste Körper, Körper vor dem Seil mitgezählt, ganze Zugkraft in
+  jedem Seil, hinterstes Seil trägt am meisten; dazu Wurzel vergessen (neu in „Kräfte“), Faktor 2, Kehrwert, Grenzfall, Masse nicht in kg,
+  Vorsatz, Masse statt Gewicht. Denkfehler: feste Rolle spart Kraft, Seilkraft auf beiden Seiten verschieden, Seilkraft gleich dem Gewicht,
+  Seilkraft größer, gleiches $a$ gleiche resultierende Kraft, hängender Körper fällt mit $g$, Masse kürzt sich, Masse auf dem glatten Tisch
+  egal, hinterstes Seil, gleiche Kraft in jedem Seil, gleich schwere Körper kehren zurück, tiefer hängender zieht stärker, Reibung ändert
+  den Anteil der Seilkraft.
+  Seit 3c-1 (`phys-se-…`, Katalogbeispiele in `phys/ebene.test.ts` über eigene Formeln je Fehler): sin und cos vertauscht, ganze Gewichtskraft
+  statt Hangabtrieb, Hangabtrieb mit tan, Normalkraft $m\,g$ auf der Schräge, sin und tan bei den Maßen verwechselt, Höhe und Seite am Winkel
+  vertauscht, Prozent als Grad, $a = g$
+  auf der Ebene, Hangabtrieb im Ansatz vergessen, waagerechte Kraft wie eine Kraft längs der Ebene, Normalkraft trotz zusätzlicher Kraft nicht
+  angepasst, Höhe und Strecke verwechselt, Reibung in die falsche Richtung, „rutscht immer“, „die Masse entscheidet“, $\mu_\mathrm{G} = \tan\alpha$
+  trotz Beschleunigung. Denkfehler: steilere Ebene, größere Normalkraft; Festhalten braucht die ganze Gewichtskraft; Hinaufziehen braucht mehr
+  als Festhalten; Prozent sind Grad; 100 % sind senkrecht; schwerer bzw. leichter Körper rutscht früher; Haftreibung immer am Höchstwert;
+  schwerer Körper wird auf glatter Ebene schneller; $a = g$; Reibung immer hinauf; beim Hinaufgleiten keine Reibung; auf flacher bzw.
+  steiler Rampe höher; Normalkraft nur von der Gewichtskraft; waagerechte Haltekraft entlastet die Ebene.
+  Seit 3c-2 (`phys-rb-…`, Katalogbeispiele in `phys/reibung.test.ts` über eigene Formeln je Fehler): Reibungszahl vergessen, Reibungszahl als
+  Kehrwert, „jede Kraft setzt ihn in Bewegung“, Kraft nicht durch die Masse geteilt, $g$ vergessen, Haft- und Gleitreibung bei der Messung
+  vertauscht, Zugkraft statt Reibungskraft abgelesen, nur eine der Massen (Wagen oder Ladung), mit ABS Gleitreibung und blockiert
+  Haftreibung, Differenz der Kehrwerte als Kehrwert der Differenz, Normalkraft beim schrägen Ziehen nicht angepasst, Teil quer zum Boden mit
+  falschem Vorzeichen, günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$, mit $\sin\beta = \mu$ bzw. immer $45^\circ$. Denkfehler: größere Fläche, mehr Reibung;
+  kleine Fläche, mehr Reibung; Reibungszahlen immer kleiner als 1; Gleitreibung größer als Haftreibung; Reibung bei jeder Berührung; ruhender
+  Körper immer mit größter Haftreibung; Reibungszahl hängt von der Masse ab; Rollreibung durch Rutschen bzw. wie Gleitreibung; Rollreibung
+  die größte; Stick-Slip durch Unebenheiten; trockene Gleitreibung wächst mit dem Tempo; großer Unterschied hilft gegen Stick-Slip; im
+  geschmierten Lager sinkt die Reibung immer weiter bzw. hängt nicht vom Tempo ab; Mischreibung schon ganz getrennt; schwerer Wagen bremst
+  länger bzw. kürzer; blockierte Räder bremsen am stärksten; schräg ziehen und schieben gleich schwer; von oben schieben spart Kraft.
+  Seit 3d-1 (`phys-af-…`, Katalogbeispiele in `phys/aufzug.test.ts` über eigene Formeln je Fehler): nach der Fahrtrichtung statt nach der
+  Beschleunigung geurteilt, Vorzeichen der Beschleunigung falsch, Beschleunigung mit der Richtung verwechselt, in die man gedrückt wird,
+  keine Beschleunigung beim Anfahren oder Bremsen, Beschleunigung vergessen (wie in Ruhe), Gewichtskraft vergessen, Anzeige der Waage in kg
+  mit der Kraft in N verwechselt, Gewichtskraft nicht abgezogen, durch die angezeigte statt die wahre Masse geteilt, Masse der Kabine statt
+  der Person, beim Vielfachen der Gewichtskraft die $1$ vergessen, Trägheitskraft in Richtung der Beschleunigung, Trägheitskraft mit der
+  Gewichtskraft verwechselt, $g$ in die waagerechte Trägheitskraft gemischt, Ausschlag des Lots mit dem Sinus bzw. mit $\tan\varphi = \frac{g}{a}$.
+  Denkfehler: im gleichmäßig fahrenden Aufzug ändert sich die Anzeige; im Aufzug ändern sich Masse bzw. Gewichtskraft; im freien Fall wirkt
+  keine Gewichtskraft bzw. man drückt doppelt so stark; Trägheitskraft in Richtung der Beschleunigung bzw. als Gegenkraft nach dem 3. Axiom;
+  Lot schlägt nach vorn aus, hängt immer senkrecht, hängt von der Masse ab; ob Ladung rutscht, hängt von der Masse ab; mit Gegengewicht
+  braucht das Anfahren keine Kraft.
+  Seit 3d-2 (`phys-kr-…`, Katalogbeispiele in `phys/kreis.test.ts` über eigene Formeln je Fehler): Geschwindigkeit nicht quadriert,
+  Radius auf der falschen Seite des Bruchs, Formel falsch herum (Kehrwert), Kraft nach außen von außen betrachtet, Beschleunigung oder
+  Kraft längs der Bahn, gleichförmige Kreisbewegung für unbeschleunigt gehalten, Gewichts- oder Normalkraft als Kraft zur Mitte, Umfang
+  ohne $2\pi$, Durchmesser als Radius, Umdrehungen pro Minute nicht in pro Sekunde umgerechnet, Zentrifugalkraft zur Mitte, Zentrifugalkraft
+  als Gegenkraft nach dem 3. Axiom, von außen und mitbewegt vermischt, Faktor 2 wie beim Bremsweg, Masse nicht gekürzt. Denkfehler:
+  gleichförmige Kreisbewegung ist unbeschleunigt; ohne Halt fliegt ein Körper nach außen; der Schwung hält ihn auf dem Kreis;
+  Zentrifugalkraft auch von außen; Zentripetalkraft als zusätzliche Kraft; doppeltes Tempo, doppelte Kraft; Zentrifugalkraft als
+  Gegenkraft; die Masse entscheidet, ob ein Fahrzeug rutscht; auf der Drehscheibe rutscht es innen zuerst; am Rand des Karussells braucht
+  es weniger Kraft; größte Geschwindigkeit wächst mindestens wie der Radius; auf einer Drehscheibe ist alles gleich schnell; die Kurve
+  allein bestimmt die nötige Kraft.
+  Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
+  verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
+  verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,
+  erste Messung als Länge ohne Last, parallel wie in Reihe, in Reihe wie parallel, Mittelwert der Federkonstanten, Kehrwert vergessen,
+  Last auf parallele Federn gleich verteilt, Last auf Federn in Reihe verteilt, nur eine von mehreren gleichen Federn gezählt, Stück
+  einer Feder weicher bzw. gleich hart, falsche Federn zusammengefasst, Vorzeichen beim Umstellen vergessen; dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und
+  geteilt verwechselt, Grenzfall. Denkfehler: doppelte Kraft viermal so weit, Länge statt Längenänderung proportional, steile Kennlinie
+  weich, Federkraft vom Gewicht bzw. nur von der Form, parallele Federn je die halbe Last bzw. weicher, in Reihe je die halbe Last bzw.
+  härter, Zug an beiden Enden doppelt, aufgehoben bzw. halbiert, Hooke für jede Feder, Hooke nur beim Ziehen, progressiv heißt
+  nachgeben, ein Stück der Feder weicher bzw. gleich hart.
+  Seit 3a-3 (`phys-grav-…`, Katalogbeispiele in `phys/gravitation.test.ts` über die Gegenprobe): Masse und Gewichtskraft verwechselt, mit $g$ der
+  Erde statt des Himmelskörpers, Masse umgerechnet, als hinge sie vom Ort ab, Gewichtskraft statt Masse eingesetzt; Abstand nicht quadriert,
+  Abstand der Oberflächen bzw. Höhe statt Abstand der Mittelpunkte, Höhe bzw. freien Abstand vergessen, Massen addiert, $g$ statt $G$, Abstand
+  in den Zähler, Wurzel vergessen, Gravitationsgesetz falsch umgestellt. Denkfehler: Masse hängt vom Ort ab, Gewichtskraft überall gleich, im
+  Weltraum oder ohne Luft keine Gravitation, Gravitation fällt einfach mit dem Abstand, Abstand von der Oberfläche, schwere Körper haben ein
+  größeres $g$.
   Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
   Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
   zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:

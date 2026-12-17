@@ -387,7 +387,8 @@ describe('Zufallsaufgaben je Stufe', () => {
         }
       }
       expect(seen.size).toBeGreaterThanOrEqual(90)
-    }, 60_000)
+      // seit M13 Schritt 8b-2a 120 s wie die übrigen Tests: Auf dem Windows-PC überschritt Stufe 5 im vollen Lauf die 60 s (allein deutlich darunter)
+    }, 120_000)
   }
 
   it('gleiche Nummer, gleiche Aufgabe', () => {

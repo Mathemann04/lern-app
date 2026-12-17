@@ -5,10 +5,15 @@ import { MECH_CARD_LIST } from '../explain/mechCards.ts'
 import { type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { type FArrow, type Joint, wrongVariants } from './freeBody.ts'
 import { PARTS_RULES } from './freeBodyParts.ts'
+import { PAIR_RULES } from './freeBodyPair.ts'
+import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiTask, allOf, buildFreiTask } from './freeBodyTasks.ts'
 import { prepareFreiFree } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
 import type { PlanarFigure, PlanarReaction } from './planarFigure.ts'
+import { MODELL_FREE_RULES } from './thingFree.ts'
+import { MODELL_PARTS_RULES } from './thingParts.ts'
+import { MODELL_RULES } from './thingTasks.ts'
 
 // Freischneiden frei, „Pfeile setzen“ (M11 Schritt 2b-2): Gegenprobe mit der Lagertabelle aus docs/MECHANIK.md und der Lage
 // im Bild der Aufgabe (unabhängig von der Engine): Die richtige Wahl gibt es in der Leiste, und genau sie (mit jeder erlaubten
@@ -345,8 +350,8 @@ describe('Pfeile setzen: Prüfen', () => {
         }
       }
     }
-    // ohne die Fehler am Gelenk: Pfeile setzen an zwei Teilen kommt mit Schritt 2c-3
-    const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id))
+    // ohne die Fehler an mehreren Teilen: die prüft arrowParts.test.ts (Schritt 2c-3)
+    const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id) && !THREE_RULES.includes(id) && !PAIR_RULES.includes(id) && !MODELL_RULES.includes(id) && !MODELL_FREE_RULES.includes(id) && !MODELL_PARTS_RULES.includes(id))
     expect([...seen].sort()).toEqual([...all].sort())
   })
 

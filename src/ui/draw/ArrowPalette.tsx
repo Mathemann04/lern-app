@@ -31,17 +31,26 @@ export function ArrowPalette({ groups, choice, onChange, marks = null, markTone 
       {groups.map((g, gi) => {
         const marked = marks?.[gi]?.[0] === true
         const tone = marked ? (markTone === 'red' ? 'border-red-300 bg-red-50' : 'border-amber-300 bg-amber-50') : 'border-zinc-200'
+        // Überschrift über der ersten Gruppe eines Teils (mehrere Teile, M11 Schritt 2c-3)
+        const heading = g.section !== undefined && g.section !== groups[gi - 1]?.section ? g.section : null
         return (
-          <fieldset key={g.id} className={`min-w-0 rounded-2xl border-2 px-3 pt-1 pb-3 ${tone}`} data-group={g.id} data-marked={marked ? markTone : undefined}>
-            <legend className="px-1 text-sm font-semibold text-zinc-800">
-              <RichText text={g.title} inline />
-            </legend>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-              {g.options.map((o) => (
-                <ArrowTile key={o.id} option={o} state={choice[o.id] ?? 0} disabled={disabled} onTap={() => tap(o.id)} />
-              ))}
-            </div>
-          </fieldset>
+          <div key={g.id} className="space-y-2">
+            {heading && (
+              <h3 className="pt-1 text-sm font-bold text-zinc-800" data-testid="arrow-section">
+                {heading}
+              </h3>
+            )}
+            <fieldset className={`min-w-0 rounded-2xl border-2 px-3 pt-1 pb-3 ${tone}`} data-group={g.id} data-marked={marked ? markTone : undefined}>
+              <legend className="px-1 text-sm font-semibold text-zinc-800">
+                <RichText text={g.title} inline />
+              </legend>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                {g.options.map((o) => (
+                  <ArrowTile key={o.id} option={o} state={choice[o.id] ?? 0} disabled={disabled} onTap={() => tap(o.id)} />
+                ))}
+              </div>
+            </fieldset>
+          </div>
         )
       })}
     </div>

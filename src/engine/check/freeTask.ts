@@ -43,8 +43,9 @@ export type KeyboardSpec =
   // Umkehrfunktion (M13 Schritt 5a-1): x, Hochzahlen, Klammern, Wurzel, dritte Wurzel, e hoch, ln; param: Taste für den
   // Parameter der Funktion (M13 Schritt 5a-2b)
   | { readonly kind: 'inverse'; readonly param?: 'a' | 'k' }
-  // Funktion untersuchen (M13 Schritt 6b-2, Klausuraufgabe): Zahlen, Brüche, Semikolon für Listen von Stellen, x, Hochzahlen, Klammern
-  | { readonly kind: 'curve' }
+  // Funktion untersuchen (M13 Schritt 6b-2, Klausuraufgabe): Zahlen, Brüche, Semikolon für Listen von Stellen, x, Hochzahlen, Klammern;
+  // exp: dazu e hoch, ln und Wurzel für Stellen wie e^{2} (Kurvendiskussion, M13 Schritt 8b-3)
+  | { readonly kind: 'curve'; readonly exp?: boolean }
 
 // Ein Teil des Ergebnisses, je Eintrag ein Kästchen (M7): Vektor als Spalte, Punkt als Zeile, eine Zahl, zwei Lösungen
 // in beliebiger Reihenfolge. label ist LaTeX vor den Kästchen („\overrightarrow{AB} =", „Q", „t")
@@ -99,6 +100,11 @@ export type FreeTask = {
   // ohne Bedeutung
   readonly arrows?: ArrowSetting
   checkArrows?(choice: ArrowChoice): FreeVerdict
+  // Erst wählen, dann Pfeile setzen (M11 Schritt 2d-2b, „Vom echten Ding zum Modell“): vor den Pfeilen je Gruppe (Stelle) genau
+  // eine Kachel wählen, unter dem Bild der Aufgabe. checkPicks prüft alle zusammen (marks je Gruppe ein Eintrag); erst wenn es
+  // „correct“ meldet, geht es mit arrows weiter (das ist dann noch nicht das Ende der Aufgabe)
+  readonly picks?: PickSetting
+  checkPicks?(choice: PickChoice): FreeVerdict
   // Arbeitsauftrag im freien Modus, wenn er anders lautet als im geführten (Freischneiden Stufe 3: geführt „Prüfe …“)
   readonly instruction?: string
   // „Lösungsweg aufdecken“ im freien Modus, wenn er anders verläuft als der geführte (Pfeile setzen: je Anschluss ein Schritt)
@@ -118,8 +124,9 @@ export type ArrowOption = {
   readonly senseWords: readonly [string, string]
 }
 
-// title: Text mit Formeln, z. B. „$A$: Festlager“
-export type ArrowGroup = { readonly id: string; readonly title: string; readonly options: readonly ArrowOption[] }
+// title: Text mit Formeln, z. B. „$A$: Festlager“; section: Überschrift über einer Reihe von Gruppen, z. B. „Linker Teil“
+// (Freischneiden mit mehreren Teilen, M11 Schritt 2c-3); sie steht über der ersten Gruppe mit einer neuen Überschrift
+export type ArrowGroup = { readonly id: string; readonly title: string; readonly options: readonly ArrowOption[]; readonly section?: string }
 
 // gewählte Pfeile: je Möglichkeit 0 (kein Pfeil), 1 (erster Sinn) oder 2 (zweiter Sinn); fehlt eine, ist sie 0
 export type ArrowChoice = Readonly<Record<string, 0 | 1 | 2>>
@@ -130,6 +137,23 @@ export type ArrowSetting = {
   readonly prompt: string
   // Bild mit den gewählten Pfeilen (Mechanik: Tragwerk, Lager blass, wo schon ein Pfeil steht; Ausschnitt fest)
   figure(choice: ArrowChoice): StaticsFigure
+}
+
+// Erst wählen (M11 Schritt 2d-2b, allgemein gebaut): eine Kachel mit Wort (Text mit Formeln) und kleinem Bild. icon nennt das
+// Bild (Mechanik: Lager und Verbindungen, ui/draw/PickPalette.tsx); speech liest Vorlesehilfen vor
+export type PickOption = { readonly id: string; readonly word: string; readonly speech: string; readonly icon: string }
+// title: Text mit Formeln, z. B. „$A$: der Fuß auf dem rauen Boden“; section: Überschrift über einer Reihe von Gruppen
+export type PickGroup = { readonly id: string; readonly title: string; readonly options: readonly PickOption[]; readonly section?: string }
+// gewählte Kacheln: je Gruppe die Id der Kachel; fehlt eine Gruppe, ist dort noch nichts gewählt
+export type PickChoice = Readonly<Record<string, string>>
+
+export type PickSetting = {
+  readonly groups: readonly PickGroup[]
+  // Satz über den Kacheln (Text mit Formeln)
+  readonly prompt: string
+  // Überschrift der Rückmeldung, wenn alles stimmt, und Beschriftung des Knopfs, der zu den Pfeilen weitergeht
+  readonly done: string
+  readonly next: string
 }
 
 // Eingabe des Knopfs „Keine Lösung" (leere Menge)

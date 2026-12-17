@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import { ELEMENTS } from '../../engine/chem/elements.ts'
 import { placeOf } from '../../engine/chem/pse.ts'
 import { cardById } from '../../engine/explain/cards.ts'
-import { courseById } from '../catalog.ts'
+import { courseById, courseOfCards } from '../catalog.ts'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
@@ -127,7 +127,8 @@ export function PeriodicTable() {
   )
 }
 
-// Formeln der ausgewählten Lernkarten, nach Thema
+// Formeln der ausgewählten Lernkarten, nach Thema (Ordner, die anders heißen als ihr Thema, wie „ableitungen“ beim
+// Ableiten, über courseOfCards)
 export function FormulaList({ cards: ids = FORMULA_CARDS }: { cards?: readonly string[] }) {
   const cards = ids.flatMap((id) => cardById(id) ?? [])
   const topics = [...new Set(cards.map((c) => c.topic))]
@@ -135,7 +136,7 @@ export function FormulaList({ cards: ids = FORMULA_CARDS }: { cards?: readonly s
     <div className="space-y-5">
       {topics.map((topic) => (
         <section key={topic} className="space-y-3">
-          <h3 className="text-sm font-semibold text-zinc-500">{courseById(topic)?.course.title ?? topic}</h3>
+          <h3 className="text-sm font-semibold text-zinc-500">{(courseById(topic) ?? courseOfCards(topic))?.course.title ?? topic}</h3>
           {cards
             .filter((c) => c.topic === topic)
             .map((card) => (

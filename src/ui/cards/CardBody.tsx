@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isTangentExample, type TangentCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isTangentExample, type TangentCardExample, isDiscExample, type DiscCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
@@ -8,6 +8,8 @@ import { ThermoScales } from '../phys/ThermoScales.tsx'
 import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
+import { DiagramFigure } from '../phys/DiagramFigure.tsx'
+import { SecantFigure } from '../phys/SecantFigure.tsx'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
@@ -19,9 +21,10 @@ import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
 import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
-import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
+import { buildWaveTask, waveBlockOf } from '../../engine/analysis/waveTasks.ts'
 import { buildCurveTask } from '../../engine/curve/curveTasks.ts'
 import { buildTangentTask } from '../../engine/curve/tangentTasks.ts'
+import { DISC_NUMBER, buildDiscTask } from '../../engine/curve/discTasks.ts'
 import { planPowerTask } from '../../engine/powers/powerEngine.ts'
 import { planRootTask } from '../../engine/roots/rootEngine.ts'
 import { planLogTask } from '../../engine/logs/logEngine.ts'
@@ -33,7 +36,6 @@ import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
-import { TouchGraph } from '../draw/TouchGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
@@ -48,7 +50,7 @@ import { ErrorShape } from '../ErrorShape.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
-import { courseOfCards, playableLevel } from '../catalog.ts'
+import { courseOfCards, playableLevel, savedLevel } from '../catalog.ts'
 import { practiceHref } from '../routes.ts'
 import { FigureById } from '../FigureById.tsx'
 
@@ -68,8 +70,8 @@ export function CardBody({ card, heading: H, practice, task }: Props) {
     <div className="space-y-6">
       {card.formulas.length > 0 && (
         <div className="space-y-2 rounded-2xl bg-accent-50 px-4 py-4" aria-label="Formel">
-          {card.formulas.map((tex) => (
-            <FitWidth key={tex} className="text-xl">
+          {card.formulas.map((tex, i) => (
+            <FitWidth key={i} className="text-xl">
               <Formula tex={tex} />
             </FitWidth>
           ))}
@@ -135,6 +137,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <CurveExample key={index} example={current} />
       ) : isTangentExample(current) ? (
         <TangentExample key={index} example={current} />
+      ) : isDiscExample(current) ? (
+        <DiscExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -204,8 +208,8 @@ function VectorExample({ example }: { example: VectorCardExample }) {
         {task.steps.map((step) => (
           <li key={step.id} className="space-y-1">
             <RichText text={step.title} className="text-sm text-zinc-600" inline />
-            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line) => (
-              <FitWidth key={line} className="text-lg">
+            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line, i) => (
+              <FitWidth key={i} className="text-lg">
                 <Formula tex={line} />
               </FitWidth>
             ))}
@@ -275,14 +279,21 @@ function TangentExample({ example }: { example: TangentCardExample }) {
   return <TaskLines task={task} />
 }
 
+// Kurvendiskussion mit e und ln (M13 Schritt 8a-1): Rechenweg, darunter der Graph mit Nullstellen, Monotonie und Extrema (zeigt TaskLines)
+function DiscExample({ example }: { example: DiscCardExample }) {
+  const { level, seed, family, questions } = example.disk
+  const task = useMemo(() => buildDiscTask({ level, seed: blockSeed(DISC_NUMBER, seed) }, family, questions), [level, seed, family, questions])
+  return <TaskLines task={task} />
+}
+
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
 // seit M13 Schritt 5a-3 auch Aufgaben zu Definitionsbereich und Wertemenge, mit dem Bild „Zahlengerade“; seit 5a-4 mit dem Bild
 // „Spiegeln“ (Umkehrfunktion) bzw. dem Graphen mit den Balken (Wertemenge); seit 5b-1 Graph ablesen (der Graph mit den
-// abgelesenen Maßen steht unter dem Rechenweg, TaskLines)
+// abgelesenen Maßen steht unter dem Rechenweg, TaskLines; seit M14 Schritt 4 aus dem Baustein der Art)
 function FunctionExample({ example }: { example: FunctionCardExample }) {
   const task = useMemo(() => {
     const e = example.fkt
-    if (e.family === 'ablesen') return buildWaveTask({ level: e.level, seed: blockSeed('ablesen', e.seed) }, e.kind)
+    if (e.family === 'ablesen') return buildWaveTask({ level: e.level, seed: blockSeed(waveBlockOf(e.kind), e.seed) }, e.kind)
     return e.family === 'bereiche' ? buildDomainTask({ level: e.level, seed: blockSeed('bereiche', e.seed) }, e.kind) : buildInverseTask({ level: e.level, seed: blockSeed('umkehr', e.seed) }, e.family)
   }, [example])
   return (
@@ -337,8 +348,12 @@ function PhysExample({ example }: { example: PhysCardExample }) {
       {gauss && <GaussCurve figure={gaussAllShown(gauss)} solved />}
       {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
       {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
+      {task.resultDiagram && <DiagramFigure figure={task.resultDiagram} />}
+      {task.resultSecant && <SecantFigure figure={task.resultSecant} />}
       {/* Kräfte (Schritt 3a-1): das fertige Freikörperbild bzw. bei der Gegenkraft die Kraft in der Szene */}
       {(task.resultForces ?? task.steps[0]?.forces) && <ForceFigure figure={task.resultForces ?? task.steps[0].forces!} />}
+      {/* Federn (Schritt 3b-3): Kennlinie aus Diagramm oder Messreihe */}
+      {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
     </>
   )
 }
@@ -370,8 +385,8 @@ function TaskLines({ task }: { task: GuidedTaskBase }) {
         {task.steps.map((step) => (
           <li key={step.id} className="space-y-1">
             <RichText text={step.title} className="text-sm text-zinc-600" inline />
-            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line) => (
-              <FitWidth key={line} className="text-lg">
+            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line, i) => (
+              <FitWidth key={i} className="text-lg">
                 <Formula tex={line} />
               </FitWidth>
             ))}
@@ -383,7 +398,7 @@ function TaskLines({ task }: { task: GuidedTaskBase }) {
           <Formula tex={task.resultLatex} />
         </FitWidth>
       )}
-      {task.resultTouch ? <TouchGraph input={task.resultTouch} /> : task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
+      {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
     </>
   )
 }
@@ -432,7 +447,7 @@ function CardErrors({ card, heading: H, headingClass, practice }: Props & { head
               <ErrorShape error={rule} />
               {canPractice && (
                 <a
-                  href={practiceHref(course.id, playableLevel(course, settings.levels[course.id]), course.free ? settings.practiceMode : 'guided', id)}
+                  href={practiceHref(course.id, playableLevel(course, savedLevel(course, settings.levels)), course.free ? settings.practiceMode : 'guided', id)}
                   className="-ml-3 inline-block rounded-xl px-3 py-2.5 font-medium text-accent-700 hover:bg-accent-50"
                 >
                   Gezielt üben

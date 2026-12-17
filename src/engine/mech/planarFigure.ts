@@ -10,7 +10,9 @@ import { type Frame, type FrameSolution, type PSupport, type Pt } from './planar
 export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number; readonly slope?: { readonly h: number; readonly v: number } }
 
 export type PlanarSupport =
-  | { readonly kind: 'fest'; readonly at: Pt }
+  // toward (Schritt 2d-1): Richtung von der Befestigung zum Bolzen, ohne Angabe 90 (Boden darunter); 0 bzw. 180: an einer Wand
+  // links bzw. rechts (Scharnier, Bolzen an der Wand)
+  | { readonly kind: 'fest'; readonly at: Pt; readonly toward?: number }
   // normal: Richtung der Lagerkraft senkrecht zur Gleitfläche (90: waagrechter Boden); slope: Steigungsdreieck der
   // Gleitfläche (Stufe 5)
   | { readonly kind: 'los'; readonly at: Pt; readonly normal: number; readonly slope?: { readonly h: number; readonly v: number } }
@@ -21,8 +23,9 @@ export type PlanarSupport =
   | { readonly kind: 'feder'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
   // glatte Berührung (Schritt 2a): normal = Richtung der Kraft auf das Tragwerk, senkrecht zur Fläche; tilt: Neigung der
   // Fläche gegen die Waagrechte (Winkel im Bild); corner: Kante eines Klotzes, auf der das Tragwerk liegt (dann steht die
-  // Kraft senkrecht zum Tragwerk, normal sagt die Richtung)
-  | { readonly kind: 'kontakt'; readonly at: Pt; readonly normal: number; readonly tilt?: FigAngle; readonly corner?: boolean }
+  // Kraft senkrecht zum Tragwerk, normal sagt die Richtung); face (Schritt 2c-2b, Walzen): die ganze feste Fläche als Strecke
+  // (Boden, Wand, schräge Fläche bis zum Boden) statt des kurzen Stücks am Punkt, der Winkel einer schrägen Fläche am Boden
+  | { readonly kind: 'kontakt'; readonly at: Pt; readonly normal: number; readonly tilt?: FigAngle; readonly corner?: boolean; readonly face?: { readonly a: Pt; readonly b: Pt } }
 
 export type PlanarLoad =
   | { readonly kind: 'force'; readonly at: Pt; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
@@ -76,11 +79,60 @@ export type PlanarFigure = {
   // Bild als Antwort, das größer sein darf als andere (Schritt 2c-1: Tragwerke aus zwei Teilen, auch getrennt nebeneinander);
   // sonst wären die Namen an den kleinen Teilen zu gedrängt
   readonly large?: boolean
+  // Breite für den Maßstab in Bildpunkten statt 250 (Schritt 2c-2a: Drei getrennte Teile mit zwei Lücken behalten den Maßstab
+  // des Tragwerks allein, das Bild wird breiter)
+  readonly width?: number
+  // Walzen (Schritt 2c-2b): Kreise mit Mittelpunkt und Radius in m, Teile wie die Stäbe (zählen für den Maßstab)
+  readonly discs?: readonly { readonly c: Pt; readonly r: number }[]
+  // Seile zwischen zwei Teilen (Schritt 2c-2b, Stehleiter): dünne Linie von a nach b, solange nicht geschnitten ist
+  readonly ties?: readonly { readonly a: Pt; readonly b: Pt }[]
+  // „So wackelt es“ (Schritt 3a, statische Bestimmtheit): wie sich ein bewegliches Tragwerk bewegen kann, zum Abspielen
+  readonly wobble?: Wobble
+  // Hilfslinien (Schritt 3a): gestrichelt und grau, z. B. die Wirkungslinien durch ihren gemeinsamen Punkt
+  readonly guides?: readonly { readonly a: Pt; readonly b: Pt }[]
+  // Name des Bilds für Vorlesehilfen, wenn es kein Freikörperbild ist (Schritt 3a)
+  readonly title?: string
 }
 
-// Maßstab des Bilds in Pixeln je Meter (ui/draw/PlanarFigure.tsx): höchstens 250 px breit und 150 px hoch, je Meter höchstens
-// 70 px. Hier, damit die Engine die Lücke zwischen getrennten Teilen in Metern so wählen kann, dass sie im Bild breit genug ist
-export const figureScale = (spanX: number, spanY: number) => Math.min(250 / Math.max(1, spanX), spanY > 0.01 ? 150 / spanY : Infinity, 70)
+// Bewegung je Teil beim größten Ausschlag (Schritt 3a): Stäbe (Nummern in members) und Gelenke (Nummern in hinges) des Teils,
+// Drehung um pole um turn (Bogenmaß, gegen den Uhrzeigersinn) oder, ohne Drehpunkt, Verschiebung um shift (in m)
+export type WobblePart = {
+  readonly members: readonly number[]
+  readonly hinges: readonly number[]
+  readonly pole: Pt | null
+  readonly turn: number
+  readonly shift: Pt
+}
+// Stäbe, deren Enden mit verschiedenen Teilen gehen (Pendelstütze, Seil, Pendelstab zwischen zwei Teilen): pa, pb Nummer des
+// Teils in parts, null fest am Boden; rope: dünn wie ein Seil
+export type WobbleBar = { readonly a: Pt; readonly pa: number | null; readonly b: Pt; readonly pb: number | null; readonly rope?: boolean }
+export type Wobble = { readonly parts: readonly WobblePart[]; readonly bars: readonly WobbleBar[] }
+
+// Lage des Punkts p eines Teils beim Ausschlag s (−1 bis 1): genau gedreht bzw. verschoben, damit die Teile starr bleiben
+export function wobbleAt(part: WobblePart | null, p: Pt, s: number): Pt {
+  if (!part) return p
+  if (!part.pole) return { x: p.x + s * part.shift.x, y: p.y + s * part.shift.y }
+  const t = s * part.turn
+  const dx = p.x - part.pole.x
+  const dy = p.y - part.pole.y
+  return { x: part.pole.x + dx * Math.cos(t) - dy * Math.sin(t), y: part.pole.y + dx * Math.sin(t) + dy * Math.cos(t) }
+}
+
+// Punkte, nach denen sich der Maßstab richtet: Enden der Stäbe, Ränder der Walzen, andere Enden von Stützen, Seilen und Federn,
+// Rollen (gleich in der Engine und in ui/draw/PlanarFigure.tsx)
+export function scalePoints(fig: PlanarFigure): Pt[] {
+  const pts: Pt[] = [...fig.members.flatMap((m) => [m.a, m.b])]
+  for (const d of fig.discs ?? []) pts.push({ x: d.c.x - d.r, y: d.c.y - d.r }, { x: d.c.x + d.r, y: d.c.y + d.r })
+  for (const s of [...fig.supports, ...(fig.release ?? []), ...(fig.ghosts ?? [])]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
+  for (const l of [...fig.loads, ...(fig.ghostLoads ?? [])]) if (l.kind === 'rope') pts.push(l.pulley)
+  return pts
+}
+
+// Maßstab des Bilds in Pixeln je Meter (ui/draw/PlanarFigure.tsx): höchstens 250 px breit (width, in Stufe 5 des
+// Freischneidens breiter) und 150 px hoch, je Meter höchstens 70 px. Hier, damit die Engine die Lücke zwischen getrennten
+// Teilen in Metern so wählen kann, dass sie im Bild breit genug ist
+export const FIGURE_WIDTH = 250
+export const figureScale = (spanX: number, spanY: number, width: number = FIGURE_WIDTH) => Math.min(width / Math.max(1, spanX), spanY > 0.01 ? 150 / spanY : Infinity, 70)
 
 const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
 

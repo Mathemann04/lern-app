@@ -73,11 +73,26 @@ export function entryInputOf(answer: string | undefined): EntryValues | null {
   }
 }
 
+// Name, den man selbst vor die Antwort tippt („x = 2“, „t(x) = …“, „f'(x) = …“; die Mathe-Klausur liest ihn mit, seit dem
+// Rückweg zu GitHub am 17.12.2026): Ist es genau der Name vor dem Kästchen, zeigt die Antwort ihn nur einmal. Ein anderer Name
+// bleibt stehen, damit die Antwort nie etwas anderes zeigt, als eingetippt wurde
+const nameKey = (latex: string) =>
+  latex
+    .replace(/\\left|\\right|\s/g, '')
+    .replace(/\^\{?\\prime\}?/g, "'")
+    .replace(/_\{(\w)\}/g, '_$1')
+function withoutLabel(label: string | undefined, x: string): string {
+  const own = label?.trim()
+  if (!own?.endsWith('=')) return x
+  const typed = /^([^=]*)=/.exec(x)
+  return typed && nameKey(typed[1]) !== '' && nameKey(typed[1]) === nameKey(own.slice(0, -1)) ? x.slice(typed[0].length).trim() : x
+}
+
 // Eingabe als Text mit Formel, z. B. „$\det A = 12$" oder eine Matrix
 export function entriesContent(groups: readonly EntryGroup[], input: EntryValues): string {
   const box = (x: string) => (x.trim() === '' ? '\\square' : x)
   const parts = groups.map((g, i) => {
-    const row = (input[i] ?? []).map(box)
+    const row = (input[i] ?? []).map((x) => box(withoutLabel(g.label, x)))
     const label = g.label ? `${g.label} ` : ''
     switch (g.shape) {
       case 'number':

@@ -17,7 +17,7 @@ den Nutzer zugeschnitten: Maschinenbau, 1. Semester, THU, „Mathematik MB1".
   [docs/STUDIENPLAN.md](docs/STUDIENPLAN.md)
 - Meilensteine und aktueller Stand: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Laufender Plan: bis zu den Klausuren (Ende Januar) vier **Spuren**, Sitzungen von Hand nacheinander gestartet:
-  A Mathe (M13, [docs/PLAN-M13.md](docs/PLAN-M13.md)), B Physik 1 mit Chemie (M10, M4), C Technische Mechanik
+  A Mathe (M13 fertig, jetzt M14 für Mathe, [docs/PLAN-M14.md](docs/PLAN-M14.md)), B Physik 1 mit Chemie (M10, M4), C Technische Mechanik
   (M11), D Werkstoffkunde (M5). Ablauf, nächster Schritt, Besetzt-Schild und Regeln je Spur:
   [docs/SPUREN.md](docs/SPUREN.md); Reihenfolge in docs/ROADMAP.md unter „Vorgemerkt“; feste Regeln für
   Chemie-Inhalte: [docs/CHEMIE.md](docs/CHEMIE.md). Abgeschlossen: M1 bis M3, M7 (Pläne in docs/)
@@ -65,7 +65,7 @@ Mathe-Engine in `src/engine/` (reines TypeScript, ohne React).
 ## Aufbau
 Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert):
 - Oberfläche `src/ui/`, Browser-Tests `e2e/`, Veröffentlichung
-  `.github/workflows/app.yml`, Farben `src/index.css`: `.claude/rules/ui.md`
+  `.github/workflows/app.yml`, Farben `src/index.css`: `.claude/rules/ui.md`; Fach → Gebiet → Thema (M14): `gliederung.md`
 - Chemie (`src/engine/chem/`, `src/engine/quiz/`, `src/ui/chem/`):
   `.claude/rules/chemie.md`; feste Regeln für Inhalte: docs/CHEMIE.md
 - Ankreuzen, was drankommt, und Themen mischen (S1b, allgemein gebaut): `.claude/rules/auswahl.md`
@@ -82,7 +82,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
 - Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`; Analysis
   und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`; Tätigkeit „Funktion untersuchen“ (`src/engine/curve/`, M13 ab 6a-1): `engine-untersuchen.md`
 - Speichern auf dem Gerät `src/state/`: `.claude/rules/state.md`
-- Technische Mechanik 1 (`src/engine/mech/`, `src/ui/draw/StaticsFigure.tsx`, M11): `.claude/rules/mechanik.md`; Physik 1 (`src/engine/phys/`, M10): `.claude/rules/physik.md`, Tätigkeit „Bewegungen“ `physik-bewegung.md`, „Kräfte“ `physik-kraefte.md`; Werkstoffkunde (`src/engine/wk/`, M5): `.claude/rules/werkstoffkunde.md`
+- Technische Mechanik 1 (`src/engine/mech/`, `src/ui/draw/StaticsFigure.tsx`, M11): `.claude/rules/mechanik.md`, „Vom echten Ding zum Modell“ `mechanik-ding.md`, „Statische Bestimmtheit“ `mechanik-bestimmt.md`, „Mehrteilig mit Gelenk“ `mechanik-mehrteilig.md`; Physik 1 (`src/engine/phys/`, M10): `.claude/rules/physik.md`, Tätigkeit „Bewegungen“ `physik-bewegung.md`, „Kräfte“ `physik-kraefte.md`, „Reibung“ `physik-reibung.md`, „Aufzug und Trägheitskräfte“ `physik-aufzug.md`, „Kreisbewegung“ `physik-kreis.md`, Tätigkeit „Diagramme“ `physik-diagramme.md`; Werkstoffkunde (`src/engine/wk/`, M5): `.claude/rules/werkstoffkunde.md`, Zugversuch `werkstoffkunde-zugversuch.md`, Eigenschaften und Kennwerte `werkstoffkunde-eigenschaften.md`
 
 ## Arbeitsregeln
 - **Vorrang** (Nutzer, 14.11.2026): Wichtigste Grundlage sind Funktion und Übersicht der App,
@@ -182,8 +182,8 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   `.claude/rules/`. CLAUDE.md nur bei Regeln, die für alle Bereiche gelten.
 
 ## Git und Cloud-Sitzungen
-- Jede Sitzung arbeitet auf einem eigenen Branch `claude/...`, nie direkt auf
-  `main`.
+- **Höchstens zwei bis drei Pull Requests pro Stunde** über alle Spuren (die Sperre vom 20.11.2026 kam vermutlich von sehr vielen in kurzer Zeit).
+- Jede Sitzung arbeitet auf einem eigenen Branch `claude/...`, nie direkt auf `main`.
 - Am Ende jeder Sitzung erstellt Claude selbst einen Pull Request nach
   `main` (vom Nutzer so gewünscht). Ist die Prüfung grün, übernimmt GitHub
   ihn automatisch und veröffentlicht die App

@@ -4,6 +4,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ONE, ZERO, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
+import { nounOfShape, withCutStep } from './lagerFrei.ts'
 import { type MistakeValue, type StaticsMistake, mistakeCaption, mistakeRng, pickMistake } from './mistake.ts'
 import { type MechBlock, frameTaskBlocks } from './frameTasks.ts'
 import {
@@ -50,11 +51,12 @@ export type LetterKind = 'allgemein' | 'grenzfall' | 'ueberlagern'
 
 type Slope = { readonly h: number; readonly v: number }
 // Richtung als Einheitsvektor mit genauen Anteilen; slope: Steigungsdreieck (sonst achsparallel)
-type SDir = { readonly ux: Rational; readonly uy: Rational; readonly slope: Slope | null }
+export type SDir = { readonly ux: Rational; readonly uy: Rational; readonly slope: Slope | null }
 
-type SForce = { readonly kind: 'force'; readonly label: string; readonly at: Pt; readonly mag: Poly; readonly dir: SDir }
-type SLine = { readonly kind: 'line'; readonly label: string; readonly x1: number; readonly x2: number; readonly y: number; readonly k: Rational; readonly shape: 'rect' | 'rise' | 'fall' }
-type SMoment = { readonly kind: 'moment'; readonly label: string; readonly at: Pt; readonly mag: Poly; readonly ccw: boolean }
+// known: schon berechnete Größe, in Gleichungen beim Namen (label) statt mit ihrem Term mag (Schritt 3c-1)
+type SForce = { readonly kind: 'force'; readonly label: string; readonly at: Pt; readonly mag: Poly; readonly dir: SDir; readonly known?: true }
+export type SLine = { readonly kind: 'line'; readonly label: string; readonly x1: number; readonly x2: number; readonly y: number; readonly k: Rational; readonly shape: 'rect' | 'rise' | 'fall' }
+type SMoment = { readonly kind: 'moment'; readonly label: string; readonly at: Pt; readonly mag: Poly; readonly ccw: boolean; readonly known?: true }
 type SRope = { readonly kind: 'rope'; readonly label: string; readonly at: Pt; readonly mag: Poly; readonly dir: SDir; readonly pulley: Pt }
 export type SLoad = SForce | SLine | SMoment | SRope
 
@@ -77,13 +79,14 @@ export type SFrame = {
 export type SUnknown = { readonly kind: 'fx' | 'fy' | 'm' | 'along'; readonly name: string; readonly at: Pt; readonly support: SSupport; readonly dir?: SDir }
 
 // Antwort im freien Modus (letterFree.ts): Term, Einheit, typische Fehler; follow: Folgewert aus anderen Kästchen
-// (richtiger Wert + Summe slope · (Eingabe − richtiger Wert des Kästchens from))
+// (richtiger Wert + Summe slope · Länge^pow · (Eingabe − richtiger Wert des Kästchens from); pow: Moment aus einer Kraft und
+// umgekehrt, etwa M_A aus F_B, seit Schritt 3c-1)
 export type LetterAnswer = {
   readonly name: string
   readonly value: Poly
   readonly dim: Dim
   readonly wrongs: readonly { readonly rule: string; readonly value: Poly; readonly why?: Explanation }[]
-  readonly follow?: readonly { readonly from: number; readonly slope: Rational }[]
+  readonly follow?: readonly { readonly from: number; readonly slope: Rational; readonly pow?: number }[]
   // Grenze aus dem eingetippten Term des Kästchens from: dort gleich null gesetzt und nach letter aufgelöst (Grenzfall)
   readonly limitFollow?: { readonly from: number; readonly letter: Letter }
 }
@@ -112,23 +115,23 @@ const T = String.raw
 const P = (x: number, y: number): Pt => ({ x, y })
 const key = (p: Pt) => `${p.x}|${p.y}`
 // Rasterpunkte sind ganze oder halbe Schritte, Ersatzkräfte auch bei Dritteln
-const Q = (x: number): Rational => rat(Math.round(x * 6), 6)
+export const Q = (x: number): Rational => rat(Math.round(x * 6), 6)
 const sgn = (r: Rational): 1 | -1 => (ratSign(r) < 0 ? -1 : 1)
 
 // ---------------------------------------------------------------- Richtungen
 
-const axis = (theta: 0 | 90 | 180 | 270): SDir =>
+export const axis = (theta: 0 | 90 | 180 | 270): SDir =>
   theta === 0 ? { ux: ONE, uy: ZERO, slope: null } : theta === 90 ? { ux: ZERO, uy: ONE, slope: null } : theta === 180 ? { ux: rat(-1), uy: ZERO, slope: null } : { ux: ZERO, uy: rat(-1), slope: null }
 
 // Steigungsdreieck waagrecht h, senkrecht v (3 : 4 oder 4 : 3, schräge Seite 5), Vorzeichen der Anteile sx, sy
-const sloped = (h: number, v: number, sx: 1 | -1, sy: 1 | -1): SDir => ({ ux: rat(sx * h, 5), uy: rat(sy * v, 5), slope: { h, v } })
+export const sloped = (h: number, v: number, sx: 1 | -1, sy: 1 | -1): SDir => ({ ux: rat(sx * h, 5), uy: rat(sy * v, 5), slope: { h, v } })
 
-const thetaOf = (d: SDir) => {
+export const thetaOf = (d: SDir) => {
   const t = (Math.atan2(ratToNumber(d.uy), ratToNumber(d.ux)) * 180) / Math.PI
   return t < 0 ? t + 360 : t
 }
 const numDir = (d: SDir): Direction => ({ theta: thetaOf(d), given: null })
-const unitNum = (d: SDir) => ({ x: ratToNumber(d.ux), y: ratToNumber(d.uy) })
+export const unitNum = (d: SDir) => ({ x: ratToNumber(d.ux), y: ratToNumber(d.uy) })
 
 // ---------------------------------------------------------------- Bausteine einer Nummer
 
@@ -471,9 +474,9 @@ export function lineRes(f: SFrame, l: SLine): { readonly force: Poly; readonly x
   return { force: force('q', ratDiv(amount, rat(2))), x: l.shape === 'rise' ? ratSub(Q(l.x2), third) : ratAdd(Q(l.x1), third) }
 }
 
-type Action = { readonly fx: Poly; readonly fy: Poly; readonly x: Rational; readonly y: Rational; readonly m: Poly }
+export type Action = { readonly fx: Poly; readonly fy: Poly; readonly x: Rational; readonly y: Rational; readonly m: Poly }
 
-function act(f: SFrame, l: SLoad): Action {
+export function act(f: SFrame, l: SLoad): Action {
   if (l.kind === 'moment') return { fx: ZERO_POLY, fy: ZERO_POLY, x: Q(l.at.x), y: Q(l.at.y), m: l.ccw ? l.mag : pNeg(l.mag) }
   if (l.kind === 'line') {
     const r = lineRes(f, l)
@@ -574,34 +577,36 @@ export { solveFrame }
 
 // Glied einer Momentengleichung (Hebelarme in der Längeneinheit): Unbekannte mit Hebelarm und Anteil (frac, 1 bei
 // achsparallelen Kräften), Last als Hebelarm mal Betrag mal Anteil (bare: ohne Hebelarm, typischer Fehler), Einzelmoment
-type LTerm =
+export type LTerm =
   | { readonly kind: 'unknown'; readonly sign: 1 | -1; readonly lever: Rational; readonly frac: Rational; readonly name: string; readonly moment?: true; readonly comp?: 'x' | 'y' }
-  | { readonly kind: 'load'; readonly sign: 1 | -1; readonly lever: Rational; readonly mag: Poly; readonly frac: Rational; readonly src: number; readonly comp: 'x' | 'y'; readonly bare?: true }
-  | { readonly kind: 'moment'; readonly sign: 1 | -1; readonly mag: Poly; readonly src: number }
+  | { readonly kind: 'load'; readonly sign: 1 | -1; readonly lever: Rational; readonly mag: Poly; readonly frac: Rational; readonly src: number; readonly comp: 'x' | 'y'; readonly bare?: true; readonly name?: string }
+  | { readonly kind: 'moment'; readonly sign: 1 | -1; readonly mag: Poly; readonly src: number; readonly name?: string }
 
 // Beitrag eines Glieds als Moment (Unbekannte: null)
-function termValue(t: LTerm): Poly {
+export function termValue(t: LTerm): Poly {
   if (t.kind === 'moment') return pScale(t.mag, rat(t.sign))
   if (t.kind === 'load') return pScale(t.bare ? t.mag : pShift(pScale(t.mag, t.lever), 1), ratMul(rat(t.sign), t.frac))
   return ZERO_POLY
 }
-const coefOf = (t: LTerm): Rational => (t.kind === 'unknown' ? ratMul(rat(t.sign), t.moment ? ONE : ratMul(t.lever, t.frac)) : ZERO)
+export const coefOf = (t: LTerm): Rational => (t.kind === 'unknown' ? ratMul(rat(t.sign), t.moment ? ONE : ratMul(t.lever, t.frac)) : ZERO)
 
-function termTex(t: LTerm, first: boolean, unit: LenUnit): string {
+export function termTex(t: LTerm, first: boolean, unit: LenUnit): string {
   let body: string
   if (t.kind === 'unknown') {
     body = t.moment ? t.name : `${lenTex(t.lever, unit)}\\,${t.name}${ratEq(t.frac, ONE) ? '' : `\\cdot ${fracTex(t.frac)}`}`
   } else if (t.kind === 'load') {
-    const mag = `${pTex(t.mag, unit, true)}${ratEq(t.frac, ONE) ? '' : `\\cdot ${fracTex(t.frac)}`}`
-    body = t.bare ? mag : `${lenTex(t.lever, unit)}\\cdot ${mag}`
-  } else body = pTex(t.mag, unit, true)
+    // bekannte Größe (name, Schritt 3c-1) wie eine Unbekannte beim Namen; gerechnet wird mit ihrem Term mag
+    const frac = ratEq(t.frac, ONE) ? '' : `\\cdot ${fracTex(t.frac)}`
+    if (t.name) body = t.bare ? `${t.name}${frac}` : `${lenTex(t.lever, unit)}\\,${t.name}${frac}`
+    else body = t.bare ? `${pFactorTex(t.mag, unit)}${frac}` : `${lenTex(t.lever, unit)}\\cdot ${pFactorTex(t.mag, unit)}${frac}`
+  } else body = t.name ?? pFactorTex(t.mag, unit)
   return t.sign < 0 ? (first ? `-${body}` : ` - ${body}`) : first ? body : ` + ${body}`
 }
 
-const eqTex = (terms: readonly LTerm[], unit: LenUnit) => (terms.length === 0 ? '0 = 0' : `${terms.map((t, i) => termTex(t, i === 0, unit)).join('')} = 0`)
+export const eqTex = (terms: readonly LTerm[], unit: LenUnit) => (terms.length === 0 ? '0 = 0' : `${terms.map((t, i) => termTex(t, i === 0, unit)).join('')} = 0`)
 
 // Wert der Unbekannten aus einer Gleichung (null, wenn sie fehlt); moment: gesucht ist ein Moment
-function solveTerms(terms: readonly LTerm[], isMoment: boolean): Poly | null {
+export function solveTerms(terms: readonly LTerm[], isMoment: boolean): Poly | null {
   const c = terms.reduce((acc, t) => ratAdd(acc, coefOf(t)), ZERO)
   if (isZero(c)) return null
   const rest = pAdd(...terms.map(termValue))
@@ -612,7 +617,7 @@ function solveTerms(terms: readonly LTerm[], isMoment: boolean): Poly | null {
 const near0 = (v: number) => Math.abs(v) < 1e-9
 
 // Glieder einer Unbekannten um p (Anteile in x und y je mit eigenem Hebelarm)
-function unknownTerms(f: SFrame, u: SUnknown, p: Pt): LTerm[] {
+export function unknownTerms(f: SFrame, u: SUnknown, p: Pt): LTerm[] {
   const dx = u.at.x - p.x
   const dy = u.at.y - p.y
   if (u.kind === 'm') return [{ kind: 'unknown', sign: 1, lever: ONE, frac: ONE, name: u.name, moment: true }]
@@ -626,8 +631,8 @@ function unknownTerms(f: SFrame, u: SUnknown, p: Pt): LTerm[] {
 }
 
 // Glieder einer Last um p; Streckenlast mit ihrer Ersatzkraft
-function loadTerms(f: SFrame, l: SLoad, src: number, p: Pt): LTerm[] {
-  if (l.kind === 'moment') return [{ kind: 'moment', sign: l.ccw ? 1 : -1, mag: l.mag, src }]
+export function loadTerms(f: SFrame, l: SLoad, src: number, p: Pt): LTerm[] {
+  if (l.kind === 'moment') return [{ kind: 'moment', sign: l.ccw ? 1 : -1, mag: l.mag, src, ...(l.known ? { name: l.label } : {}) }]
   if (l.kind === 'line') {
     const r = lineRes(f, l)
     const dx = ratSub(r.x, Q(p.x))
@@ -637,20 +642,21 @@ function loadTerms(f: SFrame, l: SLoad, src: number, p: Pt): LTerm[] {
   const dy = l.at.y - p.y
   const d = l.dir
   const out: LTerm[] = []
-  if (!near0(dx) && !isZero(d.uy)) out.push({ kind: 'load', sign: (dx > 0 ? 1 : -1) * sgn(d.uy) > 0 ? 1 : -1, lever: lenOf(f, Q(dx)), mag: l.mag, frac: ratAbs(d.uy), src, comp: 'y' })
-  if (!near0(dy) && !isZero(d.ux)) out.push({ kind: 'load', sign: (dy > 0 ? -1 : 1) * sgn(d.ux) > 0 ? 1 : -1, lever: lenOf(f, Q(dy)), mag: l.mag, frac: ratAbs(d.ux), src, comp: 'x' })
+  const name = l.kind === 'force' && l.known ? { name: l.label } : {}
+  if (!near0(dx) && !isZero(d.uy)) out.push({ kind: 'load', sign: (dx > 0 ? 1 : -1) * sgn(d.uy) > 0 ? 1 : -1, lever: lenOf(f, Q(dx)), mag: l.mag, frac: ratAbs(d.uy), src, comp: 'y', ...name })
+  if (!near0(dy) && !isZero(d.ux)) out.push({ kind: 'load', sign: (dy > 0 ? -1 : 1) * sgn(d.ux) > 0 ? 1 : -1, lever: lenOf(f, Q(dy)), mag: l.mag, frac: ratAbs(d.ux), src, comp: 'x', ...name })
   return out
 }
 
 // ---------------------------------------------------------------- Antworten
 
-const choice = (id: string, content: string, correct: boolean, rule?: string, why?: Explanation): Choice =>
+export const choice = (id: string, content: string, correct: boolean, rule?: string, why?: Explanation): Choice =>
   rule ? { id, content, correct, errorRuleId: rule, whyWrong: why ?? mechErrorRule(rule).why } : { id, content, correct }
 
-type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: Poly; readonly how?: string; readonly load?: number }
+export type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: Poly; readonly how?: string; readonly load?: number; readonly terms?: readonly LTerm[] }
 
 // richtige Antwort und bis zu drei falsche, ohne doppelte; null, wenn weniger als drei Antworten zusammenkommen
-function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctValue?: Poly, max = 3): Choice[] | null {
+export function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctValue?: Poly, max = 3): Choice[] | null {
   const seen = new Set([correct])
   const picked: Wrong[] = []
   for (const w of wrongs) {
@@ -678,7 +684,7 @@ export const CARD_UEBERLAGERN = 'tm-ueberlagern'
 
 const SIGN_NOTE = 'Gegen den Uhrzeigersinn positiv.'
 
-type Ctx = {
+export type Ctx = {
   readonly f: SFrame
   readonly unknowns: readonly SUnknown[]
   readonly values: ReadonlyMap<string, Poly>
@@ -719,7 +725,7 @@ function loadWords(l: SLoad): { readonly of: string; readonly subject: string } 
 
 // ---------------------------------------------------------------- Schritte
 
-function lineStep(f: SFrame, load: SLine, rng: Rng): GuidedStep | null {
+export function lineStep(f: SFrame, load: SLine, rng: Rng): GuidedStep | null {
   const u = f.unit
   const res = lineRes(f, load)
   const len = lenOf(f, Q(load.x2 - load.x1))
@@ -796,7 +802,7 @@ function whichStep(c: Ctx, rng: Rng): GuidedStep | null {
 }
 
 // falsche Momentengleichungen aus typischen Fehlern (mit how und load wie in Stufe 4)
-function wrongEquations(c: Ctx, f: SFrame, eq: readonly LTerm[], rng: Rng): Wrong[] {
+export function wrongEquations(c: Ctx, f: SFrame, eq: readonly LTerm[], rng: Rng): Wrong[] {
   const u = f.unit
   const special: Wrong[] = []
   const general: Wrong[] = []
@@ -805,7 +811,7 @@ function wrongEquations(c: Ctx, f: SFrame, eq: readonly LTerm[], rng: Rng): Wron
   const add = (list: Wrong[], terms: readonly LTerm[], rule: string, how?: string, load?: number) => {
     const tex = eqTex(terms, u)
     if (tex === correct) return
-    list.push({ content: `$${tex}$`, rule, value: solveTerms(terms, isM) ?? undefined, ...(how ? { how } : {}), ...(load !== undefined ? { load } : {}) })
+    list.push({ content: `$${tex}$`, rule, value: solveTerms(terms, isM) ?? undefined, ...(how ? { how } : {}), ...(load !== undefined ? { load } : {}), terms })
   }
   const replace = (i: number, ts: readonly LTerm[]) => [...eq.slice(0, i), ...ts, ...eq.slice(i + 1)]
   const idx = eq.map((_, i) => i)
@@ -870,7 +876,7 @@ function wrongEquations(c: Ctx, f: SFrame, eq: readonly LTerm[], rng: Rng): Wron
     const sy = ratSign(l.dir.uy)
     const others = eq.filter((t) => !(t.kind === 'load' && t.src === s))
     const first = eq.findIndex((t) => t.kind === 'load' && t.src === s)
-    const term: LTerm = { kind: 'load', sign: (dx > 0 ? 1 : -1) * (sy === 0 ? 1 : sy) > 0 ? 1 : -1, lever: lenOf(f, Q(dx)), mag: l.mag, frac: ONE, src: s, comp: 'y' }
+    const term: LTerm = { kind: 'load', sign: (dx > 0 ? 1 : -1) * (sy === 0 ? 1 : sy) > 0 ? 1 : -1, lever: lenOf(f, Q(dx)), mag: l.mag, frac: ONE, src: s, comp: 'y', ...(l.known ? { name: l.label } : {}) }
     add(special, [...others.slice(0, first), term, ...others.slice(first)], 'tm-nicht-zerlegt', T`${inEq} die schräge Kraft $${l.label}$ nicht zerlegt und mit ihrem ganzen Betrag ansetzt`, s)
     break
   }
@@ -918,7 +924,7 @@ function wrongEquations(c: Ctx, f: SFrame, eq: readonly LTerm[], rng: Rng): Wron
     if (t.kind !== 'moment') continue
     const l = f.loads[t.src]
     if (l.kind !== 'moment' || near0(l.at.x - p.x)) continue
-    add(general, replace(i, [{ kind: 'load', sign: t.sign, lever: lenOf(f, Q(l.at.x - p.x)), mag: t.mag, frac: ONE, src: t.src, comp: 'y' }]), 'tm-moment-mal-abstand', T`das Einzelmoment $${l.label}$ mit seinem Abstand zu ${pn} malnimmt`, t.src)
+    add(general, replace(i, [{ kind: 'load', sign: t.sign, lever: lenOf(f, Q(l.at.x - p.x)), mag: t.mag, frac: ONE, src: t.src, comp: 'y', ...(t.name ? { name: t.name } : {}) }]), 'tm-moment-mal-abstand', T`das Einzelmoment $${l.label}$ mit seinem Abstand zu ${pn} malnimmt`, t.src)
   }
   const s = rng.shuffle(special)
   return [...s.slice(0, 2), ...rng.shuffle([...general, ...s.slice(2)])]
@@ -958,7 +964,7 @@ function equationStep(c: Ctx, eq: readonly LTerm[], rng: Rng): { readonly step: 
   }
 }
 
-function signMeaning(u: SUnknown, v: Poly): string {
+export function signMeaning(u: SUnknown, v: Poly): string {
   // Bei Termen hängt das Vorzeichen von den Buchstaben ab: nur ein Hinweis, wenn alle Glieder negativ sind
   if (v.length === 0 || v.some((m) => ratSign(m.coef) > 0)) return ''
   if (u.kind === 'm') return ' Das Minus heißt: Das Moment dreht andersherum als angenommen, also im Uhrzeigersinn.'
@@ -975,14 +981,14 @@ export function einheitWhy(u: LenUnit): Explanation {
 }
 
 // ein Glied verliert seine Länge oder bekommt eine dazu (Einheitenprobe): q_0 a → q_0, M_0/a → M_0
-function unitSlip(v: Poly): Poly | null {
+export function unitSlip(v: Poly): Poly | null {
   const i = v.findIndex((m) => m.letter === 'q' || m.letter === 'M')
   if (i < 0) return null
   const m = v[i]
   return [...v.slice(0, i), { ...m, pow: m.letter === 'q' ? m.pow - 1 : m.pow + 1 }, ...v.slice(i + 1)]
 }
 
-const answerOf = (name: string, value: Poly, dim: Dim, wrongs: readonly Wrong[], follow?: LetterAnswer['follow']): LetterAnswer => ({
+export const answerOf = (name: string, value: Poly, dim: Dim, wrongs: readonly Wrong[], follow?: LetterAnswer['follow']): LetterAnswer => ({
   name,
   value,
   dim,
@@ -990,7 +996,7 @@ const answerOf = (name: string, value: Poly, dim: Dim, wrongs: readonly Wrong[],
   ...(follow ? { follow } : {}),
 })
 
-function valueStep(c: Ctx, eq: readonly LTerm[], wrongEqs: readonly Wrong[], rng: Rng, displayName = c.target.name): { readonly step: GuidedStep; readonly answer: LetterAnswer; readonly wrongs: readonly Wrong[] } | null {
+export function valueStep(c: Ctx, eq: readonly LTerm[], wrongEqs: readonly Wrong[], rng: Rng, displayName = c.target.name): { readonly step: GuidedStep; readonly answer: LetterAnswer; readonly wrongs: readonly Wrong[] } | null {
   const u = unitOf(c)
   const isM = isMomentU(c.target)
   const value = solveTerms(eq, isM)!
@@ -1487,7 +1493,7 @@ function letterMistake(ref: TaskRef, c: Ctx, wrongs: readonly Wrong[], withErsat
 
 // ---------------------------------------------------------------- Bilder
 
-const slopeAngle = (d: SDir): FigAngle | null => (d.slope ? { ref: 'h', deg: (Math.atan2(d.slope.v, d.slope.h) * 180) / Math.PI, slope: d.slope } : null)
+export const slopeAngle = (d: SDir): FigAngle | null => (d.slope ? { ref: 'h', deg: (Math.atan2(d.slope.v, d.slope.h) * 180) / Math.PI, slope: d.slope } : null)
 
 // Bild mit Buchstaben: Maßkette in a bzw. l, Steigungsdreiecke an schrägen Kräften und Lagern
 function letterFigure(f: SFrame, names: readonly { readonly name: string; readonly at: Pt }[], values?: ReadonlyMap<string, Poly>, only?: readonly number[]): PlanarFigure {
@@ -1564,7 +1570,7 @@ function formOf(f: SFrame, layout: Layout, blocks: readonly MechBlock[], kind: L
 }
 
 // Ergebnisse sollen lesbar bleiben: kleine Nenner, nicht zu viele Glieder
-const tidy = (v: Poly) => v.length <= 4 && v.every((m) => m.coef.d <= 24n && ratToNumber(ratAbs(m.coef)) <= 24)
+export const tidy = (v: Poly) => v.length <= 4 && v.every((m) => m.coef.d <= 24n && ratToNumber(ratAbs(m.coef)) <= 24)
 
 function lettersOfFrame(f: SFrame): Letter[] {
   const set = new Set<Letter>()
@@ -1760,8 +1766,10 @@ export function buildLetterTask(ref: TaskRef): LetterTask {
     if (kind === 'grenzfall' && blocks.includes('einspannung')) continue
     const base = `tm-lager5:${ref.seed}:${kind}`
     for (let g = 0; g < 400; g++) {
-      const task = attempt(ref, blocks, main, kind, createRng(`${base}:geo:${g}`), createRng(`${base}:rng:${g}`))
-      if (task) {
+      const found = attempt(ref, blocks, main, kind, createRng(`${base}:geo:${g}`), createRng(`${base}:rng:${g}`))
+      if (found) {
+        // beginnt mit dem Freischneiden (Schritt 2d-3, eigener Zufall)
+        const task = withCutStep(found, nounOfShape(found.frame.shape))
         if (cache.size > 200) cache.clear()
         cache.set(k, task)
         return task

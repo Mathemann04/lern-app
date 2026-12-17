@@ -17,10 +17,12 @@ import { mechErrorRule } from './errorRules.ts'
 export type MechAnswerWrong = { readonly rule: string; readonly value: number; readonly why?: Explanation }
 
 // Folgewert aus anderen Kästchen: linear (Wert + slope · (Eingabe in from − richtiger Wert von from)), Betrag oder Winkel
-// aus den Kästchen x und y (Anteile der Kraft)
+// aus den Kästchen x und y (Anteile der Kraft); sum: linear aus mehreren Kästchen (Schritt 3b, mehrteilige Tragwerke: Jede
+// Größe der Kette hängt von den schon gerechneten ab)
 export type MechFollow =
   | { readonly kind: 'linear'; readonly from: number; readonly slope: number }
   | { readonly kind: 'magnitude' | 'angle'; readonly x: number; readonly y: number }
+  | { readonly kind: 'sum'; readonly terms: readonly { readonly from: number; readonly slope: number }[] }
 
 export type MechAnswer = {
   // Name (LaTeX), z. B. F_{Ax}, M_A, \alpha
@@ -158,6 +160,12 @@ function followValue(answers: readonly MechAnswer[], a: MechAnswer, values: read
     const x = values[f.from]
     if (x === null || !wrongAt(f.from)) return null
     return { value: a.value + f.slope * (x - answers[f.from].value), slack: Math.abs(f.slope) * TYPED_ROUNDING }
+  }
+  if (f.kind === 'sum') {
+    // alle Quellen eingetragen, mindestens eine davon falsch
+    if (f.terms.some((t) => values[t.from] === null) || !f.terms.some((t) => wrongAt(t.from))) return null
+    const value = f.terms.reduce((acc, t) => acc + t.slope * (values[t.from]! - answers[t.from].value), a.value)
+    return { value, slack: f.terms.reduce((acc, t) => acc + Math.abs(t.slope), 0) * TYPED_ROUNDING }
   }
   const x = values[f.x]
   const y = values[f.y]

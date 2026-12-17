@@ -1,7 +1,7 @@
 import { roundTo, valueOf } from './digits.ts'
 import { toRat } from './displacement.ts'
 import { formatLatex } from '../quantity/numberDe.ts'
-import { type Rational, parseDecimal, rat, ratMul, toDecimalString } from '../rational.ts'
+import { toDecimalString } from '../rational.ts'
 
 // Bewegungen geradeaus (M10 Schritt 2a, docs/PHYSIK.md „Bewegungen geradeaus“): eine Bewegung als Folge von Stücken mit
 // konstanter Beschleunigung (gleichförmig: a = 0), dazu die Daten des Bilds „Bewegung abspielen“ (ui/phys/MotionFigure.tsx:
@@ -138,21 +138,13 @@ export const accelerationAt = (pieces: readonly MotionPiece[], t: number) => {
 
 // ---------------------------------------------------------------- Zahlen
 
-// Kommazahl als Bruch mit 15 gültigen Ziffern in jeder Größenordnung (seit Schritt 3a-3: Kräfte zwischen Himmelskörpern bis
-// 10²³ N und zwischen Kugeln im Labor um 10⁻⁸ N; x.toFixed versagt ab 10²¹ und schneidet sehr kleine Werte ab)
-export function preciseRat(x: number): Rational {
-  const [mantissa, exponent] = x.toExponential(14).split('e')
-  const k = Number(exponent)
-  return ratMul(parseDecimal(mantissa)!, k >= 0 ? rat(10n ** BigInt(k)) : rat(1n, 10n ** BigInt(-k)))
-}
-
 // drei gültige Ziffern, Nullen am Ende nach dem Komma bleiben („4{,}00“, „12{,}5“, „840“), Vorzeichen davor; Zehnerpotenz
 // erst ab 10⁶ und unter 10⁻³ (dann ohne Nullen am Ende, wie in Chemie)
 export function valueLatex(x: number): string {
   if (Math.abs(x) < 1e-12) return '0'
   const abs = Math.abs(x)
   const sign = x < 0 ? '-' : ''
-  if (abs >= 1e6 || abs < 1e-3) return sign + formatLatex(preciseRat(abs), { scientific: true })
+  if (abs >= 1e6 || abs < 1e-3) return sign + formatLatex(toRat(abs), { scientific: true })
   const m = roundTo(toRat(abs), 3)
   const body = m.exp === 0 ? m.mantissa.replace(',', '{,}') : toDecimalString(valueOf(m))!.replace(',', '{,}')
   return sign + body

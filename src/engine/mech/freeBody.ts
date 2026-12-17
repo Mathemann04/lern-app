@@ -22,6 +22,8 @@ export type Joint = {
   readonly wall?: 'left' | 'right' | 'down'
   // kontakt: Art der Fläche (waagrechte Auflage, schräge Fläche, senkrechte Wand)
   readonly surface?: 'flat' | 'slope' | 'wall'
+  // kontakt an einer Walze (Schritt 2c-2b): die ganze feste Fläche als Strecke (im Bild statt des kurzen Stücks am Punkt)
+  readonly face?: readonly [Pt, Pt]
   // Neigung der Gleitfläche bzw. der glatten Fläche gegen die Waagrechte in Grad (los, kontakt), sonst 0
   readonly tilt: number
   // Richtung des Teils vom Punkt aus ins Teil hinein (Grad); inner: Der Punkt liegt mitten im Teil
@@ -227,11 +229,13 @@ export function validModel(members: readonly (readonly [Pt, Pt])[], joints: read
 const figAngle = (g: AngleRef | null): FigAngle | null => (g ? { ref: g.ref, deg: g.deg } : null)
 
 export function figSupport(j: Joint): PlanarSupport | null {
-  if (j.kind === 'fest') return { kind: 'fest', at: j.at }
+  // an einer Wand (Schritt 2d-1: Scharnier, Bolzen an der Wand) liegt das Symbol seitlich
+  if (j.kind === 'fest') return j.wall === 'left' || j.wall === 'right' ? { kind: 'fest', at: j.at, toward: j.wall === 'left' ? 0 : 180 } : { kind: 'fest', at: j.at }
   if (j.kind === 'einspannung') return { kind: 'einspannung', at: j.at, wall: j.wall ?? 'left' }
   if (j.kind === 'los') return { kind: 'los', at: j.at, normal: j.dir.theta }
   if (j.kind === 'pendel' || j.kind === 'seil' || j.kind === 'feder') return { kind: j.kind, at: j.at, anchor: j.anchor ?? j.at, angle: figAngle(j.dir.given) }
-  if (j.kind === 'kontakt') return { kind: 'kontakt', at: j.at, normal: j.dir.theta, ...(j.tilt > 0 ? { tilt: { ref: 'h', deg: j.tilt } } : {}) }
+  if (j.kind === 'kontakt')
+    return { kind: 'kontakt', at: j.at, normal: j.dir.theta, ...(j.tilt > 0 ? { tilt: { ref: 'h', deg: j.tilt } } : {}), ...(j.face ? { face: { a: j.face[0], b: j.face[1] } } : {}) }
   if (j.kind === 'kante') return { kind: 'kontakt', at: j.at, normal: j.dir.theta, corner: true }
   return null
 }

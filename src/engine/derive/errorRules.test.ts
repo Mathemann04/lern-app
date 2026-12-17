@@ -241,7 +241,8 @@ describe('falsche Ergebnisse aller Aufgaben', () => {
       }
     }
     expect(traps).toBeGreaterThan(50)
-  }, 180_000)
+    // seit M13 Schritt 8b-2a 300 s: auf dem Windows-PC allein etwa 50 s, im vollen Lauf über 180 s
+  }, 300_000)
 
   it('nutzt jede Fehlerregel in mindestens einer Aufgabe', () => {
     const unused = ERROR_RULES.map((r) => r.id).filter((id) => !seen.has(id))

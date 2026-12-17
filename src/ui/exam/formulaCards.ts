@@ -53,3 +53,38 @@ export const MATH_LA_FORMULA_CARDS: readonly string[] = [
   'inv-regeln',
   'cramer-regel',
 ]
+
+// Formelsammlung Mathematik MB1, Analysis (M13 Schritt 8b-5): Ableitungen der Grundfunktionen und die Regeln, Umformen mit
+// ln, L’Hospital und wer schneller wächst, e und ln umkehren, Tangentengleichung; keine Rechenwege (Kurvendiskussion,
+// Asymptoten, Skizze, Graph ablesen), deren Merksätze wären in der Klausur schon die Antwort
+export const MATH_AN_FORMULA_CARDS: readonly string[] = [
+  'power',
+  'rewrite',
+  'constant-factor',
+  'sum',
+  'product',
+  'quotient',
+  'chain',
+  'exp',
+  'ln',
+  'exp-base',
+  'log-base',
+  'sin-cos',
+  'tan',
+  'arcsin-arccos',
+  'arctan',
+  'hyperbolic',
+  'umformen-ln',
+  'lim-hospital',
+  'lim-unendlich',
+  'fkt-exp-ln',
+  'unt-tangente',
+]
+
+// Formelsammlung je Probeklausur in Mathe (Schlüssel wie in MATH_MOCKS); ein Test prüft, dass jede eine hat. Die ganze
+// Probeklausur (M13 Schritt 9) hat beide, in der Reihenfolge der Klausur: erst Analysis, dann lineare Algebra
+export const MATH_FORMULA_CARDS: Readonly<Record<string, readonly string[]>> = {
+  'mathe-ganz': [...MATH_AN_FORMULA_CARDS, ...MATH_LA_FORMULA_CARDS],
+  'mathe-la': MATH_LA_FORMULA_CARDS,
+  'mathe-an': MATH_AN_FORMULA_CARDS,
+}

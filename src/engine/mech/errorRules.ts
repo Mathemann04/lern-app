@@ -18,11 +18,11 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   // ---------------------------------------------------------------- Gleichung wählen
   {
     id: 'tm-zwei-unbekannte',
-    name: 'Gleichung mit zwei Unbekannten gewählt',
+    name: 'Gleichung mit mehreren Unbekannten gewählt',
     wrongFormula: T`\sum F_y = 0\colon\ F_{Ay} + F_B - 8 = 0`,
     why: {
-      detailed: T`In dieser Gleichung stehen **zwei** Unbekannte. Allein liefert sie keine davon. Nimm eine Momentengleichung um den Punkt, durch den die **anderen** Unbekannten gehen: Ihre Hebelarme sind null, und übrig bleibt nur die gesuchte Kraft.`,
-      short: 'Zwei Unbekannte in einer Gleichung.',
+      detailed: T`In dieser Gleichung stehen **mehrere** Unbekannte. Allein liefert sie keine davon. Nimm eine Momentengleichung um den Punkt, durch den die **anderen** Unbekannten gehen: Ihre Hebelarme sind null, und übrig bleibt nur die gesuchte Kraft.`,
+      short: 'Mehrere Unbekannte in einer Gleichung.',
     },
   },
   {
@@ -362,7 +362,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Seil auf Druck angesetzt',
     wrongFormula: T`S\ \text{drückt auf den Balken}`,
     why: {
-      detailed: T`Ein Seil kann nur **ziehen**: Seine Kraft zeigt vom Teil weg zur Aufhängung bzw. zur Rolle hin. Ein Pfeil, der auf das Teil drückt, hieße, das Seil schiebt; ein Seil würde dabei schlaff. Das gilt auch für ein Seil über eine Rolle.`,
+      detailed: T`Ein Seil kann nur **ziehen**: Seine Kraft zeigt vom Teil weg das Seil entlang, zur Aufhängung, zur Rolle bzw. zum anderen Teil hin. Ein Pfeil, der auf das Teil drückt, hieße, das Seil schiebt; ein Seil würde dabei schlaff. Das gilt auch für ein Seil über eine Rolle und für ein Seil zwischen zwei Teilen.`,
       short: 'Ein Seil zieht nur.',
     },
   },
@@ -371,7 +371,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Kraft eingezeichnet, die das Teil selbst ausübt',
     wrongFormula: T`F_B\ \text{zeigt in die Unterlage hinein}`,
     why: {
-      detailed: T`Ins Freikörperbild gehören nur Kräfte, die **auf** das Teil wirken. Ein Pfeil in die Unterlage hinein ist die Kraft, mit der das Teil auf die Unterlage drückt: Sie wirkt auf die Unterlage. Die Unterlage drückt gegengleich zurück, also aus ihrer Fläche heraus gegen das Teil.`,
+      detailed: T`Ins Freikörperbild gehören nur Kräfte, die **auf** das Teil wirken. Ein Pfeil in die Unterlage hinein ist die Kraft, mit der das Teil auf die Unterlage drückt: Sie wirkt auf die Unterlage. Die Unterlage drückt gegengleich zurück, also aus ihrer Fläche heraus gegen das Teil. Ebenso an der Berührstelle zweier Teile: Das andere Teil drückt auf dieses Teil, nicht umgekehrt.`,
       short: 'Nur Kräfte, die auf das Teil wirken.',
     },
   },
@@ -432,19 +432,19 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   // ---------------------------------------------------------------- Freischneiden Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk
   {
     id: 'tm-frei-innen',
-    name: 'Gelenkkräfte am ganzen Tragwerk eingezeichnet',
+    name: 'Innere Kräfte am Ganzen eingezeichnet',
     wrongFormula: T`\text{ganzes Tragwerk: } F_{Gx},\ F_{Gy}\ \text{in } G`,
     why: {
-      detailed: T`Am ganzen Tragwerk ist das Gelenk **innen**: Seine Kräfte wirken zwischen den beiden Teilen, auf jeden Teil eine, gegengleich. Am Ganzen heben sie sich auf, darum stehen sie nicht in seinem Freikörperbild. Dort stehen nur die Lagerkräfte und die Lasten; die Gelenkkräfte erscheinen erst, wenn du im Gelenk trennst.`,
+      detailed: T`Am Ganzen sind die Verbindungen zwischen seinen Teilen **innen**: ein Gelenk, ein Seil von Teil zu Teil, die Berührstelle zweier Teile. Ihre Kräfte wirken zwischen den Teilen, auf jeden Teil eine, gegengleich. Am Ganzen heben sie sich auf, darum stehen sie nicht in seinem Freikörperbild. Dort stehen nur die Kräfte der Umgebung (Lager, Flächen, Seile zur Umgebung) und die Lasten; die inneren Kräfte erscheinen erst, wenn du die Teile trennst.`,
       short: 'Innere Kräfte gehören nicht ins Bild des Ganzen.',
     },
   },
   {
     id: 'tm-frei-gleich',
-    name: 'Gelenkkräfte an beiden Teilen gleich gerichtet',
+    name: 'Kräfte zwischen zwei Teilen gleich gerichtet',
     wrongFormula: T`F_{Gx}\ \text{an beiden Teilen nach rechts}`,
     why: {
-      detailed: T`Was der eine Teil im Gelenk auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet, für $F_{Gx}$ und für $F_{Gy}$. Darum heißen sie an beiden Teilen gleich. Gleich gerichtet höben sie sich am ganzen Tragwerk nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
+      detailed: T`Was der eine Teil auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet. Das gilt im Gelenk für die waagrechte und für die senkrechte Gelenkkraft (in $G$: $F_{Gx}$ und $F_{Gy}$), an der Berührstelle zweier Walzen für die Kraft, mit der sie sich drücken, und für ein Seil zwischen zwei Teilen, das beide zueinander zieht. Darum heißen die beiden Kräfte gleich. Gleich gerichtet höben sie sich am Ganzen nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
       short: 'Am anderen Teil gegengleich.',
     },
   },
@@ -459,14 +459,399 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   },
   {
     id: 'tm-frei-ein-teil',
-    name: 'Gelenkkräfte nur an einem Teil eingezeichnet',
+    name: 'Kräfte zwischen zwei Teilen nur an einem Teil eingezeichnet',
     wrongFormula: T`F_{Gx},\ F_{Gy}\ \text{nur am linken Teil}`,
     why: {
-      detailed: T`Schneidest du im Gelenk, entstehen **zwei** Schnittufer: Auf **jeden** der beiden Teile wirken die Gelenkkräfte, am einen so, am anderen gegengleich. Fehlen sie an einem Teil, ist er im Gelenk gar nicht freigeschnitten, und seine Gleichgewichtsbedingungen gehen nicht auf.`,
+      detailed: T`Trennst du zwei Teile (im Gelenk, an ihrer Berührstelle oder durch ein Seil zwischen ihnen), entstehen **zwei** Schnittufer: Auf **jeden** der beiden Teile wirken die Kräfte der Verbindung, am einen so, am anderen gegengleich. Fehlen sie an einem Teil, ist er dort gar nicht freigeschnitten, und seine Gleichgewichtsbedingungen gehen nicht auf.`,
       short: 'An beiden Teilen, gegengleich.',
     },
   },
+  // ---------------------------------------------------------------- Freischneiden Stufe 5 (Schritt 2c-2a): drei Teile, zwei Gelenke
+  {
+    id: 'tm-frei-strecke-gelenk',
+    name: 'Streckenlast über dem Gelenk vor dem Trennen ersetzt',
+    wrongFormula: T`F_q = q_0\,l\ \text{ganz an einem Teil}`,
+    why: {
+      detailed: T`Reicht eine Streckenlast über ein Gelenk, liegt auf **jedem** der beiden Teile ein Stück von ihr, und jeder Teil bekommt **sein** Stück. Ersetzt du die ganze Streckenlast schon vor dem Trennen durch eine Ersatzkraft, sitzt diese an einem Teil, und der andere verliert seinen Anteil. Darum erst im Gelenk trennen, dann je Teil ersetzen: Am ganzen Tragwerk darfst du sie zusammenfassen, an den getrennten Teilen nur Stück für Stück.`,
+      short: 'Erst im Gelenk teilen, dann ersetzen.',
+    },
+  },
+  // ---------------------------------------------------------------- Freischneiden Stufe 5 (Schritt 2c-2b): Walzen und Stehleiter
+  {
+    id: 'tm-frei-walze',
+    name: 'Kraft zwischen zwei Walzen nicht durch die Mittelpunkte',
+    wrongFormula: T`F_C\ \text{senkrecht statt längs der Verbindungslinie der Mittelpunkte}`,
+    why: {
+      detailed: T`Zwei glatte Walzen berühren sich in **einem Punkt**. Die Kraft dort steht **senkrecht zur Berührfläche**, und jede Senkrechte auf einem Kreis geht durch seinen **Mittelpunkt**. Darum liegt die Kraft zwischen zwei Walzen auf der **Verbindungslinie der beiden Mittelpunkte**, ganz gleich, wie die Walzen liegen; senkrecht oder waagrecht ist sie nur, wenn die Mittelpunkte genau über- oder nebeneinander liegen.`,
+      short: 'Auf der Linie durch beide Mittelpunkte.',
+    },
+  },
+  // ---------------------------------------------------------------- Vom echten Ding zum Modell (Schritt 2d-1): falsche Modelle
+  {
+    id: 'tm-frei-modell-reibung',
+    name: 'Rauer Boden mit nur einer Kraft modelliert',
+    wrongFormula: T`\text{Fuß auf rauem Boden als Loslager}`,
+    why: {
+      detailed: T`Rau heißt: Es gibt **Reibung**. Der Boden drückt den Fuß nach oben und hält ihn zugleich **längs des Bodens** fest, sonst rutschte er weg. Das sind zwei Kräfte; ein Modell mit nur einer Kraft an dieser Stelle hält den Fuß in einer Richtung nicht: Er rutschte weg oder sänke ein.`,
+      short: 'Reibung hält auch längs fest.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-gleiten',
+    name: 'Festgehalten, obwohl es gleiten kann',
+    wrongFormula: T`\text{Rollen als Festlager}`,
+    why: {
+      detailed: T`Glatt, lose aufgelegt oder auf Rollen heißt: Das Teil kann an dieser Stelle **längs der Fläche gleiten oder rollen**. Dann hält die Stelle es nur **senkrecht zur Fläche**. Ein Lager, das auch längs der Fläche festhält, gibt dem Modell eine Kraft, die es am echten Ding nicht gibt.`,
+      short: 'Gleiten: nur senkrecht zur Fläche.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-bolzen',
+    name: 'Bolzen wie ein Lager mit nur einer Kraft',
+    wrongFormula: T`\text{Bolzen als Loslager}`,
+    why: {
+      detailed: T`Ein **Bolzen** steckt in einer Bohrung, ebenso eine Achse oder der Stift eines Scharniers, das trägt. Er hält das Teil in **jeder Richtung** fest; nur drehen kann es sich um ihn. Ein Lager mit nur einer Kraft ließe das Teil in einer Richtung wegrutschen.`,
+      short: 'Bolzen hält in jeder Richtung.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-eingespannt',
+    name: 'Drehbare Stelle als Einspannung',
+    wrongFormula: T`\text{Scharnier als Einspannung}`,
+    why: {
+      detailed: T`An einem Bolzen, einem Scharnier, einer Achse, an einer glatten Fläche oder an einem Fuß, der nur aufsteht, kann sich das Teil **drehen**. Eine Einspannung verhindert auch das Drehen und überträgt ein **Moment**. Das gibt es an dieser Stelle nicht.`,
+      short: 'Kann sich drehen: kein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-moment',
+    name: 'Einbetonierte Stelle ohne Moment',
+    wrongFormula: T`\text{einbetonierter Turm als Festlager}`,
+    why: {
+      detailed: T`**Fest einbetoniert oder eingemauert** heißt: Das Teil kann sich dort weder verschieben noch **drehen**. Dann überträgt die Stelle zwei Kräfte und ein **Moment**. Ohne das Moment könnte sich das Teil um diese Stelle drehen: Es kippte um oder klappte herunter.`,
+      short: 'Einbetoniert: auch ein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-richtung',
+    name: 'Eine Kraft in der falschen Richtung',
+    wrongFormula: T`F_B\ \text{längs statt senkrecht zur Gleitfläche}`,
+    why: {
+      detailed: T`Ein Anschluss mit nur einer Kraft hält in **einer festen Richtung**: eine glatte Fläche, Rollen, eine Gabel oder ein Loslager **senkrecht zu der Fläche, längs der das Teil gleiten kann**; ein Seil, eine Kette oder eine Strebe **längs ihrer selbst**. Im Modell zeigt die Kraft hier in eine andere Richtung.`,
+      short: 'Richtung aus Gleitfläche bzw. Seil.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-kette',
+    name: 'Kette oder Seil, als hielte es in jeder Richtung',
+    wrongFormula: T`\text{Kette als Festlager}`,
+    why: {
+      detailed: T`Eine **Kette** oder ein **Seil** hält nur **in seiner eigenen Richtung**, und nur auf **Zug**: Es überträgt genau eine Kraft längs der Kette. Ein Festlager, ein Gelenk oder eine Einspannung hielte in jeder Richtung fest; das Modell bekäme mehr Lagergrößen, als die Kette aufnehmen kann.`,
+      short: 'Kette: eine Kraft längs der Kette.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-strebe',
+    name: 'Strebe als Seil',
+    wrongFormula: T`\text{gedrückte Strebe als Seil}`,
+    why: {
+      detailed: T`Eine **Strebe** ist ein steifer Stab mit einem Gelenk an jedem Ende, also eine Pendelstütze: Sie kann ziehen und **drücken**. Hier stemmt sie das Teil von unten, sie wird gedrückt. Ein Seil könnte das nicht, es gäbe nach.`,
+      short: 'Strebe: Stab, auch Druck.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-unbestimmt',
+    name: 'Zu viele Lagergrößen',
+    wrongFormula: T`\text{oberes Scharnier als Festlager}`,
+    why: {
+      detailed: T`Mit diesem Lager hätte das Modell **mehr Lagergrößen als Gleichgewichtsbedingungen** (drei in der Ebene): Es wäre statisch unbestimmt. Am echten Ding gibt eine Stelle in einer Richtung nach, die Tür etwa kann im oberen Scharnier nach oben gleiten; in diese Richtung überträgt die Stelle keine Kraft.`,
+      short: 'Mehr als drei Lagergrößen.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-last',
+    name: 'Last an der falschen Stelle',
+    wrongFormula: T`G\ \text{am Ende statt in der Mitte}`,
+    why: {
+      detailed: T`Eine Last greift im Modell dort an, wo sie am echten Ding wirkt: das **Gewicht eines Teils in seinem Schwerpunkt**, bei einem gleichmäßigen Teil in der Mitte; eine Person, ein Auto oder eine Kiste dort, wo sie stehen; eine Last am Haken dort, wo der Haken hängt. Schon eine verschobene Last ändert die Lagerkräfte.`,
+      short: 'Last dort, wo sie wirkt.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-fehlt',
+    name: 'Last im Modell vergessen',
+    wrongFormula: T`\text{Gewicht } G\ \text{fehlt}`,
+    why: {
+      detailed: T`Ins Modell gehört **alles, was auf das Teil wirkt**: jede Person, jede Last und auch das **eigene Gewicht** des Teils, wenn die Aufgabe es nennt. Fehlt eine Last, stimmen später alle Lagerkräfte nicht.`,
+      short: 'Alle Lasten gehören hinein.',
+    },
+  },
+  // ---------------------------------------------------------------- Dinge aus mehreren Teilen (Schritt 2d-2a): falsche Modelle
+  {
+    id: 'tm-frei-modell-starr',
+    name: 'Gelenk als feste Verbindung',
+    wrongFormula: T`\text{Gelenk } G\ \text{als feste Ecke}`,
+    why: {
+      detailed: T`Ein **Gelenk** zwischen zwei Teilen (ein Bolzen, ein Scharnier, der Kopf einer Stehleiter) lässt die Teile **gegeneinander drehen**. Es überträgt darum zwei Kräfte, aber **kein Moment**. Als feste Ecke gezeichnet, würden beide Teile zu **einem einzigen starren Teil**, und die Ecke überträgt ein Moment, das es am echten Ding nicht gibt: Das Modell wird **statisch unbestimmt** (bei der Stehleiter ließe sich die Seilkraft nicht mehr bestimmen).`,
+      short: 'Gelenk: zwei Kräfte, kein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-verbindung',
+    name: 'Verbindung zwischen zwei Teilen vergessen',
+    wrongFormula: T`\text{Stehleiter ohne Seil}`,
+    why: {
+      detailed: T`Ins Modell gehört **jede Verbindung zwischen den Teilen**, auch ein Seil, eine Kette oder ein Gurt. Das Seil einer Stehleiter hält die Schenkel zusammen: Ohne es rutschten die Füße auf dem glatten Boden **auseinander**, das Modell wäre **beweglich**.`,
+      short: 'Jede Verbindung gehört hinein.',
+    },
+  },
+  // ---------------------------------------------------------------- frei: Lager selbst wählen (Schritt 2d-2b)
+  {
+    id: 'tm-frei-modell-einwertig',
+    name: 'Falscher Anschluss mit einer Kraft',
+    wrongFormula: T`\text{Rollen als Seil}`,
+    why: {
+      detailed: T`Loslager, glatte Fläche, Seil und Pendelstütze übertragen je **eine Kraft**, aber jedes auf seine Art: Ein Loslager (Rollen, ein Stift, der in seiner Hülse gleiten kann) hält senkrecht zur Gleitfläche, im Modell in **beide Richtungen**; eine glatte Fläche kann nur **drücken**; ein Seil oder eine Kette kann nur **ziehen**, längs seiner selbst; eine Pendelstütze (ein steifer Stab mit einem Gelenk an jedem Ende) zieht oder drückt **längs des Stabs**. Welches davon passt, zeigt das echte Ding: Rollen oder ein gleitender Stift, eine glatte Fläche, ein Seil oder eine Kette, ein steifer Stab? Muss die Stelle das Teil zu sich heranziehen, wie das obere Scharnier einer Tür, passt keine glatte Fläche.`,
+      short: 'Rollen, Fläche, Seil oder Stab?',
+    },
+  },
+  // ---------------------------------------------------------------- Statische Bestimmtheit (Schritt 3a): abzählen
+  {
+    id: 'tm-bestimmt-lager-gezaehlt',
+    name: 'Lager statt Lagerreaktionen gezählt',
+    wrongFormula: T`\text{Festlager und Loslager: } a = 2`,
+    why: {
+      detailed: T`Gezählt werden nicht die Lager, sondern die **Lagerreaktionen**: die Kräfte und Momente, die ein Lager überträgt, und ein Lager kann mehr als eine übertragen. Frag bei jedem Lager: In welche Richtungen hält es fest, und hält es auch die Drehung fest?`,
+      short: 'Lagerreaktionen zählen, nicht Lager.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-wertigkeit',
+    name: 'Wertigkeit eines Lagers falsch',
+    wrongFormula: T`\text{Festlager einwertig gezählt}`,
+    why: {
+      detailed: T`Die **Wertigkeit** sagt, wie viele Bewegungen ein Lager verhindert, und so viele Lagerreaktionen überträgt es: Das **Festlager** hält in beiden Richtungen fest, das **Loslager** nur senkrecht zur Gleitfläche, **Pendelstütze** und **Seil** nur längs ihrer selbst, die **Einspannung** hält dazu die Drehung fest. Zähl je Lager die Bewegungen, die es verhindert.`,
+      short: 'Je verhinderte Bewegung eine Lagerreaktion.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-einspannung',
+    name: 'Einspannung ohne Moment gezählt',
+    wrongFormula: T`\text{Einspannung: } 2`,
+    why: {
+      detailed: T`Eine Einspannung verhindert nicht nur das Verschieben in beide Richtungen, sondern auch das **Drehen**. Darum überträgt sie außer den Kräften auch ein **Moment**, und das zählt als eigene Lagerreaktion mit.`,
+      short: 'Das Einspannmoment zählt mit.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-unbestimmt',
+    name: 'Verschieblich „statisch unbestimmt“ genannt',
+    wrongFormula: T`f = 1\colon\ \text{statisch unbestimmt}`,
+    why: {
+      detailed: T`„Statisch unbestimmt“ heißt: **mehr Unbekannte als Gleichungen**, also $f < 0$; dann sind mehr Reaktionen da, als das Gleichgewicht bestimmen kann. Sieh dir das Vorzeichen von $f$ hier an. Manche Unterlagen nennen auch bewegliche Tragwerke „statisch unbestimmt“; die App trennt beides.`,
+      short: 'Statisch unbestimmt heißt f < 0.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-verschieblich',
+    name: 'Statisch unbestimmt „verschieblich“ genannt',
+    wrongFormula: T`f = -1\colon\ \text{verschieblich}`,
+    why: {
+      detailed: T`„Verschieblich“ heißt: **weniger Unbekannte als Gleichungen**, also $f > 0$; dann fehlen Reaktionen, und das Tragwerk kann sich bewegen. Sieh dir das Vorzeichen von $f$ hier an.`,
+      short: 'Verschieblich heißt f > 0.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-abzaehlen',
+    name: 'Ergebnis des Abzählens falsch gedeutet',
+    wrongFormula: T`f = 0\colon\ \text{statisch unbestimmt}`,
+    why: {
+      detailed: T`$f$ ist die Zahl der Gleichungen minus die Zahl der Unbekannten. Überleg, was das Vorzeichen hier sagt: Sind es gleich viele, mehr Unbekannte oder mehr Gleichungen? Und was heißt das für die Lagerkräfte und dafür, ob sich das Tragwerk bewegen kann?`,
+      short: 'Was sagt das Vorzeichen von f?',
+    },
+  },
+  {
+    id: 'tm-bestimmt-grad',
+    name: 'Falscher Grad der Unbestimmtheit',
+    wrongFormula: T`f = -2\colon\ \text{1-fach statisch unbestimmt}`,
+    why: {
+      detailed: T`Der Grad der statischen Unbestimmtheit sagt, **wie viele Reaktionen mehr** da sind, als das Gleichgewicht bestimmen kann. Lies ihn an $f$ ab, ohne das Vorzeichen.`,
+      short: 'Wie viele Reaktionen sind zu viel?',
+    },
+  },
+  // ---------------------------------------------------------------- Statische Bestimmtheit: Ausnahmefälle
+  {
+    id: 'tm-bestimmt-sonderfall',
+    name: 'Ausnahmefall übersehen',
+    wrongFormula: T`f = 0,\ \text{aber alle Lagerkräfte parallel}`,
+    why: {
+      detailed: T`Das Abzählen ist nur eine **notwendige** Bedingung. Auch mit genug Reaktionen kann sich ein Tragwerk bewegen: wenn alle Lagerkräfte **parallel** sind (es verschiebt sich quer zu ihnen), wenn alle Wirkungslinien durch **einen Punkt** gehen (es dreht sich um ihn), wenn zwei Teile nur an Festlagern und Gelenken auf **einer Geraden** hängen (das Gelenk dazwischen kann ein Stück ausweichen) oder wenn ein Teil gar **nicht gehalten** ist. Darum nach dem Abzählen immer prüfen, ob etwas wackelt.`,
+      short: 'Nach dem Abzählen prüfen, ob etwas wackelt.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-falscher-fall',
+    name: 'Falschen Ausnahmefall genannt',
+    wrongFormula: T`\text{parallel statt durch einen Punkt}`,
+    why: {
+      detailed: T`Sieh genau hin, **wie** es sich bewegen kann: Sind alle Lagerkräfte parallel, verschiebt es sich quer zu ihnen, ohne sich zu drehen. Gehen alle Wirkungslinien durch einen Punkt, dreht es sich um diesen Punkt. Hängen zwei Teile nur an Festlagern und Gelenken auf einer Geraden, knickt es im Gelenk zwischen ihnen ein kleines Stück ein. Ist ein Teil nicht gehalten, dreht es sich um sein Gelenk, und der Rest bleibt stehen.`,
+      short: 'Verschieben, drehen um einen Punkt, einknicken oder ein loses Teil?',
+    },
+  },
+  {
+    id: 'tm-bestimmt-kein-sonderfall',
+    name: 'Ausnahmefall gesehen, wo keiner ist',
+    wrongFormula: T`\text{parallel, obwohl eine Lagerkraft schräg ist}`,
+    why: {
+      detailed: T`Ein Ausnahmefall liegt nur vor, wenn die Bedingung **genau** erfüllt ist: **alle** Lagerkräfte parallel, **alle** Wirkungslinien durch **denselben** Punkt, zwei Teile, die **nur** an Festlagern und Gelenken auf einer Geraden hängen, ein Teil **ganz ohne** eigenes Lager. Prüf im Bild Teil für Teil, woran es hängt, und verfolge jede Wirkungslinie: Schon ein Lager, das anders hält, etwa ein Loslager quer zur Bewegung oder eine Einspannung, hält das Tragwerk fest.`,
+      short: 'Nur genau erfüllt ist es ein Ausnahmefall.',
+    },
+  },
+  // ---------------------------------------------------------------- Statische Bestimmtheit: mehrere Teile
+  {
+    id: 'tm-bestimmt-teile',
+    name: 'Teile falsch gezählt',
+    wrongFormula: T`\text{Winkel als zwei Teile}`,
+    why: {
+      detailed: T`Ein **Teil** ist ein starres Stück, das sich nur als Ganzes bewegen kann. Ein Winkel oder Rahmen ohne Gelenk ist **ein** Teil, auch wenn er aus mehreren Stäben besteht. Gelenke und Lager sind keine Teile; erst ein Gelenk trennt zwei Teile.`,
+      short: 'Teile sind die starren Stücke zwischen den Gelenken.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenk-uebersehen',
+    name: 'Gelenk übersehen',
+    wrongFormula: T`n = 1\ \text{trotz Gelenk}`,
+    why: {
+      detailed: T`Ein Gelenk teilt das Tragwerk: Auf beiden Seiten liegt je ein **eigenes Teil**, und die Teile können sich gegeneinander drehen. Jedes Teil hat seine eigenen drei Gleichgewichtsbedingungen, und die Kräfte im Gelenk kommen als Zwischenreaktionen dazu.`,
+      short: 'Ein Gelenk trennt zwei Teile.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-z-doppelt',
+    name: 'Zwischenreaktionen je Teil gezählt',
+    wrongFormula: T`\text{ein Gelenk: } z = 4`,
+    why: {
+      detailed: T`Zwischenreaktionen zählt man **je Verbindung**, nicht je Teil: Die Kräfte im Gelenk wirken auf beide Teile, aber gegengleich; es sind dieselben Unbekannten, nur einmal gezählt.`,
+      short: 'Je Verbindung zählen, nicht je Teil.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenk-moment',
+    name: 'Gelenk mit Moment gezählt',
+    wrongFormula: T`\text{Gelenk: } 3`,
+    why: {
+      detailed: T`Ein Gelenk lässt die Teile **gegeneinander drehen**. Es überträgt darum Kräfte, aber **kein Moment**.`,
+      short: 'Gelenk: kein Moment.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-einteilig',
+    name: 'Mit 3 statt 3n Gleichungen gerechnet',
+    wrongFormula: T`f = 3 - a - z`,
+    why: {
+      detailed: T`Jedes Teil hat **drei** Gleichgewichtsbedingungen. Bei $n$ Teilen sind es $3n$ Gleichungen: $f = 3n - a - z$.`,
+      short: 'n Teile, 3n Gleichungen.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-z-vergessen',
+    name: 'Zwischenreaktionen vergessen',
+    wrongFormula: T`f = 3n - a`,
+    why: {
+      detailed: T`Trennt man die Teile, kommen die Kräfte in den Verbindungen als **neue Unbekannte** dazu: die Kräfte in jedem Gelenk und in jedem Pendelstab zwischen zwei Teilen. Sie gehören als $z$ in $f = 3n - a - z$.`,
+      short: 'Die Kräfte in den Verbindungen sind Unbekannte.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-pendelstab',
+    name: 'Pendelstab doppelt gezählt',
+    wrongFormula: T`\text{Zugband als Teil und als Verbindung}`,
+    why: {
+      detailed: T`Ein unbelasteter Stab mit einem Gelenk an jedem Ende (Pendelstab, etwa ein Zugband) zählt **entweder** als Verbindung mit einer Kraft längs des Stabs **oder** als eigenes Teil mit seinen beiden Gelenken. Beides gibt dasselbe $f$, nur mischen darf man es nicht.`,
+      short: 'Pendelstab: Verbindung oder Teil, nicht beides.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenk-wackelt',
+    name: 'Gelenk für eine Bewegung gehalten',
+    wrongFormula: T`\text{Gelenk, also beweglich}`,
+    why: {
+      detailed: T`Ein Gelenk allein macht ein Tragwerk nicht beweglich: Halten die Lager beide Teile fest, können sie sich auch im Gelenk nicht gegeneinander drehen. Ob etwas wackelt, sagen das Abzählen und der Blick auf die Ausnahmefälle.`,
+      short: 'Ein Gelenk allein wackelt nicht.',
+    },
+  },
+  // ---------------------------------------------------------------- Mehrteilig mit Gelenk (Schritt 3b): rechnen
+  {
+    id: 'tm-gelenk-am-ganzen',
+    name: 'Momente um das Gelenk am ganzen Tragwerk',
+    wrongFormula: T`\sum M^{(G)} = 0\ \text{am ganzen Tragwerk für}\ F_C`,
+    why: {
+      detailed: T`Am **ganzen** Tragwerk ist das Gelenk kein besonderer Punkt: Um $G$ stehen dort Lagerkräfte beider Teile in der Gleichung, also mehrere Unbekannte. Dass das Gelenk kein Moment überträgt, nützt erst am **getrennten Teil**: Dort gehen die Gelenkkräfte durch $G$ und fallen heraus, übrig bleiben nur die Lagerkräfte dieses Teils.`,
+      short: 'Um das Gelenk am getrennten Teil, nicht am Ganzen.',
+    },
+  },
+  {
+    id: 'tm-gelenk-fremde-last',
+    name: 'Kraft des anderen Teils mitgerechnet',
+    wrongFormula: T`\sum M^{(G)} = 0\ \text{am rechten Teil mit}\ F_1\ \text{vom linken}`,
+    why: {
+      detailed: T`Am getrennten Teil zählen nur die Kräfte, die **an diesem Teil** angreifen: seine Lasten, seine Lagerkräfte und die Gelenkkräfte. Was am anderen Teil angreift, wirkt auf diesen nur **über das Gelenk**, und das steckt schon in den Gelenkkräften. Sieh im Freikörperbild des Teils nach, welche Kräfte dort stehen.`,
+      short: 'Am Teil nur seine eigenen Kräfte.',
+    },
+  },
+  {
+    id: 'tm-gelenk-system',
+    name: 'Gleichungen mit weiteren Unbekannten gewählt',
+    wrongFormula: T`\sum F_x = 0,\ \sum F_y = 0\ \text{für}\ F_{Bx},\ F_{By}`,
+    why: {
+      detailed: T`Zwei Unbekannte bekommst du aus zwei Gleichungen, in denen **nur diese beiden** stehen. In mindestens einer der gewählten steht noch eine weitere Unbekannte. Such Momentenpunkte, durch die die übrigen Unbekannten gehen: am ganzen Tragwerk das andere Festlager, am Teil mit den beiden Unbekannten das Gelenk.`,
+      short: 'Nur Gleichungen mit genau diesen beiden Unbekannten.',
+    },
+  },
+  // ---------------------------------------------------------------- Gelenkträger entwerfen (Stufe 5, nur im Lehrbuch)
+  {
+    id: 'tm-bestimmt-gelenke-zahl',
+    name: 'Falsche Zahl von Gelenken',
+    wrongFormula: T`a = 5\colon\ 3\ \text{Gelenke}`,
+    why: {
+      detailed: T`Jedes Gelenk macht aus einem Teil zwei: drei Gleichungen mehr, zwei Zwischenreaktionen mehr. Rechne aus, um wie viel jedes Gelenk $f$ ändert, und wie viele Gelenke es braucht, bis $f = 0$ ist. Mit zu wenigen bleibt der Träger statisch unbestimmt, mit zu vielen wird er verschieblich.`,
+      short: 'Was ändert ein Gelenk an f?',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenke-lage',
+    name: 'Gelenke an falscher Stelle',
+    wrongFormula: T`\text{zwei Gelenke im Endfeld am Festlager}`,
+    why: {
+      detailed: T`Die Zahl der Gelenke stimmt, aber sie liegen so, dass ein Teil **nicht ganz gehalten** ist, etwa weil es ohne eigenes Lager an einem Gelenk hängt oder weil zwei Teile nur an Gelenken und einem Lager auf **einer Geraden** hängen: Dann wackelt der Träger, und ein anderes Teil hat ein Lager zu viel. Geh vom festen Ende aus Teil für Teil: Jedes Teil muss mit seinen Lagern und den Gelenken zu schon festen Teilen ganz gehalten sein.`,
+      short: 'Teil für Teil prüfen, ob es gehalten ist.',
+    },
+  },
 ]
+
+// Fehler beim Freischneiden, die seit Schritt 2d-3 auch in den Lagerkraft-Aufgaben vorkommen (erster Schritt ab Stufe 3,
+// lagerFrei.ts); sie gehören darum auch zum Katalog der Lagerkräfte (errorCatalog.ts), damit der Fortschritt sie dort zeigt
+export const LAGER_CUT_RULES: readonly string[] = [
+  'tm-frei-vergessen',
+  'tm-frei-moment',
+  'tm-frei-einspannung',
+  'tm-frei-zwei',
+  'tm-frei-richtung',
+  'tm-frei-seil-druck',
+  'tm-frei-rolle',
+  'tm-frei-lager-bleibt',
+]
+
+// Fehler beim Freischneiden, die seit Schritt 3b im Baustein „Mehrteilig mit Gelenk“ der Lagerkräfte dazukommen (im Gelenk
+// trennen, Gelenkkräfte gegengleich); auch sie gehören zum Katalog der Lagerkräfte
+export const MEHRTEILIG_CUT_RULES: readonly string[] = ['tm-frei-gleich', 'tm-frei-gelenk-moment', 'tm-frei-ein-teil']
+
+// seit Schritt 3c-1 (Stufe 5 mit Buchstaben): Streckenlast über dem Gelenk erst teilen, dann je Teil ersetzen
+export const MEHRTEILIG5_CUT_RULES: readonly string[] = ['tm-frei-strecke-gelenk']
+
+// seit Schritt 3c-2a (Stehleiter mit Buchstaben): Bilder der ganzen Leiter und der Schenkel wie beim Freischneiden (Schritt 2c-2b),
+// mit Kräften im Gelenk am Ganzen, falschem Pfeil am Fuß (Berührung) und Seil in falscher Richtung
+export const LEITER5_CUT_RULES: readonly string[] = ['tm-frei-innen', 'tm-frei-ecke', 'tm-frei-eigene']
 
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))
 

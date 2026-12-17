@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BoxInputStep, Choice, GuidedStep, GuidedTaskBase, MatchStep, OrderStep, OrderStepTrap } from '../../engine/guided/types.ts'
 import { type InputBox, judgeBoxes, nextBox, solutionBoxes, totalMatches } from '../../engine/chem/boxInput.ts'
 import { orderTrapsIn } from '../../engine/quiz/plan.ts'
+import { isRightTarget } from '../../engine/guided/match.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { type TaskRef, formatTaskNumber } from '../../engine/tasks/taskNumber.ts'
 import { recordAttempt, recordError } from '../../state/progress.ts'
@@ -23,7 +24,12 @@ import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
 import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar } from '../task/TaskParts.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
 import { FigureById } from '../FigureById.tsx'
+import type { SpotTap } from './SpotTap.tsx'
+import { SpotLabels } from './SpotLabels.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
+import { isWkFigureId, wkFigureById } from '../../engine/wk/figures.ts'
+import { StrengthChartView } from '../wk/StrengthChart.tsx'
+import { StructureView } from '../wk/StructureDisc.tsx'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
@@ -33,6 +39,8 @@ import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
+import { DiagramFigure } from '../phys/DiagramFigure.tsx'
+import { SecantFigure } from '../phys/SecantFigure.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { MotionSketch } from '../phys/MotionSketch.tsx'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
@@ -41,7 +49,6 @@ import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
-import { TouchGraph } from '../draw/TouchGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
@@ -279,7 +286,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
   function checkMatch(assigned: Readonly<Record<string, string>>) {
     const match = step.match
     if (solved || !match) return
-    const wrongRows = match.rows.filter((row) => assigned[row.id] !== row.answer)
+    const wrongRows = match.rows.filter((row) => !isRightTarget(row, assigned[row.id]))
     const rules = wrongRows.flatMap((row) => row.traps.filter((t) => t.target === assigned[row.id]).map((t) => t.errorRuleId))
     for (const rule of new Set(rules)) recordError(rule)
     if (wrongRows.length > 0) onMistake()
@@ -324,7 +331,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
 
   const lastWrong = step.choices.find((c) => c.id === wrongPicks.at(-1))
   // Antworten als Bilder (M7, „Bild wählen“; M11 Schritt 2a: Freikörperbilder) in zwei Spalten
-  const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch)
+  const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch || (c.figure && isWkFigureId(c.figure)))
   // Antworten sind Pfeile im Bild (M11 Schritt 2b-1): im Bild antippen oder als kurze Knöpfe in einem Raster
   const arrows = step.statics !== undefined && step.choices.length > 0 && step.choices.every((c) => c.arrow !== undefined)
   const tap = arrows
@@ -337,6 +344,22 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
         found: solved ? (step.choices.find((c) => c.correct)?.arrow ?? null) : null,
       }
     : undefined
+  // „Im Bild antippen“ (seit M5 Schritt 2c-1): Antworten sind nummerierte Stellen im Bild des Schritts; antippen wählt die
+  // Antwort, die Nummern stehen als Knöpfe im Raster darunter
+  const spots = step.figure !== undefined && step.choices.length > 0 && step.choices.every((c) => c.spot !== undefined)
+  const spotTap: SpotTap | undefined = spots
+    ? {
+        open: new Set(step.choices.filter((c) => !solved && !wrongPicks.includes(c.id)).map((c) => c.spot!)),
+        wrong: new Set(step.choices.filter((c) => wrongPicks.includes(c.id)).map((c) => c.spot!)),
+        found: new Set(solved ? step.choices.filter((c) => c.correct).map((c) => c.spot!) : []),
+        onTap: (spot: string) => {
+          const hit = step.choices.find((c) => c.spot === spot)
+          if (hit) pick(hit)
+        },
+      }
+    : undefined
+  // „Beschriften“ (seit M5 Schritt 2c-2): Zuordnen mit nummerierten Stellen im Bild; SpotLabels zeichnet das Bild selbst
+  const labels = isLabelStep(step)
 
   return (
     <section className="animate-step-in space-y-5" aria-labelledby="question">
@@ -346,7 +369,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
           <RichText text={step.question} inline />
         </h1>
       </div>
-      {step.figure && <FigureById id={step.figure} />}
+      {step.figure && !labels && <FigureById id={step.figure} tap={spotTap} />}
+      {spots && !solved && <p className="text-sm text-zinc-600">Tippe die Stelle im Bild an oder wähle ihre Nummer.</p>}
       {step.drawing && !step.drag && !(solved && step.solvedDrawing) && <VectorFigure drawing={step.drawing} />}
       {solved && step.solvedDrawing && <VectorFigure key={`${step.id}-geloest`} drawing={step.solvedDrawing} />}
       {step.falk && <FalkScheme key={step.id} falk={step.falk} done={solved} />}
@@ -382,6 +406,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
         />
       ) : step.order ? (
         <OrderAnswers order={step.order} checked={multiResult !== null} onCheck={checkOrder} />
+      ) : step.match && labels ? (
+        <SpotLabels figure={step.figure!} match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
       ) : step.match ? (
         <MatchAnswers match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
       ) : step.forces && step.multi ? (
@@ -389,7 +415,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       ) : step.multi ? (
         <MultiAnswers choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : (
-      <div className={arrows ? 'grid grid-cols-3 gap-2 sm:grid-cols-4' : pictures ? (step.pictureColumns === 1 ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3') : 'space-y-3'} role="group" aria-label="Antworten">
+      <div className={spots && step.choices.some((c) => c.content.length > 8) ? 'grid grid-cols-2 gap-2 sm:grid-cols-4' : arrows || spots ? 'grid grid-cols-3 gap-2 sm:grid-cols-4' : pictures ? (step.pictureColumns === 1 ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3') : 'space-y-3'} role="group" aria-label="Antworten">
         {step.choices.map((choice) => {
           const isWrong = wrongPicks.includes(choice.id)
           const isEstimate = step.estimate !== undefined
@@ -401,8 +427,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               type="button"
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
-              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch ? choice.content.replace(/\$/g, '') : undefined}
-              className={`flex w-full items-center rounded-2xl border-2 ${arrows ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
+              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch || (choice.figure && isWkFigureId(choice.figure)) ? choice.content.replace(/\$/g, '') : undefined}
+              className={`flex w-full items-center rounded-2xl border-2 ${arrows || spots ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
                   : isChosen
@@ -480,9 +506,9 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
             <p className="text-zinc-800">
               {step.order
                 ? 'Oben steht bei jedem Eintrag, an welche Stelle er gehört.'
-                : `Oben steht bei jeder ${step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
-              {/* Freikörperbilder sind erzeugte Aufgaben ohne Wiederholung (nur Wissensfragen kommen wieder) */}
-              {!step.forces && ' Die Frage kommt später noch einmal.'}
+                : `Oben steht bei jeder ${labels ? 'Nummer' : step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
+              {/* Nur Wissensfragen kommen wieder (erzeugte Aufgaben wie Freikörperbilder oder „Beschriften“ nicht) */}
+              {report && ' Die Frage kommt später noch einmal.'}
             </p>
             {orderTraps.map((t, i) => (
               <OrderTrapWhy key={i} trap={t} detail={detail} />
@@ -658,6 +684,9 @@ function MultiAnswers({ choices, selected, checked, detail, onToggle, onCheck }:
   )
 }
 
+// Zuordnen mit nummerierten Stellen im Bild des Schritts (MatchRow.spot)
+const isLabelStep = (step: GuidedStep) => step.figure !== undefined && step.match !== undefined && step.match.rows.length > 0 && step.match.rows.every((r) => r.spot !== undefined)
+
 type MatchProps = {
   match: MatchStep
   checked: boolean
@@ -701,7 +730,8 @@ function MatchAnswers({ match, checked, detail, onCheck }: MatchProps) {
       <ol className="space-y-3" aria-label="Zuordnungen">
         {match.rows.map((row, index) => {
           const chosen = targetOf(assigned[row.id])
-          const verdict = !checked ? null : assigned[row.id] === row.answer ? 'right' : 'wrong'
+          const verdict = !checked ? null : isRightTarget(row, assigned[row.id]) ? 'right' : 'wrong'
+          const note = verdict === 'right' ? row.alsoRight?.find((a) => a.target === assigned[row.id])?.note : undefined
           const trap = verdict === 'wrong' ? row.traps.find((t) => t.target === assigned[row.id]) : undefined
           const tone = verdict === 'right' ? 'border-green-600 bg-green-50' : verdict === 'wrong' ? 'border-red-300 bg-red-50' : 'border-zinc-200 bg-surface'
           return (
@@ -761,7 +791,10 @@ function MatchAnswers({ match, checked, detail, onCheck }: MatchProps) {
               {verdict && (
                 <div className="space-y-2">
                   {verdict === 'right' ? (
-                    <p className="text-sm font-semibold text-green-800">✓ Richtig zugeordnet</p>
+                    <>
+                      <p className="text-sm font-semibold text-green-800">✓ Richtig zugeordnet</p>
+                      {note && <RichText text={note} className="text-sm text-zinc-800" />}
+                    </>
                   ) : (
                     <p className="text-sm font-semibold text-red-800">
                       ✗ Richtig wäre: <RichText text={targetOf(row.answer)?.content ?? ''} inline />
@@ -1078,7 +1111,22 @@ function ChoiceContent({ choice, marked = false }: { choice: Choice; marked?: bo
         <CurveChoice choice={choice.curveSketch} label={sketchLabel(choice.content)} marked={marked} />
       </span>
     )
-  const figure = choice.figure ? figureById(choice.figure) : undefined
+  // Bild der Werkstoffkunde als Antwort (M5 Schritt 3b-1, „Welches Gefügebild passt?“): Beschreibung als Name für Vorlesehilfen
+  const wkFigure = choice.figure && isWkFigureId(choice.figure) ? wkFigureById(choice.figure) : undefined
+  if (wkFigure?.kind === 'structure')
+    return (
+      <span className="block min-w-0 flex-1 py-1">
+        <StructureView figure={wkFigure} size="choice" />
+      </span>
+    )
+  // Verlauf von R_m als Antwort (M5 Schritt 3b-2, „Welcher Verlauf passt?“)
+  if (wkFigure?.kind === 'strength')
+    return (
+      <span className="block min-w-0 flex-1 py-1">
+        <StrengthChartView figure={wkFigure} size="choice" />
+      </span>
+    )
+  const figure = choice.figure && !isWkFigureId(choice.figure) ? figureById(choice.figure) : undefined
   if (figure)
     return (
       <span className="block min-w-0 flex-1 py-1">
@@ -1122,6 +1170,8 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
               ? 'Nicht alles beim ersten Versuch richtig.'
               : task.steps.some((st) => st.multi)
               ? 'Nicht alles richtig angekreuzt.'
+              : task.steps.some(isLabelStep)
+                ? 'Nicht alles richtig beschriftet.'
               : task.steps.some((st) => st.match)
                 ? 'Nicht alles richtig zugeordnet.'
                 : task.steps.some((st) => st.order)
@@ -1133,7 +1183,8 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
       {(task.resultLatex !== undefined || task.resultText !== undefined) && (
         <div className="space-y-2 rounded-2xl bg-accent-50 px-4 py-4" data-testid="result">
           {task.resultLatex !== undefined ? (
-            <FitWidth className="text-2xl">
+            // bis 0,6 wie Antworten und die Gleichung oben (bei 0,7 ragten Wendepunkte wie W(ln(2 − √3) | 1/6) am Handy heraus)
+            <FitWidth className="text-2xl" min={0.6}>
               <Formula tex={task.resultLatex} />
             </FitWidth>
           ) : (
@@ -1148,6 +1199,8 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
                   ? 'Lösung'
                   : task.steps.some((st) => st.multi)
                   ? 'Richtige Aussagen'
+                  : task.steps.some(isLabelStep)
+                    ? 'Richtige Beschriftung'
                   : task.steps.some((st) => st.match)
                     ? 'Richtige Zuordnung'
                     : task.steps.some((st) => st.order)
@@ -1159,13 +1212,15 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultNote && <RichText text={task.resultNote} className="text-zinc-600" />}
           {task.resultFigure && <FigureById id={task.resultFigure} />}
           {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
-          {task.resultTouch ? <TouchGraph input={task.resultTouch} /> : task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
+          {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
           {task.resultSets && <SetLines figure={task.resultSets} />}
           {task.resultTangent && <TangentGraph input={task.resultTangent} />}
           {task.resultMirror && <MirrorGraph input={task.resultMirror} />}
           {task.resultSketch && <CurveSketch input={task.resultSketch} />}
           {task.resultFactors && <FactorCount figure={task.resultFactors} />}
           {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
+          {task.resultDiagram && <DiagramFigure figure={task.resultDiagram} />}
+          {task.resultSecant && <SecantFigure figure={task.resultSecant} />}
           {task.resultForces && <ForceFigure figure={task.resultForces} label={`Freikörperbild: ${task.resultForces.body}`} />}
           {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}

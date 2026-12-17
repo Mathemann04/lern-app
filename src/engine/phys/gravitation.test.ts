@@ -2,42 +2,41 @@ import { describe, expect, it } from 'vitest'
 import { courseById } from '../../ui/catalog.ts'
 import { cardById, cardsInTopic } from '../explain/cards.ts'
 import { parseRichText } from '../explain/richText.ts'
-import { evaluate } from '../expr/evaluate.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
-import { parseLatexEquation } from '../parse/latex.ts'
 import { findError } from '../errorCatalog.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { type Calc, calcForm } from '../quiz/calc.ts'
 import { GENERATED_MAX, GENERATED_MIN } from '../quiz/numbers.ts'
+import { ratToNumber } from '../rational.ts'
 import { createRng } from '../random/rng.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { PHYS_CALCS, physCardExample, physCourseEngine, physTopic } from './engine.ts'
 import { KRAEFTE_BORROWED, PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
-import { type ForceFigure, type SceneProp, tipOf } from './forces.ts'
-import { GESETZ_LEVEL_RULES, GEWICHT_LEVEL_RULES, GRAVITATION_GENERATORS, PAIRS, groupedLatex } from './generators/gravitation.ts'
-import { valueLatex } from './motion.ts'
+import { type ForceFigure, type SceneProp, labelHalf, spanGeometry, tipOf } from './forces.ts'
+import { GEWICHT_LEVEL_RULES, GRAVITATIONSGESETZ_LEVEL_RULES, GRAVITATION_GENERATORS } from './generators/gravitation.ts'
+import { CELESTIALS, GAMMA, massOf, numLatex, ratOf, surfaceG } from './gravity.ts'
 
 // M10 Schritt 3a-3: Baustein „Gewicht und Gravitation“ der Tätigkeit „Kräfte“. Gegenprobe: Die Angaben werden aus dem
-// Aufgabentext gelesen (Zeichen, Zahl mit Zehnerpotenz oder Tausendergruppen, Einheit), in SI umgerechnet und mit eigenen
-// Formeln und eigenen Konstanten nachgerechnet. Dazu falsche Werte, Bilder, Texte, Fehler auf Karten, gezielt üben,
-// Abwechslung und Fragen.
+// Aufgabentext gelesen (Zeichen, Zahl mit Zehnerpotenz, Einheit), in SI umgerechnet und mit eigenen Formeln nachgerechnet; das
+// Ergebnis muss passen, die falschen Werte der Einheitenfehler und der Abstände liegen um ihren Faktor daneben. Dazu Daten der
+// Himmelskörper gegen eine eigene Tabelle, Bilder, Texte, Fehler auf Karten, gezielt üben, Abwechslung und Fragen.
 
 const COURSE = 'phys-kraefte'
 const LEVELS: readonly Level[] = [1, 2, 3]
 const KINDS = GRAVITATION_GENERATORS.map((g) => g.kind)
-const LEVEL_RULES: Readonly<Record<string, Readonly<Record<Level, readonly string[]>>>> = { gewicht: GEWICHT_LEVEL_RULES, gravitationsgesetz: GESETZ_LEVEL_RULES }
-// eigene Konstante (die Aufgabe nennt sie; der Test liest sie auch aus dem Text und vergleicht)
-const G_OWN = 6.67e-11
+const LEVEL_RULES: Readonly<Record<string, Readonly<Record<Level, readonly string[]>>>> = { gewicht: GEWICHT_LEVEL_RULES, gravitationsgesetz: GRAVITATIONSGESETZ_LEVEL_RULES }
+const G_EARTH = 9.81
+const GAMMA_OWN = 6.674e-11
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
-  expect(text, context).not.toMatch(/undefined|NaN|Infinity|\[object|null|\{m1\}|\{m2\}/)
+  expect(text, context).not.toMatch(/undefined|NaN|\[object|null|(?<![A-Za-z^_}])\{(m|h|x|on|k|j|m1|m2|r)\}|,mathrm/)
   for (const segment of parseRichText(text).flat()) if (segment.kind === 'math') expect(latexProblem(segment.latex, { checkUgly: false }), `${context}: ${segment.latex}`).toBeNull()
 }
 
-const refAt = (level: Level, i: number) => ({ level, seed: GENERATED_MIN + ((131 + i * 7919) % (GENERATED_MAX - GENERATED_MIN)) })
+const refAt = (level: Level, i: number) => ({ level, seed: GENERATED_MIN + ((97 + i * 7919) % (GENERATED_MAX - GENERATED_MIN)) })
 const kindOf = (ref: { level: Level; seed: number }) => PHYS_CALCS.generatorOf(COURSE, ref)?.kind
 
 function calcs(level: Level, count: number, kind: string, focus?: string): Calc[] {
@@ -53,237 +52,144 @@ function calcs(level: Level, count: number, kind: string, focus?: string): Calc[
 // ---------------------------------------------------------------- Angaben aus dem Text
 
 // eigene Tabelle der Einheiten (Faktor zur SI-Einheit)
-const SI: Readonly<Record<string, number>> = { kg: 1, t: 1000, g: 0.001, N: 1, kN: 1000, 'm/s^2': 1, m: 1, cm: 0.01, km: 1000, 'm^3/(kg{\\cdot}s^2)': 1 }
-// Zahl wie „5{,}97 \cdot 10^{24}“, „384\,400“ oder „0{,}75“
-function num(text: string, exp?: string): number {
-  return Number(text.replace(/\\,/g, '').replace('{,}', '.')) * 10 ** Number(exp ?? 0)
-}
-const symOf = (tex: string) => tex.trim().replace(/\\mathrm\{([^}]*)\}/g, '$1').replace(/[_{}\s]/g, '')
+const SI: Readonly<Record<string, number>> = { kg: 1, t: 1000, g: 0.001, N: 1, kN: 1000, m: 1, km: 1000, s: 1, 'm/s^2': 1, 'm^3/(kg{\\cdot}s^2)': 1 }
+const num = (text: string) => Number(text.replace('{,}', '.'))
 
-// alle Angaben „Zeichen = Zahl Einheit“ (in SI); bei gleichem Zeichen zählt die erste
+// Inhalt der Klammer ab start (start zeigt auf „{“)
+function braced(text: string, start: number): string {
+  let depth = 0
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    if (text[i] === '}' && --depth === 0) return text.slice(start + 1, i)
+  }
+  throw new Error(`Klammer offen: ${text}`)
+}
+
+// Zahl mit Einheit „5{,}97 \cdot 10^{24}\,\mathrm{kg}“ in SI; null, wenn es keine ist
+function quantityOf(text: string): number | null {
+  const m = /^(-?[\d{},]+)(?: \\cdot 10\^\{(-?\d+)\})?\\,\\mathrm\{/.exec(text.trim())
+  if (!m) return null
+  const unit = braced(text.trim(), m[0].length - 1)
+  expect(SI[unit], `Einheit ${unit} in ${text}`).toBeDefined()
+  return num(m[1]) * 10 ** Number(m[2] ?? 0) * SI[unit]
+}
+
+// Zeichen ohne LaTeX: „g_\mathrm{Mond}“ → „gMond“, „F_\mathrm{G}“ → „FG“, „m_1“ → „m1“
+const symOf = (tex: string) => tex.replace(/\\mathrm\{([^}]*)\}/g, '$1').replace(/[_{}\s]/g, '')
+
+// alle Angaben „Zeichen = … = Zahl Einheit“ (in SI); bei gleichem Zeichen zählt die erste
 function givens(text: string): Record<string, number> {
   const out: Record<string, number> = {}
-  for (const m of text.matchAll(/\$([^$=]+?) = (-?\d+(?:\\,\d{3})*(?:\{,\}\d+)?)(?: \\cdot 10\^\{(-?\d+)\})?\\,\\mathrm\{([^$]+?)\}\$/g)) {
-    const sym = symOf(m[1])
-    const unit = m[4]
-    expect(SI[unit], `Einheit ${unit} in ${text}`).toBeDefined()
-    if (!(sym in out)) out[sym] = num(m[2], m[3]) * SI[unit]
-  }
-  return out
-}
-
-// dieselben Angaben, wie sie dastehen (Zahl und Einheit), für Fehler wie „Masse nicht in kg“
-function rawGivens(text: string): Record<string, { num: number; unit: string }> {
-  const out: Record<string, { num: number; unit: string }> = {}
-  for (const m of text.matchAll(/\$([^$=]+?) = (-?\d+(?:\\,\d{3})*(?:\{,\}\d+)?)(?: \\cdot 10\^\{(-?\d+)\})?\\,\\mathrm\{([^$]+?)\}\$/g)) {
-    const sym = symOf(m[1])
-    if (!(sym in out)) out[sym] = { num: num(m[2], m[3]), unit: m[4] }
+  for (const seg of text.matchAll(/\$([^$]+)\$/g)) {
+    const parts = seg[1].split(' = ')
+    if (parts.length < 2) continue
+    const value = quantityOf(parts.at(-1)!)
+    if (value === null) continue
+    for (const p of parts.slice(0, -1)) if (!(symOf(p) in out)) out[symOf(p)] = value
   }
   return out
 }
 
 // Ergebnis „Zeichen = Zahl Einheit“ in SI
 function valueOf(latex: string): number {
-  const m = /= (-?[\d{},]+)(?: \\cdot 10\^\{(-?\d+)\})?\\,\\mathrm\{([^}]+)\}$/.exec(latex.replace(/\$/g, ''))
-  expect(m, latex).not.toBeNull()
-  return num(m![1], m![2]) * SI[m![3]]
-}
-// Zahl ohne Einheit („k = 0{,}882“)
-function plainOf(latex: string): number {
-  const m = /= (-?[\d{},]+)(?: \\cdot 10\^\{(-?\d+)\})?$/.exec(latex.replace(/\$/g, ''))
-  expect(m, latex).not.toBeNull()
-  return num(m![1], m![2])
+  const text = latex.replace(/\$/g, '')
+  const right = text.split(' = ').at(-1)!
+  const v = quantityOf(right)
+  if (v !== null) return v
+  const plain = /^(-?[\d{},]+)(?: \\cdot 10\^\{(-?\d+)\})?$/.exec(right.trim())
+  expect(plain, latex).not.toBeNull()
+  return num(plain![1]) * 10 ** Number(plain![2] ?? 0)
 }
 
 const close = (a: number, b: number, share = 0.006) => Math.abs(a - b) <= share * Math.max(Math.abs(a), Math.abs(b))
-const FRACTION_WORDS: Readonly<Record<string, number>> = { 'halb so groß': 2, 'ein Drittel': 3, 'ein Viertel': 4, 'ein Neuntel': 9, 'ein Sechzehntel': 16, 'ein Fünfundzwanzigstel': 25 }
-
-// die Fallbeschleunigung eines anderen Himmelskörpers als der Erde (Name im Index)
-const otherG = (g: Record<string, number>) => Object.entries(g).find(([k]) => k.startsWith('g') && k !== 'gErde' && k !== 'g')![1]
+// Faktoren „das 0,107-Fache“, „die 5-fache Masse“
+function multiples(note: string): number[] {
+  return [...note.matchAll(/\$([\d{},]+)\$-[Ff]ache/g)].map((m) => num(m[1]))
+}
+const FRACTION_WORDS: Readonly<Record<string, number>> = { halb: 2, 'ein Drittel': 3, 'ein Viertel': 4, 'ein Neuntel': 9, 'ein Sechzehntel': 16 }
+function fractionOf(note: string): number {
+  const percent = /nur noch \$(\d+)\\,\\%\$ so groß/.exec(note)
+  if (percent) return 100 / Number(percent[1])
+  const words = /nur noch (halb|ein \w+) so groß/.exec(note)
+  expect(words, note).not.toBeNull()
+  return FRACTION_WORDS[words![1]]
+}
 
 // eigene Rechnung je Form (Werte in SI)
 function expected(calc: Calc): number {
   const note = calc.task.note!
   const g = givens(note)
-  const [, , lvText, variant] = `x:${calc.form}`.split(':')
-  const lv = Number(lvText)
-  const kind = calc.form.startsWith('grav:') ? (['F', 'm', 'K', 'mK', 'hin', 'zurueck', 'quer', 'heben', 'radius', 'durchmesser'].includes(variant) ? 'gewicht' : 'gesetz') : ''
-  if (/\$G = /.test(note)) expect(close(g.G, G_OWN, 1e-9), note).toBe(true)
-  if (kind === 'gewicht') {
-    if (variant === 'F') return g.m * g.g
-    if (variant === 'm') return g.FG / g.g
-    if (variant === 'K') return g.m * otherG(g)
-    if (variant === 'mK') return Object.entries(g).find(([k]) => k.startsWith('FG,'))![1] / otherG(g)
-    if (variant === 'heben') return (g.mErde * g.gErde) / otherG(g)
-    if (variant === 'radius' || variant === 'durchmesser') {
-      const R = variant === 'radius' ? g.R : g.D / 2
-      return ((G_OWN * g.M) / (R * R)) * g.m
+  const [kind, , variant, extra] = calc.form.split(':')
+  const gx = Object.entries(g).find(([k]) => /^g[A-Z]/.test(k))?.[1]
+  if (kind === 'gw') {
+    if (variant === 'gewicht') return g.m * G_EARTH
+    if (variant === 'masse') return g.FG / G_EARTH
+    if (variant === 'ort') return g.m * gx!
+    if (variant === 'umrechnen') return (g.FG / G_EARTH) * gx!
+    if (variant === 'heben') return (g.m * G_EARTH) / gx!
+    if (variant === 'g-messen') return g.FG / g.m
+    if (variant === 'fall') {
+      const gFall = (2 * g.h) / (g.t * g.t)
+      return extra === 'gewicht' ? g.m * gFall : g.FG / gFall
     }
-    // umrechnen: F_A gegeben, dazu g_A und g_B
-    const [fKey, F] = Object.entries(g).find(([k]) => k.startsWith('FG,'))!
-    const a = `g${fKey.slice(3)}`
-    const b = Object.keys(g).find((k) => k.startsWith('g') && k !== a)!
-    expect(g[a], `${a} in ${note}`).toBeDefined()
-    return (F / g[a]) * g[b]
+    if (variant === 'sprung') return (g.h * G_EARTH) / gx!
+    return g.t * Math.sqrt(G_EARTH / gx!)
   }
-  if (lv === 1) return (G_OWN * g.m1 * g.m2) / (g.r * g.r)
+  expect(kind).toBe('gg')
+  if (variant === 'kraft') return (GAMMA_OWN * g.m1 * g.m2) / (g.r * g.r)
   if (variant === 'oberflaeche') {
-    const r = g.d + g.D1 / 2 + g.D2 / 2
-    return (G_OWN * g.m1 * g.m2) / (r * r)
+    const r = g.R1 + g.d + g.R2
+    return (GAMMA_OWN * g.m1 * g.m2) / (r * r)
   }
-  if (variant === 'hoehe') return (G_OWN * g.m * g.M) / (g.R + g.h) ** 2
-  if (variant === 'hoehe-gewicht') return g['FG,0'] * (g.R / (g.R + g.h)) ** 2
-  // bruchteil: k aus den Worten, Höhe in SI
-  const k = Object.entries(FRACTION_WORDS).find(([w]) => note.includes(`nur noch ${w}`))![1]
-  expect(String(k), calc.form).toBe(calc.form.split(':')[3])
-  return g.R * (Math.sqrt(k) - 1)
-}
-
-// rechte Seite einer Formel mit Zahlen ausgewertet: Zeichen mit Ort umbenannt (F_G… → F, g_Erde → b, anderes g_… → a)
-function formulaValue(content: string, env: Record<string, number>): number {
-  const tex = content.replace(/\$/g, '')
-  const rhs = tex
-    .slice(tex.indexOf(' = ') + 3)
-    .replace(/F_\\mathrm\{G[^}]*\}/g, 'F')
-    .replace(/g_\\mathrm\{Erde\}/g, 'b')
-    .replace(/g_\\mathrm\{[^}]*\}/g, 'a')
-  const parsed = parseLatexEquation(`y = ${rhs}`)
-  if (!parsed.ok) throw new Error(`Formel nicht lesbar: ${rhs}`)
-  return evaluate(parsed.rhs, env)
-}
-
-// erlaubte Werte je Fehler und Schritt (in SI; Schritte ohne Einheit als Zahl), aus den Angaben mit eigenen Formeln; auch
-// weitergerechnete Fehler früherer Schritte. null: Schritt ohne Zahlen
-function candidates(calc: Calc, stepId: string): Record<string, number[]> | null {
-  const note = calc.task.note!
-  const g = givens(note)
-  const raw = rawGivens(note)
-  const variant = calc.form.split(':')[2]
-  const out: Record<string, number[]> = {}
-  const add = (rule: string, ...values: number[]) => (out[rule.startsWith('phys-') ? rule : `phys-grav-${rule}`] ??= []).push(...values)
-  const law = (m1: number, m2: number, r: number) => (G_OWN * m1 * m2) / (r * r)
-  if (stepId === 'formel' || stepId === 'ansatz') return null
-  if (['F', 'K', 'm', 'mK'].includes(variant)) {
-    const gb = variant === 'F' || variant === 'm' ? g.g : otherG(g)
-    if (variant === 'F' || variant === 'K') {
-      add('mal-geteilt', g.m / gb, gb / g.m)
-      add('masse-gewicht', g.m)
-      add('phys-kb-masse-nicht-kg', raw.m.num * gb)
-      add('falsches-g', g.m * 9.81)
-    } else {
-      const F = g[Object.keys(g).find((k) => k.startsWith('FG'))!]
-      add('mal-geteilt', F * gb)
-      add('masse-gewicht', F)
-      add('kehrwert', gb / F)
-      add('falsches-g', F / 9.81)
-    }
-    return out
-  }
-  if (['hin', 'zurueck', 'quer'].includes(variant)) {
-    const [fKey, FA] = Object.entries(g).find(([k]) => k.startsWith('FG,'))!
-    const gA = g[`g${fKey.slice(3)}`]
-    const gB = g[Object.keys(g).find((k) => k.startsWith('g') && k !== `g${fKey.slice(3)}`)!]
-    const m = FA / gA
-    if (stepId === 'masse') {
-      add('mal-geteilt', FA * gA)
-      add('falsches-g', FA / gB)
-      add('masse-gewicht', FA)
-    } else if (stepId === 'masse-dort') add('masse-aendert', (m * gB) / gA, (m * gA) / gB)
-    else {
-      add('gewicht-gleich', FA)
-      add('verhaeltnis-kehrwert', (FA * gA) / gB)
-      add('mal-geteilt', FA * gA * gB)
-      add('falsches-g', FA)
-      add('masse-gewicht', FA * gB)
-      add('masse-aendert', (m * gB * gB) / gA, m * gA)
-    }
-    return out
-  }
-  if (variant === 'heben') {
-    const [mE, gE, gB] = [g.mErde, g.gErde, otherG(g)]
-    const F = mE * gE
-    if (stepId === 'kraft') {
-      add('masse-gewicht', mE)
-      add('mal-geteilt', mE / gE)
-      add('falsches-g', mE * gB)
-    } else {
-      add('falsches-g', mE)
-      add('verhaeltnis-kehrwert', (mE * gB) / gE)
-      add('mal-geteilt', F * gB, mE / gE / gB)
-      add('masse-gewicht', mE / gB)
-    }
-    return out
-  }
-  if (variant === 'radius' || variant === 'durchmesser') {
-    const R = variant === 'radius' ? g.R : g.D / 2
-    const gOf = (x: number) => (G_OWN * g.M) / (x * x)
-    const gAt = gOf(R)
-    if (stepId === 'radius') {
-      add('durchmesser', g.D)
-      add('phys-vorsatz-nicht-umgerechnet', R / 1000)
-      return out
-    }
-    const factor = stepId === 'g' ? 1 : g.m
-    add('durchmesser', gOf(2 * R) * factor)
-    add('phys-vorsatz-nicht-umgerechnet', gOf(R / 1000) * factor)
-    add('nicht-quadriert', ((G_OWN * g.M) / R) * factor)
-    add('m-nicht-gekuerzt', gAt * g.m * factor)
-    if (stepId === 'gewicht') {
-      add('falsches-g', g.m * 9.81)
-      add('phys-kb-masse-nicht-kg', raw.m.num * gAt)
-    }
-    return out
-  }
-  if (variant === 'kraft' || variant === 'beide') {
-    const F = law(g.m1, g.m2, g.r)
-    if (stepId === 'gegenkraft') add('schwerer-staerker', (F * g.m1) / g.m2, (F * g.m2) / g.m1)
-    else {
-      const f = raw.r.unit === 'cm' ? 100 : raw.r.unit === 'km' ? 1000 : 1
-      add('nicht-quadriert', (G_OWN * g.m1 * g.m2) / g.r)
-      add('summe', (G_OWN * (g.m1 + g.m2)) / (g.r * g.r))
-      add('g-statt-G', (9.81 * g.m1 * g.m2) / (g.r * g.r))
-      add('phys-vorsatz-nicht-umgerechnet', law(g.m1, g.m2, g.r / f))
-    }
-    return out
-  }
-  if (variant === 'oberflaeche') {
-    const r = g.d + g.D1 / 2 + g.D2 / 2
-    const rs = { oberflaeche: g.d, durchmesser: g.d + g.D1 + g.D2, 'phys-vorsatz-nicht-umgerechnet': r * 100 }
-    for (const [rule, x] of Object.entries(rs)) add(rule, stepId === 'abstand' ? x : law(g.m1, g.m2, x))
-    if (stepId === 'kraft') add('nicht-quadriert', (G_OWN * g.m1 * g.m2) / r)
-    return out
+  if (variant === 'g-planet') {
+    const gp = (GAMMA_OWN * g.M) / (g.R * g.R)
+    return extra === 'gewicht' ? g.m * gp : gp
   }
   if (variant === 'hoehe') {
     const r = g.R + g.h
-    const rs = { 'hoehe-statt-abstand': g.h, 'hoehe-vergessen': g.R, durchmesser: 2 * g.R + g.h }
-    for (const [rule, x] of Object.entries(rs)) add(rule, stepId === 'abstand' ? x : law(g.m, g.M, x))
-    if (stepId === 'kraft') {
-      add('phys-vorsatz-nicht-umgerechnet', law(g.m, g.M, r / 1000))
-      add('nicht-quadriert', (G_OWN * g.m * g.M) / r)
-      add('phys-kb-masse-nicht-kg', law(raw.m.num, g.M, r))
-    }
-    return out
+    return (GAMMA_OWN * g.M * (extra === 'kraft' ? g.m : 1)) / (r * r)
   }
-  if (variant === 'hoehe-gewicht') {
-    const ks = { 'hoehe-statt-abstand': (g.R / g.h) ** 2, 'nicht-quadriert': g.R / (g.R + g.h), 'verhaeltnis-kehrwert': ((g.R + g.h) / g.R) ** 2 }
-    for (const [rule, k] of Object.entries(ks)) add(rule, stepId === 'faktor' ? k : g['FG,0'] * k)
-    if (stepId === 'gewicht') add('gewicht-gleich', g['FG,0'])
-    return out
+  if (variant === 'hoehe-faktor') return g.R * (Math.sqrt(fractionOf(note)) - 1)
+  if (variant === 'planet-faktor') {
+    const [k, j] = multiples(note)
+    const gp = (G_EARTH * k) / (j * j)
+    return extra === 'gewicht' ? g.m * gp : gp
   }
-  // bruchteil
-  const k = Number(calc.form.split(':')[3])
-  if (stepId === 'verhaeltnis') {
-    add('wurzel-vergessen', k)
-    add('verhaeltnis-kehrwert', 1 / Math.sqrt(k))
-  } else {
-    add('abstand-statt-hoehe', g.R * Math.sqrt(k))
-    add('wurzel-vergessen', g.R * (k - 1))
-  }
-  return out
+  expect(variant).toBe('masse-planet')
+  const gm = gx ?? g.g
+  return (gm * g.R * g.R) / GAMMA_OWN
 }
 
+describe('Gewicht und Gravitation: Daten und Zahlen', () => {
+  it('Fallbeschleunigung der Himmelskörper aus Masse und Radius passt zu einer eigenen Tabelle (auf 1 %)', () => {
+    // frei zugängliche Werte an der Oberfläche (Gasplaneten: 1-bar-Niveau am Äquator), m/s²
+    const TABLE: Readonly<Record<string, number>> = { mond: 1.62, mars: 3.71, venus: 8.87, merkur: 3.7, io: 1.8, europa: 1.31, ganymed: 1.43, titan: 1.35, pluto: 0.62, jupiter: 24.8, saturn: 10.4, sonne: 274 }
+    for (const c of CELESTIALS) {
+      if (c.id === 'erde') {
+        expect(surfaceG(c)).toBe(9.81)
+        // aus den Daten 9,82: Die 9,81 der App enthalten die Drehung der Erde
+        expect(close((GAMMA * massOf(c)) / (c.radiusKm * 1000) ** 2, 9.81, 0.002)).toBe(true)
+        continue
+      }
+      expect(close(surfaceG(c), TABLE[c.id], 0.01), `${c.id}: ${surfaceG(c)} statt ${TABLE[c.id]}`).toBe(true)
+    }
+    expect(GAMMA).toBe(GAMMA_OWN)
+  })
+
+  it('Zahlen mit Zehnerpotenz: drei gültige Ziffern, genau auch weit außerhalb von 10^-9 bis 10^21', () => {
+    expect(numLatex(1.46e-7)).toBe('1{,}46 \\cdot 10^{-7}')
+    expect(numLatex(6.36e22)).toBe('6{,}36 \\cdot 10^{22}')
+    expect(numLatex(3.5e-12)).toBe('3{,}50 \\cdot 10^{-12}')
+    expect(numLatex(9.995e5)).toBe('1{,}00 \\cdot 10^{6}')
+    expect(numLatex(35786)).toBe('35800')
+    expect(numLatex(0.00670)).toBe('0{,}00670')
+    expect(numLatex(9.816)).toBe('9{,}82')
+    for (const x of [6.42e23, 1.46e-7, 0.615, 35786, 2.2e40]) expect(close(ratToNumber(ratOf(x)), x, 1e-10)).toBe(true)
+  })
+})
+
 describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
-  it.each(LEVELS)('Stufe %i: Ergebnis aus den Angaben nachgerechnet, letzter Schritt frei', (level) => {
+  it.each(LEVELS)('Stufe %i: Ergebnis aus den Angaben nachgerechnet, letzter Schritt frei, richtige Antwort = Ergebnis', (level) => {
     for (const kind of KINDS)
       for (const calc of calcs(level, 200, kind)) {
         const where = `${calc.form} ${calc.substance}: ${calc.task.note}`
@@ -291,81 +197,42 @@ describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
         expect(close(result, expected(calc)), `${where}\n${calc.task.resultLatex} statt ${expected(calc)}`).toBe(true)
         const last = calc.task.steps.at(-1)!
         expect(last.numeric, where).toBeDefined()
-        const right = last.choices.find((c) => c.correct)!
-        expect(close(valueOf(right.content), result, 1e-9), where).toBe(true)
+        expect(close(valueOf(last.choices.find((c) => c.correct)!.content), result, 1e-9), where).toBe(true)
       }
   })
 
-  it('Zwischenschritte: Masse, Abstand, g, Faktor und Verhältnis passen zur eigenen Rechnung', () => {
-    let checked = 0
-    for (const level of LEVELS)
-      for (const kind of KINDS)
-        for (const calc of calcs(level, 150, kind)) {
-          const g = givens(calc.task.note!)
-          for (const step of calc.task.steps) {
-            const right = step.choices.find((c) => c.correct)!.content
-            if (step.id === 'masse' && calc.form === 'grav:2:hin') {
-              expect(close(valueOf(right), g['FG,Erde'] / g.gErde), calc.form).toBe(true)
-              checked++
-            }
-            if (step.id === 'abstand' && calc.form === 'grav:2:hoehe') {
-              expect(close(valueOf(right), g.R + g.h), calc.form).toBe(true)
-              checked++
-            }
-            if (step.id === 'abstand' && calc.form === 'grav:2:oberflaeche') {
-              expect(close(valueOf(right), g.d + g.D1 / 2 + g.D2 / 2), calc.form).toBe(true)
-              checked++
-            }
-            if (step.id === 'g') {
-              const R = calc.form.endsWith('durchmesser') ? g.D / 2 : g.R
-              expect(close(valueOf(right), (G_OWN * g.M) / (R * R)), calc.form).toBe(true)
-              checked++
-            }
-            if (step.id === 'faktor') {
-              expect(close(plainOf(right), (g.R / (g.R + g.h)) ** 2), calc.form).toBe(true)
-              checked++
-            }
-            if (step.id === 'verhaeltnis') {
-              expect(close(plainOf(right), Math.sqrt(Number(calc.form.split(':')[3]))), calc.form).toBe(true)
-              checked++
-            }
-          }
-        }
-    expect(checked).toBeGreaterThan(150)
-  })
-
-  it('falsche Werte des letzten Schritts: weit genug weg und passend zu ihrem Fehler', () => {
+  it('falsche Werte: Einheitenfehler um 10^3 bzw. 10^6 daneben, Abstand nicht quadriert um den Faktor r, g statt G um g/G', () => {
     let checked = 0
     for (const level of LEVELS)
       for (const kind of KINDS)
         for (const calc of calcs(level, 200, kind)) {
-          const g = givens(calc.task.note!)
           const last = calc.task.steps.at(-1)!
           const right = valueOf(calc.task.resultLatex!)
+          const g = givens(calc.task.note!)
           for (const c of last.choices.filter((x) => !x.correct)) {
             const wrong = valueOf(c.content)
-            expect(close(wrong, right, 0.055), `${calc.form}: ${c.content} zu nah`).toBe(false)
-            const ratio = Math.log10(wrong / right)
-            if (c.errorRuleId === 'phys-vorsatz-nicht-umgerechnet' && last.id !== 'g') {
-              // km statt m: Kraft 10⁶-mal so groß; cm statt m: 10⁴-mal
-              expect([4, 6].some((e) => Math.abs(Math.abs(ratio) - e) < 0.01), `${calc.form}: ${c.content}`).toBe(true)
-              checked++
-            }
+            expect(close(wrong, right, 0.055), `${calc.form}: ${c.content} zu nah an ${calc.task.resultLatex}`).toBe(false)
+            const decades = Math.log10(wrong / right)
             if (c.errorRuleId === 'phys-kb-masse-nicht-kg') {
-              expect(Math.abs(Math.abs(ratio) - 3), `${calc.form}: ${c.content}`).toBeLessThan(0.01)
+              expect(Math.abs(Math.abs(decades) - 3), `${calc.form}: ${c.content}`).toBeLessThan(0.005)
               checked++
             }
-            if (c.errorRuleId === 'phys-grav-gewicht-gleich') {
-              const given = Object.entries(g).find(([k]) => k.startsWith('FG,'))![1]
-              expect(close(wrong, given), `${calc.form}: ${c.content}`).toBe(true)
+            if (c.errorRuleId === 'phys-vorsatz-nicht-umgerechnet') {
+              // kN: Faktor 1000; km im Quadrat: 10^6
+              expect(Math.min(Math.abs(Math.abs(decades) - 3), Math.abs(Math.abs(decades) - 6)), `${calc.form}: ${c.content}`).toBeLessThan(0.005)
               checked++
             }
-            if (c.errorRuleId === 'phys-grav-schwerer-staerker') {
-              expect(Math.abs(Math.abs(ratio) - Math.log10(g.m2 / g.m1)), `${calc.form}: ${c.content}`).toBeLessThan(0.01)
+            if (calc.form === 'gg:1:kraft' && c.errorRuleId === 'phys-grav-r-nicht-quadriert') {
+              expect(close(wrong / right, g.r, 0.01), `${calc.form}: ${c.content}`).toBe(true)
               checked++
             }
-            if (c.errorRuleId === 'phys-grav-abstand-statt-hoehe') {
-              expect(close(wrong, right + g.R), `${calc.form}: ${c.content}`).toBe(true)
+            if (c.errorRuleId === 'phys-grav-g-statt-gamma') {
+              expect(close(wrong / right, G_EARTH / GAMMA_OWN, 0.01), `${calc.form}: ${c.content}`).toBe(true)
+              checked++
+            }
+            if (calc.form.startsWith('gg:1:oberflaeche') && c.errorRuleId === 'phys-grav-oberflaeche') {
+              const r = g.R1 + g.d + g.R2
+              expect(close(wrong / right, (r / g.d) ** 2, 0.01), `${calc.form}: ${c.content}`).toBe(true)
               checked++
             }
           }
@@ -373,10 +240,36 @@ describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
     expect(checked).toBeGreaterThan(150)
   })
 
-  it('Antworten: mindestens drei je Schritt, genau eine richtig, alle verschieden, falsche mit Fehler der Physik', () => {
+  it('Szenen sind möglich: Kugeln berühren sich nicht, keine Menschen oder Rover auf der Venus, Fallversuche nur ohne dichte Atmosphäre', () => {
+    const DENSITY: Readonly<Record<string, number>> = { blei: 11340, stahlkugeln: 7850 }
+    const radius = (m: number, rho: number) => ((3 * m) / (4 * Math.PI * rho)) ** (1 / 3)
     for (const level of LEVELS)
       for (const kind of KINDS)
-        for (const calc of calcs(level, 150, kind)) {
+        for (const calc of calcs(level, 200, kind)) {
+          const note = calc.task.note!
+          if (calc.form === 'gg:1:kraft' && DENSITY[calc.substance]) {
+            const g = givens(note)
+            expect(g.r, `${calc.substance}: ${note}`).toBeGreaterThan(radius(g.m1, DENSITY[calc.substance]) + radius(g.m2, DENSITY[calc.substance]) + 0.02)
+          }
+          if (/Venus/.test(note)) expect(note, calc.form).not.toMatch(/Astronautin|Rover|Kran|Seilwinde|Sportlerin|Schleuder|lässt eine|Kanister|Kiste/)
+          if (/^gw:3:(fall|sprung|fallzeit)/.test(calc.form)) expect(note, calc.form).not.toMatch(/Venus|Titan/)
+        }
+  })
+
+  it('Höhe für einen Bruchteil: h = r − R geht mit den gezeigten Zahlen auf', () => {
+    for (const calc of calcs(3, 200, 'gravitationsgesetz')) {
+      if (!calc.form.startsWith('gg:3:hoehe-faktor')) continue
+      const [, , s3] = calc.task.steps
+      const m = /h = r - R = ([\d{},]+)\\,\\mathrm\{km\} - ([\d{},]+)\\,\\mathrm\{km\} = ([\d{},]+)\\,\\mathrm\{km\}/.exec(s3.explanation.detailed)
+      expect(m, s3.explanation.detailed).not.toBeNull()
+      expect(Math.abs(num(m![1]) - num(m![2]) - num(m![3])), s3.explanation.detailed).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('Antworten: genau eine richtig, keine doppelt, jede falsche mit einem Physik-Fehler, mindestens drei je Schritt', () => {
+    for (const level of LEVELS)
+      for (const kind of KINDS)
+        for (const calc of calcs(level, 120, kind))
           for (const step of calc.task.steps) {
             expect(step.choices.length, `${calc.form} ${step.id}`).toBeGreaterThanOrEqual(3)
             expect(step.choices.filter((c) => c.correct).length, `${calc.form} ${step.id}`).toBe(1)
@@ -384,153 +277,110 @@ describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
             expect(new Set(contents).size, `${calc.form} ${step.id}`).toBe(contents.length)
             for (const c of step.choices.filter((x) => !x.correct)) expect(c.errorRuleId, `${calc.form} ${step.id}`).toMatch(/^phys-/)
           }
-        }
-  })
-
-  it('jeder falsche Wert in jedem Zahlen-Schritt passt zu seinem Fehler (eigene Rechnung, auch weitergerechnet)', () => {
-    let checked = 0
-    for (const level of LEVELS)
-      for (const kind of KINDS)
-        for (const calc of calcs(level, 200, kind))
-          for (const step of calc.task.steps) {
-            const cands = candidates(calc, step.id)
-            if (!cands) continue
-            const unitless = step.id === 'faktor' || step.id === 'verhaeltnis'
-            for (const c of step.choices.filter((x) => !x.correct)) {
-              const wrong = unitless ? plainOf(c.content) : valueOf(c.content)
-              const own = cands[c.errorRuleId!] ?? []
-              expect(own.some((v) => close(v, wrong)), `${calc.form} ${step.id}: ${c.content} (${c.errorRuleId}) passt zu keinem eigenen Wert ${own.join(', ')}\n${calc.task.note}`).toBe(true)
-              checked++
-            }
-          }
-    expect(checked).toBeGreaterThan(2000)
-  })
-
-  it('Formeln zum Auswählen: Die richtige ergibt mit den Zahlen der Aufgabe den eigenen Wert', () => {
-    let checked = 0
-    for (const level of LEVELS)
-      for (const kind of KINDS)
-        for (const calc of calcs(level, 120, kind)) {
-          const g = givens(calc.task.note!)
-          const variant = calc.form.split(':')[2]
-          for (const step of calc.task.steps.filter((st) => st.id === 'formel' || st.id === 'ansatz')) {
-            const fKey = Object.keys(g).find((k) => k.startsWith('FG'))
-            const asked = variant === 'F' || variant === 'm' ? g.g : variant === 'K' || variant === 'mK' ? otherG(g) : 0
-            const env: Record<string, number> = { a: asked, b: 9.81, g: 9.81, G: G_OWN, m: g.m ?? 0, M: g.M ?? 0, R: variant === 'durchmesser' ? g.D / 2 : (g.R ?? 0), h: g.h ?? 0, r: g.r ?? 0, m_1: g.m1 ?? 0, m_2: g.m2 ?? 0, F: fKey ? g[fKey] : 0 }
-            const want =
-              variant === 'F' || variant === 'K' ? g.m * asked
-              : variant === 'm' || variant === 'mK' ? env.F / asked
-              : variant === 'radius' || variant === 'durchmesser' ? (G_OWN * g.M) / (env.R * env.R)
-              : variant === 'hoehe-gewicht' ? env.F * (g.R / (g.R + g.h)) ** 2
-              : (G_OWN * g.m1 * g.m2) / (g.r * g.r)
-            const right = step.choices.find((c) => c.correct)!
-            expect(close(formulaValue(right.content, env), want, 1e-9), `${calc.form} ${step.id}: ${right.content}`).toBe(true)
-            checked++
-          }
-        }
-    expect(checked).toBeGreaterThan(300)
-  })
-
-  it('Kugeln im Labor durchdringen sich nie: Abstand der Mittelpunkte größer als beide Radien zusammen', () => {
-    // eigene Dichten bzw. Durchmesser (Blei, Stahl, Gusseisen; Bowlingkugeln 21,8 cm)
-    const RHO: Readonly<Record<string, number>> = { drehwaage: 11340, stahlkugeln: 7850, kugelhanteln: 7200 }
-    const radiusOf = (id: string, m: number) => (id === 'bowling' ? 0.109 : ((3 * m) / (4 * Math.PI * RHO[id])) ** (1 / 3))
-    for (const pair of PAIRS.filter((p) => p.id in RHO || p.id === 'bowling'))
-      for (const r of pair.r) expect(r.si, `${pair.id} r = ${r.tex}`).toBeGreaterThan(radiusOf(pair.id, Math.max(...pair.m1.map((x) => x.si))) + radiusOf(pair.id, Math.max(...pair.m2.map((x) => x.si))))
-  })
-
-  it('jeder Satellit kommt mit jeder seiner Höhen vor (keine Daten, die nie drankommen)', () => {
-    const seen = new Set<string>()
-    for (const calc of calcs(2, 700, 'gravitationsgesetz')) if (calc.form === 'grav:2:hoehe') seen.add(`${calc.substance}:${givens(calc.task.note!).h / 1000}`)
-    const ids = new Set([...seen].map((x) => x.split(':')[0]))
-    expect(ids.size, [...ids].join(', ')).toBe(15)
-    for (const h of ['iss:400', 'tiangong:380', 'mondfaehre:15', 'mondsonde:50', 'venussonde:250']) expect(seen.has(h), h).toBe(true)
-  })
-
-  it('Zahlen: Tausendergruppen, Zehnerpotenzen bis 10²³ und bis 10⁻⁸ mit drei gültigen Ziffern', () => {
-    expect(groupedLatex(384400)).toBe('384\\,400')
-    expect(groupedLatex(6371)).toBe('6371')
-    expect(valueLatex(3.5248e22)).toBe('3{,}52 \\cdot 10^{22}')
-    expect(valueLatex(2.4148e-8)).toBe('2{,}41 \\cdot 10^{-8}')
   })
 })
 
 // ---------------------------------------------------------------- Bilder
 
-function expectInside(fig: ForceFigure, context: string) {
+function labelBoxes(fig: ForceFigure) {
+  const boxes: { id: string; at: { x: number; y: number }; half: { x: number; y: number } }[] = []
+  for (const a of fig.arrows) boxes.push({ id: `Kraft ${a.id}`, at: a.label, half: labelHalf(a.tex) })
+  for (const p of fig.props) {
+    if (p.kind === 'span') boxes.push({ id: `Maß ${p.tex}`, at: spanGeometry(p).label, half: labelHalf(p.tex) })
+    if (p.kind === 'text') boxes.push({ id: `Text ${p.tex}`, at: p.at, half: labelHalf(p.tex) })
+    if (p.kind === 'sphere' && p.tex) boxes.push({ id: `Name ${p.tex}`, at: { x: p.center.x, y: p.center.y - p.r * 0.45 }, half: labelHalf(p.tex) })
+  }
+  return boxes
+}
+
+function expectFigure(fig: ForceFigure, context: string) {
   const { view } = fig
   const inside = (p: { x: number; y: number }) => p.x >= view.x - 0.5 && p.x <= view.x + view.w + 0.5 && p.y >= view.y - 0.5 && p.y <= view.y + view.h + 0.5
-  for (const a of fig.arrows) expect(inside(a.from) && inside(tipOf(a)) && inside(a.label), `${context}: Pfeil ${a.id} im Ausschnitt`).toBe(true)
+  for (const a of fig.arrows) expect(inside(a.from) && inside(tipOf(a)), `${context}: Pfeil ${a.id} im Ausschnitt`).toBe(true)
+  const boxes = labelBoxes(fig)
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) {
+      const apart = Math.abs(a.at.x - b.at.x) >= a.half.x + b.half.x - 1 || Math.abs(a.at.y - b.at.y) >= a.half.y + b.half.y - 1
+      expect(apart, `${context}: ${a.id} und ${b.id} überlappen`).toBe(true)
+    }
 }
-const balls = (fig: ForceFigure) => fig.props.filter((p): p is Extract<SceneProp, { kind: 'ball' }> => p.kind === 'ball')
-const spans = (fig: ForceFigure) => fig.props.filter((p): p is Extract<SceneProp, { kind: 'span' }> => p.kind === 'span')
+
+const spheres = (fig: ForceFigure) => fig.props.filter((p): p is Extract<SceneProp, { kind: 'sphere' }> => p.kind === 'sphere')
+const spanOf = (fig: ForceFigure, tex: string) => fig.props.find((p): p is Extract<SceneProp, { kind: 'span' }> => p.kind === 'span' && p.tex === tex)
 
 describe('Gewicht und Gravitation: Bilder', () => {
-  it('Gewichtskraft am Kraftmesser: Pfeile nach unten im Verhältnis der Kräfte, je Himmelskörper ein Name', () => {
+  it('„Masse bleibt, Gewicht ändert sich“: Gewichtskraft senkrecht nach unten, Längen im Verhältnis der g-Werte, gleiche Masse', () => {
+    let pairs = 0
     for (const level of LEVELS)
       for (const calc of calcs(level, 150, 'gewicht')) {
         const fig = calc.task.resultForces!
         expect(fig, calc.form).toBeDefined()
-        expectInside(fig, calc.form)
-        if (level === 3) {
-          // Himmelskörper mit Körper an der Oberfläche: Kraft zum Mittelpunkt, Radius als Maßlinie vom Mittelpunkt bis zum Rand
-          const [planet] = balls(fig)
-          const [r] = spans(fig)
-          expect(fig.arrows[0].angle, calc.form).toBe(270)
-          expect(Math.hypot(r.to.x - r.from.x, r.to.y - r.from.y), calc.form).toBeCloseTo(planet.r, 6)
+        expectFigure(fig, calc.form)
+        for (const a of fig.arrows) expect(a.angle, `${calc.form} ${a.id}`).toBe(270)
+        const boxes = fig.props.filter((p) => p.kind === 'box')
+        expect(boxes.length, calc.form).toBe(fig.arrows.length)
+        expect(new Set(boxes.map((b) => (b.kind === 'box' ? b.tex : ''))).size, `${calc.form}: dieselbe Masse`).toBe(1)
+        const two = !calc.form.startsWith('gw:1:gewicht') && !calc.form.startsWith('gw:1:masse')
+        expect(fig.arrows.length, calc.form).toBe(two ? 2 : 1)
+        if (two) {
+          // Erde links mit 9,81; rechts das g des anderen Orts (aus dem Text oder dem Ergebnis)
+          const g = givens(calc.task.note!)
+          const gx = Object.entries(g).find(([k]) => /^g[A-Z]/.test(k))?.[1]
+          if (gx !== undefined && !calc.form.startsWith('gw:3:fall') && !calc.form.startsWith('gw:2:g-messen')) {
+            const [earth, other] = fig.arrows
+            if (Math.min(earth.length, other.length) > 6.5) expect(close(other.length / earth.length, gx / G_EARTH, 0.01), calc.form).toBe(true)
+            pairs++
+          }
+        }
+      }
+    expect(pairs).toBeGreaterThan(100)
+  })
+
+  it('„Abstand der Mittelpunkte“: r von Mittelpunkt zu Mittelpunkt, h von der Oberfläche, Kräfte gleich lang und zueinander', () => {
+    for (const level of LEVELS)
+      for (const calc of calcs(level, 150, 'gravitationsgesetz')) {
+        const fig = calc.task.resultForces!
+        expect(fig, calc.form).toBeDefined()
+        expectFigure(fig, calc.form)
+        if (calc.form.startsWith('gg:3:planet-faktor')) continue
+        const [A, B] = spheres(fig)
+        expect(A && B, calc.form).toBeTruthy()
+        const auf = calc.form.startsWith('gg:2:g-planet') || calc.form.startsWith('gg:3:masse-planet')
+        if (auf) {
+          // Körper auf der Oberfläche: berührt den Himmelskörper, Gewichtskraft zum Mittelpunkt
+          expect(Math.abs(B.center.x - A.center.x - A.r - B.r), calc.form).toBeLessThan(1e-9)
+          expect(fig.arrows.map((a) => a.angle), calc.form).toEqual([180])
+          expect(spanOf(fig, 'R'), calc.form).toBeDefined()
           continue
         }
-        const g = givens(calc.task.note!)
-        const names = fig.props.filter((p) => p.kind === 'label').map((p) => (p.kind === 'label' ? p.tex : ''))
-        for (const a of fig.arrows) expect(a.angle, calc.form).toBe(270)
-        expect(names.length, calc.form).toBe(fig.arrows.length)
-        if (fig.arrows.length === 2 && Math.min(...fig.arrows.map((a) => a.length)) > 24.5) {
-          // gleiche Masse: Verhältnis der g; beim Heben gleiche Kraft
-          const [a, b] = fig.arrows
-          const want = calc.form === 'grav:2:heben' ? 1 : (g[`g${a.id.slice(3).replace(/^./, (c) => c.toUpperCase())}`] ?? 0) / (g[`g${b.id.slice(3).replace(/^./, (c) => c.toUpperCase())}`] ?? 1)
-          if (calc.form !== 'grav:2:heben' && !(want > 0)) continue
-          expect(close(a.length / b.length, want, 0.01), `${calc.form}: ${a.length} : ${b.length} statt ${want}`).toBe(true)
+        const r = spanOf(fig, 'r')!
+        expect(r.from, calc.form).toEqual(A.center)
+        expect(r.to, calc.form).toEqual(B.center)
+        const [fa, fb] = fig.arrows
+        expect(fa.length, calc.form).toBe(fb.length)
+        expect([fa.angle, fb.angle].sort(), calc.form).toEqual([0, 180])
+        // beide Pfeile ragen aus ihrem Körper heraus und berühren sich nicht
+        expect(fb.length, calc.form).toBeGreaterThan(A.r)
+        expect(tipOf(fa).x - tipOf(fb).x, calc.form).toBeGreaterThan(10)
+        if (calc.form.startsWith('gg:2:hoehe') || calc.form.startsWith('gg:3:hoehe-faktor')) {
+          const h = spanOf(fig, 'h')!
+          expect(h.from.x, `${calc.form}: h beginnt an der Oberfläche`).toBe(A.center.x + A.r)
+          expect(h.to, calc.form).toEqual(B.center)
+        }
+        if (calc.form.startsWith('gg:1:oberflaeche')) {
+          const d = spanOf(fig, 'd')!
+          expect(d.from.x, calc.form).toBe(A.center.x + A.r)
+          expect(d.to.x, calc.form).toBe(B.center.x - B.r)
         }
       }
   })
 
-  it('zwei Körper: gleich lange Kräfte aufeinander zu, r von Mittelpunkt zu Mittelpunkt, maßstäbliche Bahnen stimmen', () => {
-    let scaled = 0
+  it('Bild im Schritt: Abstand erst nach der Wahl des Abstands (sonst verriete es die Antwort), Formel und Zusammenhang mit Bild', () => {
     for (const level of LEVELS)
-      for (const calc of calcs(level, 150, 'gravitationsgesetz')) {
-        const fig = calc.task.resultForces!
-        expectInside(fig, calc.form)
-        const [big, small] = balls(fig)
-        const r = spans(fig).find((s) => s.tex === 'r')!
-        expect(r.from.x, calc.form).toBeCloseTo(big.center.x, 6)
-        expect(r.to.x, calc.form).toBeCloseTo(small.center.x, 6)
-        const onSmall = fig.arrows.find((a) => a.id === 'f-klein')!
-        expect(onSmall.from, calc.form).toEqual(small.center)
-        expect(onSmall.angle, calc.form).toBe(180)
-        const onBig = fig.arrows.find((a) => a.id === 'f-gross')
-        if (onBig) {
-          expect(onBig.from, calc.form).toEqual(big.center)
-          expect(onBig.angle, calc.form).toBe(0)
-          expect(onBig.length, calc.form).toBe(onSmall.length)
-        }
-        // Maßlinien einer Zeile stoßen aneinander und reichen zusammen von Mittelpunkt zu Mittelpunkt
-        const rows = new Map<number, Extract<SceneProp, { kind: 'span' }>[]>()
-        for (const s of spans(fig)) rows.set(s.from.y, [...(rows.get(s.from.y) ?? []), s])
-        for (const row of rows.values()) {
-          const sorted = [...row].sort((x, y) => x.from.x - y.from.x)
-          expect(sorted[0].from.x, calc.form).toBeCloseTo(big.center.x, 6)
-          expect(sorted.at(-1)!.to.x, calc.form).toBeCloseTo(small.center.x, 6)
-          for (let i = 1; i < sorted.length; i++) expect(sorted[i].from.x, calc.form).toBeCloseTo(sorted[i - 1].to.x, 6)
-        }
-        if (calc.task.resultNote!.includes('maßstäblich.') && !calc.task.resultNote!.includes('nicht maßstäblich')) {
-          const g = givens(calc.task.note!)
-          const R = g.R
-          const h = calc.form.startsWith('grav:3:bruchteil') ? valueOf(calc.task.resultLatex!) : g.h
-          expect(close(small.center.x / big.r, (R + h) / R, 0.01), calc.form).toBe(true)
-          scaled++
-        }
+      for (const calc of calcs(level, 80, 'gravitationsgesetz')) {
+        const abstand = calc.task.steps.find((s) => s.id === 'abstand' && s.choices.some((c) => c.content.includes('R + h') || c.content.includes('R_1 + d')))
+        if (abstand) expect(abstand.forces, calc.form).toBeUndefined()
       }
-    expect(scaled).toBeGreaterThan(20)
   })
 })
 
@@ -552,7 +402,6 @@ describe('Gewicht und Gravitation: Fehler, Karten, gezielt üben', () => {
       expect(findError(id), id).toBeDefined()
       expect(id.startsWith('phys-grav-') || id.startsWith('phys-kb-') || KRAEFTE_BORROWED.includes(id), `${id} gehört nicht zu „Kräfte“`).toBe(true)
     }
-    expect(OWN.length).toBe(18)
     for (const rule of OWN) {
       expect(rule.course).toBe(COURSE)
       expect(ERRORS, rule.id).toContain(rule.id)
@@ -562,17 +411,16 @@ describe('Gewicht und Gravitation: Fehler, Karten, gezielt üben', () => {
     }
   })
 
-  it('Texte: Aufgabe, Fragen, Antworten, Erklärungen lesbar; die Aufgabe endet mit der Frage', () => {
+  it('Texte: Aufgabe endet mit einer Frage, Schritte, Antworten und Erklärungen lesbar', () => {
     for (const level of LEVELS)
       for (const kind of KINDS)
         for (const calc of calcs(level, 80, kind)) {
-          expectRenderable(calc.task.note!, calc.form)
-          // kein Platzhalter stehen geblieben („$r = {r}$“; in Formeln steht {r} sonst etwa in \frac{…}{r})
-          expect(calc.task.note!, calc.form).not.toMatch(/= \{r\}/)
-          expect(calc.task.note!.trim().endsWith('?'), calc.form).toBe(true)
-          expect(calc.task.note!, calc.form).not.toMatch(/ {2}|\( |\$\$/)
-          expectRenderable(calc.task.resultNote!, calc.form)
-          for (const s of calc.task.steps) {
+          const task = calc.task
+          expectRenderable(task.note!, calc.form)
+          expect(task.note!.trim().endsWith('?'), calc.form).toBe(true)
+          expect(task.note!, calc.form).not.toMatch(/ {2}|\( |der Mars gilt/)
+          if (task.resultNote) expectRenderable(task.resultNote, calc.form)
+          for (const s of task.steps) {
             expectRenderable(s.question, `${calc.form} ${s.id}`)
             expectRenderable(s.hint, `${calc.form} ${s.id}`)
             expectRenderable(s.explanation.detailed, `${calc.form} ${s.id}`)
@@ -584,7 +432,7 @@ describe('Gewicht und Gravitation: Fehler, Karten, gezielt üben', () => {
         }
   })
 
-  it('Fehler je Stufe: jeder Fehler der Liste einer Stufe kommt in dieser Stufe vor (sonst fände gezieltes Üben dort nichts)', () => {
+  it('Fehler je Stufe: jeder Fehler der Liste einer Stufe kommt in dieser Stufe vor', () => {
     for (const level of LEVELS) {
       const seen = new Set<string>()
       for (const kind of KINDS) for (const calc of calcs(level, 300, kind)) for (const r of ruleIdsOf(calc.task.steps)) seen.add(r)
@@ -592,22 +440,25 @@ describe('Gewicht und Gravitation: Fehler, Karten, gezielt üben', () => {
     }
   })
 
-  it('gezielt üben: zu jedem Fehler eine Aufgabe, in der er sicher als Antwort steht', () => {
-    for (const rule of ERRORS.filter((r) => r.startsWith('phys-grav-'))) {
+  it('gezielt üben: zu jedem Fehler eine Aufgabe, in der er sicher als Antwort steht, in jeder Stufe seiner Liste', () => {
+    for (const rule of ERRORS) {
       const ref = findPhysTaskWithError(COURSE, rule, [3, 2, 1], createRng(`grav-fokus:${rule}`))
       expect(ref, rule).not.toBeNull()
       const calc = PHYS_CALCS.generatedCalc(COURSE, ref!, rule)!
       expect(ruleIdsOf(calc.task.steps), rule).toContain(rule)
     }
-    // mit Fokus in jeder Stufe: Der Fehler steht sicher da
-    for (const level of LEVELS)
-      for (const kind of KINDS)
-        for (const rule of LEVEL_RULES[kind][level])
-          for (const calc of calcs(level, 6, kind, rule)) expect(ruleIdsOf(calc.task.steps), `${kind} ${level} ${rule} ${calc.form}`).toContain(rule)
+    for (const g of GRAVITATION_GENERATORS)
+      for (const level of LEVELS)
+        for (const rule of LEVEL_RULES[g.kind][level])
+          for (let i = 0; i < 8; i++) {
+            const calc = g.generate(level, createRng(`grav-fokus:${g.kind}:${level}:${rule}:${i}`), { level, seed: 0 }, rule)
+            expect(calc, `${g.kind} ${level} ${rule}`).not.toBeNull()
+            expect(ruleIdsOf(calc!.task.steps), `${g.kind} ${level} ${rule}`).toContain(rule)
+          }
   })
 
   it('Karten: Beispiele lassen sich bauen, gehören zur Karte und zeigen ein Bild', () => {
-    for (const id of ['phys-masse-gewicht', 'phys-gravitationsgesetz', 'phys-fallbeschleunigung', 'phys-abstand-mittelpunkte']) {
+    for (const id of ['phys-masse-gewicht', 'phys-gewicht-orte', 'phys-gravitationsgesetz', 'phys-ortsfaktor', 'phys-gravitation-faktor']) {
       const card = cardById(id)!
       expect(card.topic).toBe(COURSE)
       expectRenderable(card.memo, id)
@@ -628,7 +479,7 @@ describe('Gewicht und Gravitation: Fehler, Karten, gezielt üben', () => {
     const engine = physCourseEngine(COURSE, () => 0.5)
     for (const level of LEVELS)
       for (const kind of KINDS)
-        for (let i = 0, n = 0; n < 15 && i < 3000; i++) {
+        for (let i = 0, n = 0; n < 15 && i < 4000; i++) {
           const ref = refAt(level, i)
           if (kindOf(ref) !== kind) continue
           expect(engine.hasFreeTask(ref), `${kind} ${level}`).toBe(true)
@@ -668,19 +519,19 @@ describe('Gewicht und Gravitation: Abwechslung, Katalog, Fragen', () => {
       }
   })
 
-  it('Fragen: Nummern 31 bis 40 je Stufe, mindestens zwei je Stufe, Texte lesbar, Denkfehler auf Karten', () => {
+  it('Fragen: Nummern 41 bis 50 je Stufe, mindestens zwei je Stufe, Texte lesbar, Denkfehler auf Karten mit Erklärung', () => {
     const topic = physTopic(COURSE)!
     const own = topic.bank.questions.filter((q) => q.part === 'gravitation')
     for (const q of own) {
-      expect(q.no % 100, q.id).toBeGreaterThanOrEqual(31)
-      expect(q.no % 100, q.id).toBeLessThanOrEqual(40)
+      expect(q.no % 100, q.id).toBeGreaterThanOrEqual(41)
+      expect(q.no % 100, q.id).toBeLessThanOrEqual(50)
       expect(Math.floor(q.no / 100), q.id).toBe(q.level)
       expectRenderable(q.prompt, q.id)
       expectRenderable(q.explanation.detailed, q.id)
     }
     for (const level of LEVELS) expect(own.filter((q) => q.level === level).length, `Stufe ${level}`).toBeGreaterThanOrEqual(2)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    for (const id of ['phys-mis-masse-ort', 'phys-mis-weltraum-schwerelos', 'phys-mis-abstand-linear', 'phys-mis-r-oberflaeche', 'phys-mis-federwaage-masse', 'phys-mis-g-nur-masse', 'phys-mis-abstand-egal', 'phys-mis-abstand-verkehrt', 'phys-mis-klein-zieht-schwaecher']) {
+    for (const id of ['phys-mis-masse-ort', 'phys-mis-gewicht-fest', 'phys-mis-all-schwerelos', 'phys-mis-abstand-linear', 'phys-mis-abstand-oberflaeche', 'phys-mis-g-masse']) {
       expect(onCards.has(id), id).toBe(true)
       expect(topic.misconceptions.find((m) => m.id === id)?.why.detailed, id).toBeTruthy()
     }

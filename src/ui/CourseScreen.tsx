@@ -2,7 +2,7 @@ import { setCourseLevel, setSkippedParts, useSettings } from '../state/settings.
 import type { PracticeMode } from '../state/storage.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
-import { courseById, hasLevelNames, isFreeAt, levelName, playableLevel } from './catalog.ts'
+import { courseById, hasLevelNames, isFreeAt, levelName, playableLevel, savedLevel } from './catalog.ts'
 import { CourseLinks, LevelProgressLine, ModeSwitch } from './CourseParts.tsx'
 import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
@@ -17,7 +17,7 @@ export function CourseScreen({ id }: { id: string }) {
   const { subject, area, course } = courseById(id)!
   const settings = useSettings()
   // Eine gespeicherte Stufe, die (noch) nicht spielbar ist, zählt als erste spielbare
-  const selected = playableLevel(course, settings.levels[id])
+  const selected = playableLevel(course, savedLevel(course, settings.levels))
   // Ohne freien Modus wird geführt geübt, auch in Stufen ohne Rechnung zum Eintippen (Chemie, S8b)
   const practiceMode: PracticeMode = isFreeAt(course, selected) ? settings.practiceMode : 'guided'
   const freeElsewhere = course.free && settings.practiceMode === 'free' && practiceMode === 'guided'
