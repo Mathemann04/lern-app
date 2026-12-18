@@ -2,7 +2,7 @@ import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
 import type { StaticsFigure } from '../engine/mech/figure.ts'
-import { type Course, type CourseSource, CURVE, DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_FREI, MECH_LAGER, REARRANGE, VECTORS, courseById, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
+import { type Course, type CourseSource, CURVE, DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_FREI, MECH_LAGER, REARRANGE, VECTORS, courseById, fitsSource, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -20,6 +20,9 @@ export type CourseEngine = {
   // die angekreuzten Unterthemen (ohne Angabe alle; kommen sie in der Stufe nicht vor, gelten alle)
   // free: freier Modus (Chemie, S8b): nur Rechnungen mit Zahlen zum Eintippen
   nextSeed?(level: Level, shown?: ReadonlySet<number>, parts?: ReadonlySet<string>, free?: boolean): number
+  // Thema mit Handwerkszeug (M14 Schritt 5a, CourseSource.tools): Nummer einer Aufgabe, deren Bausteine zur Auswahl passen (fits);
+  // chosen sind die angekreuzten Bausteine des Themas, jeder kommt etwa gleich oft dran. Bisher nur „Terme umformen“
+  nextSeedFitting?(level: Level, chosen: ReadonlySet<string>, fits: (blocks: readonly string[]) => boolean): number
   // Nur Wissensfragen: Nummern der Fragen, unter denen nextSeed mit diesen Unterthemen wählt (für die
   // Runde und die Mischung, ui/mix.ts)
   questionNos?(level: Level, parts?: ReadonlySet<string>): readonly number[]
@@ -77,6 +80,8 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: (ref) => (power(ref) ? powers.powerForm(ref) : root(ref) ? roots.rootTaskForm(ref) : lg(ref) ? logs.logTaskForm(ref) : forms.fractionForm(ref)),
       // Bausteine (M13 Schritt 5c-1): parts sind die angekreuzten, ohne Angabe alle
       nextSeed: (level, _shown, parts) => pick.nextTermSeed(level, parts),
+      // seit M14 Schritt 5a Quelle von Bruchrechnung, Potenzen und Wurzeln, Logarithmen (mit Handwerkszeug)
+      nextSeedFitting: (level, chosen, fits) => pick.nextTermSeed(level, chosen, Math.random, fits),
       exampleLatex: pick.termExampleLatex,
     }
   },
@@ -196,16 +201,21 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
 
 // Engine eines Themas aus einer Quelle (M14 Schritt 2): die der Tätigkeit, nur mit den Bausteinen des Themas. Ohne Auswahl
 // (oder wenn die angekreuzten des Themas keine Aufgabe ergeben, seit M14 Schritt 3: „Tangenten“ ohne Funktion) wählt sie unter
-// allen Bausteinen des Themas, nie unter fremden. combos: die Mengen des Themas je Stufe (Course.blockCombos)
+// allen Bausteinen des Themas, nie unter fremden. combos: die Mengen des Themas je Stufe (Course.blockCombos). Seit M14 Schritt 5a
+// mit Handwerkszeug (source.tools, source.guests): Die Engine bekommt die Regel des Themas (fitsSource) und zieht Aufgaben mit
+// mindestens einem angekreuzten Baustein, die übrigen Bausteine angekreuzt oder Handwerkszeug.
 export function sourceEngine(engine: CourseEngine, source: CourseSource, combos?: Course['blockCombos']): CourseEngine {
-  const { nextSeed } = engine
+  const { nextSeed, nextSeedFitting } = engine
   if (!nextSeed) return engine
+  const withTools = (source.tools !== undefined || source.guests !== undefined) && nextSeedFitting !== undefined
   return {
     ...engine,
     nextSeed: (level, shown, parts, free) => {
       const chosen = new Set(source.blocks.filter((block) => !parts || parts.has(block)))
       const playable = combos ? (combos[level] ?? []).some((combo) => combo.every((block) => chosen.has(block))) : chosen.size > 0
-      return nextSeed(level, shown, playable ? chosen : new Set(source.blocks), free)
+      const picked = playable ? chosen : new Set(source.blocks)
+      if (withTools) return nextSeedFitting(level, picked, (blocks) => fitsSource(source, blocks, picked))
+      return nextSeed(level, shown, picked, free)
     },
   }
 }

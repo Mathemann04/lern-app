@@ -3,7 +3,7 @@ import { REARRANGE_BLOCKS } from '../src/engine/tasks/blocks.ts'
 import { indexedBlocks, rearrangePool, rearrangeSeedBlocks } from '../src/engine/tasks/rearrangePick.ts'
 import { parseTaskNumber } from '../src/engine/tasks/taskNumber.ts'
 
-// Gleichungen lösen mit Bausteinen (M6 Schritte 3 und 4): ankreuzen, „nur", „Alle", „Keine", Stufe nach Verschachtelung,
+// Gleichungen (bis M14 Schritt 5a „Gleichungen lösen“) mit Bausteinen (M6 Schritte 3 und 4): ankreuzen, „nur", „Alle", „Keine", Stufe nach Verschachtelung,
 // Beispiel aus der Auswahl, gesperrter Knopf mit Hinweis, Aufgaben nur aus den angekreuzten Bausteinen
 
 function collectErrors(page: Page): string[] {
@@ -61,11 +61,14 @@ async function seed(page: Page, keep: readonly string[], level: number, attempts
   )
 }
 
-test('Seite „Gleichungen lösen": Bausteine in Gruppen, Stufen, Beispiel, alles angekreuzt', async ({ page }) => {
+test('Seite „Gleichungen": Bausteine in Gruppen nach der Art der Gleichung, Stufen, Beispiel, alles angekreuzt', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/umstellen')
-  await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
-  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Grundlagen', 'Funktionen', 'Aus späteren Kapiteln'])
+  await expect(page.getByRole('heading', { name: 'Gleichungen', level: 1 })).toBeVisible()
+  // seit M14 Schritt 5a heißen die Bausteine nach der Art der Gleichung
+  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Algebra', 'Funktionen', 'Formeln aus späteren Kapiteln'])
+  await expect(box(page, 'Exponentialgleichungen')).toBeChecked()
+  await expect(box(page, 'Gleichungen mit Hyperbelfunktionen')).toBeChecked()
   await expect(blocks(page).getByRole('checkbox')).toHaveCount(17)
   for (const checkbox of await blocks(page).getByRole('checkbox').all()) await expect(checkbox).toBeChecked()
   // in Stufe 1 gibt es nur lineare Gleichungen: die übrigen blass mit „erst ab"
@@ -99,7 +102,7 @@ test('„nur Determinanten": in Stufe 1 gesperrt mit Hinweis, Stufe 5 wählen, A
   await page.goto('./#/thema/umstellen')
   await blocks(page).getByRole('button', { name: 'Nur Determinanten' }).click()
   await expect(box(page, 'Determinanten')).toBeChecked()
-  await expect(box(page, 'Brüche')).not.toBeChecked()
+  await expect(box(page, 'Bruchgleichungen')).not.toBeChecked()
   await expect(blockedStart(page)).toBeDisabled()
   await expect(page.getByTestId('blocked')).toContainText('Zu deiner Auswahl gibt es in Stufe 1 keine Aufgaben. In Stufe 5 gibt es welche.')
   await expectCleanPage(page, 'gesperrt')
@@ -139,7 +142,7 @@ test('„Keine", ein Baustein, der allein nicht reicht, und „Alle"', async ({ 
   await page.getByRole('radio', { name: /^Stufe 5/ }).check({ force: true })
   await box(page, 'Ableitungen').check()
   await expect(page.getByTestId('blocked')).toContainText('Zu deiner Auswahl gibt es in Stufe 5 keine Aufgaben. Kreuze dazu z. B.')
-  await box(page, 'e-Funktion').check()
+  await box(page, 'Exponentialgleichungen').check()
   await box(page, 'Quadratische Gleichungen').check()
   await box(page, 'Grenzwerte').check()
   await expect(start(page)).toBeEnabled()
@@ -163,7 +166,7 @@ test('Übungsseite ohne Aufgabe zur Auswahl: Hinweis statt einer Aufgabe mit and
   expect(errors).toEqual([])
 })
 
-test('„Eine Stufe höher?", wenn es in der nächsten Stufe Aufgaben zur Auswahl gibt (Brüche gibt es jetzt in jeder Stufe)', async ({ page }) => {
+test('„Eine Stufe höher?", wenn es in der nächsten Stufe Aufgaben zur Auswahl gibt (Bruchgleichungen gibt es jetzt in jeder Stufe)', async ({ page }) => {
   // neun Aufgaben ohne Fehler in Stufe 3 mit nur Brüchen
   const clean = Array.from({ length: 9 }, (_, i) => ({ course: 'umstellen', level: 3, mode: 'guided', clean: true, at: i + 1 }))
   await seed(page, ['brueche'], 3, clean)
@@ -173,10 +176,10 @@ test('„Eine Stufe höher?", wenn es in der nächsten Stufe Aufgaben zur Auswah
   await expect(page.getByRole('region', { name: 'Eine Stufe höher?' })).toBeVisible()
 })
 
-test('„nur e-Funktion" in Stufe 1 (M6 Schritt 4): leichte Aufgabe nur mit e-Funktion, Nummer mit Baustein, auch frei', async ({ page }) => {
+test('„nur Exponentialgleichungen" in Stufe 1 (M6 Schritt 4): leichte Aufgabe nur mit e-Funktion, Nummer mit Baustein, auch frei', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/umstellen')
-  await blocks(page).getByRole('button', { name: 'Nur e-Funktion' }).click()
+  await blocks(page).getByRole('button', { name: 'Nur Exponentialgleichungen' }).click()
   await expect(page.getByRole('radio', { name: /^Stufe 1: Einstieg/ })).toBeChecked()
   await expect(start(page)).toHaveText('Stufe 1 geführt üben · 1 Baustein')
   await expect(example(page).locator('.katex').first()).toBeVisible()

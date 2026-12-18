@@ -211,8 +211,27 @@ Jeder Schritt lässt sich einzeln ausprobieren; nach jedem ist die App vollstän
    Umkehrfunktionen, nur geführt), der Rest steht unter „Kommt noch“. Abwechslung je 200 Aufgaben: Schwingungen 189 bis 192 Formen
    (höchstens 1,5 %), Exponentialfunktion 111 bis 152 (höchstens 2,5 %); der Arkustangens allein erreicht die Kennzahl nicht (Stufe 3:
    50 Formen, 4 %; Stufe 4 und 5: etwa 80), im Thema gemischt mit den Schwingungen aber schon (der Test misst die Mischung 140 zu 60).
-5. **M14-5a Algebra** („Extra hoch“): Handwerkszeug beim Ziehen der Aufgaben; „Terme umformen“ wird Bruchrechnung, Potenzen und
-   Wurzeln, Logarithmen; „Gleichungen lösen“ heißt „Gleichungen“, Unterthemen nach der Art der Gleichung.
+5. **M14-5a Algebra** („Extra hoch“) ✓ **fertig 18.12.2026**: Handwerkszeug beim Ziehen der Aufgaben; „Terme umformen“ wird Bruchrechnung, Potenzen und
+   Wurzeln, Logarithmen; „Gleichungen lösen“ heißt „Gleichungen“, Unterthemen nach der Art der Gleichung. So gebaut:
+   - **Handwerkszeug** (`fitsSource` in `catalog.ts`, `CourseSource.tools`): Eine Aufgabe passt zu einem Thema, wenn mindestens einer ihrer
+     Bausteine zum Thema gehört, alle diese angekreuzt sind und die übrigen Handwerkszeug sind. Potenzen und Wurzeln hat die Bruchrechnung
+     als Handwerkszeug, Logarithmen die Bruchrechnung und Potenzen und Wurzeln. So steht jede Menge von Bausteinen aus „Terme umformen“
+     in genau einem Thema (Test), keine Aufgabe geht verloren. Gleichungen braucht in 5a kein Handwerkszeug (alle Bausteine im selben
+     Thema); das kommt mit 5b, wenn die Gleichungen mit Winkelfunktionen zur Trigonometrie gehen.
+   - **Gäste bis 5b** (`CourseSource.guests`): Terme mit Winkel- und Hyperbelfunktionen, Grenzwerte und Differenzenquotienten bleiben bis
+     M14-5b in der Bruchrechnung (Stufe 4 und 5) und dürfen Brüche mit Wurzeln, e und ln dabeihaben; Partialbrüche, Teleskopsummen und
+     Brüche mit komplexen Zahlen gehören laut Tabelle zur Bruchrechnung.
+   - Bausteine mit eigener Engine (Potenz-, Wurzel-, Logarithmengesetze) behalten ihre Nummern („potenzgesetze.2-4711“); alte Adressen unter
+     „Terme umformen“ führen zum neuen Thema. Neue Themen übernehmen die Stufe von „Terme umformen“, bis man selbst eine wählt. Typische
+     Fehler je Thema nach Vorsilben (`frac-` Bruchrechnung, `pot-`/`wg-` Potenzen und Wurzeln, `log-` Logarithmen); der Lernkarten-Ordner
+     „Terme umformen“ bleibt bis M14-7 gemeinsam, „Gezielt üben“ auf einer Karte führt zum Thema des Fehlers.
+   - **Abwechslung** je 200 Aufgaben, gemessen ohne Zufall wie in M2b (je Baustein mit eigener Engine die Aufgaben 1, 2, 3 …, die Brüche
+     gleichmäßig aus dem Verzeichnis, Anteile wie beim Ziehen): Bruchrechnung 162 bis 197 Formen (höchstens 3 %), Potenzen und Wurzeln
+     Stufe 1 bis 4 163 bis 187 (höchstens 2 %), Logarithmen Stufe 1 bis 4 140 bis 183 (höchstens 2,5 %). **Unter den Kennzahlen:**
+     Potenzen und Wurzeln Stufe 5 (167 Formen, häufigste 3,5 %: die Brüche mit Wurzeln haben wenige Formen) und Logarithmen Stufe 5
+     (140 Formen, häufigste 10 %: die Brüche mit e und ln allein sind in Stufe 5 meist kurze Kürzaufgaben wie
+     $\frac{e^{2x} - 3e^x}{e^x}$). Beide bekommen eigene Aufgaben (vorgemerkt in docs/ROADMAP.md); bis dahin verhindert das Ziehen
+     dieselbe Form unter den letzten zehn Aufgaben.
 6. **M14-5b Themen aus mehreren Quellen** („Extra hoch“): Trigonometrische Funktionen bekommen Terme und Gleichungen dazu, Grenzwerte
    von Funktionen die Grenzwerte mit Bruchtermen, Ableitungsregeln den Differenzenquotienten. Danach steht jedes Unterthema der Tabelle
    oben an seinem Platz.

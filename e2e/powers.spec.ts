@@ -4,7 +4,7 @@ import { factorFigure } from '../src/engine/powers/factorFigure.ts'
 import { buildPowerTaskFrom } from '../src/engine/powers/tasks.ts'
 import { nodeLatex } from '../src/engine/powers/term.ts'
 
-// Terme umformen, Baustein „Potenzgesetze“ (M13 Schritt 5c-2a): eigene Gruppe „Gesetze“, „nur Potenzgesetze“ in Stufe 1,
+// Seit M14 Schritt 5a im Thema „Potenzen und Wurzeln“ (vorher Terme umformen), Baustein „Potenzgesetze“ (M13 Schritt 5c-2a): eigene Gruppe „Gesetze“, „nur Potenzgesetze“ in Stufe 1,
 // eine Aufgabe geführt ganz lösen, frei mit unfertigem Ergebnis, typischem Fehler und richtigem Ergebnis, Lernkarte
 
 function collectErrors(page: Page): string[] {
@@ -59,8 +59,8 @@ async function enter(page: Page, latex: string) {
 test('„nur Potenzgesetze“: Gruppe „Gesetze“, schon in Stufe 1, Aufgabe geführt lösen', async ({ page }) => {
   test.setTimeout(90_000)
   const errors = collectErrors(page)
-  await page.goto('./#/thema/brueche')
-  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Zahlen', 'Terme', 'Gesetze', 'Funktionen', 'Aus späteren Kapiteln'])
+  await page.goto('./#/thema/potenzen-wurzeln')
+  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Gesetze', 'Brüche'])
   await page.getByText('Auswahl-Antworten').click()
   await blocks(page).getByRole('button', { name: 'Nur Potenzgesetze' }).click()
   await expect(start(page)).toHaveText('Stufe 1 geführt üben · 1 Baustein')
@@ -68,18 +68,18 @@ test('„nur Potenzgesetze“: Gruppe „Gesetze“, schon in Stufe 1, Aufgabe g
   await expectCleanPage(page, 'Tätigkeit')
 
   await start(page).click()
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/potenzgesetze\.1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/potenzen-wurzeln\/potenzgesetze\.1-\d+$/)
   await expect(page.getByText('Berechne ohne Taschenrechner')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Ergebnis')
   await page.getByRole('link', { name: 'Nächste Aufgabe' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/potenzgesetze\.1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/potenzen-wurzeln\/potenzgesetze\.1-\d+$/)
   expect(errors).toEqual([])
 })
 
 test('Stufe 3 geführt: Klammern, n in der Hochzahl, Hinweis auf positive Buchstaben', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/ueben/brueche/potenzgesetze.3-5')
+  await page.goto('./#/ueben/potenzen-wurzeln/potenzgesetze.3-5')
   await expect(page.getByText('Alle Buchstaben stehen für positive Zahlen')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Stufe 3')
@@ -91,7 +91,7 @@ test('frei: unfertig, typischer Fehler, richtig', async ({ page }) => {
   const task = buildPowerTaskFrom(2, 1)
   const result = nodeLatex(task.solution.result)
   const wrong = task.solution.steps[0].wrongs[0]
-  await page.goto('./#/frei/brueche/potenzgesetze.2-1')
+  await page.goto('./#/frei/potenzen-wurzeln/potenzgesetze.2-1')
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await expectCleanPage(page, 'Start')
 
@@ -127,7 +127,7 @@ test('Bild „Faktoren zählen“: geführt kürzen und typischen Fehler zeigen'
   const fig = factorFigure(task.solution)!
   const pairs = fig.panels.reduce((s, p) => s + p.pairs, 0)
   expect(pairs).toBeGreaterThan(0)
-  await page.goto('./#/ueben/brueche/potenzgesetze.3-4')
+  await page.goto('./#/ueben/potenzen-wurzeln/potenzgesetze.3-4')
   await solveWholeTask(page)
   const figure = page.getByTestId('factor-count')
   await expect(figure).toBeVisible()
@@ -150,7 +150,7 @@ test('Bild „Faktoren zählen“: frei nach „Richtig!“, auf der Lernkarte, 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const task = buildPowerTaskFrom(2, 1)
   expect(factorFigure(task.solution)).not.toBeNull()
-  await page.goto('./#/frei/brueche/potenzgesetze.2-1')
+  await page.goto('./#/frei/potenzen-wurzeln/potenzgesetze.2-1')
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await enter(page, nodeLatex(task.solution.result))
   await expect(feedback(page)).toContainText('Richtig!')

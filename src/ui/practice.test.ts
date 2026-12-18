@@ -15,6 +15,12 @@ describe('Üben', () => {
     expect(knownFocus('ableiten', 'cos-sign')).toBe('cos-sign')
     expect(knownFocus('brueche', 'frac-add-across')).toBe('frac-add-across')
     expect(knownFocus('brueche', 'cos-sign')).toBeNull()
+    // seit M14 Schritt 5a: Potenz- und Wurzelgesetze im Thema Potenzen und Wurzeln, Logarithmengesetze im Thema Logarithmen
+    expect(knownFocus('brueche', 'pot-klammer-zahl')).toBeNull()
+    expect(knownFocus('potenzen-wurzeln', 'pot-klammer-zahl')).toBe('pot-klammer-zahl')
+    expect(knownFocus('potenzen-wurzeln', 'wg-pot-minus')).toBe('wg-pot-minus')
+    expect(knownFocus('logarithmen', 'log-wert-minus')).toBe('log-wert-minus')
+    expect(knownFocus('logarithmen', 'frac-add-across')).toBeNull()
     expect(knownFocus('ableiten', 'gibt-es-nicht')).toBeNull()
     expect(knownFocus('ableiten', null)).toBeNull()
   })
@@ -27,6 +33,10 @@ describe('Üben', () => {
     expect(await newTaskHref('ableiten', 'guided', 1, 'cos-sign')).toMatch(/^#\/ueben\/ableiten\/[a-z]+\.[1-5]-\d+\?fokus=cos-sign$/)
     // Potenzen mit Buchstaben gibt es erst ab Stufe 2
     expect(await newTaskHref('brueche', 'guided', 1, 'frac-power-reversed')).toMatch(/^#\/ueben\/brueche\/[2-5]-\d+\?fokus=frac-power-reversed$/)
+    // M14 Schritt 5a: gezielt üben in den Themen aus „Terme umformen“ sucht mit der Engine des Gesetzes, Nummern mit Baustein
+    expect(await newTaskHref('potenzen-wurzeln', 'guided', 2, 'pot-klammer-zahl')).toMatch(/^#\/ueben\/potenzen-wurzeln\/potenzgesetze\.[1-5]-\d+\?fokus=pot-klammer-zahl$/)
+    expect(await newTaskHref('potenzen-wurzeln', 'free', 3, 'wg-pot-minus')).toMatch(/^#\/frei\/potenzen-wurzeln\/wurzelgesetze\.[1-5]-\d+\?fokus=wg-pot-minus$/)
+    expect(await newTaskHref('logarithmen', 'guided', 1, 'log-wert-minus')).toMatch(/^#\/ueben\/logarithmen\/logarithmengesetze\.[1-5]-\d+\?fokus=log-wert-minus$/)
     // Umstellen (M3, Schritt 9): Fehler beim Betrag gibt es nur in Stufe 5
     expect(await newTaskHref('umstellen', 'guided', 2, 'eq-abs-root')).toMatch(/^#\/ueben\/umstellen\/5-\d+\?fokus=eq-abs-root$/)
     expect(knownFocus('umstellen', 'eq-sign-not-flipped')).toBe('eq-sign-not-flipped')

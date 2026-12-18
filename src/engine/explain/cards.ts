@@ -100,8 +100,10 @@ export type Topic = {
 export const TOPICS: readonly Topic[] = [
   { id: 'ableitungen', title: 'Ableiten', description: 'Von der Potenzregel bis zum impliziten Ableiten' },
   // Namen seit M13 Schritt 5c-1 wie die Tätigkeiten (vorher „Brüche“ und „Gleichungen umstellen“); die Ids bleiben
-  { id: 'brueche', title: 'Terme umformen', description: 'Kürzen, erweitern, Hauptnenner, mal und geteilt, zerlegen, Doppelbrüche' },
-  { id: 'umstellen', title: 'Gleichungen lösen', description: 'Gegenrechnung, Rüberbringen, Variable im Nenner, Ausklammern' },
+  // seit M14 Schritt 5a der gemeinsame Ordner von Bruchrechnung, Potenzen und Wurzeln, Logarithmen (bis M14-7)
+  { id: 'brueche', title: 'Terme umformen', description: 'Kürzen, erweitern, Hauptnenner, mal und geteilt, zerlegen, Doppelbrüche, Potenz-, Wurzel- und Logarithmengesetze' },
+  // seit M14 Schritt 5a „Gleichungen“ wie das Thema (vorher „Gleichungen lösen“)
+  { id: 'umstellen', title: 'Gleichungen', description: 'Gegenrechnung, Rüberbringen, Variable im Nenner, Ausklammern' },
   { id: 'vektoren', title: 'Vektoren', description: 'Rechnen, Länge, Skalarprodukt, Projektion, Kräfte, Kreuzprodukt, Spatprodukt, Basis' },
   { id: 'geraden', title: 'Geraden und Ebenen', description: 'Parameterform, Punktprobe, Koordinatenform, Hessesche Normalform, Spurpunkte, Lage, Abstände, Schnittwinkel' },
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },

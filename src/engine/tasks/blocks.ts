@@ -15,9 +15,12 @@ export type Block = {
 }
 
 export const BLOCK_GROUPS: readonly BlockGroup[] = [
-  { id: 'grundlagen', title: 'Grundlagen' },
+  // seit M14 Schritt 5a „Algebra“ (Gleichungen nach ihrer Art), vorher „Grundlagen“
+  { id: 'grundlagen', title: 'Algebra' },
   { id: 'funktionen', title: 'Funktionen' },
   { id: 'spaeter', title: 'Aus späteren Kapiteln' },
+  // Gleichungen (M14 Schritt 5a): Stoff späterer Kapitel in Gleichungen
+  { id: 'gl-spaeter', title: 'Formeln aus späteren Kapiteln' },
   // Tätigkeit „Vektoren“ (M7)
   { id: 'vektor-grundlagen', title: 'Grundlagen' },
   // Tätigkeit „Geraden und Ebenen“ (M7 Schritt 6)
@@ -65,32 +68,35 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tu-terme', title: 'Terme' },
   // seit M13 Schritt 5c-2a: Potenzgesetze (5c-2b Wurzelgesetze, 5c-3 Logarithmengesetze)
   { id: 'tu-gesetze', title: 'Gesetze' },
+  // seit M14 Schritt 5a: Brüche mit Wurzeln (Thema Potenzen und Wurzeln) und mit e und ln (Thema Logarithmen)
+  { id: 'tu-brueche', title: 'Brüche' },
   // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
   { id: 'unt-funktionen', title: 'Funktionen' },
   { id: 'unt-fragen', title: 'Fragen' },
 ]
 
-// Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
+// Gleichungen (bis M13 Schritt 5c-1 „Gleichungen umstellen“, bis M14 Schritt 5a „Gleichungen lösen“; seither heißen die Bausteine
+// nach der Art der Gleichung). „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
 // in Klammern, Summen und Produkten); Klammern, Punkt vor Strich, mal und durch und auf beide Seiten bringen sind kein
 // Baustein, sondern Handwerkszeug jeder Aufgabe.
 export const REARRANGE_BLOCKS: readonly Block[] = [
   { id: 'linear', title: 'Lineare Gleichungen', note: 'Klammern, Variable mehrfach, nach einem Buchstaben', group: 'grundlagen' },
-  { id: 'brueche', title: 'Brüche', note: 'Variable im Nenner, Doppelbrüche', group: 'grundlagen' },
-  { id: 'wurzeln', title: 'Wurzeln', group: 'grundlagen' },
-  { id: 'potenzen', title: 'Quadrate und Potenzen', note: 'auch Wurzel ziehen', group: 'grundlagen' },
-  { id: 'exp', title: 'e-Funktion', note: 'auch andere Basen wie 2 hoch x', group: 'grundlagen' },
-  { id: 'log', title: 'Logarithmus', note: 'ln und Logarithmen zu anderen Basen', group: 'grundlagen' },
+  { id: 'brueche', title: 'Bruchgleichungen', note: 'Variable im Nenner, Doppelbrüche', group: 'grundlagen' },
+  { id: 'wurzeln', title: 'Wurzelgleichungen', note: 'Variable unter der Wurzel, auch mit zwei Wurzeln', group: 'grundlagen' },
+  { id: 'potenzen', title: 'Potenzgleichungen', note: 'Quadrate und höhere Potenzen, auch Wurzel ziehen', group: 'grundlagen' },
+  { id: 'exp', title: 'Exponentialgleichungen', note: 'e hoch x, auch andere Basen wie 2 hoch x', group: 'grundlagen' },
+  { id: 'log', title: 'Logarithmusgleichungen', note: 'ln und Logarithmen zu anderen Basen', group: 'grundlagen' },
   { id: 'quadratisch', title: 'Quadratische Gleichungen', note: 'pq-Formel, Substitution', group: 'grundlagen' },
-  { id: 'winkel', title: 'Winkelfunktionen', note: 'mit Umkehrfunktionen und Additionstheoremen', group: 'funktionen' },
-  { id: 'hyperbel', title: 'Hyperbelfunktionen', group: 'funktionen' },
-  { id: 'ableitung', title: 'Ableitungen', group: 'spaeter' },
-  { id: 'integral', title: 'Integrale', group: 'spaeter' },
-  { id: 'reihen', title: 'Summen und Reihen', group: 'spaeter' },
-  { id: 'grenzwert', title: 'Grenzwerte', group: 'spaeter' },
-  { id: 'dgl', title: 'Differentialgleichungen', group: 'spaeter' },
-  { id: 'det', title: 'Determinanten', group: 'spaeter' },
-  { id: 'komplex', title: 'Komplexe Zahlen', note: 'Betrag und Winkel', group: 'spaeter' },
-  { id: 'vektoren', title: 'Vektoren', note: 'Länge, Skalarprodukt, Winkel', group: 'spaeter' },
+  { id: 'winkel', title: 'Gleichungen mit Winkelfunktionen', note: 'mit Umkehrfunktionen und Additionstheoremen', group: 'funktionen' },
+  { id: 'hyperbel', title: 'Gleichungen mit Hyperbelfunktionen', note: 'sinh, cosh, tanh und ihre Umkehrfunktionen', group: 'funktionen' },
+  { id: 'ableitung', title: 'Ableitungen', group: 'gl-spaeter' },
+  { id: 'integral', title: 'Integrale', group: 'gl-spaeter' },
+  { id: 'reihen', title: 'Summen und Reihen', group: 'gl-spaeter' },
+  { id: 'grenzwert', title: 'Grenzwerte', group: 'gl-spaeter' },
+  { id: 'dgl', title: 'Differentialgleichungen', group: 'gl-spaeter' },
+  { id: 'det', title: 'Determinanten', group: 'gl-spaeter' },
+  { id: 'komplex', title: 'Komplexe Zahlen', note: 'Betrag und Winkel', group: 'gl-spaeter' },
+  { id: 'vektoren', title: 'Vektoren', note: 'Länge, Skalarprodukt, Winkel', group: 'gl-spaeter' },
 ]
 
 // Vektoren (M7, docs/PLAN-M7.md): Schritt 1 bringt „Rechnen und Länge“, Schritt 2 „Skalarprodukt und Winkel“, Schritt 3a
@@ -275,33 +281,36 @@ export const DERIVATIVE_BLOCKS: readonly Block[] = [
   { id: 'zweite', title: 'Zweite Ableitung', group: 'abl-regeln' },
 ]
 
-// Terme umformen (M13 Schritt 5c-1, docs/PLAN-M6.md „Bausteine je Tätigkeit“, Tabelle „Vereinfachen“): die Aufgaben, die
+// Terme umformen (M13 Schritt 5c-1, docs/PLAN-M6.md „Bausteine je Tätigkeit“, Tabelle „Vereinfachen“; seit M14 Schritt 5a Quelle der
+// Themen Bruchrechnung, Potenzen und Wurzeln, Logarithmen, Aufteilung in ui/catalog.ts): die Aufgaben, die
 // es schon gibt, mit ihren Bausteinen (fractionBlocks.ts liest sie an der Aufgabe ab). Hauptnenner, Kürzen, Punkt vor
 // Strich und Klammern sind Handwerkszeug. Von den vier ersten zählt je Aufgabe nur der höchste (wer zerlegt, klammert auch
 // aus). Ids wie beim Umstellen, wo es derselbe Stoff ist (wurzeln, winkel, hyperbel, grenzwert, komplex). Welche Mengen
 // zusammen vorkommen, steht in fractionCombos.ts (erzeugt von scripts/fraction-index.ts).
 export const FRACTION_BLOCKS: readonly Block[] = [
   { id: 'zahlenbrueche', title: 'Zahlenbrüche', note: 'Punkt vor Strich, Klammern, Dezimalzahlen', group: 'tu-zahlen' },
-  { id: 'produkte', title: 'Buchstaben in Produkten', note: 'Hauptnenner, über Kreuz kürzen, viele Buchstaben', group: 'tu-terme' },
-  { id: 'ausklammern', title: 'Ausklammern und binomische Formeln', note: 'Summen in Zähler und Nenner, ausmultiplizieren, vertauschte Differenzen', group: 'tu-terme' },
-  { id: 'zerlegen', title: 'Zerlegen', note: 'Zahl vor dem Quadrat, zwei Buchstaben, in Gruppen; auch mit Ausklammern und binomischen Formeln', group: 'tu-terme' },
+  // Namen seit M14 Schritt 5a wie in der Gliederung (docs/PLAN-M14.md „Was wohin kommt“), die Ids bleiben
+  { id: 'produkte', title: 'Bruchterme mit Produkten', note: 'Buchstaben in Produkten: Hauptnenner, über Kreuz kürzen, viele Buchstaben', group: 'tu-terme' },
+  { id: 'ausklammern', title: 'Bruchterme mit Summen', note: 'Summen in Zähler und Nenner: ausklammern, binomische Formeln, ausmultiplizieren, vertauschte Differenzen', group: 'tu-terme' },
+  { id: 'zerlegen', title: 'Bruchterme zerlegen', note: 'Zahl vor dem Quadrat, zwei Buchstaben, in Gruppen; auch mit Ausklammern und binomischen Formeln', group: 'tu-terme' },
   { id: 'doppelbrueche', title: 'Doppelbrüche', note: 'Brüche in Zähler und Nenner, auch Doppelbruch im Doppelbruch', group: 'tu-terme' },
-  { id: 'dritte', title: 'Dritte Potenzen', note: 'Summe und Differenz dritter Potenzen zerlegen', group: 'tu-terme' },
+  { id: 'dritte', title: 'Summe und Differenz dritter Potenzen', note: 'zerlegen in eine Klammer mal ein quadratisches Polynom', group: 'tu-terme' },
   // M13 Schritt 5c-2a: eigene Engine (engine/powers/), Nummern mit Baustein („potenzgesetze.2-4711“), in allen Stufen
   { id: 'potenzgesetze', title: 'Potenzgesetze', note: 'gleiche Basis, Klammern mit Hochzahl, negative Hochzahlen, n in der Hochzahl, ausklammern', group: 'tu-gesetze' },
   // M13 Schritt 5c-2b: eigene Engine (engine/roots/), Nummern mit Baustein („wurzelgesetze.2-4711“), in allen Stufen
   { id: 'wurzelgesetze', title: 'Wurzelgesetze', note: 'Wurzeln als Potenzen, teilweise Wurzel ziehen, Nenner rational machen, Summen mit Wurzeln, Wurzeln in Wurzeln', group: 'tu-gesetze' },
   // M13 Schritt 5c-3a: eigene Engine (engine/logs/), Nummern mit Baustein („logarithmengesetze.2-4711“), in allen Stufen
   { id: 'logarithmengesetze', title: 'Logarithmengesetze', note: 'Logarithmen von Zahlen, als Summe schreiben, zu einem Logarithmus zusammenfassen, e hoch ln', group: 'tu-gesetze' },
-  { id: 'wurzeln', title: 'Wurzeln', note: 'kürzen, Wurzel im Nenner beseitigen, auch mit zwei Wurzeln', group: 'funktionen' },
-  { id: 'expln', title: 'e-Funktion und Logarithmus', note: 'e hoch 2x als Quadrat, mit Sinus und Kosinus gemischt', group: 'funktionen' },
+  // seit M14 Schritt 5a in den Themen Potenzen und Wurzeln bzw. Logarithmen, Gruppe „Brüche“
+  { id: 'wurzeln', title: 'Brüche mit Wurzeln', note: 'kürzen, Wurzel im Nenner beseitigen, auch mit zwei Wurzeln', group: 'tu-brueche' },
+  { id: 'expln', title: 'Brüche mit e und ln', note: 'e hoch 2x als Quadrat von e hoch x, ln x wie ein Buchstabe: ausklammern, binomische Formeln, kürzen', group: 'tu-brueche' },
   { id: 'winkel', title: 'Winkelfunktionen', note: 'Sinus und Kosinus, ihre Quadrate ergeben zusammen 1', group: 'funktionen' },
   { id: 'hyperbel', title: 'Hyperbelfunktionen', note: 'Sinus und Kosinus hyperbolicus, mit dem Gegenstück erweitern', group: 'funktionen' },
   { id: 'partialbruch', title: 'Partialbruchzerlegung', note: 'auch mit doppeltem Faktor und mit Polynomdivision vorweg', group: 'spaeter' },
   { id: 'diffquot', title: 'Differenzenquotienten', note: 'von Potenzen; mit Doppelbrüchen bzw. Wurzeln auch von Brüchen und Wurzeln', group: 'spaeter' },
   { id: 'grenzwert', title: 'Grenzwerte', note: 'null durch null: zerlegen, kürzen, einsetzen; gegen unendlich: durch die höchste Potenz teilen', group: 'spaeter' },
   { id: 'teleskop', title: 'Teleskopsummen', note: 'in Partialbrüche zerlegen, ausschreiben, wegheben, auch als Reihe', group: 'spaeter' },
-  { id: 'komplex', title: 'Komplexe Zahlen', note: 'teilen mit dem konjugiert Komplexen, Ergebnis mit Real- und Imaginärteil', group: 'spaeter' },
+  { id: 'komplex', title: 'Brüche mit komplexen Zahlen', note: 'teilen mit dem konjugiert Komplexen, Ergebnis mit Real- und Imaginärteil', group: 'spaeter' },
 ]
 
 // Feste Nummer je Baustein für Aufgabennummern mit Baustein wie „exp.1-4711" (M6 Schritt 4, taskNumber.ts). Gilt für alle

@@ -26,7 +26,7 @@ export const notationGroups: NotationGroup[] = [
     ],
   },
   {
-    title: 'In Stufe 5 von „Gleichungen lösen“',
+    title: 'In Stufe 5 von „Gleichungen“',
     note: 'Ableitungen, Integrale, Summen, Reihen, Grenzwerte, Differentialgleichungen, Determinanten, Betrag und Winkel komplexer Zahlen, Vektoren und Additionstheoreme. So werden sie gesetzt.',
     samples: [
       { label: 'Ableitung als Rechenzeichen', tex: String.raw`\frac{\mathrm{d}}{\mathrm{d}x}\left(x\sqrt{x^2 + a^2}\right)` },

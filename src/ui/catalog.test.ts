@@ -8,11 +8,18 @@ import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
 import { physCourseEngine } from '../engine/phys/engine.ts'
 import { ratDiv } from '../engine/rational.ts'
-import { type Block, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
-import { LEVELS, seedBlock } from '../engine/tasks/taskNumber.ts'
+import { type Block, CURVE_BLOCKS, FRACTION_BLOCKS, CURVE_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { LEVELS, type Level, type TaskRef, blockSeed, formatTaskNumber, seedBlock } from '../engine/tasks/taskNumber.ts'
+import { TERM_COMBOS } from '../engine/tasks/termCombos.ts'
+import { fractionPoolOf } from '../engine/tasks/fractionPick.ts'
+import { termShares } from '../engine/tasks/termPick.ts'
+import { fractionTaskBlocks } from '../engine/tasks/fractionBlocks.ts'
+import { generateFractionTask } from '../engine/tasks/fractionTerms.ts'
+import { varietyStats } from '../engine/tasks/variety.ts'
 import {
   ATOMBAU,
   AVAILABLE_COURSES,
+  type Course,
   BASICS,
   CURVE,
   DERIVATIVES,
@@ -22,9 +29,12 @@ import {
   FUNCTIONS,
   HOSPITAL,
   LIMITS,
+  LOGARITHMS,
   MATRICES,
   ONE_SIDED,
+  POWERS_ROOTS,
   RATIONAL,
+  REARRANGE,
   SUBJECTS,
   SYSTEMS,
   TANGENTS,
@@ -40,6 +50,8 @@ import {
   examSubjectOf,
   examTasksText,
   examTaskOf,
+  fitsSource,
+  toolTopics,
   hasMixTile,
   isAreaAvailable,
   isCourseAvailable,
@@ -202,8 +214,11 @@ describe('Unterthemen und Mischung im Katalog (S1b)', () => {
         for (const level of part.levels) expect(course.levels.map((l) => l.level), part.id).toContain(level)
       }
     }
-    // Bausteine bei Ableiten seit M13 Schritt 4a-1, bei Terme umformen seit 5c-1
-    expect(courseById(FRACTIONS)!.course.parts?.map((p) => p.id)).toEqual(['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte', 'potenzgesetze', 'wurzelgesetze', 'logarithmengesetze', 'wurzeln', 'expln', 'winkel', 'hyperbel', 'partialbruch', 'diffquot', 'grenzwert', 'teleskop', 'komplex'])
+    // Bausteine bei Ableiten seit M13 Schritt 4a-1, bei Terme umformen seit 5c-1; seit M14 Schritt 5a geteilt in Bruchrechnung,
+    // Potenzen und Wurzeln, Logarithmen
+    expect(courseById(FRACTIONS)!.course.parts?.map((p) => p.id)).toEqual(['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte', 'winkel', 'hyperbel', 'partialbruch', 'diffquot', 'grenzwert', 'teleskop', 'komplex'])
+    expect(courseById(POWERS_ROOTS)!.course.parts?.map((p) => p.id)).toEqual(['potenzgesetze', 'wurzelgesetze', 'wurzeln'])
+    expect(courseById(LOGARITHMS)!.course.parts?.map((p) => p.id)).toEqual(['logarithmengesetze', 'expln'])
     expect(courseById(DERIVATIVES)!.course.parts?.map((p) => p.id)).toEqual(['potenzen', 'exp', 'log', 'winkel', 'arkus', 'hyperbel', 'produkt', 'quotient', 'kette', 'logarithmisch', 'implizit', 'zweite'])
   })
 
@@ -212,9 +227,11 @@ describe('Unterthemen und Mischung im Katalog (S1b)', () => {
     expect(partsAvailable(atombau, 1).map((p) => p.id)).toEqual(['stoffe', 'teilchen', 'isotope-ionen'])
     expect(partsAvailable(atombau, 2).map((p) => p.id)).toEqual(['teilchen', 'isotope-ionen', 'modelle', 'licht'])
     expect(partsAvailable(atombau, 3)).toHaveLength(5)
-    // Terme umformen: in Stufe 1 nur Zahlenbrüche, auch als Doppelbruch, und (seit M13 Schritt 5c-2a, 5c-2b bzw. 5c-3a) die
-    // Potenz-, Wurzel- und Logarithmengesetze
-    expect(partsAvailable(courseById(FRACTIONS)!.course, 1).map((p) => p.id)).toEqual(['zahlenbrueche', 'doppelbrueche', 'potenzgesetze', 'wurzelgesetze', 'logarithmengesetze'])
+    // Bruchrechnung: in Stufe 1 nur Zahlenbrüche, auch als Doppelbruch; die Potenz-, Wurzel- und Logarithmengesetze (M13 Schritt 5c-2a,
+    // 5c-2b bzw. 5c-3a) seit M14 Schritt 5a in eigenen Themen, dort in jeder Stufe
+    expect(partsAvailable(courseById(FRACTIONS)!.course, 1).map((p) => p.id)).toEqual(['zahlenbrueche', 'doppelbrueche'])
+    expect(partsAvailable(courseById(POWERS_ROOTS)!.course, 1).map((p) => p.id)).toEqual(['potenzgesetze', 'wurzelgesetze'])
+    expect(partsAvailable(courseById(LOGARITHMS)!.course, 4).map((p) => p.id)).toEqual(['logarithmengesetze', 'expln'])
     expect(partsAvailable(courseById('chem-ph')!.course, 1)).toEqual([])
   })
 
@@ -356,13 +373,13 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
     ])
     // 29 Themen, davon die Tätigkeiten spielbar (sie behalten ihre Ids, damit der Fortschritt bleibt), seit Schritt 2 dazu die
     // Themen aus „Matrizen und Gleichungssysteme“, seit Schritt 3 die aus „Grenzwerte“ und „Funktion untersuchen“, seit Schritt 4 die
-    // aus „Funktionen“
+    // aus „Funktionen“, seit Schritt 5a die aus „Terme umformen“
     const all = mathe.areas.flatMap((a) => a.courses)
     expect(all).toHaveLength(29)
     const byArea = Object.fromEntries(mathe.areas.map((a) => [a.id, a.courses.filter(isCourseAvailable).map((c) => c.id)]))
     expect(byArea).toEqual({
       'mathe-grundlagen': [],
-      grundlagen: ['brueche', 'umstellen'],
+      grundlagen: ['brueche', 'potenzen-wurzeln', 'logarithmen', 'umstellen'],
       'funktionen-graphen': ['grundbegriffe', 'funktionen', 'rationale-funktionen', 'exp-log', 'trig-funktionen'],
       'grenzwerte-stetigkeit': ['grenzwerte', 'einseitig'],
       differentialrechnung: ['ableiten', 'hospital', 'tangenten', 'untersuchen'],
@@ -387,10 +404,10 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
         continue
       }
       expect(course.cards, course.id).toBeNull()
-      // „Bis dahin in Terme umformen“: der genannte Ort ist ein spielbares Thema
+      // „Bis dahin in Bruchrechnung“: der genannte Ort ist ein spielbares Thema
       if (course.meanwhile) expect(playable.some((title) => course.meanwhile!.includes(title)), course.id).toBe(true)
     }
-    expect(courseById('potenzen-wurzeln')?.course.meanwhile).toBe('Bis dahin in Terme umformen')
+    expect(courseById('termumformungen')?.course.meanwhile).toBe('Partialbrüche bis dahin in Bruchrechnung, Stufe 5')
     expect(courseById('mengen')?.course.meanwhile).toBeUndefined()
   })
 
@@ -541,7 +558,8 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
   })
 
   it('die Engine eines Themas zieht nur Aufgaben seiner Bausteine, auch ohne Auswahl und mit fremden angekreuzten', async () => {
-    for (const course of sourced) {
+    // die Themen aus „Terme umformen“ (Nummern meist ohne Baustein, mit Handwerkszeug) prüft der Test zu M14 Schritt 5a
+    for (const course of sourced.filter((c) => c.source!.activity !== FRACTIONS)) {
       const engine = await loadCourseEngine(course.id)
       // Vorsilben der Nummern: die Bausteine, bei „Funktion untersuchen“ eigene (numbers)
       const own = new Set(course.source!.numbers ?? course.source!.blocks)
@@ -658,5 +676,217 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
     expect(courseOfCards('grenzwerte')!.course.id).toBe(LIMITS)
     expect(courseOfCards('matrizen')!.course.id).toBe(MATRICES)
     expect(courseOfCards('funktionen')!.course.id).toBe(FUNCTIONS)
+  })
+})
+
+describe('„Terme umformen“ geteilt, Handwerkszeug, „Gleichungen“ (M14 Schritt 5a)', () => {
+  const topics = SUBJECTS.flatMap((s) => s.areas.flatMap((a) => a.courses)).filter((c) => c.source?.activity === FRACTIONS)
+  const all = (course: Course) => new Set(course.source!.blocks)
+  // Bausteine einer Aufgabe: bei Nummern mit Baustein (Potenz-, Wurzel-, Logarithmengesetze) dieser, sonst laut Bruch-Engine
+  const blocksOf = (ref: TaskRef): readonly string[] => {
+    const own = seedBlock(ref.seed)
+    return own ? [own.block] : fractionTaskBlocks(generateFractionTask(ref))
+  }
+
+  it('teilt „Terme umformen“ in Bruchrechnung, Potenzen und Wurzeln, Logarithmen an ihren Plätzen der Gliederung', () => {
+    expect(topics.map((c) => [c.id, c.title, courseById(c.id)!.area.id])).toEqual([
+      [FRACTIONS, 'Bruchrechnung', 'grundlagen'],
+      [POWERS_ROOTS, 'Potenzen und Wurzeln', 'grundlagen'],
+      [LOGARITHMS, 'Logarithmen', 'grundlagen'],
+    ])
+    expect(areaById('grundlagen')!.area.courses.map((c) => c.title)).toEqual([
+      'Bruchrechnung',
+      'Potenzen und Wurzeln',
+      'Logarithmen',
+      'Termumformungen',
+      'Gleichungen',
+      'Ungleichungen und Beträge',
+      'Komplexe Zahlen',
+    ])
+    // jeder Baustein in genau einem Thema, Kästchen in der Reihenfolge der Tätigkeit
+    const offered = topics.flatMap((c) => c.source!.blocks)
+    expect([...offered].sort()).toEqual(FRACTION_BLOCKS.map((b) => b.id).sort())
+    for (const course of topics) expect(course.parts!.map((p) => p.id), course.id).toEqual(FRACTION_BLOCKS.map((b) => b.id).filter((id) => course.source!.blocks.includes(id)))
+    // Handwerkszeug: Bruchrechnung für Potenzen und Wurzeln, beides für Logarithmen; nie ein eigener Baustein
+    expect(courseById(FRACTIONS)!.course.source!.tools).toBeUndefined()
+    expect(courseById(POWERS_ROOTS)!.course.source!.tools).toEqual(['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte'])
+    expect(courseById(LOGARITHMS)!.course.source!.tools).toEqual(['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte', 'potenzgesetze', 'wurzelgesetze', 'wurzeln'])
+    for (const course of topics) for (const id of course.source!.tools ?? []) expect(course.source!.blocks, course.id).not.toContain(id)
+    // Gäste bis M14-5b: Winkel- und Hyperbelfunktionen, Grenzwerte, Differenzenquotienten (mit Brüchen mit Wurzeln, e und ln)
+    expect(Object.keys(courseById(FRACTIONS)!.course.source!.guests!).sort()).toEqual(['diffquot', 'grenzwert', 'hyperbel', 'winkel'])
+    // Nummern mit Baustein nur für die Gesetze mit eigener Engine
+    expect(courseById(FRACTIONS)!.course.numberBlocks).toBeUndefined()
+    expect(courseById(POWERS_ROOTS)!.course.numberBlocks).toEqual(['potenzgesetze', 'wurzelgesetze'])
+    expect(courseById(LOGARITHMS)!.course.numberBlocks).toEqual(['logarithmengesetze'])
+    for (const course of topics) expect(course.plainNumbers, course.id).toBe(true)
+  })
+
+  it('Handwerkszeug: mindestens ein angekreuzter Baustein des Themas, die übrigen angekreuzt oder Handwerkszeug', () => {
+    const source = (id: string) => courseById(id)!.course.source!
+    const fits = (id: string, combo: string, chosen?: string) => fitsSource(source(id), combo.split('+'), chosen ? new Set(chosen.split('+')) : all(courseById(id)!.course))
+    // Brüche mit e und ln gehören zu den Logarithmen, die Bruchrechnung darin ist Handwerkszeug
+    expect(fits(LOGARITHMS, 'ausklammern+doppelbrueche+expln')).toBe(true)
+    expect(fits(LOGARITHMS, 'ausklammern+doppelbrueche+expln', 'expln')).toBe(true)
+    expect(fits(LOGARITHMS, 'ausklammern+doppelbrueche+expln', 'logarithmengesetze')).toBe(false)
+    expect(fits(FRACTIONS, 'ausklammern+doppelbrueche+expln')).toBe(false)
+    // nur Handwerkszeug reicht nicht
+    expect(fits(LOGARITHMS, 'ausklammern+doppelbrueche')).toBe(false)
+    expect(fits(POWERS_ROOTS, 'zahlenbrueche')).toBe(false)
+    // Brüche mit Wurzeln bei Potenzen und Wurzeln, aber nicht mit einem Differenzenquotienten (späterer Stoff, bis M14-5b Gast in der
+    // Bruchrechnung, dort sind Wurzeln Handwerkszeug)
+    expect(fits(POWERS_ROOTS, 'wurzeln')).toBe(true)
+    expect(fits(POWERS_ROOTS, 'wurzeln+diffquot')).toBe(false)
+    expect(fits(FRACTIONS, 'wurzeln+diffquot')).toBe(true)
+    expect(fits(FRACTIONS, 'wurzeln+diffquot', 'zahlenbrueche+produkte')).toBe(false)
+    expect(fits(FRACTIONS, 'zerlegen+doppelbrueche+expln+winkel')).toBe(true)
+    expect(fits(FRACTIONS, 'zerlegen+doppelbrueche+expln+winkel', 'doppelbrueche+winkel')).toBe(false)
+    expect(fits(LOGARITHMS, 'expln+winkel')).toBe(false)
+    // ohne Handwerkszeug wie bisher: alle angekreuzt
+    expect(fits(MATRICES, 'matrix', 'matrix')).toBe(true)
+    expect(fits(MATRICES, 'matrix+inverse', 'matrix')).toBe(false)
+    // Hinweis über den Kästchen: aus welchen Themen Handwerkszeug dazukommen kann
+    const tools = (id: string) => toolTopics(courseById(id)!.course).map((c) => c.id)
+    expect(tools(POWERS_ROOTS)).toEqual([FRACTIONS])
+    expect(tools(LOGARITHMS)).toEqual([FRACTIONS, POWERS_ROOTS])
+    expect(tools(FRACTIONS)).toEqual([POWERS_ROOTS, LOGARITHMS])
+    expect(tools(REARRANGE)).toEqual([])
+    expect(tools(MATRICES)).toEqual([])
+  })
+
+  it('keine Aufgabe geht verloren: jede Menge von Bausteinen steht in genau einem Thema, jedes Thema hat alle fünf Stufen', () => {
+    for (const level of LEVELS) {
+      for (const combo of TERM_COMBOS[level]) {
+        const homes = topics.filter((c) => fitsSource(c.source!, combo.split('+'), all(c)))
+        expect(homes.map((c) => c.id), `Stufe ${level}: ${combo}`).toHaveLength(1)
+        // im Thema steht die Menge ohne das Handwerkszeug
+        const home = homes[0]
+        const shown = combo.split('+').filter((id) => home.source!.blocks.includes(id))
+        expect(home.blockCombos![level]!.map((c) => c.join('+')), `Stufe ${level}: ${combo}`).toContain(shown.join('+'))
+      }
+      for (const course of topics) {
+        const combos = course.blockCombos![level] ?? []
+        expect(combos.length, `${course.id} Stufe ${level}`).toBeGreaterThan(0)
+        for (const part of course.parts!) expect(part.levels.includes(level), `${course.id} ${part.id}`).toBe(combos.some((c) => c.includes(part.id)))
+      }
+    }
+    // Potenz- und Wurzelgesetze in jeder Stufe, Brüche mit Wurzeln in Stufe 5, Brüche mit e und ln ab Stufe 4
+    const levelsOf = (course: string) => Object.fromEntries(courseById(course)!.course.parts!.map((p) => [p.id, p.levels]))
+    expect(levelsOf(POWERS_ROOTS)).toEqual({ potenzgesetze: [1, 2, 3, 4, 5], wurzelgesetze: [1, 2, 3, 4, 5], wurzeln: [5] })
+    expect(levelsOf(LOGARITHMS)).toEqual({ logarithmengesetze: [1, 2, 3, 4, 5], expln: [4, 5] })
+  })
+
+  it('die Engine eines Themas zieht nur Aufgaben, die zum Thema passen, auch mit fremden angekreuzten; jeder angekreuzte Baustein kommt dran', async () => {
+    for (const course of topics) {
+      const engine = await loadCourseEngine(course.id)
+      for (const level of LEVELS) {
+        for (let i = 0; i < 25; i++) {
+          const ref = { level, seed: engine.nextSeed!(level) }
+          expect(fitsSource(course.source!, blocksOf(ref), all(course)), `${course.id} ${formatTaskNumber(ref)}`).toBe(true)
+          // fremde angekreuzt (aus der Zeit von „Terme umformen“): trotzdem nur Aufgaben des Themas
+          const foreign = { level, seed: engine.nextSeed!(level, undefined, new Set(['potenzgesetze', 'expln', 'zahlenbrueche'])) }
+          expect(fitsSource(course.source!, blocksOf(foreign), all(course)), `${course.id} ${formatTaskNumber(foreign)}`).toBe(true)
+        }
+      }
+    }
+    // mit Auswahl: nur angekreuzte Bausteine des Themas, Handwerkszeug darf dabei sein
+    const draw = async (id: string, level: Level, chosen: string, n = 30) => {
+      const engine = await loadCourseEngine(id)
+      return Array.from({ length: n }, () => blocksOf({ level, seed: engine.nextSeed!(level, undefined, new Set(chosen.split('+'))) }))
+    }
+    for (const blocks of await draw(LOGARITHMS, 4, 'expln')) expect(blocks).toContain('expln')
+    expect((await draw(LOGARITHMS, 5, 'expln')).some((b) => b.length > 1)).toBe(true)
+    for (const blocks of await draw(POWERS_ROOTS, 5, 'wurzeln')) expect(blocks).toEqual(['wurzeln'])
+    for (const blocks of await draw(POWERS_ROOTS, 3, 'wurzelgesetze')) expect(blocks).toEqual(['wurzelgesetze'])
+    for (const blocks of await draw(FRACTIONS, 4, 'zerlegen')) expect(blocks).toEqual(['zerlegen'])
+    for (const blocks of await draw(FRACTIONS, 5, 'diffquot')) for (const id of blocks) expect(['diffquot', 'wurzeln']).toContain(id)
+    // ohne Auswahl: in Logarithmen Stufe 4 beide Bausteine etwa gleich oft, in Potenzen und Wurzeln Stufe 5 alle drei
+    const logs = await draw(LOGARITHMS, 4, 'logarithmengesetze+expln', 200)
+    const share = logs.filter((b) => b.includes('expln')).length / logs.length
+    expect(share).toBeGreaterThan(0.35)
+    expect(share).toBeLessThan(0.65)
+    const powers = new Set((await draw(POWERS_ROOTS, 5, 'potenzgesetze+wurzelgesetze+wurzeln', 120)).map((b) => b.join('+')))
+    expect([...powers].sort()).toEqual(['potenzgesetze', 'wurzelgesetze', 'wurzeln'])
+  })
+
+  // Kennzahlen aus M2b, gemessen wie dort ohne Zufall: je Baustein mit eigener Engine die Aufgaben 1, 2, 3 …, die Brüche gleichmäßig
+  // aus dem Verzeichnis, Anteile wie beim Ziehen (termShares). Unter den Kennzahlen (Plan M14, Schritt 5a, eigene Aufgaben vorgemerkt):
+  // Potenzen und Wurzeln Stufe 5 (die Brüche mit Wurzeln haben wenige Formen), Logarithmen Stufe 5 (die Brüche mit e und ln allein
+  // sind dort meist kurze Kürzaufgaben wie e hoch 2x minus 3 e hoch x durch e hoch x)
+  const BELOW: Readonly<Record<string, { readonly distinct: number; readonly maxShare: number }>> = {
+    [`${POWERS_ROOTS}:5`]: { distinct: 160, maxShare: 0.035 },
+    [`${LOGARITHMS}:5`]: { distinct: 135, maxShare: 0.1 },
+  }
+  it('Abwechslung je Thema und Stufe: mindestens 100 Formen unter 200 Aufgaben, keine über 3 % (bis auf zwei vorgemerkte)', async () => {
+    for (const course of topics) {
+      const engine = await loadCourseEngine(course.id)
+      const chosen = all(course)
+      const fits = (blocks: readonly string[]) => fitsSource(course.source!, blocks, chosen)
+      for (const level of LEVELS) {
+        const { own, fractionBlocks } = termShares(level, chosen, fits)
+        const each = Math.round(200 / (own.length + fractionBlocks))
+        const seeds = own.flatMap((block) => Array.from({ length: each }, (_, i) => blockSeed(block, i + 1)))
+        const pool = fractionPoolOf(level, fits)
+        const rest = 200 - seeds.length
+        if (rest > 0) seeds.push(...Array.from({ length: rest }, (_, i) => pool[Math.floor((i * pool.length) / rest)]))
+        const stats = varietyStats(seeds.map((seed) => engine.formOf({ level, seed })))
+        const bound = BELOW[`${course.id}:${level}`] ?? { distinct: 100, maxShare: 0.03 }
+        expect(stats.distinct, `${course.id} Stufe ${level}`).toBeGreaterThanOrEqual(bound.distinct)
+        expect(stats.maxShare, `${course.id} Stufe ${level}`).toBeLessThanOrEqual(bound.maxShare)
+      }
+    }
+  })
+
+  it('alte Adressen, Stufe, typische Fehler und Lernkarten', () => {
+    expect(courseForBlock(FRACTIONS, 'potenzgesetze')).toBe(POWERS_ROOTS)
+    expect(courseForBlock(FRACTIONS, 'wurzelgesetze')).toBe(POWERS_ROOTS)
+    expect(courseForBlock(FRACTIONS, 'logarithmengesetze')).toBe(LOGARITHMS)
+    expect(courseForBlock(LOGARITHMS, 'potenzgesetze')).toBe(POWERS_ROOTS)
+    expect(courseForBlock(POWERS_ROOTS, 'logarithmengesetze')).toBe(LOGARITHMS)
+    expect(courseForBlock(POWERS_ROOTS, 'potenzgesetze')).toBe(POWERS_ROOTS)
+    // neue Themen übernehmen die Stufe von „Terme umformen“ (Id der Bruchrechnung)
+    for (const id of [POWERS_ROOTS, LOGARITHMS]) {
+      expect(savedLevel(courseById(id)!.course, { [FRACTIONS]: 4 }), id).toBe(4)
+      expect(savedLevel(courseById(id)!.course, { [FRACTIONS]: 4, [id]: 2 }), id).toBe(2)
+    }
+    // typische Fehler nach Vorsilben getrennt
+    const errors = (id: string) => ERRORS_BY_COURSE[id]!.map((e) => e.id)
+    expect(errors(FRACTIONS).every((e) => e.startsWith('frac-'))).toBe(true)
+    expect(errors(POWERS_ROOTS).every((e) => e.startsWith('pot-') || e.startsWith('wg-'))).toBe(true)
+    expect(errors(POWERS_ROOTS).some((e) => e.startsWith('wg-'))).toBe(true)
+    expect(errors(LOGARITHMS).every((e) => e.startsWith('log-'))).toBe(true)
+    const listed = [...errors(FRACTIONS), ...errors(POWERS_ROOTS), ...errors(LOGARITHMS)]
+    expect(new Set(listed).size).toBe(listed.length)
+    // Lernkarten bis M14-7 im gemeinsamen Ordner „Terme umformen“
+    expect(topics.map((c) => c.cards)).toEqual(['brueche', 'brueche', 'brueche'])
+    expect(courseOfCards('brueche')!.course.id).toBe(FRACTIONS)
+    expect(cardsTone('brueche')).toBe('orange')
+    // die Stufen nennen nur ihren Stoff
+    const titles = (id: string) => courseById(id)!.course.levels.map((l) => l.title).join(' ')
+    expect(titles(FRACTIONS)).not.toMatch(/Wurzel| e | ln|Logarithm|Potenzgesetz/)
+    expect(titles(POWERS_ROOTS)).not.toMatch(/Logarithm| ln|Doppelbr/)
+    expect(titles(LOGARITHMS)).not.toMatch(/Wurzelgesetz|Potenzgesetz|Doppelbr/)
+  })
+
+  it('„Gleichungen lösen“ heißt „Gleichungen“, die Bausteine nach der Art der Gleichung', () => {
+    const equations = courseById(REARRANGE)!.course
+    expect(equations.title).toBe('Gleichungen')
+    expect(topicById('umstellen')!.title).toBe('Gleichungen')
+    expect(equations.parts!.slice(0, 9).map((p) => p.title)).toEqual([
+      'Lineare Gleichungen',
+      'Bruchgleichungen',
+      'Wurzelgleichungen',
+      'Potenzgleichungen',
+      'Exponentialgleichungen',
+      'Logarithmusgleichungen',
+      'Quadratische Gleichungen',
+      'Gleichungen mit Winkelfunktionen',
+      'Gleichungen mit Hyperbelfunktionen',
+    ])
+    expect(new Set(equations.parts!.slice(9).map((p) => p.group))).toEqual(new Set(['gl-spaeter']))
+    // kein Name einer Tätigkeit von früher mehr in den Texten der Gliederung
+    for (const course of subjectById('mathe')!.areas.flatMap((a) => a.courses)) {
+      const texts = [course.title, course.description, course.meanwhile ?? '', course.later ?? ''].join(' ')
+      expect(texts, course.id).not.toMatch(/Terme umformen|Gleichungen lösen/)
+    }
   })
 })

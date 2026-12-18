@@ -9,7 +9,8 @@ paths:
 
 Plan: docs/PLAN-M13.md, „Potenzgesetze: so gebaut“; Entscheidungen in docs/ENTSCHEIDUNGEN.md (19.11.2026).
 
-- Baustein `potenzgesetze` (Code 82, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`). Eigene Engine, weil die
+- Baustein `potenzgesetze` (Code 82, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`), seit M14 Schritt 5a im Thema
+  Potenzen und Wurzeln (`potenzen-wurzeln`, `gliederung.md`). Eigene Engine, weil die
   Bruch-Engine nur Polynome kennt. `ui/courseEngines.ts` gibt Nummern mit diesem Baustein an `powers/powerEngine.ts` (`isPowerRef`), alle
   anderen an die Bruch-Engine; `catalog.ts`: `numberBlocks: ['potenzgesetze']` erlaubt trotz `plainNumbers` Adressen wie
   „potenzgesetze.2-4711“ (`hasBlockNumbers(course, block)` in `routes.ts`). Kombinationen für die Seiten `tasks/termCombos.ts`
@@ -31,7 +32,7 @@ Plan: docs/PLAN-M13.md, „Potenzgesetze: so gebaut“; Entscheidungen in docs/E
   einer Klammer). Gleiche Hochzahl mit eigenem ersten Schritt `sameExponentTask`.
 - `powers/free.ts` (`checkPowerAnswer`): Vergleich an Stellen mit positiven Buchstaben und n = 2, 3, 5; `findProblem` für „noch nicht
   fertig“; falsche Eingaben gegen alle `whole` der falschen Antworten.
-- `powers/errorRules.ts`: 28 Fehler `pot-…` (Katalog im Plan), in `errorCatalog.ts` bei `brueche`. Karten `explain/powerCards.ts`
+- `powers/errorRules.ts`: 28 Fehler `pot-…` (Katalog im Plan), in `errorCatalog.ts` seit M14-5a bei `potenzen-wurzeln`. Karten `explain/powerCards.ts`
   (Beispiele `{ pot: { level, family, seed } }`, `isPowerExample`, in `CardBody.tsx` als `TaskLines`), Karte je Schritt `POWER_STEP_CARDS`.
 - Tests `powers/powers.test.ts`, Browser-Test `e2e/powers.spec.ts`. Nach Änderungen an den Baukästen die Abwechslung prüfen (Stufe 1 und 4
   liegen nahe an 3 %).

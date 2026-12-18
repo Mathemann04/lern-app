@@ -242,3 +242,7 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     `tasks/fractionPick.ts`: `nextFractionSeed` (passt jede Kombination der Stufe, beliebige Nummer mit Probe, sonst gleich oft aus
     dem Verzeichnis), `fractionPool`, `fractionExampleLatex`. Tests `fractionBlocks.test.ts` (auch Abwechslung je Baustein allein,
     `NARROW` = heutige Untergrenzen der Vorlagen aus Stufe 5)
+  - Seit M14 Schritt 5a ziehen `nextTermSeed`/`nextFractionSeed` mit einer Regel `fits` (Handwerkszeug eines Themas, `fitsSource` in
+    `ui/catalog.ts`): Pool der Brüche `fractionPoolOf(level, fits)` (zwischengespeichert je Muster der passenden Kombinationen), Anteile
+    `termShares(level, chosen, fits)` (Bausteine mit eigener Engine und angekreuzte Bausteine der Brüche, jeder gleich oft; Handwerkszeug
+    zählt nicht). Ohne `fits` wie vorher: alle Bausteine der Aufgabe angekreuzt

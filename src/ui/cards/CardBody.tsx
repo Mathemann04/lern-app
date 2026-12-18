@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { findError } from '../../engine/errorCatalog.ts'
+import { findError, isErrorOf } from '../../engine/errorCatalog.ts'
 import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isTangentExample, type TangentCardExample, isDiscExample, type DiscCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
@@ -50,7 +50,7 @@ import { ErrorShape } from '../ErrorShape.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
-import { courseOfCards, playableLevel, savedLevel } from '../catalog.ts'
+import { AVAILABLE_COURSES, type Course, courseOfCards, playableLevel, savedLevel } from '../catalog.ts'
 import { practiceHref } from '../routes.ts'
 import { FigureById } from '../FigureById.tsx'
 
@@ -425,12 +425,15 @@ function ChemExample({ example }: { example: ChemCardExample }) {
   )
 }
 
+// Gezielt üben im Thema der Karte, wenn es das dort gibt. Teilen sich mehrere Themen den Ordner (bis M14-7), das Thema, zu dessen
+// typischen Fehlern er gehört (M14 Schritt 5a: Fehler der Potenzgesetze bei Potenzen und Wurzeln, nicht bei der Bruchrechnung)
+function courseOfError(folder: string, id: string): Course | undefined {
+  return AVAILABLE_COURSES.find((course) => course.cards === folder && isErrorOf(course.id, id)) ?? courseOfCards(folder)?.course
+}
+
 function CardErrors({ card, heading: H, headingClass, practice }: Props & { headingClass: string }) {
   const { errors } = useProgress()
   const settings = useSettings()
-  // Gezielt üben im Thema der Karte, wenn es das dort gibt
-  const course = courseOfCards(card.topic)?.course
-  const canPractice = practice && course?.focus === true
   return (
     <section className="space-y-3">
       <H className={headingClass}>Typische Fehler</H>
@@ -438,6 +441,8 @@ function CardErrors({ card, heading: H, headingClass, practice }: Props & { head
         {card.errors.map((id) => {
           const rule = findError(id)!
           const times = errors[id] ?? 0
+          const course = courseOfError(card.topic, id)
+          const canPractice = practice && course?.focus === true
           return (
             <li key={id} className="space-y-2 rounded-2xl border border-zinc-200 p-4">
               <div className="flex items-baseline justify-between gap-3">

@@ -4,7 +4,7 @@ import type { Level } from '../engine/tasks/taskNumber.ts'
 import { setCourseLevel, setSkippedParts, useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
-import { courseById, hasLevelNames, levelName, playableLevel, savedLevel } from './catalog.ts'
+import { courseById, hasLevelNames, levelName, playableLevel, savedLevel, toolTopics } from './catalog.ts'
 import { loadCourseEngine } from './courseEngines.ts'
 import { CourseLinks, LevelProgressLine, ModeSwitch } from './CourseParts.tsx'
 import { StaticsFigure } from './draw/StaticsFigure.tsx'
@@ -27,6 +27,8 @@ export default function ActivityScreen({ id }: { id: string }) {
   const mode = modeAt(course, selected, settings.practiceMode)
   const playable = isSelectionPlayable(course, settings, selected)
   const words = partWords(course)
+  // Themen, aus denen Bausteine als Handwerkszeug dazukommen können (M14 Schritt 5a)
+  const tools = toolTopics(course)
   // angekreuzte Bausteine (über alle Stufen): „· 3 Bausteine", alle: „· alle Bausteine" (bei einem Thema mit nur einem, wie
   // Determinanten seit M14 Schritt 2: „· 1 Baustein")
   const checked = checkedParts(course, settings).length
@@ -76,7 +78,9 @@ export default function ActivityScreen({ id }: { id: string }) {
             </div>
           </div>
           <p id="blocks-hint" className="px-2 pb-3 text-sm text-pretty text-zinc-500">
-            Eine Aufgabe kommt nur dran, wenn alle ihre {words.many} angekreuzt sind. Deine Auswahl gilt für alle Stufen.
+            Eine Aufgabe kommt nur dran, wenn alle ihre {words.many} angekreuzt sind
+            {tools.length > 0 && <>; {words.many} aus {tools.map((t) => `„${t.title}“`).join(' und ')} können als Handwerkszeug dazukommen</>}. Deine
+            Auswahl gilt für alle Stufen.
           </p>
           <PartPicker course={course} level={selected} settings={settings} />
           {/* Unterthemen der Gliederung, die noch fehlen (M14 Schritt 3, z. B. Linearisierung) */}

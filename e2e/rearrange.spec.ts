@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
-// Thema Gleichungen lösen im Gebiet Grundlagen: geführt üben (Stufen 1 bis 5), frei eintippen,
+// Thema Gleichungen (bis M14 Schritt 5a „Gleichungen lösen“) im Gebiet Algebra: geführt üben (Stufen 1 bis 5), frei eintippen,
 // Lernkarten, Fortschritt
 
 const answers = (page: Page) => page.getByRole('group', { name: 'Antworten' }).getByRole('button')
@@ -49,13 +49,13 @@ async function expectNoInnerScroll(page: Page, context: string) {
   expect(wide, `${context}: wischt seitlich`).toBe(0)
 }
 
-test('Von der Startseite zu „Gleichungen lösen" und eine Aufgabe der Stufe 2 geführt lösen', async ({ page }) => {
+test('Von der Startseite zu „Gleichungen" und eine Aufgabe der Stufe 2 geführt lösen', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
   await page.getByRole('link', { name: /^Algebra/ }).click()
-  await page.getByRole('link', { name: /^Gleichungen lösen/ }).click()
+  await page.getByRole('link', { name: /^Gleichungen/ }).click()
   await expect(page).toHaveURL(/#\/thema\/umstellen$/)
-  await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Gleichungen', level: 1 })).toBeVisible()
   // Stufen 1 bis 5 spielbar, geführt und frei
   await expect(page.getByRole('radio', { name: /^Stufe 1/ })).toBeChecked()
   await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeEnabled()
@@ -80,7 +80,7 @@ test('Von der Startseite zu „Gleichungen lösen" und eine Aufgabe der Stufe 2 
 
   // Fortschritt hat einen eigenen Abschnitt
   await page.goto('./#/fortschritt')
-  const progress = page.getByRole('region', { name: 'Gleichungen lösen', exact: true })
+  const progress = page.getByRole('region', { name: 'Gleichungen', exact: true })
   await progress.getByRole('button', { name: 'Einzelheiten' }).click()
   await expect(progress.getByRole('listitem', { name: 'Stufe 2' })).toContainText('1 gelöst')
   await expectCleanPage(page, 'Fortschritt')
@@ -116,7 +116,7 @@ test('Umstellen Stufe 1: falsche Umformung mit Erklärung, Lernkarte, ganze Aufg
 
 test('Umstellen: Lernkarten-Ordner mit durchgerechneten Beispielen', async ({ page }) => {
   await page.goto('./#/karten')
-  await page.getByRole('link', { name: /^Gleichungen lösen/ }).click()
+  await page.getByRole('link', { name: /^Gleichungen/ }).click()
   await expect(page).toHaveURL(/#\/karten\/umstellen$/)
   await expect(page.getByRole('heading', { name: 'Stufe 1' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Stufe 2' })).toBeVisible()
@@ -149,8 +149,8 @@ test('Umstellen funktioniert offline: geführt, frei und gezielt üben', async (
   await page.reload()
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
   await page.getByRole('link', { name: /^Algebra/ }).click()
-  await page.getByRole('link', { name: /^Gleichungen lösen/ }).click()
-  await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: /^Gleichungen/ }).click()
+  await expect(page.getByRole('heading', { name: 'Gleichungen', level: 1 })).toBeVisible()
 
   // geführt: Additionstheorem (Beispiel aus dem Plan) ganz durch
   await page.goto('./#/ueben/umstellen/5-2333')
@@ -556,7 +556,7 @@ test('Umstellen frei: noch nicht fertig, Wurzel gliedweise gezogen, dann richtig
 
   // gezählt: gelöst, aber nicht ohne Fehler
   await page.goto('./#/fortschritt')
-  const progress = page.getByRole('region', { name: 'Gleichungen lösen', exact: true })
+  const progress = page.getByRole('region', { name: 'Gleichungen', exact: true })
   await progress.getByRole('button', { name: 'Einzelheiten' }).click()
   await expect(progress.getByRole('listitem', { name: 'Stufe 3' })).toContainText('1 gelöst')
   await expect(progress.getByRole('region', { name: 'Deine häufigsten Fehler' })).toContainText('Wurzel aus jedem Summanden einzeln gezogen')

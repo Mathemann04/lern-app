@@ -22,18 +22,18 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   (`examTasksText`: „Klausuraufgaben 1 bis 3“). Gebiete ohne spielbares Thema blass mit „kommt noch“ (`data-testid="area-soon"`), ohne
   Seite (die Adresse führt zur Startseite, `isAreaAvailable` in `routes.ts`). Darunter „Demnächst: Themen mischen“ (`soon`, bis M14-6).
 - **Seite eines Gebiets** (`AreaScreen.tsx`, `OutlineArea`): Abschnitt „Themen“ mit allen Themen der Gliederung (`CourseTile` mit
-  `showParts`: „5 Stufen · 18 Bausteine“), kommende blass mit „kommt noch“ und `Course.meanwhile` („Bis dahin in Terme umformen“; ein Test
+  `showParts`: „5 Stufen · 18 Bausteine“), kommende blass mit „kommt noch“ und `Course.meanwhile` („Partialbrüche bis dahin in Bruchrechnung, Stufe 5“; ein Test
   prüft, dass der genannte Ort ein spielbares Thema ist). Darunter „Klausuraufgaben aus diesem Gebiet“: je Nummer aus `Area.examTasks`
   eine Kachel mit Titel, Punkten und „in 16 von 16 Klausuren“ (`areaExamBlocks`), sonst ein Satz (`Area.examNote`, Algebra). Jede
   Klausuraufgabe steht in mindestens einem Gebiet; Aufgabe 7 in beiden (Grenzwerte und Stetigkeit, Differentialrechnung), Aufgabe 1
   unter Funktionen (Polynome und gebrochen-rationale Funktionen).
 - **Kommende Themen** baut `mathSoon(id, title, description, icon, meanwhile?)` (leere `levels`, `cards: null`). Ihre Ids (`mengen`,
-  `summen`, `trigonometrie`, `potenzen-wurzeln`, `logarithmen`, `termumformungen`, `ungleichungen`, `komplexe-zahlen`, `stetigkeit`,
+  `summen`, `trigonometrie`, `termumformungen`, `ungleichungen`, `komplexe-zahlen`, `stetigkeit`,
   `stammfunktionen`, `integrale`; gebaut seit M14-2 `determinanten`, `gleichungssysteme`, seit M14-3 `einseitig`, `hospital`,
-  `rationale-funktionen`, `tangenten`, seit M14-4 `grundbegriffe`, `exp-log`, `trig-funktionen`) haben noch keinen Fortschritt und dürfen sich beim Bauen
+  `rationale-funktionen`, `tangenten`, seit M14-4 `grundbegriffe`, `exp-log`, `trig-funktionen`, seit M14-5a `potenzen-wurzeln`, `logarithmen`) haben noch keinen Fortschritt und dürfen sich beim Bauen
   ändern. Die Tätigkeiten behalten Id, Namen und Seite, bis ihr Schritt sie teilt (M14-3 bis 5b); sie stehen am Platz des Themas, das ihre
-  Id erbt (Terme umformen bei Bruchrechnung, Gleichungen lösen bei Gleichungen, Funktionen bei Umkehrfunktionen, Ableiten bei
-  Ableitungsregeln, Funktion untersuchen bei Kurvendiskussion).
+  Id erbt (Funktionen bei Umkehrfunktionen, Ableiten bei Ableitungsregeln, Funktion untersuchen bei Kurvendiskussion; seit M14-5a heißen
+  `brueche` Bruchrechnung und `umstellen` Gleichungen).
 - **Themen aus einer Quelle (seit M14 Schritt 2):** `Course.source` = Tätigkeit (Schlüssel in `courseEngines.ts`) und angebotene
   Bausteine; `fromSource(activity, BLOCKS, COMBOS, chosen)` in `catalog.ts` liefert `parts`, `blockCombos` (nur Mengen aus eigenen
   Bausteinen) und `source`. `loadCourseEngine` lädt dann die Engine der Tätigkeit, `sourceEngine` lässt `nextSeed` nur eigene Bausteine
@@ -60,7 +60,7 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
 - Bild `sets` (zwei Mengen, Schnitt dunkler) in `AreaIcon.tsx` für Grundlagen.
 - **Browser-Tests:** `e2e/gliederung.spec.ts`. Tests, die eine Mathe-Tätigkeit öffnen, gehen seit Schritt 1 über die Seite des Gebiets
   (`#/gebiet/…`) oder klicken erst das Gebiet an. Vorsicht mit Namen ohne `^`: Die Kachel eines Gebiets enthält die Namen aller Themen
-  (`/Gleichungen lösen/` trifft auf der Seite von Mathe die Kachel „Algebra“).
+  (`/Gleichungen/` trifft auf der Seite von Mathe die Kachel „Algebra“, ebenso `/Bruchrechnung · Potenzen und Wurzeln/`).
 - **Funktionen geteilt (seit M14 Schritt 4):** Tätigkeit `funktionen` → Grundbegriffe (`grundbegriffe`: bereiche, nur geführt), Umkehrfunktionen
   (Id `funktionen`: umkehr, bereiche), Exponential- und Logarithmusfunktionen (`exp-log`: exponential), Trigonometrische, Arkus- und
   Hyperbelfunktionen (`trig-funktionen`: ablesen, arkustangens; Bild `oscillation`); alle pink, Lernkarten-Ordner `funktionen` bis M14-7
@@ -69,3 +69,16 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   Grenzwert-Fehler am Rand `EDGE_LIMIT_IDS`). Klausuraufgabe 2
   übt TRIG und EXP_LOG gemischt (`topics`, Stufe 4). Kommt noch: Monotonie bis Strecken (Grundbegriffe), e- und ln-Funktion, Terme und
   Gleichungen mit Winkel- und Hyperbelfunktionen (bis M14-5b).
+- **Algebra geteilt (seit M14 Schritt 5a):** Tätigkeit `brueche` („Terme umformen“) → Bruchrechnung (Id `brueche`), Potenzen und Wurzeln
+  (`potenzen-wurzeln`: potenzgesetze, wurzelgesetze, wurzeln), Logarithmen (`logarithmen`: logarithmengesetze, expln); alle orange, Lernkarten-Ordner
+  `brueche` („Terme umformen“) bis M14-7 gemeinsam. „Gleichungen lösen“ heißt „Gleichungen“ (Id `umstellen`, Ordner ebenso), Bausteine nach der Art
+  der Gleichung, Gruppen „Algebra“, „Funktionen“, „Formeln aus späteren Kapiteln“ (`gl-spaeter`). **Handwerkszeug:** `fromSource(…, { tools, guests })`;
+  `fitsSource(source, combo, chosen)` in `catalog.ts`: mindestens ein eigener Baustein, alle eigenen angekreuzt, der Rest in `tools` oder in den
+  `guests` eines eigenen Bausteins. `blockCombos` des Themas = Mengen ohne Handwerkszeug. `sourceEngine` gibt die Regel als `fits` an
+  `CourseEngine.nextSeedFitting` (nur Terme umformen: `termPick.nextTermSeed`, `fractionPick.fractionPoolOf`). Gäste bis M14-5b in der
+  Bruchrechnung: winkel, hyperbel, diffquot, grenzwert dürfen wurzeln und expln dabeihaben (`TERM_GUESTS`). Nummern mit Baustein nur für die
+  drei Gesetze (`numberBlocks`), sonst `plainNumbers`; `courseForBlock(FRACTIONS, 'potenzgesetze')` → `potenzen-wurzeln`. Typische Fehler nach
+  Vorsilben (`errorCatalog.ts`: `frac-`, `pot-`/`wg-`, `log-`); gezielt üben sucht per `activityOf` (`practice.ts`); „Gezielt üben“ auf einer
+  Lernkarte nimmt das Thema, zu dessen Fehlern sie gehören (`courseOfError` in `CardBody.tsx`). Abwechslung je Thema und Stufe ohne Zufall
+  (`termShares` in `termPick.ts`; Test in `catalog.test.ts`, zwei Stufen 5 unter den Kennzahlen, Zahlen in PLAN-M14). Browser-Test in
+  `e2e/gliederung.spec.ts` („Algebra: Terme umformen geteilt …“).

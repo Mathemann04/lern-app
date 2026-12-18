@@ -306,8 +306,8 @@ test('Brüche funktionieren offline, geführt und frei', async ({ page, context 
   await page.reload()
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
   await page.getByRole('link', { name: /^Algebra/ }).click()
-  await page.getByRole('link', { name: /^Terme umformen/ }).click()
-  await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: /^Bruchrechnung/ }).click()
+  await expect(page.getByRole('heading', { name: 'Bruchrechnung', level: 1 })).toBeVisible()
 
   // geführt: 2/(1 − sin x) + 2/(1 + sin x) ganz durch
   await page.goto('./#/ueben/brueche/5-101')
@@ -404,8 +404,8 @@ test('Gezielt üben: „Die vorderen Brüche mit weggestrichen" von der Lernkart
 test('Stufe 5: zehn neue Aufgaben nacheinander mit verschiedener Form', async ({ page }) => {
   for (let i = 0; i < 10; i++) {
     await page.goto('./#/ueben/brueche/5')
-    // seit M13 Schritt 5c-2a, 5c-2b bzw. 5c-3a kommen auch Potenz-, Wurzel- und Logarithmengesetze dran (eigene Nummern)
-    await expect(page).toHaveURL(/#\/ueben\/brueche\/((potenz|wurzel|logarithmen)gesetze\.)?5-\d+$/)
+    // Potenz-, Wurzel- und Logarithmengesetze (eigene Nummern) seit M14 Schritt 5a in eigenen Themen: hier nur Brüche
+    await expect(page).toHaveURL(/#\/ueben\/brueche\/5-\d+$/)
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `Aufgabe ${i + 1}`)
   }
