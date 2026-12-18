@@ -82,7 +82,10 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   `surfaceGTask` (g-planet:g/gewicht), `heightTask` (`ORBITERS`, hoehe:kraft/g); 3 `heightFactorTask` (`FRACTIONS`, bruch/prozent),
   `planetFactorTask` (`PLANETS`, g/gewicht), `bodyMassTask` (masse-planet). Die Wahl „Welcher Abstand?“ hat kein Bild (es verriete die
   Antwort), das Bild kommt im Schritt danach. Bildunterschriften stehen im `resultNote` (bei `resultLatex` zeigt der Lernbildschirm kein
-  `resultText`). Fehler `phys-grav-…` (12), dazu `phys-kb-mal-geteilt`, `-kehrwert`, `-masse-nicht-kg` und aus `KRAEFTE_BORROWED`. Karten
+  `resultText`). Fehler `phys-grav-…` (15; seit dem Nachtrag Gravitation, 18.12.2026, auch `-durchmesser` bei Kugeln und Himmelskörpern mit
+  Durchmesser, Form mit `:durchmesser` am Ende, `byD` in `surfaceTask`/`surfaceGTask`; `-gewicht-gleich` = Gewichtskraft der Erde übernommen in
+  `convertTask`; `-m-nicht-gekuerzt` = $g = G\,\frac{m\,M}{R^2}$ nur bei `g-planet:gewicht`, weil der Wert $m$ braucht; „Verhältnis falsch
+  herum“ ist `phys-bew-faktor-kehrwert`), dazu `phys-kb-mal-geteilt`, `-kehrwert`, `-masse-nicht-kg` und aus `KRAEFTE_BORROWED`. Karten
   `phys-masse-gewicht`, `phys-gewicht-orte`, `phys-gravitationsgesetz`, `phys-ortsfaktor`, `phys-gravitation-faktor`.
 - Bilder in `forces.ts` seit 3a-3: `SceneProp` `sphere` (Kreis mit Mittelpunkt, `tex` = Name im Körper), `span` (Maßlinie mit Spitzen, `shift` quer
   mit gestrichelten Hilfslinien, `side`; `spanGeometry`), `text` (Beschriftung, etwa „Erde“ über einem Teilbild); `ForceFigure.tsx` zeichnet sie

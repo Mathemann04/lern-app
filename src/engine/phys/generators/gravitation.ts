@@ -34,9 +34,9 @@ import { type PhysCalc, type PhysGenerator, physChoices } from './shared.ts'
 //   Wägestück und Kraftmesser messen (auch Gramm, Tonnen, Kilonewton). Klausurniveau: $g$ aus einem Fallversuch, dann Gewicht
 //   oder Masse; Faktorfragen Steighöhe ($\sim \frac{1}{g}$) und Fallzeit ($\sim \frac{1}{\sqrt g}$).
 // - „gravitationsgesetz“: Grundlagen $F_\mathrm{G} = G\,\frac{m_1\,m_2}{r^2}$ (Abstand der Mittelpunkte gegeben bzw. aus Radien
-//   und freiem Abstand). Vertiefung: $g$ eines Himmelskörpers aus Masse und Radius (auch die Gewichtskraft dort), Kraft bzw. $g$
-//   in der Höhe $h$ mit $r = R + h$. Klausurniveau: Höhe, in der die Gewichtskraft auf einen Bruchteil sinkt; $g$ eines Planeten
-//   aus Vielfachen von Masse und Radius der Erde; Masse eines Himmelskörpers aus $g$ und $R$.
+//   oder Durchmessern und freiem Abstand). Vertiefung: $g$ eines Himmelskörpers aus Masse und Radius bzw. Durchmesser (auch die
+//   Gewichtskraft dort), Kraft bzw. $g$ in der Höhe $h$ mit $r = R + h$. Klausurniveau: Höhe, in der die Gewichtskraft auf einen
+//   Bruchteil sinkt; $g$ eines Planeten aus Vielfachen von Masse und Radius der Erde; Masse eines Himmelskörpers aus $g$ und $R$.
 // Bilder: „Masse bleibt, Gewicht ändert sich“ und „Abstand der Mittelpunkte“ (phys/gravity.ts) als Freikörperbild.
 
 const T = String.raw
@@ -265,7 +265,7 @@ const GW_RULES: Readonly<Record<GwVariant, readonly string[]>> = {
   gewicht: ['phys-kb-mal-geteilt', 'phys-kb-kehrwert', 'phys-grav-masse-gewicht'],
   masse: ['phys-kb-mal-geteilt', 'phys-kb-kehrwert', 'phys-grav-masse-gewicht'],
   ort: ['phys-grav-masse-aendert', 'phys-grav-masse-gewicht', 'phys-grav-g-erde', 'phys-kb-mal-geteilt'],
-  umrechnen: ['phys-kb-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-gewicht-eingesetzt', 'phys-grav-g-erde', 'phys-bew-faktor-kehrwert'],
+  umrechnen: ['phys-kb-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-gewicht-eingesetzt', 'phys-grav-gewicht-gleich', 'phys-bew-faktor-kehrwert'],
   heben: ['phys-kb-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-kb-masse-nicht-kg', 'phys-grav-g-erde', 'phys-bew-faktor-kehrwert'],
   'g-messen': ['phys-kb-mal-geteilt', 'phys-kb-kehrwert', 'phys-kb-masse-nicht-kg'],
   fall: ['phys-bew-halb-vergessen', 'phys-bew-quadrat-vergessen', 'phys-bew-kehrwert', 'phys-grav-g-erde', 'phys-grav-masse-gewicht', 'phys-kb-mal-geteilt'],
@@ -492,7 +492,8 @@ function convertTask(rng: Rng, ref: TaskRef, focus: string | undefined, th: Thin
     sym: F_G,
     si: FX,
     unit: unitX,
-    wrongs: [{ rule: 'phys-grav-gewicht-eingesetzt', value: FE * gx }, { rule: 'phys-grav-g-erde', value: FE }, { rule: 'phys-bew-faktor-kehrwert', value: (FE * G) / gx }, ...carried],
+    // die Gewichtskraft der Erde einfach übernommen (Nachtrag Gravitation; vorher unter „mit g der Erde gerechnet“)
+    wrongs: [{ rule: 'phys-grav-gewicht-eingesetzt', value: FE * gx }, { rule: 'phys-grav-gewicht-gleich', value: FE }, { rule: 'phys-bew-faktor-kehrwert', value: (FE * G) / gx }, ...carried],
     hint: T`Dieselbe Masse, aber mit dem $g$ des anderen Orts: $${F_G} = m\,${gTex(body)}$.`,
     detailed: T`$${F_G} = m\,${gTex(body)} = ${qty(m, 'kg')} \cdot ${numLatex(gx)}\,\mathrm{m/s^2} = ${qty(FX, unitX)}$. Kürzer: Die Gewichtskraft ändert sich im Verhältnis der Fallbeschleunigungen, $${F_G} \cdot \frac{${gTex(body)}}{g}$.`,
     cards: [C.orte],
@@ -862,8 +863,8 @@ type GgVariant = 'kraft' | 'oberflaeche' | 'g-planet' | 'hoehe' | 'hoehe-faktor'
 const GG_VARIANTS: Readonly<Record<1 | 2 | 3, readonly GgVariant[]>> = { 1: ['kraft', 'oberflaeche'], 2: ['g-planet', 'hoehe'], 3: ['hoehe-faktor', 'planet-faktor', 'masse-planet'] }
 const GG_RULES: Readonly<Record<GgVariant, readonly string[]>> = {
   kraft: ['phys-grav-r-nicht-quadriert', 'phys-grav-summe', 'phys-grav-g-statt-gamma', 'phys-grav-r-im-zaehler'],
-  oberflaeche: ['phys-grav-oberflaeche', 'phys-grav-luecke-vergessen', 'phys-grav-r-nicht-quadriert'],
-  'g-planet': ['phys-grav-r-nicht-quadriert', 'phys-grav-r-im-zaehler', 'phys-grav-falsch-umgestellt', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-g-erde', 'phys-grav-masse-gewicht'],
+  oberflaeche: ['phys-grav-oberflaeche', 'phys-grav-luecke-vergessen', 'phys-grav-r-nicht-quadriert', 'phys-grav-durchmesser'],
+  'g-planet': ['phys-grav-r-nicht-quadriert', 'phys-grav-r-im-zaehler', 'phys-grav-falsch-umgestellt', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-g-erde', 'phys-grav-masse-gewicht', 'phys-grav-durchmesser', 'phys-grav-m-nicht-gekuerzt'],
   hoehe: ['phys-grav-oberflaeche', 'phys-grav-luecke-vergessen', 'phys-grav-r-nicht-quadriert', 'phys-vorsatz-nicht-umgerechnet'],
   'hoehe-faktor': ['phys-grav-oberflaeche', 'phys-grav-r-nicht-quadriert', 'phys-grav-wurzel-vergessen', 'phys-bew-faktor-kehrwert'],
   'planet-faktor': ['phys-grav-r-nicht-quadriert', 'phys-grav-r-im-zaehler', 'phys-bew-faktor-kehrwert', 'phys-grav-g-erde', 'phys-grav-masse-gewicht'],
@@ -985,8 +986,8 @@ export const SPHERES: readonly Spheres[] = [
 
 const sphereMass = (s: Spheres, R: number) => s.fixedMass ?? sig3((4 / 3) * Math.PI * R ** 3 * s.rho!)
 
-// Grundlagen: zwei Kugeln mit freiem Abstand zwischen den Oberflächen
-function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Spheres): PhysCalc | null {
+// Grundlagen: zwei Kugeln mit freiem Abstand zwischen den Oberflächen; byD: gegeben sind die Durchmesser (Radius = halber Durchmesser)
+function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Spheres, byD: boolean): PhysCalc | null {
   const R1 = rng.pick(sp.radii)
   const R2 = rng.pick(sp.radii)
   const d = rng.pick(sp.gaps)
@@ -998,13 +999,21 @@ function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Sphe
     id: 'abstand',
     title: 'Abstand der Mittelpunkte',
     question: 'Welcher Abstand gehört ins Gravitationsgesetz?',
-    right: T`r = R_1 + d + R_2`,
-    wrong: [
-      { rule: 'phys-grav-oberflaeche', tex: T`r = d` },
-      { rule: 'phys-grav-luecke-vergessen', tex: T`r = R_1 + R_2` },
-    ],
-    hint: T`$r$ ist der Abstand der Mittelpunkte. Folge der Verbindungslinie von einem Mittelpunkt zum anderen und zähle ihre Stücke.`,
-    detailed: T`Von Mittelpunkt zu Mittelpunkt: Radius der ersten Kugel, freier Abstand, Radius der zweiten Kugel, $r = R_1 + d + R_2 = ${given(R1, 'm')} + ${given(d, 'm')} + ${given(R2, 'm')} = ${qty(r, 'm')}$.`,
+    right: byD ? T`r = \frac{D_1}{2} + d + \frac{D_2}{2}` : T`r = R_1 + d + R_2`,
+    wrong: byD
+      ? [
+          { rule: 'phys-grav-durchmesser', tex: T`r = D_1 + d + D_2` },
+          { rule: 'phys-grav-oberflaeche', tex: T`r = d` },
+          { rule: 'phys-grav-luecke-vergessen', tex: T`r = \frac{D_1}{2} + \frac{D_2}{2}` },
+        ]
+      : [
+          { rule: 'phys-grav-oberflaeche', tex: T`r = d` },
+          { rule: 'phys-grav-luecke-vergessen', tex: T`r = R_1 + R_2` },
+        ],
+    hint: T`$r$ ist der Abstand der Mittelpunkte. Folge der Verbindungslinie von einem Mittelpunkt zum anderen und zähle ihre Stücke.${byD ? ' Wie weit ist es vom Mittelpunkt einer Kugel bis zu ihrer Oberfläche?' : ''}`,
+    detailed: byD
+      ? T`Von Mittelpunkt zu Mittelpunkt: Radius der ersten Kugel (der halbe Durchmesser), freier Abstand, Radius der zweiten Kugel, $r = \frac{D_1}{2} + d + \frac{D_2}{2} = ${given(R1, 'm')} + ${given(d, 'm')} + ${given(R2, 'm')} = ${qty(r, 'm')}$.`
+      : T`Von Mittelpunkt zu Mittelpunkt: Radius der ersten Kugel, freier Abstand, Radius der zweiten Kugel, $r = R_1 + d + R_2 = ${given(R1, 'm')} + ${given(d, 'm')} + ${given(R2, 'm')} = ${qty(r, 'm')}$.`,
     cards: [C.gesetz],
     focus,
   })
@@ -1013,6 +1022,7 @@ function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Sphe
     { rule: 'phys-grav-oberflaeche', value: (GAMMA * m1 * m2) / (d * d) },
     { rule: 'phys-grav-luecke-vergessen', value: (GAMMA * m1 * m2) / ((R1 + R2) * (R1 + R2)) },
     { rule: 'phys-grav-r-nicht-quadriert', value: (GAMMA * m1 * m2) / r },
+    ...(byD ? [{ rule: 'phys-grav-durchmesser', value: (GAMMA * m1 * m2) / (2 * R1 + d + 2 * R2) ** 2 }] : []),
   ]
   const s2 = numberStep(rng, {
     id: 'einsetzen',
@@ -1032,11 +1042,12 @@ function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Sphe
   if (!ok(steps) || (focus && GG_RULES.oberflaeche.includes(focus) && !has(steps, focus))) return null
   const masses = R1 === R2 ? `beide mit der Masse $m_1 = m_2 = ${given(m1, 'kg')}$` : `mit den Massen $m_1 = ${given(m1, 'kg')}$ und $m_2 = ${given(m2, 'kg')}$`
   const radii = R1 === R2 ? `$R_1 = R_2 = ${given(R1, 'm')}$` : `$R_1 = ${given(R1, 'm')}$ und $R_2 = ${given(R2, 'm')}$`
+  const diameters = R1 === R2 ? `$D_1 = D_2 = ${given(2 * R1, 'm')}$` : `$D_1 = ${given(2 * R1, 'm')}$ und $D_2 = ${given(2 * R2, 'm')}$`
   return {
     task: {
       ref,
       instruction: 'Gravitationsgesetz: Abstand der Mittelpunkte',
-      note: `Zwei ${sp.name} mit den Radien ${radii}, ${masses}, liegen so, dass zwischen ihren Oberflächen $d = ${given(d, 'm')}$ frei bleiben. Mit $${GAMMA_LATEX}$: Wie groß ist die Gravitationskraft zwischen den Kugeln?`,
+      note: `Zwei ${sp.name} mit den ${byD ? `Durchmessern ${diameters}` : `Radien ${radii}`}, ${masses}, liegen so, dass zwischen ihren Oberflächen $d = ${given(d, 'm')}$ frei bleiben. Mit $${GAMMA_LATEX}$: Wie groß ist die Gravitationskraft zwischen den Kugeln?`,
       steps,
       cards: [C.gesetz],
       answerLabel: F_G,
@@ -1044,7 +1055,7 @@ function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Sphe
       resultForces: figure,
       resultNote: LAW_CAPTION,
     },
-    form: `gg:1:oberflaeche:${R1 === R2 ? 'gleich' : 'ungleich'}`,
+    form: `gg:1:oberflaeche:${R1 === R2 ? 'gleich' : 'ungleich'}${byD ? ':durchmesser' : ''}`,
     substance: sp.id,
   }
 }
@@ -1052,11 +1063,13 @@ function surfaceTask(rng: Rng, ref: TaskRef, focus: string | undefined, sp: Sphe
 const surfaceWord = (c: Celestial) => (c.id === 'jupiter' || c.id === 'saturn' ? 'Wolkenobergrenze' : c.id === 'sonne' ? 'sichtbaren Oberfläche' : 'Oberfläche')
 const bodyData = (c: Celestial) => T`$M = ${massLatex(c)}\,\mathrm{kg}$, $R = ${plainLatex(c.radiusKm)}\,\mathrm{km}$`
 
-// Vertiefung: g eines Himmelskörpers aus Masse und Radius, wahlweise mit Gewichtskraft dort
-function surfaceGTask(rng: Rng, ref: TaskRef, focus: string | undefined, body: Celestial, th: Thing | null): PhysCalc | null {
+// Vertiefung: g eines Himmelskörpers aus Masse und Radius, wahlweise mit Gewichtskraft dort; byD: gegeben ist der Durchmesser
+function surfaceGTask(rng: Rng, ref: TaskRef, focus: string | undefined, body: Celestial, th: Thing | null, byD: boolean): PhysCalc | null {
   const M = massOf(body)
   const R = body.radiusKm * 1000
   const g = (GAMMA * M) / (R * R)
+  // Masse des Körpers für die Gewichtskraft dort (schon hier: „m nicht gekürzt“ braucht sie für die Formel)
+  const m = th ? rng.pick(th.masses) : 0
   const figure = gravityFigure({ mode: 'auf', big: 46, small: 10, bigTex: T`\text{${body.name}}`, body: th ? th.def : 'ein Körper an der Oberfläche', forceTex: [F_G, F_G] })
   const fs = formulaStep(rng, {
     id: 'formel',
@@ -1067,8 +1080,10 @@ function surfaceGTask(rng: Rng, ref: TaskRef, focus: string | undefined, body: C
       { rule: 'phys-grav-r-nicht-quadriert', tex: T`g = G\,\frac{M}{R}`, f: (x) => (GAMMA * x.M) / x.R },
       { rule: 'phys-grav-r-im-zaehler', tex: T`g = G\,M\,R^2`, f: (x) => GAMMA * x.M * x.R * x.R },
       { rule: 'phys-grav-falsch-umgestellt', tex: T`g = \frac{G\,R^2}{M}`, f: (x) => (GAMMA * x.R * x.R) / x.M },
+      // nur mit gegebener Masse des Körpers lässt sich der Wert ausrechnen (bei m = 1 kg fällt sie weg: gleicher Wert)
+      ...(th ? [{ rule: 'phys-grav-m-nicht-gekuerzt', tex: T`g = G\,\frac{m\,M}{R^2}`, f: (x: Q) => (GAMMA * x.m * x.M) / (x.R * x.R) }] : []),
     ],
-    q: { M, R },
+    q: { M, R, m },
     hint: 'Die Masse $m$ des Körpers steht auf beiden Seiten. Was bleibt übrig, wenn du durch $m$ teilst?',
     detailed: T`Die Masse $m$ kürzt sich: $g = G\,\frac{M}{R^2}$. Die Fallbeschleunigung hängt nur von Masse und Radius des Himmelskörpers ab, nicht vom fallenden Körper.`,
     cards: [C.ortsfaktor],
@@ -1082,17 +1097,25 @@ function surfaceGTask(rng: Rng, ref: TaskRef, focus: string | undefined, body: C
     sym: gTex(body),
     si: g,
     unit: 'm/s^2',
-    wrongs: [...fs.shown, { rule: 'phys-vorsatz-nicht-umgerechnet', value: (GAMMA * M) / (body.radiusKm * body.radiusKm) }],
-    hint: T`Den Radius in Metern einsetzen: $1\,\mathrm{km} = 10^3\,\mathrm{m}$, quadriert $10^6$.`,
-    detailed: T`$${gTex(body)} = G\,\frac{M}{R^2} = 6{,}674 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)} \cdot \frac{${massLatex(body)}\,\mathrm{kg}}{(${given(R, 'm')})^2} = ${qty(g, 'm/s^2')}$.`,
+    wrongs: [
+      ...fs.shown,
+      { rule: 'phys-vorsatz-nicht-umgerechnet', value: (GAMMA * M) / (body.radiusKm * body.radiusKm) },
+      ...(byD ? [{ rule: 'phys-grav-durchmesser', value: (GAMMA * M) / (2 * R) ** 2 }] : []),
+    ],
+    hint: byD
+      ? T`Zuerst der Radius aus dem Durchmesser, dann in Metern einsetzen: $1\,\mathrm{km} = 10^3\,\mathrm{m}$, quadriert $10^6$.`
+      : T`Den Radius in Metern einsetzen: $1\,\mathrm{km} = 10^3\,\mathrm{m}$, quadriert $10^6$.`,
+    detailed: T`${byD ? T`Der Radius ist der halbe Durchmesser, $R = \frac{D}{2} = ${given(R, 'm')}$. ` : ''}$${gTex(body)} = G\,\frac{M}{R^2} = 6{,}674 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)} \cdot \frac{${massLatex(body)}\,\mathrm{kg}}{(${given(R, 'm')})^2} = ${qty(g, 'm/s^2')}$.`,
     cards: [C.ortsfaktor],
     focus,
   }, th === null)
   const steps: GuidedStep[] = [fs.step, s2.step]
   let result = { sym: gTex(body), si: g, unit: 'm/s^2' }
-  let note = T`${cap(body.nom)} hat die Masse $M = ${massLatex(body)}\,\mathrm{kg}$ und den Radius $R = ${plainLatex(body.radiusKm)}\,\mathrm{km}$ (bis zur ${surfaceWord(body)}). Mit $${GAMMA_LATEX}$: Wie groß ist die Fallbeschleunigung an der ${surfaceWord(body)} ${body.gen}?`
+  const size = byD
+    ? T`den Durchmesser $D = ${plainLatex(2 * body.radiusKm)}\,\mathrm{km}$${body.solid ? '' : ` (an der ${surfaceWord(body)} gemessen)`}`
+    : T`den Radius $R = ${plainLatex(body.radiusKm)}\,\mathrm{km}$ (bis zur ${surfaceWord(body)})`
+  let note = T`${cap(body.nom)} hat die Masse $M = ${massLatex(body)}\,\mathrm{kg}$ und ${size}. Mit $${GAMMA_LATEX}$: Wie groß ist die Fallbeschleunigung an der ${surfaceWord(body)} ${body.gen}?`
   if (th) {
-    const m = rng.pick(th.masses)
     const F = m * g
     const unit = weightUnit(F)
     steps.push(
@@ -1110,7 +1133,7 @@ function surfaceGTask(rng: Rng, ref: TaskRef, focus: string | undefined, body: C
         focus,
       }, true).step,
     )
-    note = T`${cap(body.nom)} hat die Masse $M = ${massLatex(body)}\,\mathrm{kg}$ und den Radius $R = ${plainLatex(body.radiusKm)}\,\mathrm{km}$; $${GAMMA_LATEX}$. Wie groß ist ${body.on} die Gewichtskraft auf ${th.indAcc} ($m = ${given(m, 'kg')}$)?`
+    note = T`${cap(body.nom)} hat die Masse $M = ${massLatex(body)}\,\mathrm{kg}$ und ${byD ? T`den Durchmesser $D = ${plainLatex(2 * body.radiusKm)}\,\mathrm{km}$` : T`den Radius $R = ${plainLatex(body.radiusKm)}\,\mathrm{km}$`}; $${GAMMA_LATEX}$. Wie groß ist ${body.on} die Gewichtskraft auf ${th.indAcc} ($m = ${given(m, 'kg')}$)?`
     result = { sym: F_G, si: F, unit }
   }
   if (!ok(steps) || (focus && GG_RULES['g-planet'].includes(focus) && !has(steps, focus))) return null
@@ -1126,7 +1149,7 @@ function surfaceGTask(rng: Rng, ref: TaskRef, focus: string | undefined, body: C
       resultForces: figure,
       resultNote: SURFACE_CAPTION,
     },
-    form: `gg:2:g-planet:${th ? 'gewicht' : 'g'}`,
+    form: `gg:2:g-planet:${th ? 'gewicht' : 'g'}${byD ? ':durchmesser' : ''}`,
     substance: th ? `${body.id}-${th.id}` : body.id,
   }
 }
@@ -1463,17 +1486,17 @@ function gesetzTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
   const variants = GG_VARIANTS[lv].filter((v) => !own || GG_RULES[v].includes(focus!))
   const variant = (variants.find((v) => v === sub) ?? rng.pick(variants)) as GgVariant
   // Gewichtskraft dort nur, wo der Fehler dazu gehört oder zufällig
-  const weightFocus = focus === 'phys-grav-g-erde' || focus === 'phys-grav-masse-gewicht'
+  const weightFocus = focus === 'phys-grav-g-erde' || focus === 'phys-grav-masse-gewicht' || focus === 'phys-grav-m-nicht-gekuerzt'
   return retry(() => {
     switch (variant) {
       case 'kraft':
         return lawTask(rng, ref, focus, rng.pick(PAIRS))
       case 'oberflaeche':
-        return surfaceTask(rng, ref, focus, rng.pick(SPHERES))
+        return surfaceTask(rng, ref, focus, rng.pick(SPHERES), focus === 'phys-grav-durchmesser' || rng.next() < 0.35)
       case 'g-planet': {
         const body = weightFocus ? rng.pick(VISITABLE) : rng.pick(NOT_EARTH)
         const withWeight = VISITABLE.includes(body) && (weightFocus || rng.next() < 0.4)
-        return surfaceGTask(rng, ref, focus, body, withWeight ? rng.pick(SPACE_THINGS) : null)
+        return surfaceGTask(rng, ref, focus, body, withWeight ? rng.pick(SPACE_THINGS) : null, focus === 'phys-grav-durchmesser' || rng.next() < 0.3)
       }
       case 'hoehe':
         return heightTask(rng, ref, focus, rng.pick(ORBITERS), rng.pick(['kraft', 'g'] as const))

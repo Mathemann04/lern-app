@@ -115,6 +115,14 @@ function fractionOf(note: string): number {
   return FRACTION_WORDS[words![1]]
 }
 
+// Radius aus dem Text: gegeben als R oder als Durchmesser D (Nachtrag Gravitation); genau eins von beiden steht da
+function radiusOf(g: Record<string, number>, index: '' | '1' | '2'): number {
+  const R = g[`R${index}`]
+  const D = g[`D${index}`]
+  expect((R === undefined) !== (D === undefined), `R${index} oder D${index}: ${JSON.stringify(g)}`).toBe(true)
+  return R ?? D / 2
+}
+
 // eigene Rechnung je Form (Werte in SI)
 function expected(calc: Calc): number {
   const note = calc.task.note!
@@ -138,11 +146,12 @@ function expected(calc: Calc): number {
   expect(kind).toBe('gg')
   if (variant === 'kraft') return (GAMMA_OWN * g.m1 * g.m2) / (g.r * g.r)
   if (variant === 'oberflaeche') {
-    const r = g.R1 + g.d + g.R2
+    const r = radiusOf(g, '1') + g.d + radiusOf(g, '2')
     return (GAMMA_OWN * g.m1 * g.m2) / (r * r)
   }
   if (variant === 'g-planet') {
-    const gp = (GAMMA_OWN * g.M) / (g.R * g.R)
+    const R = radiusOf(g, '')
+    const gp = (GAMMA_OWN * g.M) / (R * R)
     return extra === 'gewicht' ? g.m * gp : gp
   }
   if (variant === 'hoehe') {
@@ -231,8 +240,26 @@ describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
               checked++
             }
             if (calc.form.startsWith('gg:1:oberflaeche') && c.errorRuleId === 'phys-grav-oberflaeche') {
-              const r = g.R1 + g.d + g.R2
+              const r = radiusOf(g, '1') + g.d + radiusOf(g, '2')
               expect(close(wrong / right, (r / g.d) ** 2, 0.01), `${calc.form}: ${c.content}`).toBe(true)
+              checked++
+            }
+            // Nachtrag Gravitation: Durchmesser statt Radius, Masse des Körpers in g, Gewichtskraft der Erde übernommen
+            if (c.errorRuleId === 'phys-grav-durchmesser') {
+              expect(calc.form, c.content).toMatch(/:durchmesser$/)
+              if (calc.form.startsWith('gg:1:oberflaeche')) {
+                const r = radiusOf(g, '1') + g.d + radiusOf(g, '2')
+                expect(close(wrong / right, (r / (g.D1 + g.d + g.D2)) ** 2, 0.01), `${calc.form}: ${c.content}`).toBe(true)
+              } else expect(close(wrong / right, 1 / 4, 0.01), `${calc.form}: ${c.content}`).toBe(true)
+              checked++
+            }
+            if (c.errorRuleId === 'phys-grav-m-nicht-gekuerzt') {
+              expect(calc.form, c.content).toMatch(/^gg:2:g-planet:gewicht/)
+              expect(close(wrong / right, g.m, 0.01), `${calc.form}: ${c.content}`).toBe(true)
+              checked++
+            }
+            if (c.errorRuleId === 'phys-grav-gewicht-gleich') {
+              expect(close(wrong, g.FG, 0.006), `${calc.form}: ${c.content}`).toBe(true)
               checked++
             }
           }
@@ -378,7 +405,7 @@ describe('Gewicht und Gravitation: Bilder', () => {
   it('Bild im Schritt: Abstand erst nach der Wahl des Abstands (sonst verriete es die Antwort), Formel und Zusammenhang mit Bild', () => {
     for (const level of LEVELS)
       for (const calc of calcs(level, 80, 'gravitationsgesetz')) {
-        const abstand = calc.task.steps.find((s) => s.id === 'abstand' && s.choices.some((c) => c.content.includes('R + h') || c.content.includes('R_1 + d')))
+        const abstand = calc.task.steps.find((s) => s.id === 'abstand' && s.choices.some((c) => c.content.includes('R + h') || c.content.includes('+ d +')))
         if (abstand) expect(abstand.forces, calc.form).toBeUndefined()
       }
   })

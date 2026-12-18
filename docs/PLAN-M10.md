@@ -633,13 +633,20 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        gekrümmten Bogen, den die Gleitreibung noch biegt; bei „Bewegung reduzieren“ gleich am Ende). 12 Wissensfragen, 15
        Rechenfehler (dazu neun aus Einheiten, Bewegungen, Kraft und Beschleunigung, Seile und Rollen und Reibung), 13 Denkfehler (dazu
        einer aus 3a-1), vier Lernkarten. Damit ist Schritt 3 („Kräfte“) fertig.
-     - **Nachtrag Gravitation (vorgemerkt am 17.12.2026, „Mittel“, jederzeit zwischen zwei Schritten):** Während der Sperre
+     - **Nachtrag Gravitation (fertig, 18.12.2026; vorgemerkt am 17.12.2026):** Während der Sperre
        wurde 3a-3 auf GitHub ein zweites Mal gebaut (Merge von #245, `a13d590`, in der Geschichte von `main` erreichbar); es gilt
        die Fassung vom PC (Entscheidung des Nutzers beim Rückweg zu GitHub). Aus der GitHub-Fassung fehlen am PC vier Rechenfehler,
        die dazukommen sollen, je mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte: Durchmesser statt Radius in
        das Gravitationsgesetz eingesetzt (GitHub: `phys-grav-durchmesser`), Gewichtskraft unverändert übernommen, obwohl sich
        Ort oder Körper ändert (`phys-grav-gewicht-gleich`), Verhältnis falsch herum gebildet (`phys-grav-verhaeltnis-kehrwert`),
        Masse des Körpers in g stehen gelassen (`phys-grav-m-nicht-gekuerzt`). Was die PC-Fassung schon unter anderem Namen hat, nicht doppelt anlegen.
+       **Gebaut:** „Durchmesser statt Radius“ bei zwei Kugeln (Grundlagen, Durchmesser $D_1$, $D_2$ statt Radien, etwa jede dritte Aufgabe;
+       Abstand $r = \frac{D_1}{2} + d + \frac{D_2}{2}$) und bei $g$ eines Himmelskörpers (Vertiefung, Durchmesser $D$, etwa jede dritte
+       Aufgabe); „Gewichtskraft unverändert übernommen“ beim Umrechnen von der Erde auf einen anderen Ort (vorher hieß dieselbe falsche Antwort
+       „mit $g$ der Erde gerechnet“); „Masse in $g$ stehen gelassen“ ($g = G\,\frac{m\,M}{R^2}$) bei $g$ eines Himmelskörpers mit
+       Gewichtskraft (nur dort ist $m$ gegeben). „Verhältnis falsch herum“ gab es schon als `phys-bew-faktor-kehrwert` (gleiche Werte beim
+       Umrechnen, Heben und in den Faktorfragen, Text „Faktor falsch herum angewendet“), darum nicht doppelt. Je Fehler eigener Text, Platz
+       auf einer Lernkarte und Prüfung des Werts im Test.
 4. **Diagramme**
    - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben). Geteilt in zwei Schritte (Entscheidung vom 04.12.2026):
      - **4a-1 (fertig, 04.12.2026, lokal ohne GitHub):** neue Tätigkeit „Diagramme“ (Id `phys-diagramme`, Ton `sky`, Gebiet Kinematik)

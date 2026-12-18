@@ -2941,6 +2941,37 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Einheit und Richtung prüfen.',
     },
   },
+  // Nachtrag Gravitation (18.12.2026): drei Fehler aus der GitHub-Fassung von 3a-3
+  {
+    id: 'phys-grav-durchmesser',
+    course: KRAEFTE,
+    name: 'Durchmesser statt Radius genommen',
+    wrongFormula: T`R = D`,
+    why: {
+      detailed: T`Im Gravitationsgesetz zählen alle Abstände vom **Mittelpunkt** aus. Vom Mittelpunkt einer Kugel bis zu ihrer Oberfläche ist es der Radius, also der halbe Durchmesser: $R = \frac{D}{2}$. Mit dem ganzen Durchmesser rechnet man so, als läge die Oberfläche doppelt so weit draußen. Weil der Abstand im Quadrat im Nenner steht, kommen Kraft und Fallbeschleunigung dann viel zu klein heraus.`,
+      short: T`Radius = halber Durchmesser: $R = \frac{D}{2}$.`,
+    },
+  },
+  {
+    id: 'phys-grav-gewicht-gleich',
+    course: KRAEFTE,
+    name: 'Gewichtskraft unverändert übernommen',
+    wrongFormula: T`F_\mathrm{Mond} = F_\mathrm{G}`,
+    why: {
+      detailed: T`Die Gewichtskraft gehört nicht zum Körper allein: $F_\mathrm{G} = m\,g$ hängt über $g$ davon ab, wie stark der Himmelskörper an dieser Stelle zieht. Bringt man den Körper woandershin, bleibt nur seine Masse gleich; die Gewichtskraft muss man mit dem $g$ des neuen Orts neu ausrechnen. Prüfe die Richtung: Wo $g$ kleiner ist, ist auch die Gewichtskraft kleiner.`,
+      short: 'Gleich bleibt die Masse, nicht die Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-grav-m-nicht-gekuerzt',
+    course: KRAEFTE,
+    name: T`Masse des Körpers in $g$ stehen gelassen`,
+    wrongFormula: T`g = G\,\frac{m\,M}{R^2}`,
+    why: {
+      detailed: T`In $m\,g = G\,\frac{m\,M}{R^2}$ steht die Masse $m$ des Körpers auf **beiden** Seiten als Faktor. Teilt man durch $m$, fällt sie ganz heraus: Die Fallbeschleunigung hängt nicht vom fallenden Körper ab, darum fallen dort alle Körper gleich schnell. Auch die Einheit zeigt den Fehler: Mit $m$ im Zähler käme $\mathrm{kg{\cdot}m/s^2}$ heraus, also eine Kraft und keine Beschleunigung.`,
+      short: T`Die Masse $m$ des Körpers kürzt sich heraus.`,
+    },
+  },
   // ---------------------------------------------------------------- Kräfte addieren und zerlegen (Schritt 3b-1)
   {
     id: 'phys-zer-betraege-addiert',
