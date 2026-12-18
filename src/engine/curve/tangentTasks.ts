@@ -328,6 +328,8 @@ function probeStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): Probe | nu
   }
   if (!evEq(y0, m)) wrongs.push({ content: claim('t', tAt(y0, m, xQ - x0)), rule: 'unt-tan-swap' })
   const on = evEq(tQ, yQ)
+  // Nachtrag Tangenten: „nur der Berührpunkt liegt auf der Tangente“ (nur falsch, wenn Q auf der Tangente liegt; Q ist nie B)
+  if (on) wrongs.push({ content: 'Nein: Auf der Tangente liegt nur der Berührpunkt $B$, und $Q$ ist nicht $B$.', rule: 'unt-tan-q-only-b' })
   const step = choiceStep(rng, {
     id: 'probe',
     title: 'Liegt $Q$ auf der Tangente?',

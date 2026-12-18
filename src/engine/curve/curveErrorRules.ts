@@ -43,6 +43,8 @@ export const CURVE_CARD = {
   // M13 Schritt 7b
   tanDurch: 'unt-tan-durch',
   tanParallel: 'unt-tan-parallel',
+  // Nachtrag Tangenten (17.12.2026)
+  tanParameter: 'unt-tan-parameter',
   // M13 Schritt 8a-1
   diskBereich: 'unt-disk-bereich',
   diskAbleiten: 'unt-disk-ableiten',
@@ -983,7 +985,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       detailed: r`Bringst du eine Zahl auf die andere Seite, ändert sie ihr Vorzeichen: Aus $y = H\,a + G$ wird $H\,a = y - G$, dann durch $H$ teilen: $a = \frac{y - G}{H}$. Probe: Setze dein $a$ wieder ein.`,
       short: r`$y = H\,a + G \;\Rightarrow\; a = \frac{y - G}{H}$.`,
     },
-    card: CURVE_CARD.tanDurch,
+    card: CURVE_CARD.tanParameter,
   },
   {
     id: 'unt-tan-param-lost',
@@ -994,6 +996,67 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`$\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1}$.`,
     },
     card: CURVE_CARD.tanAbleiten,
+  },
+  // ---------------------------------------------------------------- Nachtrag Tangenten (aus der GitHub-Fassung von M13 Schritt 7b, 17.12.2026)
+  {
+    id: 'unt-tan-p-order',
+    name: 'Beim Einsetzen von $P$ die Klammer vertauscht',
+    wrongFormula: r`y_P = f'(x_0)\,(x_0 - x_P) + f(x_0)`,
+    why: {
+      detailed: r`Die Tangente an der Berührstelle $x_0$ ist $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$: In der Klammer steht **$x$ minus Berührstelle**. Setzt du $P$ ein, wird $x$ zu $x_P$: $(x_P - x_0)$. Vertauscht ändert die Klammer ihr Vorzeichen, die Gerade geht dann nicht mehr durch $P$.`,
+      short: r`$t(x_P) = f'(x_0)\,(x_P - x_0) + f(x_0)$.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-p-xy',
+    name: 'Koordinaten von $P$ vertauscht',
+    wrongFormula: r`P(2 \mid 5):\ 2 = f'(x_0)\,(5 - x_0) + f(x_0)`,
+    why: {
+      detailed: r`In $P(x_P \mid y_P)$ steht zuerst die $x$-Koordinate, dann die $y$-Koordinate. $x_P$ kommt für $x$ in die Tangente, $y_P$ ist das, was herauskommen soll: $y_P = t(x_P)$.`,
+      short: r`$P(x_P \mid y_P)$: erst $x$, dann $y$.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-p-one',
+    name: 'Nur eine Tangente durch $P$ angegeben',
+    wrongFormula: r`x_0 = -1 \text{ und } x_0 = 3:\ \text{nur } t(x) \text{ an der Stelle } 3`,
+    why: {
+      detailed: r`Die Gleichung für die Berührstelle hat oft **mehrere Lösungen**: Von einem Punkt außerhalb gehen meist zwei Tangenten an den Graphen. Jede Lösung $x_0$ gehört zu einer eigenen Tangente; gefragt sind alle.`,
+      short: r`Jede Lösung $x_0$ gibt eine Tangente.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-p-slope',
+    name: 'Steigung an der Stelle von $P$ genommen',
+    wrongFormula: r`t(x) = f'(x_P)\,(x - x_P) + y_P`,
+    why: {
+      detailed: r`$f'(x_P)$ ist die Steigung des Graphen bei $x_P$, aber dort berührt keine der gesuchten Tangenten: $P$ liegt nicht auf dem Graphen. Die Steigung einer Tangente ist $f'(x_0)$ an **ihrer Berührstelle** $x_0$. Erst $x_0$ bestimmen, dann $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$.`,
+      short: r`Steigung $f'(x_0)$ an der Berührstelle, nicht bei $x_P$.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-q-only-b',
+    name: 'Gedacht, nur der Berührpunkt liege auf der Tangente',
+    wrongFormula: r`Q \ne B \;\Rightarrow\; Q \text{ nicht auf } t`,
+    why: {
+      detailed: r`Die Tangente ist eine ganze **Gerade**, nicht nur der Berührpunkt. Auf ihr liegen unendlich viele Punkte; $B$ ist nur der, den sie mit dem Graphen gemeinsam hat. Ob $Q$ dazugehört, entscheidet die Punktprobe $t(x_Q) = y_Q$.`,
+      short: r`Auf der Tangente liegen unendlich viele Punkte.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-a-wrt',
+    name: 'Nach $a$ statt nach $x$ abgeleitet',
+    wrongFormula: r`f(x) = a\,x^{2} + 1 \;\Rightarrow\; f'(x) = x^{2}`,
+    why: {
+      detailed: r`Die Steigung des Graphen ist die Ableitung nach **$x$**. Der Parameter $a$ ist dabei eine feste Zahl wie $2$ oder $-3$. Abgeleitet wird also so, als stünde dort eine Zahl: $(a\,x^{2})' = 2a\,x$.`,
+      short: r`Nach $x$ ableiten, $a$ ist eine Zahl.`,
+    },
+    card: CURVE_CARD.tanParameter,
   },
   // ---------------------------------------------------------------- Parallele Tangenten (M13 Schritt 7b)
   {
@@ -1013,6 +1076,46 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     why: {
       detailed: r`Parallele Tangenten haben dieselbe Steigung, aber jede berührt **ihren eigenen** Graphen: $t_f$ geht durch $\left(x_1 \mid f(x_1)\right)$, $t_g$ durch $\left(x_1 \mid g(x_1)\right)$. Mit derselben Höhe wären beide dieselbe Gerade. Auch die Gerade $g$ selbst ist keine Tangente an $f$.`,
       short: r`Gleiche Steigung, eigene Höhe: $f(x_1)$ bzw. $g(x_1)$.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-par-zero',
+    name: 'Parallele Tangenten mit waagrechten verwechselt',
+    wrongFormula: r`f'(x) - g'(x) = 0 \;\Rightarrow\; m = 0`,
+    why: {
+      detailed: r`$f'(x) - g'(x) = 0$ heißt nur, dass beide Steigungen **gleich** sind, nicht dass sie $0$ sind. Die gemeinsame Steigung bekommst du, wenn du die Stelle in $f'$ (oder $g'$) einsetzt. Waagrecht wären die Tangenten nur, wenn dabei $0$ herauskäme.`,
+      short: r`Gleiche Steigung: $m = f'(x_1) = g'(x_1)$.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-par-only-f',
+    name: r`$f'(x) = 0$ gelöst statt $f'(x) = g'(x)$`,
+    wrongFormula: r`\text{parallele Tangenten: } f'(x) = 0`,
+    why: {
+      detailed: r`Gesucht sind Stellen, an denen beide Graphen **dieselbe** Steigung haben: $f'(x) = g'(x)$. $f'(x) = 0$ sucht dagegen waagrechte Tangenten an $f$ und lässt $g$ ganz weg.`,
+      short: r`Parallel: $f'(x) = g'(x)$.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-par-missing',
+    name: r`Eine Lösung von $f'(x) = g'(x)$ vergessen`,
+    wrongFormula: r`f'(x) - g'(x) = 3(x + 1)(x - 2) = 0 \;\Rightarrow\; \text{nur } x = 2`,
+    why: {
+      detailed: r`Bring alles auf eine Seite und zerlege $f'(x) - g'(x)$ ganz in Faktoren: Jeder Faktor, der $0$ werden kann, gibt eine eigene Stelle mit parallelen Tangenten. Bei $(x - r)^{2} = s^{2}$ gehören beide Wurzeln $\pm s$ dazu. Prüfe am Grad, wie viele Lösungen es höchstens geben kann.`,
+      short: r`Jeder Faktor von $f' - g'$ gibt eine Stelle.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-par-divide',
+    name: r`Beim Auflösen von $f'(x) = g'(x)$ nicht durch die Zahl vor $x$ geteilt`,
+    wrongFormula: r`4x - 8 = 0 \;\Rightarrow\; x = 8`,
+    why: {
+      detailed: r`Bei $c\,x + b = 0$ bringst du erst $b$ auf die andere Seite und teilst dann durch die Zahl $c$ vor dem $x$: $x = -\frac{b}{c}$. Hier fehlt das Teilen. Probe: Setze deine Stelle in $f'$ und in $g'$ ein, beide müssen dasselbe ergeben.`,
+      short: r`$c\,x + b = 0 \;\Rightarrow\; x = -\frac{b}{c}$.`,
     },
     card: CURVE_CARD.tanParallel,
   },

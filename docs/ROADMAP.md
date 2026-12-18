@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 17.12.2026 (zurück auf GitHub, siehe docs/ENTSCHEIDUNGEN.md)
+Stand: 18.12.2026 (Nachtrag Tangenten fertig; zurück auf GitHub seit 17.12.2026, siehe docs/ENTSCHEIDUNGEN.md)
 
 | Meilenstein | Inhalt | Status |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Stand: 17.12.2026 (zurück auf GitHub, siehe docs/ENTSCHEIDUNGEN.md)
 ## Vorgemerkt
 - **Nachträge aus der GitHub-Fassung** (Rückweg zu GitHub am 17.12.2026, Entscheidung des Nutzers): zwei kleine Schritte,
   „Nachtrag Tangenten“ für Spur A (Aufgabenformen und Fehlerregeln aus M13 Schritt 7b, Liste in [PLAN-M14.md](PLAN-M14.md)
-  unter „Vorgemerkt aus M13“) und „Nachtrag Gravitation“ für Spur B (vier Rechenfehler aus M10 Schritt 3a-3, Liste in
+  unter „Vorgemerkt aus M13“; ✓ **fertig 18.12.2026**) und „Nachtrag Gravitation“ für Spur B (vier Rechenfehler aus M10 Schritt 3a-3, Liste in
   [PLAN-M10.md](PLAN-M10.md) bei Schritt 3).
 - **Spuren bis zu den Klausuren** (Wunsch des Nutzers, 15.11.2026; seit 18.11.2026 wieder von Hand gestartet, eine
   Sitzung nach der anderen, siehe docs/SPUREN.md): Alle vier Klausuren des 1. Semesters liegen

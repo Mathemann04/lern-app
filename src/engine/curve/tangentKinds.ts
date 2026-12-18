@@ -52,7 +52,9 @@ import { type Wrong, choiceStep, derivStep, equationStep, evOk, interceptOf, lin
 // Weitere Arten der Frage „Tangenten“ (M13 Schritt 7b, docs/PLAN-M13.md „Weitere Tangenten: so gebaut“), ab Stufe 3:
 // - „durch“: Tangente durch einen Punkt P außerhalb des Graphen. Die Berührstelle x₀ ist unbekannt: P in die Tangente an der
 //   Stelle x₀ einsetzen, die Gleichung nach x₀ lösen (Parabel und Hyperbel: zwei Lösungen; a·e^{kx} + m·x + c mit P auf der
-//   Geraden y = m·x + c: eine Lösung), dann die Tangenten.
+//   Asymptote y = m·x + c: eine Lösung), dann die Tangenten. Seit dem Nachtrag Tangenten (17.12.2026, aus der GitHub-Fassung):
+//   auch kubische Polynome und (a·x² + b·x + c)·e^{kx} mit P auf der x-Achse; die Gleichung hat dann den Grad 3, eine ganze
+//   Lösung, der Rest nach der Polynomdivision hat keine Nullstelle.
 // - „parameter“: f mit einem Parameter a; a so wählen, dass die Tangente an einer festen Stelle durch einen Punkt Q geht.
 // - „parallel“: Stellen, an denen die Graphen von f und g parallele Tangenten haben (f' = g'), und die beiden Tangenten an der
 //   größten Stelle; bei gebrochen-rationalen Funktionen ist g eine Gerade.
@@ -63,7 +65,7 @@ export type MoreKind = 'durch' | 'parameter' | 'parallel'
 
 // ab welcher Stufe es die Art mit dieser Funktion gibt
 const FROM_LEVEL: Readonly<Record<MoreKind, Readonly<Record<TangentFamily, Level>>>> = {
-  durch: { polynome: 3, gebrochen: 4, efunktion: 3 },
+  durch: { polynome: 3, gebrochen: 3, efunktion: 3 },
   parameter: { polynome: 3, gebrochen: 3, efunktion: 3 },
   parallel: { polynome: 3, gebrochen: 4, efunktion: 4 },
 }
@@ -106,6 +108,41 @@ function intRoots(p: Poly): number[] | null {
   const r = polyRoots(p)
   if (!r || r.double || !r.roots.every(isInteger)) return null
   return r.roots.map((v) => Number(v.n))
+}
+
+// p : (x − r), wenn r eine Nullstelle ist (Horner-Schema)
+function divLinear(p: Poly, r: number): Poly {
+  const n = polyDeg(p)
+  const q: Rational[] = new Array<Rational>(n)
+  let carry = ZERO
+  for (let k = n; k >= 1; k--) {
+    carry = ratAdd(p[k], ratMul(carry, rat(r)))
+    q[k - 1] = carry
+  }
+  return poly(...q)
+}
+// ganze Nullstellen zwischen −12 und 12 (mit Vielfachheit) und der Rest nach dem Abdividieren
+function splitIntRoots(p: Poly): { roots: number[]; rest: Poly } {
+  let rest = p
+  const roots: number[] = []
+  for (let r = -12; r <= 12; r++)
+    while (polyDeg(rest) >= 1 && isZero(polyAt(rest, rat(r)))) {
+      rest = divLinear(rest, r)
+      roots.push(r)
+    }
+  return { roots, rest }
+}
+const discOf = (q: Poly) => ratSub(ratMul(q[1], q[1]), ratMul(rat(4), ratMul(q[2], q[0])))
+// alle reellen Nullstellen (verschieden, aufsteigend), wenn sie rational sind, mit Nenner bis 4 und Betrag bis 12; sonst null
+function smallRationalRoots(p: Poly): Rational[] | null {
+  if (polyDeg(p) < 1) return null
+  const { roots, rest } = splitIntRoots(p)
+  const more = polyDeg(rest) <= 2 ? polyRoots(rest) : null
+  if (!more) return null
+  const all = [...new Set(roots)].map((v) => rat(v))
+  for (const r of more.roots) if (!all.some((v) => ratEq(v, r))) all.push(r)
+  if (all.length === 0 || all.some((v) => v.d > 4n || Math.abs(num(v)) > 12)) return null
+  return all.sort((u, v) => num(u) - num(v))
 }
 
 type RootWrong = { readonly xs: readonly Rational[]; readonly rule: string }
@@ -178,9 +215,21 @@ type DurchSpec = {
   readonly rootWrongs: readonly RootWrong[]
 }
 
-// f = N/D, f' = Z/D²: y_P = f'(x₀)(x_P ∓ x₀) + f(x₀), mal D(x₀)²: N·D + Z·(x_P ∓ x₀) − y_P·D² = 0
-function touchPoly(N: Poly, D: Poly, Z: Poly, xP: number, yP: Rational, plus = false): Poly {
-  return polySub(polyAdd(polyMul(N, D), polyMul(Z, poly(xP, plus ? 1 : -1))), polyScale(polyMul(D, D), yP))
+// f = N/D, f' = Z/D²: y_P = f'(x₀)(x_P − x₀) + f(x₀), mal D(x₀)²: N·D + Z·(x_P − x₀) − y_P·D² = 0. Mit den Fehlern: plus
+// (x_P + x₀), flip (x₀ − x_P). Bei P(x)·e^{kx} ist N = P, D = 1, Z = P' + k·P (durch e^{kx₀} geteilt, nur mit y_P = 0).
+type Bracket = 'minus' | 'plus' | 'flip'
+function touchPoly(N: Poly, D: Poly, Z: Poly, xP: number, yP: Rational, bracket: Bracket = 'minus'): Poly {
+  const fac = bracket === 'flip' ? poly(-xP, 1) : poly(xP, bracket === 'plus' ? 1 : -1)
+  return polySub(polyAdd(polyMul(N, D), polyMul(Z, fac)), polyScale(polyMul(D, D), yP))
+}
+// Lösungen der Gleichung mit einem typischen Fehler in der Klammer, wenn sie klein und rational sind
+function bracketWrongs(N: Poly, D: Poly, Z: Poly, xP: number, yP: Rational): RootWrong[] {
+  const out: RootWrong[] = []
+  for (const [bracket, rule] of [['plus', 'unt-tan-eq-sign'], ['flip', 'unt-tan-p-order']] as const) {
+    const xs = smallRationalRoots(normalized(touchPoly(N, D, Z, xP, yP, bracket)))
+    if (xs) out.push({ xs, rule })
+  }
+  return out
 }
 
 function polyDurch(rng: Rng, fn: TFn, N: Poly, D: Poly, Z: Poly, xP: number, yP: Rational, rational: boolean): DurchSpec | null {
@@ -188,9 +237,7 @@ function polyDurch(rng: Rng, fn: TFn, N: Poly, D: Poly, Z: Poly, xP: number, yP:
   const roots = intRoots(E)
   if (!roots || roots.length !== 2 || roots.some((v) => Math.abs(v) > 6)) return null
   const simplified = `${toX0(ratPolyLatex(E))} = 0`
-  const rootWrongs: RootWrong[] = [...commonRootWrongs(rng, roots), { xs: [rat(xP)], rule: 'unt-tan-point-p' }]
-  const plus = polyRoots(normalized(touchPoly(N, D, Z, xP, yP, true)))
-  if (plus && plus.roots.length > 0 && plus.roots.every((v) => v.d <= 4n)) rootWrongs.push({ xs: plus.roots, rule: 'unt-tan-eq-sign' })
+  const rootWrongs: RootWrong[] = [...commonRootWrongs(rng, roots), { xs: [rat(xP)], rule: 'unt-tan-point-p' }, ...bracketWrongs(N, D, Z, xP, yP)]
   const start = rational ? `Mit $${toX0(D.length > 1 && !isZero(D[0]) ? `(${linLatex(-num(D[0]))})^{2}` : 'x^{2}')}$ malnehmen (der Nenner fällt weg), ausmultiplizieren` : 'Ausmultiplizieren'
   return {
     fn,
@@ -253,7 +300,7 @@ function durchExp(rng: Rng, level: Level): DurchSpec | null {
     yP: rat(m * xP + c),
     roots: [x1],
     simplified,
-    how: `Ausmultiplizieren: Die Glieder ohne $e$ heben sich weg, weil $P$ auf der Geraden $y = ${lineLatex(evOf(rat(m)), evOf(rat(c)))}$ liegt. Es bleibt $${simplified}$. Weil $${ex}$ nie $0$ ist, muss die Klammer $0$ sein: $x_0 = ${x1}$.`,
+    how: `Ausmultiplizieren: Die Glieder ohne $e$ heben sich weg, weil $P$ auf der Asymptote $y = ${lineLatex(evOf(rat(m)), evOf(rat(c)))}$ liegt. Es bleibt $${simplified}$. Weil $${ex}$ nie $0$ ist, muss die Klammer $0$ sein: $x_0 = ${x1}$.`,
     hint: 'Ausmultiplizieren und zusammenfassen: Die Glieder ohne $e$ heben sich weg. $e^{kx_0}$ ist nie $0$, also muss der andere Faktor $0$ sein.',
     rootWrongs: [
       { xs: [rat(-x1)], rule: 'unt-root-sign' },
@@ -263,11 +310,78 @@ function durchExp(rng: Rng, level: Level): DurchSpec | null {
   }
 }
 
+// Gleichung dritten Grades für x₀ (Nachtrag Tangenten): genau eine ganze Lösung u, der Rest nach der Polynomdivision ist
+// quadratisch ohne Nullstelle; also genau eine Tangente durch P
+function oneRootDurch(fn: TFn, N: Poly, Z: Poly, xP: number, yP: Rational, exp: number | null): DurchSpec | null {
+  const E = normalized(touchPoly(N, poly(1), Z, xP, yP))
+  if (polyDeg(E) !== 3 || maxNum(E) > 60) return null
+  const { roots, rest } = splitIntRoots(E)
+  if (roots.length !== 1 || polyDeg(rest) !== 2 || ratSign(discOf(rest)) >= 0 || Math.abs(roots[0]) > 4) return null
+  const u = roots[0]
+  const simplified = `${toX0(ratPolyLatex(E))} = 0`
+  const factored = `${toX0(factoredLatex(ONE, [u]))}\\left(${toX0(ratPolyLatex(rest))}\\right) = 0`
+  const guess = u === 0 ? '$x_0$ ausklammern' : `Eine Lösung raten (ein Teiler der Zahl ohne $x_0$): $x_0 = ${u}$. Polynomdivision durch $${toX0(linLatex(u))}$`
+  const start = `${exp === null ? 'Ausmultiplizieren' : `Durch $${toX0(expLatex(exp))}$ teilen (das ist nie $0$), ausmultiplizieren`}, alles auf eine Seite bringen und zusammenfassen (wenn nötig mit einer Zahl malnehmen)`
+  const rootWrongs: RootWrong[] = [
+    { xs: [rat(-u)], rule: 'unt-root-sign' },
+    { xs: [rat(xP)], rule: 'unt-tan-point-p' },
+    ...(exp !== null && u !== 0 ? [{ xs: [ZERO, rat(u)].sort((a, b) => num(a) - num(b)), rule: 'unt-tan-exp-zero' }] : []),
+    ...bracketWrongs(N, poly(1), Z, xP, yP),
+  ]
+  return {
+    fn,
+    xP,
+    yP,
+    roots: [u],
+    simplified,
+    how: `${start}: $${simplified}$. ${guess}: $${factored}$. Der zweite Faktor hat keine Nullstelle (Diskriminante $${ratLatex(discOf(rest))} < 0$), also nur $x_0 = ${u}$.`,
+    hint: `${exp === null ? 'Ausmultiplizieren' : 'Durch $e^{kx_0}$ teilen, ausmultiplizieren'}, alles auf eine Seite: Die Gleichung hat den Grad $3$. Eine Lösung raten (Teiler der Zahl ohne $x_0$), dann Polynomdivision; prüfe, ob der Rest noch Nullstellen hat.`,
+    rootWrongs,
+  }
+}
+
+// kubisches Polynom: P auf der Tangente an einer ganzen Stelle u, die Gleichung für x₀ hat nur die Lösung u
+function durchCubic(rng: Rng, level: Level): DurchSpec | null {
+  const f = poly(rng.int(-4, 4), rng.int(-4, 4), rng.int(-3, 3), rng.pick(level >= 5 ? [1, -1, 2, -2] : [1, -1]))
+  const fn = plainFn('polynome', 'd3', polyBasics(f))
+  const fd = differentiate(f)
+  const [u, xP] = [rng.int(-3, 3), rng.int(-3, 3)]
+  if (u === xP) return null
+  const yP = ratAdd(polyAt(f, rat(u)), ratMul(polyAt(fd, rat(u)), rat(xP - u)))
+  if (Math.abs(num(yP)) > 30 || ratEq(polyAt(f, rat(xP)), yP)) return null
+  const spec = oneRootDurch(fn, f, fd, xP, yP, null)
+  return spec && spec.roots[0] === u ? spec : null
+}
+
+// (a·x² + b·x + c)·e^{kx} mit P auf der x-Achse: durch e^{kx₀} geteilt bleibt eine Gleichung dritten Grades
+function durchPolyExp(rng: Rng, level: Level): DurchSpec | null {
+  const k = level >= 5 ? rng.pick([1, -1, 2, -2]) : rng.pick([1, -1])
+  const Q = poly(rng.int(-3, 3), rng.int(-3, 3), rng.pick([1, -1]))
+  const xP = rng.int(-3, 3)
+  // P liegt nicht auf dem Graphen
+  if (isZero(polyAt(Q, rat(xP))) || polyDeg(Q) !== 2) return null
+  const fn = plainFn('efunktion', `d2e${k}`, polyExpBasics(Q, k))
+  return oneRootDurch(fn, Q, polyAdd(differentiate(Q), polyScale(Q, rat(k))), xP, ZERO, k)
+}
+
 // Ansatz „P in die Tangente an der Stelle x₀ eingesetzt“: y_P = slope · (x_P ∓ x₀) + height (slope, height in x₀; seit 7c auch für den
 // Folgefehler der Klausuraufgabe mit der eigenen Ableitung)
 export function durchEquation(xP: number, yP: Rational, slope: string, plus: boolean, height: string): string {
   const diff = `\\left(${xP === 0 ? (plus ? '' : '-') : `${xP} ${plus ? '+' : '-'} `}x_0\\right)`
-  return math(`${ratLatex(yP)} = ${plusLatex(`${paren(slope)}${diff}`, height)}`)
+  return math(`${ratLatex(yP)} = ${plusLatex(`${factorParen(slope)}${diff}`, height)}`)
+}
+
+// Faktor vor einer Klammer: eingeklammert nur bei einer Summe auf oberster Ebene oder einem Minus vorn, nicht um
+// „(…)\,e^{x_0}“ oder einen Bruch (Nachtrag Tangenten; vorher stand dort „((…)e^{x_0})(x_P − x_0)“)
+export function factorParen(l: string): string {
+  let depth = 0
+  for (let i = 0; i < l.length; i++) {
+    const ch = l[i]
+    if (ch === '{' || ch === '(') depth++
+    else if (ch === '}' || ch === ')') depth--
+    else if (depth === 0 && i > 0 && (l.startsWith(' + ', i) || l.startsWith(' - ', i))) return `\\left(${l}\\right)`
+  }
+  return l.startsWith('-') ? `\\left(${l}\\right)` : l
 }
 
 function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
@@ -293,6 +407,11 @@ function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
   if (differs((x) => Dv(x) + F(x) * (xP - x) - Y)) ansatzWrongs.push({ content: eq(fX, false, dX), rule: 'unt-tan-swap' })
   if (differs((x) => F(x) * (xP - x) + F(x) - Y)) ansatzWrongs.push({ content: eq(fX, false, fX), rule: 'unt-tan-no-prime' })
   if (differs((x) => F(x) - Y)) ansatzWrongs.push({ content: math(`${yl} = ${fX}`), rule: 'unt-tan-point-graph' })
+  // Nachtrag Tangenten: Klammer (x₀ − x_P) und x_P, y_P vertauscht (nur mit ganzem y_P, sonst stünde ein Bruch in der Klammer)
+  const bracketed = (lhs: string, inner: string) => math(`${lhs} = ${plusLatex(`${factorParen(dX)}\\left(${inner}\\right)`, fX)}`)
+  if (differs((x) => F(x) + Dv(x) * (x - xP) - Y)) ansatzWrongs.push({ content: bracketed(yl, xP === 0 ? 'x_0' : `x_0 ${xP > 0 ? '-' : '+'} ${Math.abs(xP)}`), rule: 'unt-tan-p-order' })
+  if (isInteger(yP) && Y !== xP && differs((x) => F(x) + Dv(x) * (Y - x) - xP))
+    ansatzWrongs.push({ content: bracketed(`${xP}`, Y === 0 ? '-x_0' : `${Y} - x_0`), rule: 'unt-tan-p-xy' })
   ansatzWrongs.push({ content: math(`t(x) = f'(${xP})\\,${xP === 0 ? 'x' : `(${linX(xP)})`} + f(${xP})`), rule: 'unt-tan-point-p' })
   const ansatz = choiceStep(rng, {
     id: 'ansatz',
@@ -319,10 +438,20 @@ function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
     how: spec.how,
     card: CURVE_CARD.tanDurch,
   })
-  const names = touches.length === 2 ? ['t_1', 't_2'] : ['t']
+  const names = touches.length === 1 ? ['t'] : touches.map((_, i) => `t_${i + 1}`)
   const wrongs = lineWrongs(names, touches)
   const atP = tangentAt(fn, xP)
   if (atP) wrongs.push({ content: math(`t(x) = ${lineLatex(atP.m, atP.b)}`), rule: 'unt-tan-point-p' })
+  // Nachtrag Tangenten: Gerade durch P mit der Steigung f'(x_P); nur eine der Tangenten
+  const mP = termExact(fn.d, xP)
+  if (evOk(mP) && !evIsZero(mP)) {
+    const b = evSub(evOf(yP), evScale(mP, rat(xP)))
+    if (evOk(b) && !touches.some((l) => evEq(l.m, mP) && evEq(l.b, b))) wrongs.push({ content: math(`t(x) = ${lineLatex(mP, b)}`), rule: 'unt-tan-p-slope' })
+  }
+  if (touches.length >= 2) {
+    const one = touches[rng.int(0, touches.length - 1)]
+    wrongs.push({ content: math(`t(x) = ${lineLatex(one.m, one.b)}`), rule: 'unt-tan-p-one' })
+  }
   const lines = choiceStep(rng, {
     id: 'tangenten',
     title: touches.length === 2 ? 'Die beiden Tangenten' : 'Die Tangente',
@@ -336,7 +465,7 @@ function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
   })
   const steps = [derivStep(rng, fn), ansatz, solve, lines]
   // hit: Nummer der Lösung beim Ziehen der Berührstelle (M13 Schritt 7d); B und die Tangente erscheinen dort erst, wenn gefunden
-  const points: TangentPoint[] = [...touches.map((l, i) => ({ x: l.x0, y: evNumber(l.y0), label: touches.length === 2 ? `B_${i + 1}` : 'B', hit: i })), { x: xP, y: Y, label: 'P', color: 'b' as const }]
+  const points: TangentPoint[] = [...touches.map((l, i) => ({ x: l.x0, y: evNumber(l.y0), label: touches.length === 1 ? 'B' : `B_${i + 1}`, hit: i })), { x: xP, y: Y, label: 'P', color: 'b' as const }]
   const graphLines: TangentLine[] = touches.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: names[i], hit: i }))
   const mistake = atP
     ? { line: { m: evNumber(atP.m), b: evNumber(atP.b) }, caption: `Rot: die Tangente an der Stelle $x_P = ${xP}$. Sie berührt den Graphen in $\\left(${xP} \\mid ${evLatex(atP.y0)}\\right)$, geht aber nicht durch $P$.` }
@@ -439,6 +568,8 @@ function parPoly(rng: Rng, level: Level): ParFn | null {
     dLatex,
     dWrongs: [
       wrong(dg, [], 'unt-tan-param-lost'),
+      // nach a statt nach x abgeleitet: (g + a·h) nach a ist h
+      wrong(h, [], 'unt-tan-a-wrt'),
       wrong(powerExpPoly(g), powerExpPoly(h), 'unt-tan-d-power-exp'),
       wrong(g.slice(1), h.slice(1), 'unt-tan-d-power-factor'),
       ...(isZero(coef(g, 0)) ? [] : [wrong(polyAdd(dg, poly(coef(g, 0))), dh, 'unt-tan-d-const')]),
@@ -485,6 +616,8 @@ function parQuot(rng: Rng, level: Level): ParFn | null {
       { latex: signed(ratNeg(H), ratNeg(G), den2), g: Q(ratNeg(G), 2), h: Q(ratNeg(H), 2), rule: 'unt-tan-d-quot-sign' },
       { latex: signed(H, G, den1), g: Q(G, 1), h: Q(H, 1), rule: 'unt-tan-d-quot-square' },
       { latex: linALatex(coef(hN, 1), coef(gN, 1)), g: top(gN), h: top(hN), rule: 'unt-tan-d-quot-separate' },
+      // nach a statt nach x abgeleitet: 1/(x − r) bzw. x/(x − r)
+      { latex: `\\frac{${ratPolyLatex(hN)}}{${den1}}`, g: T([{ poly: hN, k: 0 }], { poly: D, power: 1 }), h: NONE, rule: 'unt-tan-a-wrt' },
     ],
     dHow: `Quotientenregel $\\left(\\frac{u}{v}\\right)' = \\frac{u' \\cdot v - u \\cdot v'}{v^{2}}$; $a$ ist eine feste Zahl. Mit $u = ${numLatex}$, $u' = ${ax ? 'a' : '1'}$, $v = ${den1}$, $v' = 1$: Zähler $${ax ? 'a' : ''}${r === 0 ? 'x' : `(${den1})`} - (${numLatex}) = ${linALatex(H, G)}$, also $f'(x) = ${dLatex}$.`,
     dHint: 'Quotientenregel: $\\frac{u\'v - uv\'}{v^2}$, den Nenner quadrieren. $a$ ist eine feste Zahl.',
@@ -553,6 +686,7 @@ function parExp(rng: Rng, level: Level): ParFn | null {
     dWrongs: [
       ...(k !== 1 ? [{ latex: plusLatex(aE(ONE), ratPolyLatex(dq)), g: T([P0(dq)]), h: T([e(poly(1))]), rule: 'unt-tan-d-chain' }] : []),
       { latex: ratPolyLatex(dq), g: T([P0(dq)]), h: NONE, rule: 'unt-tan-param-lost' },
+      { latex: E, g: T([e(poly(1))]), h: NONE, rule: 'unt-tan-a-wrt' },
       ...(isZero(coef(q, 0)) || polyAdd(dq, poly(coef(q, 0))).length === 0 ? [] : [{ latex: plusLatex(aE(rat(k)), ratPolyLatex(polyAdd(dq, poly(coef(q, 0))))), g: T([P0(polyAdd(dq, poly(coef(q, 0))))]), h: T([e(poly(k))]), rule: 'unt-tan-d-const' }]),
       { latex: plusLatex(aE(rat(k)), ratPolyLatex(powerExpPoly(q))), g: T([P0(powerExpPoly(q))]), h: T([e(poly(k))]), rule: 'unt-tan-d-power-exp' },
     ],
@@ -658,6 +792,8 @@ function buildParameter(rng: Rng, level: Level, pf: ParFn): MoreTask | null {
   if (!isZero(dx1) && !isZero(H0)) aWrongs.push({ a: ratDiv(ratSub(ratDiv(yQ, dx1), G0), H0), rule: 'unt-tan-no-prime' })
   if (!isZero(G)) aWrongs.push({ a: ratDiv(ratAdd(yQ, G), H), rule: 'unt-tan-param-solve' })
   aWrongs.push({ a: solveA(lin(H0, H1, dx), lin(G0, G1, dx)), rule: 'unt-tan-swap' })
+  // Nachtrag Tangenten: Klammer vertauscht, (x₀ − x_Q)
+  aWrongs.push({ a: solveA(lin(H1, H0, ratNeg(dx)), lin(G1, G0, ratNeg(dx))), rule: 'unt-tan-p-order' })
   const dxl = num(dx) < 0 ? `(${num(dx)})` : `${num(dx)}`
   const substituted = `${paren(linALatex(H1, G1))} \\cdot ${dxl}`
   const solveStep = choiceStep(rng, {
@@ -672,7 +808,7 @@ function buildParameter(rng: Rng, level: Level, pf: ParFn): MoreTask | null {
       short: '$Q$ in $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$ einsetzen, nach $a$ auflösen.',
     },
     established: [`a = ${ratLatex(a)}`],
-    card: CURVE_CARD.tanDurch,
+    card: CURVE_CARD.tanParameter,
   })
   const steps = [deriv, valueStep, solveStep, equationStep(rng, x0, y0, m)]
   const [mn, bn] = [evNumber(m), evNumber(b)]
@@ -731,9 +867,20 @@ function crossings(f: TFn, g: TFn): Rational[] {
   return out.map((v) => rat(v))
 }
 
+// typische falsche Stellen bei parallelen Tangenten (Nachtrag Tangenten): eine Lösung von f' = g' vergessen (eigener Fehler statt
+// „Lösung vergessen“), f'(x) = 0 statt f'(x) = g'(x) gelöst (nur mit kleinen rationalen Lösungen)
+function parallelRootWrongs(rng: Rng, roots: readonly number[], onlyF: Poly | null): RootWrong[] {
+  const out = commonRootWrongs(rng, roots).map((w) => (w.rule === 'unt-tan-root-missing' ? { ...w, rule: 'unt-tan-par-missing' } : w))
+  const zeros = onlyF ? smallRationalRoots(onlyF) : null
+  if (zeros) out.push({ xs: zeros, rule: 'unt-tan-par-only-f' })
+  return out
+}
+
 function parallelPoly(rng: Rng, level: Level): ParallelSpec | null {
+  // Nachtrag Tangenten: in Stufe 3 manchmal f' − g' linear, eine Stelle (dann auch „nicht durch die Zahl vor x geteilt“)
+  const one = level === 3 && rng.chance(0.35)
   const three = level === 5 && rng.chance(0.5)
-  const ab = pickDistinct(rng, 2, -3, 3, three ? [0] : [])
+  const ab = one ? [rng.pick([-3, -2, -1, 1, 2, 3])] : pickDistinct(rng, 2, -3, 3, three ? [0] : [])
   if (!ab) return null
   const roots = (three ? [0, ...ab] : ab).sort((u, v) => u - v)
   if (Math.max(...roots) === 0) return null
@@ -747,13 +894,21 @@ function parallelPoly(rng: Rng, level: Level): ParallelSpec | null {
   const f = integrate(fd, rat(rng.int(-5, 5)))
   if (!allInteger(f) || polyDeg(f) < 2 || maxNum(f) > 40 || maxNum(g) > 40 || maxNum(fd) > 80 || polyDeg(g) < 1) return null
   const [fn, gn] = [plainFn('polynome', `pp${polyDeg(f)}${polyDeg(g)}`, polyBasics(f)), plainFn('polynome', 'pp', polyBasics(g))]
+  const start = `$f'(x) = g'(x)$ heißt $f'(x) - g'(x) = 0$: $${ratPolyLatex(fd)} - \\left(${ratPolyLatex(differentiate(g))}\\right) = ${ratPolyLatex(hd)}`
+  const r0 = roots[0]
   return {
     f: fn,
     g: gn,
     roots,
     line: false,
-    how: `$f'(x) = g'(x)$ heißt $f'(x) - g'(x) = 0$: $${ratPolyLatex(fd)} - \\left(${ratPolyLatex(differentiate(g))}\\right) = ${ratPolyLatex(hd)} = ${factoredLatex(c, roots)} = 0$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: ${xsText(roots.map((v) => rat(v)))}.`,
-    rootWrongs: [...commonRootWrongs(rng, roots), { xs: crossings(fn, gn), rule: 'unt-tan-parallel-fg' }],
+    how: one
+      ? `${start} = 0$. Die Zahl auf die andere Seite: $${ratPolyLatex(poly(0, c))} = ${ratLatex(ratMul(c, rat(r0)))}$, durch $${ratLatex(c)}$ teilen: $x = ${r0}$.`
+      : `${start} = ${factoredLatex(c, roots)} = 0$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: ${xsText(roots.map((v) => rat(v)))}.`,
+    rootWrongs: [
+      ...parallelRootWrongs(rng, roots, fd),
+      { xs: crossings(fn, gn), rule: 'unt-tan-parallel-fg' },
+      ...(one ? [{ xs: [ratNeg(hd[0])], rule: 'unt-tan-par-divide' }] : []),
+    ],
   }
 }
 
@@ -779,7 +934,7 @@ function parallelExp(rng: Rng, level: Level): ParallelSpec | null {
     line: false,
     how: `$${fn.d.latex} = ${gn.d.latex}$. Teile durch $${expLatex(k)}$ (das ist nie $0$): $${ratPolyLatex(qf)} = ${ratPolyLatex(qg)}$, also $${ratPolyLatex(Qd)} = ${factoredLatex(c, roots)} = 0$: ${xsText(roots.map((v) => rat(v)))}.`,
     rootWrongs: [
-      ...commonRootWrongs(rng, roots),
+      ...parallelRootWrongs(rng, roots, qf),
       ...(roots.includes(0) ? [] : [{ xs: [ZERO, ...roots.map((v) => rat(v))], rule: 'unt-tan-exp-zero' }]),
       ...(crossing && crossing.roots.length > 0 && crossing.roots.every((v) => v.d <= 4n) ? [{ xs: crossing.roots, rule: 'unt-tan-parallel-fg' }] : []),
     ],
@@ -808,7 +963,7 @@ function parallelLine(rng: Rng, level: Level): ParallelSpec | null {
     line: true,
     how: `Die Gerade hat überall die Steigung $${m}$. Also $f'(x) = ${m}$: $${fn.d.latex} = ${m}$. Mit $${sq}$ malnehmen und durch $${m}$ teilen: $${sq} = ${s * s}$, also $${linLatex(r)} = ${s}$ oder $${linLatex(r)} = -${s}$: ${xsText(roots.map((v) => rat(v)))}.`,
     rootWrongs: [
-      ...commonRootWrongs(rng, roots),
+      ...parallelRootWrongs(rng, roots, null),
       ...(cross && cross.roots.length > 0 && cross.roots.every((v) => v.d <= 4n) ? [{ xs: cross.roots, rule: 'unt-tan-parallel-fg' }] : []),
     ],
   }
@@ -873,7 +1028,12 @@ function buildParallel(rng: Rng, spec: ParallelSpec): MoreTask | null {
         title: 'Die parallelen Tangenten',
         question: 'Wie lauten die Gleichungen der Tangenten an diesen Stellen?',
         correct: linesText(names, touches),
-        wrongs: [...lineWrongs(names, touches), { content: listText(names.map((n) => `$${n}(x) = ${lineLatex(gLine.m, gLine.b)}$`)), rule: 'unt-tan-parallel-height' }],
+        wrongs: [
+          ...lineWrongs(names, touches),
+          { content: listText(names.map((n) => `$${n}(x) = ${lineLatex(gLine.m, gLine.b)}$`)), rule: 'unt-tan-parallel-height' },
+          // Nachtrag Tangenten: waagrecht statt parallel (die Steigung der Geraden ist nie 0)
+          { content: linesText(names, touches.map((l) => ({ m: evOf(ZERO), b: l.y0 }))), rule: 'unt-tan-par-zero' },
+        ],
         hint: 'Für jede Stelle: Höhe $f(x_0)$ und Steigung $f\'(x_0)$ (die Steigung der Geraden), dann $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$.',
         explanation: { detailed: `${lineHow(names, touches)} Beide haben die Steigung der Geraden $g$, also sind sie zu $g$ parallel.`, short: 'Je Stelle: $t(x) = f\'(x_0)\\,(x - x_0) + f(x_0)$.' },
         established: touches.map((l, i) => `${names[i]}(x) = ${lineLatex(l.m, l.b)}`),
@@ -895,6 +1055,8 @@ function buildParallel(rng: Rng, spec: ParallelSpec): MoreTask | null {
       { content: text(tf, tf), rule: 'unt-tan-parallel-height' },
       { content: text(tg, tg), rule: 'unt-tan-parallel-height' },
     ]
+    // Nachtrag Tangenten: waagrecht statt parallel
+    if (!evIsZero(tf.m)) wrongs.push({ content: text({ m: evOf(ZERO), b: tf.y0 }, { m: evOf(ZERO), b: tg.y0 }), rule: 'unt-tan-par-zero' })
     if (x1 !== 0) {
       const sh = (l: Line) => ({ m: l.m, b: evAdd(l.y0, evScale(l.m, rat(x1))) })
       wrongs.push({ content: text(sh(tf), sh(tg)), rule: 'unt-tan-eq-sign' })
@@ -904,7 +1066,7 @@ function buildParallel(rng: Rng, spec: ParallelSpec): MoreTask | null {
       choiceStep(rng, {
         id: 'paar',
         title: 'Die beiden Tangenten',
-        question: `Wie lauten die Tangenten an $f$ und an $g$ an der größten dieser Stellen, $x = ${x1}$?`,
+        question: `Wie lauten die Tangenten an $f$ und an $g$ an ${roots.length === 1 ? 'dieser Stelle' : 'der größten dieser Stellen'}, $x = ${x1}$?`,
         correct: text(tf, tg),
         wrongs,
         hint: 'Beide Tangenten haben dieselbe Steigung $f\'(x_1) = g\'(x_1)$, aber jede geht durch ihren eigenen Punkt: $f(x_1)$ bzw. $g(x_1)$.',
@@ -951,10 +1113,30 @@ function buildParallel(rng: Rng, spec: ParallelSpec): MoreTask | null {
 
 // ---------------------------------------------------------------- Auswahl
 
+// Bild zu hoch: Grad 3 und (ax² + bx + c)e^{kx} fallen am Rand oft steil ab, dann stehen P und Berührpunkt in einem schmalen
+// Streifen (Nachtrag Tangenten: höchstens SQUEEZE-mal so hoch wie der Abstand der Punkte, mindestens 4)
+export const SQUEEZE = 8
+
+export function squeezed(graph: GraphFigure): boolean {
+  const view = graph.views[0]
+  const ys = graph.points.map((p) => p.at[1])
+  const span = Math.max(4, Math.max(...ys) - Math.min(...ys))
+  return view.y1 - view.y0 > SQUEEZE * span
+}
+
 export function buildMore(rng: Rng, level: Level, family: TangentFamily, kind: MoreKind): MoreTask | null {
   if (kind === 'durch') {
-    const spec = family === 'polynome' ? durchParabola(rng, level) : family === 'gebrochen' ? durchHyperbola(rng, level) : durchExp(rng, level)
-    return spec ? buildDurch(rng, spec) : null
+    // Nachtrag Tangenten: ab Stufe 4 auch Gleichungen dritten Grades; die Form einmal je Aufruf, dann bis zu 200 Versuche (sonst
+    // überwögen die leicht zu bauenden Formen)
+    const third = level >= 4 && rng.chance(level === 4 ? 0.4 : 0.6)
+    const make =
+      family === 'polynome' ? (third ? durchCubic : durchParabola) : family === 'gebrochen' ? durchHyperbola : third ? durchPolyExp : durchExp
+    for (let i = 0; i < 200; i++) {
+      const spec = make(rng, level)
+      const t = spec ? buildDurch(rng, spec) : null
+      if (t && t.steps.every((st) => st.choices.length >= 3) && (!third || !squeezed(t.resultGraph))) return t
+    }
+    return null
   }
   if (kind === 'parameter') {
     const pf = family === 'polynome' ? parPoly(rng, level) : family === 'gebrochen' ? parQuot(rng, level) : parExp(rng, level)

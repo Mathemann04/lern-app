@@ -242,7 +242,7 @@ Keine (beantwortet am 02.12.2026).
 
 ## Vorgemerkt aus M13
 
-- **Nachtrag Tangenten aus der GitHub-Fassung von M13 Schritt 7b** (Rückweg zu GitHub am 17.12.2026, Entscheidung des
+- **Nachtrag Tangenten aus der GitHub-Fassung von M13 Schritt 7b** ✓ **fertig (18.12.2026)**, so gebaut: siehe unten. (Rückweg zu GitHub am 17.12.2026, Entscheidung des
   Nutzers; kleiner eigener Schritt, „Hoch“, jederzeit zwischen zwei Schritten von M14): Während der Sperre wurde 7b auf GitHub
   ein zweites Mal gebaut (Merge von #239, `1c0d753`, in der Geschichte von `main` erreichbar); es gilt die Fassung vom PC.
   Aus der GitHub-Fassung übernehmen, was am PC fehlt, mit Tests, Katalogbeispielen, Texten und Lernkarten nach den üblichen Regeln:
@@ -257,6 +257,16 @@ Keine (beantwortet am 02.12.2026).
     statt nach $x$ abgeleitet (`unt-tan-a-wrt`). Prüfen, ob die PC-Fassung „Klammer beim Einsetzen von $P$ vertauscht“
     (`unt-tan-p-order`) schon unter anderem Namen hat; die GitHub-Fassung hat dazu eine eigene Lernkarte zu Tangenten mit Parameter.
   - In der Klausuraufgabe 5 nichts doppelt: Was die PC-Fassung schon kann, bleibt, wie es ist.
+  - **So gebaut (18.12.2026):** „Tangente durch einen Punkt“ ab Stufe 4 bei Polynomen zu 40 % (Stufe 5: 60 %) mit Grad 3 und bei
+    e-Funktionen ebenso oft mit $(ax^2 + bx + c)\,e^{kx}$ und $P$ auf der $x$-Achse: Die Gleichung für $x_0$ hat genau eine ganze
+    Lösung; der Rechenweg rät sie (Teiler der Zahl ohne $x_0$) bzw. klammert $x_0$ aus, teilt durch den Linearfaktor und zeigt mit der
+    Diskriminante, dass der Rest keine Nullstelle hat. Aufgaben mit sehr hohem Bild (Kurve fällt am Rand steil ab, $P$ und Berührpunkt in
+    einem schmalen Streifen) werden verworfen. $A\,e^{kx} + c$ mit $P$ auf der Asymptote gab es am PC schon. Gebrochen-rational ab Stufe 3.
+    Alle neun Fehlerregeln, dazu `unt-tan-p-order` (fehlte am PC). Parallele Tangenten: In Stufe 3 hat etwa jede dritte Aufgabe mit
+    Polynomen nur eine Stelle (dort kommt „nicht durch die Zahl vor $x$ geteilt“ vor); bei parallelen Tangenten heißt „eine Lösung
+    vergessen“ jetzt `unt-tan-par-missing`. Neue Lernkarte „Tangente mit Parameter: $a$ so wählen“ mit `unt-tan-a-wrt` und
+    `unt-tan-param-solve` (vorher auf der Karte „Tangente durch einen gegebenen Punkt“). Klausuraufgabe 5 nutzt die Aufgaben der
+    Tätigkeit und bekommt die neuen Formen und Fehler dadurch mit; nichts doppelt.
 - **Terme umformen** (M13 Schritt 5c-1): Die Bausteine gibt es, aber die Stufen bringen noch Stoff (Stufe 1 Zahlenbrüche bis Stufe 5
   alles), und ein einzelner Baustein aus Stufe 5 hat wenige Formen (Differenzenquotienten 2, Hyperbelfunktionen 12 unter 200).
   Hier: eigene Aufgaben je Baustein in allen Stufen (wie M6 Schritt 4 beim Umstellen), danach Stufen nach Verschachtelung mit den
