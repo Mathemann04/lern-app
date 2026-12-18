@@ -90,6 +90,8 @@ test('Geführt: Abstand der Mittelpunkte im Bild (r, d bzw. h), Kräfte gleich l
   const errors = collectErrors(page)
   for (const [form, level, span] of [
     ['gg:1:oberflaeche', 1, 'd'],
+    // Nachtrag Gravitation: Kugeln mit Durchmessern
+    ['gg:1:oberflaeche:ungleich:durchmesser', 1, 'd'],
     ['gg:2:hoehe', 2, 'h'],
     ['gg:3:hoehe-faktor', 3, 'h'],
   ] as const) {
@@ -124,15 +126,15 @@ async function typeNumber(page: Page, value: Rational) {
   for (const key of keysOf(value)) await pad(page).getByRole('button', { name: key, exact: true }).click()
 }
 
-test('Frei: Gewicht wie auf der Erde als typischer Fehler genannt, dann richtig mit Bild', async ({ page }) => {
+test('Frei: Gewichtskraft der Erde unverändert übernommen als typischer Fehler genannt, dann richtig mit Bild', async ({ page }) => {
   const errors = collectErrors(page)
-  // eine Aufgabe, deren Fehler „mit g der Erde“ ohne Zehnerpotenz eintippbar ist
+  // eine Aufgabe, deren Fehler „Gewichtskraft unverändert übernommen“ ohne Zehnerpotenz eintippbar ist
   let ref = ''
   for (let seed = 10001; seed < 40000 && !ref; seed++) {
     const calc = PHYS_CALCS.generatedCalc(COURSE, { level: 2, seed })!
     if (!calc.form.startsWith('gw:2:umrechnen:N')) continue
     const answer = engine.prepareFree({ level: 2, seed }).quantity!.answer
-    const wrong = answer.wrongs.find((w) => w.rule === 'phys-grav-g-erde')
+    const wrong = answer.wrongs.find((w) => w.rule === 'phys-grav-gewicht-gleich')
     if (wrong && !formatText(wrong.value).includes('10') && !formatText(answer.value).includes('10')) ref = `2-${seed}`
   }
   const [level, seed] = ref.split('-').map(Number)
@@ -141,7 +143,7 @@ test('Frei: Gewicht wie auf der Erde als typischer Fehler genannt, dann richtig 
   await page.goto(`./#/frei/${COURSE}/${ref}`)
   await expect(pad(page)).toBeVisible()
   await expectCleanPage(page, 'frei Gewicht')
-  await typeNumber(page, answer.wrongs.find((w) => w.rule === 'phys-grav-g-erde')!.value)
+  await typeNumber(page, answer.wrongs.find((w) => w.rule === 'phys-grav-gewicht-gleich')!.value)
   await page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: unit.words, exact: true }).click()
   await pad(page).getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()

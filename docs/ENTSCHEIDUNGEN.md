@@ -4434,3 +4434,17 @@ Neue Entscheidungen unten anfügen.
   - **Klammern im Ansatz** nur, wo nötig (`factorParen`): sonst stünde bei $(ax^2 + bx + c)\,e^{kx}$ eine doppelte Klammer; die
     Klausuraufgabe 5 zeigt den Ansatz ebenso.
   - Die Bausteine der Klausuraufgabe 5 kommen aus der Tätigkeit, darum bekommt sie die neuen Formen und Fehler ohne eigenen Code.
+- 18.12.2026: **Nachtrag Gravitation** (Spur B, aus der GitHub-Fassung von M10 Schritt 3a-3, Liste in [PLAN-M10.md](PLAN-M10.md) bei Schritt 3).
+  Entschieden beim Bauen:
+  - **„Verhältnis falsch herum“ nicht doppelt:** Die PC-Fassung hat dieselbe falsche Antwort schon als `phys-bew-faktor-kehrwert` („Faktor falsch
+    herum angewendet“) beim Umrechnen, Heben und in den Faktorfragen, mit Text und auf der Karte „Gewicht auf anderen Himmelskörpern“.
+  - **„Gewichtskraft unverändert übernommen“ statt „mit $g$ der Erde gerechnet“** beim Umrechnen von der Erde auf einen anderen Ort: Dort ist die
+    Gewichtskraft der Erde gegeben, wer sie abschreibt, hat nicht mit $g$ gerechnet. Der Wert ist derselbe, nur Name und Text passen jetzt.
+    `phys-grav-g-erde` bleibt überall, wo die Masse gegeben ist.
+  - **„Masse in $g$ stehen gelassen“ nur mit gegebener Masse:** $g = G\,\frac{m\,M}{R^2}$ braucht einen Wert für $m$, also nur in der Aufgabe
+    „Gewichtskraft dort“. Bei $m = 1\,\mathrm{kg}$ gäbe die falsche Formel denselben Wert; dann fällt sie weg (wie jede gleichwertige Formel).
+  - **Durchmesser** in etwa jeder dritten Aufgabe zu zwei Kugeln (Grundlagen) und zu $g$ eines Himmelskörpers (Vertiefung), nicht in der Höhe und
+    nicht beim „Erde wiegen“: Dort sind Radius und Höhe die üblichen Angaben. Das Bild zeigt weiter $R$ (vom Mittelpunkt zur Oberfläche), das
+    ist genau die Größe, die man aus dem Durchmesser holt. Der Zusatz „an der … gemessen“ steht nur bei Jupiter, Saturn und Sonne.
+  - Unabhängige Prüfung durch eine zweite Sitzung entfällt (kleiner Schritt): Die Tests rechnen jeden neuen Fehlerwert nach (Durchmesser: Faktor
+    $\frac{1}{4}$ bzw. $\left(\frac{r}{D_1 + d + D_2}\right)^2$, Masse: Faktor $m$, Gewichtskraft: gleich der gegebenen), Texte von Hand gelesen.
