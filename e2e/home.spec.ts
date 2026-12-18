@@ -58,7 +58,7 @@ test('Startseite: ohne Kopf und Begrüßung, „Los geht’s", Klausur-Karte, nu
   await expect(page.getByRole('link', { name: /^Differentialrechnung/ })).toHaveAttribute('href', '#/gebiet/differentialrechnung')
   await expect(page.getByRole('link', { name: /^Grundlagen/ })).toHaveCount(0)
   await expect(page.getByTestId('area-soon')).toHaveText([/^Grundlagen.*kommt noch$/, /^Integralrechnung.*kommt noch$/])
-  await expect(page.getByRole('link', { name: /^Terme umformen/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Bruchrechnung/ })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Klausur', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: /^Themen mischen/ })).toHaveCount(0)
   await expect(page.getByText('Demnächst: Themen mischen')).toBeVisible()

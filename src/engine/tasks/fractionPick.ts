@@ -42,16 +42,20 @@ export function fractionIndexedBlocks(level: Level, seed: number): readonly stri
   return FRACTION_COMBOS[level][positions[seed - 1]].split('+')
 }
 
-const fitsIn = (combo: string, blocks: ReadonlySet<string>) => combo.split('+').every((id) => blocks.has(id))
-
 // Nummern aus dem Verzeichnis, deren Bausteine alle in blocks stehen (je Auswahl zwischengespeichert)
+export function fractionPool(level: Level, blocks: ReadonlySet<string>): readonly number[] {
+  return fractionPoolOf(level, (combo) => combo.every((id) => blocks.has(id)))
+}
+
+// Nummern aus dem Verzeichnis, deren Bausteine zur Auswahl passen (fits; M14 Schritt 5a: ein Thema mit Handwerkszeug), je Muster
+// der passenden Kombinationen zwischengespeichert
 const pools = new Map<string, readonly number[]>()
 
-export function fractionPool(level: Level, blocks: ReadonlySet<string>): readonly number[] {
-  const key = `${level}:${[...blocks].sort().join('+')}`
+export function fractionPoolOf(level: Level, fits: (blocks: readonly string[]) => boolean): readonly number[] {
+  const allowed = FRACTION_COMBOS[level].map((combo) => fits(combo.split('+')))
+  const key = `${level}:${allowed.map((a) => (a ? 1 : 0)).join('')}`
   let pool = pools.get(key)
   if (!pool) {
-    const allowed = FRACTION_COMBOS[level].map((combo) => fitsIn(combo, blocks))
     const positions = comboPositions(level)
     const seeds: number[] = []
     for (let i = 0; i < positions.length; i++) if (allowed[positions[i]]) seeds.push(i + 1)
@@ -66,17 +70,19 @@ export function fractionPool(level: Level, blocks: ReadonlySet<string>): readonl
 // Verzeichnisses). Sonst eine Nummer aus dem Verzeichnis, deren Bausteine alle angekreuzt sind, jede gleich oft: So bleibt
 // die Mischung der Vorlagen, wie sie für die Stufe abgestimmt ist (gleich oft je Baustein brächte die Vorlagen mit wenigen
 // Formen, etwa Hyperbelfunktionen, viel zu oft). Gibt es zur Auswahl in der Stufe keine Aufgabe, eine beliebige Nummer (die
-// Seiten sperren den Üben-Knopf vorher).
-export function nextFractionSeed(level: Level, blocks?: ReadonlySet<string>, random: () => number = Math.random): number {
+// Seiten sperren den Üben-Knopf vorher). fits (M14 Schritt 5a): statt „alle angekreuzt“ die Regel eines Themas mit Handwerkszeug
+// (ui/catalog.ts, fitsSource).
+export function nextFractionSeed(level: Level, blocks?: ReadonlySet<string>, random: () => number = Math.random, fits?: (blocks: readonly string[]) => boolean): number {
   const chosen = blocks ?? ALL_BLOCKS
+  const fitting = fits ?? ((combo: readonly string[]) => combo.every((id) => chosen.has(id)))
   const anySeed = () => 1 + Math.floor(random() * MAX_SEED)
-  if (FRACTION_COMBOS[level].every((combo) => fitsIn(combo, chosen))) {
+  if (FRACTION_COMBOS[level].every((combo) => fitting(combo.split('+')))) {
     for (let i = 0; i < 20; i++) {
       const seed = anySeed()
-      if (fractionTaskBlocks(generateFractionTask({ level, seed })).every((id) => chosen.has(id))) return seed
+      if (fitting(fractionTaskBlocks(generateFractionTask({ level, seed })))) return seed
     }
   }
-  const pool = fractionPool(level, chosen)
+  const pool = fractionPoolOf(level, fitting)
   return pool.length === 0 ? anySeed() : pool[Math.floor(random() * pool.length)]
 }
 

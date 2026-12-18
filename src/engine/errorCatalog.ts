@@ -66,9 +66,12 @@ const INVERSE_TOPIC_ERRORS: readonly NamedError[] = [...FUNCTION_TOPIC_ERRORS.fi
 export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> = {
   // seit M13 Schritt 4a-3 dazu die Fehler beim Umformen vor dem Ableiten (Vorsilbe „umf-“)
   ableiten: [...ERROR_RULES, ...PREPARE_MISTAKES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))],
-  // seit M13 Schritt 5c-2a dazu die Potenzgesetze (Vorsilbe „pot-“), seit 5c-2b die Wurzelgesetze („wg-“), seit 5c-3a die
-  // Logarithmengesetze („log-“)
-  brueche: [...FRACTION_ERROR_RULES, ...[...POWER_ERROR_RULES, ...ROOT_ERROR_RULES, ...LOG_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))],
+  // seit M14 Schritt 5a drei Themen aus „Terme umformen“: Bruchrechnung mit den Fehlern der Bruch-Engine („frac-“; sie kommen auch in
+  // Brüchen mit Wurzeln, e und ln vor und zählen dort zur Bruchrechnung, dem Handwerkszeug), Potenzen und Wurzeln mit den Potenzgesetzen
+  // („pot-“, M13 Schritt 5c-2a) und Wurzelgesetzen („wg-“, 5c-2b), Logarithmen mit den Logarithmengesetzen („log-“, 5c-3a)
+  brueche: FRACTION_ERROR_RULES,
+  'potenzen-wurzeln': [...POWER_ERROR_RULES, ...ROOT_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  logarithmen: LOG_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   vektoren: VECTOR_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Geraden und Ebenen (M7 Schritt 6): eigene Fehler und die aus „Vektoren“, die dort mitrechnen (Verbindungsvektor, Kreuzprodukt, Länge)
   geraden: [...LINE_ERROR_RULES, ...VECTOR_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),

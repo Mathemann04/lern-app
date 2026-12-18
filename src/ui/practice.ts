@@ -5,7 +5,7 @@ import { type Rng, createRng } from '../engine/random/rng.ts'
 import { type Level, type TaskRef, randomSeed } from '../engine/tasks/taskNumber.ts'
 import { pickFresh } from '../engine/tasks/variety.ts'
 import type { PracticeMode } from '../state/storage.ts'
-import { type Course, DERIVATIVES, FRACTIONS, REARRANGE, courseById, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
+import { type Course, DERIVATIVES, FRACTIONS, REARRANGE, activityOf, courseById, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 import type { CourseEngine } from './courseEngines.ts'
 import { taskHref } from './routes.ts'
 
@@ -68,10 +68,12 @@ const quizFinder = (course: string) =>
 
 // Adresse einer neuen Aufgabe
 export async function newTaskHref(course: string, mode: PracticeMode, level: Level, focus: string | null): Promise<string> {
-  // Gezielt üben: eine Aufgabe, in der genau dieser Fehler passieren kann
-  const load = focus ? (FINDERS[course] ?? quizFinder(course)) : undefined
+  // Gezielt üben: eine Aufgabe, in der genau dieser Fehler passieren kann; Themen aus einer Tätigkeit (M14 Schritt 5a: Potenzen und
+  // Wurzeln, Logarithmen) suchen mit deren Suche
+  const entry = courseById(course)
+  const load = focus ? (FINDERS[entry ? activityOf(entry.course) : course] ?? quizFinder(course)) : undefined
   const find = load && (await load())
-  const found = focus && find ? find(focus, levelsNear(courseById(course)!.course, level), createRng(String(Math.random()))) : null
+  const found = focus && find ? find(focus, levelsNear(entry!.course, level), createRng(String(Math.random()))) : null
   return taskHref(course, found ?? { level, seed: randomSeed() }, mode, found ? focus : null)
 }
 

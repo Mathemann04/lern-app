@@ -10,8 +10,8 @@ paths:
 Plan: docs/PLAN-M13.md, „Wurzelgesetze: so gebaut“ und „Summen mit Wurzeln: so gebaut“; Entscheidungen in docs/ENTSCHEIDUNGEN.md
 (19.11.2026). Teil 5c-2b-1 (Produkte und Brüche) und 5c-2b-2 (Summen mit Wurzeln) sind gebaut.
 
-- Baustein `wurzelgesetze` (Code 83, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`), eigene Engine wie die
-  Potenzgesetze. `ui/courseEngines.ts` gibt Nummern mit diesem Baustein an `roots/rootEngine.ts` (`isRootRef`); `tasks/termCombos.ts`
+- Baustein `wurzelgesetze` (Code 83, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`, seit M14 Schritt 5a im Thema
+  Potenzen und Wurzeln, `potenzen-wurzeln`), eigene Engine wie die Potenzgesetze. `ui/courseEngines.ts` gibt Nummern mit diesem Baustein an `roots/rootEngine.ts` (`isRootRef`); `tasks/termCombos.ts`
   (`OWN_ENGINE_BLOCKS` = Potenz- und Wurzelgesetze, im Katalog `numberBlocks`), Ziehen `tasks/termPick.ts` (`nextTermSeed`: jeder
   angekreuzte Baustein der Stufe gleich oft), gezielt üben in `ui/practice.ts` (Fehler `wg-…` → `findRootTaskWithError`).
 - `roots/term.ts`: Aufgabe als Bruch aus Faktoren `Flat` (`top`, `bot`, Vorzeichen) mit `Fac` (num, pow mit Buchstabe oder Zahl als Basis
@@ -43,7 +43,7 @@ Plan: docs/PLAN-M13.md, „Wurzelgesetze: so gebaut“ und „Summen mit Wurzeln
   `acceptableSum` (ein Schritt nur mit drei falschen Antworten, die Familie zeigt ihren Schritt, `FAMILY_STEP`). `RStep<T>` und
   `RootSolution<T>` sind generisch (Flat bzw. SExpr); `rootEngine.ts` vergleicht über `wholeExpr`, `rootResultLatex`. Freier Modus
   `findSumProblem` in `free.ts` (Gründe ausmultiplizieren, gleichartig, summeunter, gegenstueck). Tests `roots/sums.test.ts`.
-- `roots/errorRules.ts`: 60 Fehler `wg-…` (22 davon für Summen: `wg-sum-`, `wg-bin-`, `wg-gegen-`, `wg-aus-`, `wg-kuerzen-summand`) mit Schritt (`step` muss zum Schritt passen, Test), in `errorCatalog.ts` bei `brueche`. Karten
+- `roots/errorRules.ts`: 60 Fehler `wg-…` (22 davon für Summen: `wg-sum-`, `wg-bin-`, `wg-gegen-`, `wg-aus-`, `wg-kuerzen-summand`) mit Schritt (`step` muss zum Schritt passen, Test), in `errorCatalog.ts` seit M14-5a bei `potenzen-wurzeln`. Karten
   `explain/rootCards.ts` (Beispiele `{ wg: { level, family, seed } }`, `isRootExample`, `CardBody.tsx` als `TaskLines`), Karte je
   Schritt `ROOT_STEP_CARDS` (Summen: `wg-summen`, `wg-binomisch`, `wg-gegenstueck`). Zwei Fehler mit demselben Wert gehen nicht (der freie Modus könnte sie nicht unterscheiden).
 - Tests `roots/roots.test.ts`, Browser-Test `e2e/roots.spec.ts`.

@@ -4,7 +4,7 @@ import { ladderFigure } from '../src/engine/logs/ladder.ts'
 import { buildLogTaskFrom } from '../src/engine/logs/tasks.ts'
 import { tLatex } from '../src/engine/logs/term.ts'
 
-// Terme umformen, Baustein „Logarithmengesetze“ (M13 Schritt 5c-3a): Gruppe „Gesetze“, „nur Logarithmengesetze“ in Stufe 1,
+// Seit M14 Schritt 5a im Thema „Logarithmen“ (vorher Terme umformen), Baustein „Logarithmengesetze“ (M13 Schritt 5c-3a): Gruppe „Gesetze“, „nur Logarithmengesetze“ in Stufe 1,
 // Aufgaben geführt ganz lösen (Zahlen, als Summe schreiben, zu einem Logarithmus), frei mit unfertigem Ergebnis, typischem
 // Fehler und richtigem Ergebnis, Lernkarte
 
@@ -60,7 +60,7 @@ async function enter(page: Page, latex: string) {
 test('„nur Logarithmengesetze“: Gruppe „Gesetze“, schon in Stufe 1, Aufgabe geführt lösen', async ({ page }) => {
   test.setTimeout(90_000)
   const errors = collectErrors(page)
-  await page.goto('./#/thema/brueche')
+  await page.goto('./#/thema/logarithmen')
   await expect(blocks(page).getByRole('checkbox', { name: 'Logarithmengesetze', exact: true })).toBeChecked()
   await page.getByText('Auswahl-Antworten').click()
   await blocks(page).getByRole('button', { name: 'Nur Logarithmengesetze' }).click()
@@ -69,12 +69,12 @@ test('„nur Logarithmengesetze“: Gruppe „Gesetze“, schon in Stufe 1, Aufg
   await expectCleanPage(page, 'Tätigkeit')
 
   await start(page).click()
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/logarithmengesetze\.1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/logarithmen\/logarithmengesetze\.1-\d+$/)
   await expect(page.getByText('Berechne ohne Taschenrechner')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Ergebnis')
   await page.getByRole('link', { name: 'Nächste Aufgabe' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/logarithmengesetze\.1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/logarithmen\/logarithmengesetze\.1-\d+$/)
   expect(errors).toEqual([])
 })
 
@@ -82,7 +82,7 @@ test('geführt: als Summe schreiben (Stufe 2), zu einem Logarithmus (Stufe 3), P
   test.setTimeout(120_000)
   const errors = collectErrors(page)
   const zerlegen = buildLogTaskFrom(2, 3)
-  await page.goto('./#/ueben/brueche/logarithmengesetze.2-3')
+  await page.goto('./#/ueben/logarithmen/logarithmengesetze.2-3')
   await expect(page.getByText('Schreibe als Summe von Logarithmen')).toBeVisible()
   await expect(page.getByText('Alle Buchstaben stehen für positive Zahlen')).toBeVisible()
   await solveWholeTask(page)
@@ -90,12 +90,12 @@ test('geführt: als Summe schreiben (Stufe 2), zu einem Logarithmus (Stufe 3), P
   await expectCleanPage(page, `Stufe 2: ${zerlegen.latex}`)
 
   const level3 = [1, 2, 3, 4, 5, 6].find((s) => buildLogTaskFrom(3, s).target === 'einlog')!
-  await page.goto(`./#/ueben/brueche/logarithmengesetze.3-${level3}`)
+  await page.goto(`./#/ueben/logarithmen/logarithmengesetze.3-${level3}`)
   await expect(page.getByText('Schreibe als einen Logarithmus')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Stufe 3')
 
-  await page.goto('./#/ueben/brueche/logarithmengesetze.5-2')
+  await page.goto('./#/ueben/logarithmen/logarithmengesetze.5-2')
   await solveWholeTask(page)
   await expectCleanPage(page, 'Stufe 5')
   expect(errors).toEqual([])
@@ -106,7 +106,7 @@ test('frei: unfertig, typischer Fehler, richtig', async ({ page }) => {
   const task = buildLogTaskFrom(2, 1)
   const result = tLatex(task.solution.result)
   const wrong = task.solution.steps[0].wrongs[0]
-  await page.goto('./#/frei/brueche/logarithmengesetze.2-1')
+  await page.goto('./#/frei/logarithmen/logarithmengesetze.2-1')
   const field = page.locator('math-field[data-ready]')
   await expect(field).toBeVisible()
   await expectCleanPage(page, 'Start')
@@ -154,24 +154,24 @@ test('5c-3b geführt: abschätzen (Vorzeichen), vertauschte Basen, Basiswechsel'
   test.setTimeout(120_000)
   const errors = collectErrors(page)
   const estimate = seedOf(4, 'abschaetzen', (t) => t.base === 10 && t.solution.steps[0].wrongs.some((w) => w.rule === 'log-sch-vorzeichen'))
-  await page.goto(`./#/ueben/brueche/logarithmengesetze.4-${estimate}`)
+  await page.goto(`./#/ueben/logarithmen/logarithmengesetze.4-${estimate}`)
   await expect(page.getByText('Berechne näherungsweise ohne Taschenrechner')).toBeVisible()
   await expect(page.getByText('Zwischen welchen ganzen Zahlen liegt')).toBeVisible()
   await solveWholeTask(page)
   await expect(page.getByTestId('result')).toBeVisible()
   await expectCleanPage(page, 'Abschätzen')
 
-  await page.goto(`./#/ueben/brueche/logarithmengesetze.3-${seedOf(3, 'vertauscht')}`)
+  await page.goto(`./#/ueben/logarithmen/logarithmengesetze.3-${seedOf(3, 'vertauscht')}`)
   await expect(page.getByText('Berechne ohne Taschenrechner')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Vertauschte Basen')
 
-  await page.goto(`./#/ueben/brueche/logarithmengesetze.5-${seedOf(5, 'vertauschtprofi', (t) => t.root.k === 'lmul' && t.root.fs.length === 3)}`)
+  await page.goto(`./#/ueben/logarithmen/logarithmengesetze.5-${seedOf(5, 'vertauschtprofi', (t) => t.root.k === 'lmul' && t.root.fs.length === 3)}`)
   await solveWholeTask(page)
   await expectCleanPage(page, 'Drei Faktoren')
 
   const change = seedOf(3, 'basiswechsel')
-  await page.goto(`./#/ueben/brueche/logarithmengesetze.3-${change}`)
+  await page.goto(`./#/ueben/logarithmen/logarithmengesetze.3-${change}`)
   await expect(page.getByText('Schreibe als einen Logarithmus zur Basis')).toBeVisible()
   await expect(page.getByText('Wechsle zur Basis', { exact: true })).toBeVisible()
   await solveWholeTask(page)
@@ -184,7 +184,7 @@ test('5c-3b frei: Kommazahl beim Abschätzen, Zerlegung noch nicht fertig, Lernk
   const seed = seedOf(4, 'abschaetzen', (t) => t.base === 10)
   const task = buildLogTaskFrom(4, seed)
   const split = task.solution.steps.find((s) => s.kind === 'zahlzerlegen')!
-  await page.goto(`./#/frei/brueche/logarithmengesetze.4-${seed}`)
+  await page.goto(`./#/frei/logarithmen/logarithmengesetze.4-${seed}`)
   const field = page.locator('math-field[data-ready]')
   await expect(field).toBeVisible()
   await expect(page.getByText('Gegeben:')).toBeVisible()
@@ -216,7 +216,7 @@ test('Bild „Hochzahlen-Leiter“: geführt aneinandersetzen, typischen Fehler 
   const errors = collectErrors(page)
   const seed = level1Seed((t) => t.family === 'zahlsumme' && ladderFigure(t)?.mistake?.rule === 'log-zus-summe')
   const fig = ladderFigure(buildLogTaskFrom(1, seed))!
-  await page.goto(`./#/ueben/brueche/logarithmengesetze.1-${seed}`)
+  await page.goto(`./#/ueben/logarithmen/logarithmengesetze.1-${seed}`)
   await solveWholeTask(page)
   const figure = page.getByTestId('exponent-ladder')
   await expect(figure).toHaveAttribute('data-state', 'start')
@@ -239,7 +239,7 @@ test('Bild „Hochzahlen-Leiter“: frei nach „Richtig!“, auf der Lernkarte 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const seed = level1Seed((t) => t.family === 'werte' && ladderFigure(t) !== null)
   const task = buildLogTaskFrom(1, seed)
-  await page.goto(`./#/frei/brueche/logarithmengesetze.1-${seed}`)
+  await page.goto(`./#/frei/logarithmen/logarithmengesetze.1-${seed}`)
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await enter(page, tLatex(task.solution.result))
   await expect(feedback(page)).toContainText('Richtig!')

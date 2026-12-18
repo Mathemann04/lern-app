@@ -29,7 +29,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Aufgabe geführt lösen', async ({ page }) => {
+test('Von der Startseite über Mathe zu „Bruchrechnung" und eine Aufgabe geführt lösen', async ({ page }) => {
   // alter Speicherstand (Version 2) mit Stufe 3 beim Ableiten
   await page.addInitScript(() => {
     if (sessionStorage.getItem('test-seeded')) return
@@ -40,14 +40,14 @@ test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Au
   })
   await page.goto('./')
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
-  await expect(page.getByRole('link', { name: /Gleichungen lösen/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Bruchrechnung · Potenzen und Wurzeln/ })).toBeVisible()
   await expectCleanPage(page, 'Mathematik MB1')
 
-  // „Terme umformen" (bis M13 Schritt 5c-1 „Vereinfachen") ist die Seite der Brüche, seit 5c-1 mit Bausteinen
+  // „Bruchrechnung" (bis M13 Schritt 5c-1 „Vereinfachen", bis M14 Schritt 5a „Terme umformen") ist die Seite der Brüche, seit 5c-1 mit Bausteinen
   await page.getByRole('link', { name: /^Algebra/ }).click()
-  await page.getByRole('link', { name: /^Terme umformen/ }).click()
+  await page.getByRole('link', { name: /^Bruchrechnung/ }).click()
   await expect(page).toHaveURL(/#\/thema\/brueche$/)
-  await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bruchrechnung', level: 1 })).toBeVisible()
   // „Frei" ist beim Ableiten gewählt und gilt für alle Themen; hier wird auf „Geführt" umgestellt
   await expect(page.getByRole('radio', { name: /Frei/ })).toBeChecked()
   await page.getByText('Auswahl-Antworten').click()
@@ -56,8 +56,8 @@ test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Au
   await expectCleanPage(page, 'Thema Brüche')
 
   await page.getByRole('link', { name: 'Stufe 1 geführt üben' }).click()
-  // alle Bausteine angekreuzt: auch Potenz-, Wurzel- und Logarithmengesetze (seit M13 Schritt 5c-2a, 5c-2b bzw. 5c-3a, eigene Nummern)
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/((potenz|wurzel|logarithmen)gesetze\.)?1-\d+$/)
+  // Potenz-, Wurzel- und Logarithmengesetze (eigene Nummern) seit M14 Schritt 5a in eigenen Themen: hier nur Brüche
+  await expect(page).toHaveURL(/#\/ueben\/brueche\/1-\d+$/)
   await solveWholeTask(page)
   await expect(page.getByTestId('result')).toBeVisible()
   await expectCleanPage(page, 'Aufgabe gelöst')
@@ -68,7 +68,7 @@ test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Au
   // „Weitermachen" führt jetzt zu den Brüchen, beim Ableiten bleibt Stufe 3 gewählt
   await page.goto('./')
   const card = page.getByRole('region', { name: 'Weitermachen' })
-  await expect(card).toContainText('Terme umformen')
+  await expect(card).toContainText('Bruchrechnung')
   await expect(card).toContainText('Stufe 1: Zahlenbrüche')
   await expect(card.getByRole('link', { name: 'Weiter üben · geführt' })).toHaveAttribute('href', '#/ueben/brueche/1')
   await page.goto('./#/thema/ableiten')
@@ -77,7 +77,7 @@ test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Au
 
   // Fortschritt getrennt je Thema, der alte Stand beim Ableiten ist noch da
   await page.goto('./#/fortschritt')
-  const fractions = page.getByRole('region', { name: 'Terme umformen', exact: true })
+  const fractions = page.getByRole('region', { name: 'Bruchrechnung', exact: true })
   const derivatives = page.getByRole('region', { name: 'Ableiten', exact: true })
   await fractions.getByRole('button', { name: 'Einzelheiten' }).click()
   await derivatives.getByRole('button', { name: 'Einzelheiten' }).click()

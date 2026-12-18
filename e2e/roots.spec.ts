@@ -3,7 +3,7 @@ import { rootErrorRule } from '../src/engine/roots/errorRules.ts'
 import { rootResultLatex } from '../src/engine/roots/rootEngine.ts'
 import { buildRootTaskFrom } from '../src/engine/roots/tasks.ts'
 
-// Terme umformen, Baustein „Wurzelgesetze“ (M13 Schritt 5c-2b): in der Gruppe „Gesetze“, „nur Wurzelgesetze“ in Stufe 1, eine
+// Seit M14 Schritt 5a im Thema „Potenzen und Wurzeln“ (vorher Terme umformen), Baustein „Wurzelgesetze“ (M13 Schritt 5c-2b): in der Gruppe „Gesetze“, „nur Wurzelgesetze“ in Stufe 1, eine
 // Aufgabe geführt ganz lösen, Stufe 5 mit Wurzel in der Wurzel, frei mit unfertigem Ergebnis, typischem Fehler und richtigem
 // Ergebnis (Tastatur mit n-ter Wurzel), Lernkarte; seit 5c-2b-2 Summen mit Wurzeln (binomische Formel geführt, Gegenstück frei)
 
@@ -59,8 +59,8 @@ async function enter(page: Page, latex: string) {
 test('„nur Wurzelgesetze“: Gruppe „Gesetze“, schon in Stufe 1, Aufgabe geführt lösen', async ({ page }) => {
   test.setTimeout(90_000)
   const errors = collectErrors(page)
-  await page.goto('./#/thema/brueche')
-  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Zahlen', 'Terme', 'Gesetze', 'Funktionen', 'Aus späteren Kapiteln'])
+  await page.goto('./#/thema/potenzen-wurzeln')
+  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Gesetze', 'Brüche'])
   await page.getByText('Auswahl-Antworten').click()
   await blocks(page).getByRole('button', { name: 'Nur Wurzelgesetze' }).click()
   await expect(start(page)).toHaveText('Stufe 1 geführt üben · 1 Baustein')
@@ -68,11 +68,11 @@ test('„nur Wurzelgesetze“: Gruppe „Gesetze“, schon in Stufe 1, Aufgabe g
   await expectCleanPage(page, 'Tätigkeit')
 
   await start(page).click()
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/wurzelgesetze\.1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/potenzen-wurzeln\/wurzelgesetze\.1-\d+$/)
   await solveWholeTask(page)
   await expectCleanPage(page, 'Ergebnis')
   await page.getByRole('link', { name: 'Nächste Aufgabe' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/wurzelgesetze\.1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/potenzen-wurzeln\/wurzelgesetze\.1-\d+$/)
   expect(errors).toEqual([])
 })
 
@@ -80,7 +80,7 @@ test('Stufe 5 geführt: Wurzel in der Wurzel, Hinweis auf positive Buchstaben', 
   test.setTimeout(90_000)
   const errors = collectErrors(page)
   const s = Array.from({ length: 50 }, (_, i) => i + 1).find((i) => buildRootTaskFrom(5, i).family === 'verschachtelt')!
-  await page.goto(`./#/ueben/brueche/wurzelgesetze.5-${s}`)
+  await page.goto(`./#/ueben/potenzen-wurzeln/wurzelgesetze.5-${s}`)
   await expect(page.getByText('Alle Buchstaben stehen für positive Zahlen')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Stufe 5')
@@ -92,7 +92,7 @@ test('frei: unfertig, typischer Fehler, richtig; Tastatur mit n-ter Wurzel', asy
   const task = buildRootTaskFrom(2, 1)
   const result = rootResultLatex(task)
   const wrong = task.solution.steps[0].wrongs[0]
-  await page.goto('./#/frei/brueche/wurzelgesetze.2-1')
+  await page.goto('./#/frei/potenzen-wurzeln/wurzelgesetze.2-1')
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await expectCleanPage(page, 'Start')
   if (test.info().project.name === 'handy') {
@@ -131,7 +131,7 @@ test('Summen mit Wurzeln geführt: binomische Formel bis zum Ergebnis', async ({
   test.setTimeout(90_000)
   const errors = collectErrors(page)
   const s = Array.from({ length: 80 }, (_, i) => i + 1).find((i) => buildRootTaskFrom(3, i).family === 'binomisch')!
-  await page.goto(`./#/ueben/brueche/wurzelgesetze.3-${s}`)
+  await page.goto(`./#/ueben/potenzen-wurzeln/wurzelgesetze.3-${s}`)
   await expect(page.getByText('Ausmultiplizieren', { exact: true })).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Summe geführt')
@@ -146,7 +146,7 @@ test('Summen mit Wurzeln frei: Gegenstück, unfertig, typischer Fehler, richtig'
   })!
   const task = buildRootTaskFrom(4, s)
   const wrong = task.solution.steps[0].wrongs[0]
-  await page.goto(`./#/frei/brueche/wurzelgesetze.4-${s}`)
+  await page.goto(`./#/frei/potenzen-wurzeln/wurzelgesetze.4-${s}`)
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await expectCleanPage(page, 'Start')
 

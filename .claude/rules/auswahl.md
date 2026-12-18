@@ -75,3 +75,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Seit M13 Schritt 5c-2a dazu „Potenzgesetze“ (Gruppe „Gesetze“, eigene Engine, in jeder Stufe): `blockCombos` aus `termCombos.ts`,
   `nextSeed` über `termPick.ts`, Nummern mit Baustein nur für ihn (`numberBlocks`); Einzelheiten in `engine-potenzen.md`. Ebenso seit 5c-2b
   „Wurzelgesetze“ und seit 5c-3a „Logarithmengesetze“ (`OWN_ENGINE_BLOCKS` in `termCombos.ts`, `engine-wurzeln.md`, `engine-logarithmen.md`).
+  Seit M14 Schritt 5a ist „Terme umformen“ Quelle von drei Themen (Bruchrechnung, Potenzen und Wurzeln, Logarithmen) mit **Handwerkszeug**:
+  Eine Aufgabe kommt dran, wenn mindestens einer ihrer Bausteine zum Thema gehört, alle diese angekreuzt sind und der Rest Handwerkszeug
+  des Themas ist (`fitsSource` in `catalog.ts`, Einzelheiten in `gliederung.md`). Die Kästchen zeigen nur die eigenen Bausteine; `blockCombos`
+  sind die Mengen ohne Handwerkszeug, darum stimmen „spielbar“, Hinweise und „erst ab Stufe …“ ohne Änderung an `selection.ts`.

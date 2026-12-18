@@ -1,4 +1,8 @@
 import { type Page, expect, test } from '@playwright/test'
+import { fractionTaskBlocks } from '../src/engine/tasks/fractionBlocks.ts'
+import { generateFractionTask } from '../src/engine/tasks/fractionTerms.ts'
+import { parseTaskNumber } from '../src/engine/tasks/taskNumber.ts'
+import { LOGARITHMS, courseById, fitsSource } from '../src/ui/catalog.ts'
 
 // M14 Schritt 1: Mathe nach Gebieten wie im Lehrbuch (Fach → Gebiet → Thema), kommende Gebiete und Themen blass mit „kommt noch“
 
@@ -27,9 +31,9 @@ test('Seite von Mathe: sieben Gebiete in der Reihenfolge des Lehrbuchs, mit Them
   await expect(tiles.nth(0)).toContainText('kommt noch')
   await expect(tiles.nth(0).getByRole('link')).toHaveCount(0)
   await expect(tiles.nth(1).getByRole('link')).toHaveAttribute('href', '#/gebiet/grundlagen')
-  // bis M14-5a heißt das erste Thema noch wie die Tätigkeit
-  await expect(tiles.nth(1)).toContainText('Terme umformen · Potenzen und Wurzeln · Logarithmen')
-  await expect(tiles.nth(1)).toContainText('2 von 7 Themen')
+  // seit M14 Schritt 5a „Terme umformen“ geteilt in Bruchrechnung, Potenzen und Wurzeln, Logarithmen
+  await expect(tiles.nth(1)).toContainText('Bruchrechnung · Potenzen und Wurzeln · Logarithmen · Termumformungen · Gleichungen')
+  await expect(tiles.nth(1)).toContainText('4 von 7 Themen')
   // seit M14 Schritt 4 alle fünf Themen der Funktionen spielbar
   await expect(tiles.nth(2)).toContainText('5 von 5 Themen · Klausuraufgaben 1 bis 3')
   await expect(tiles.nth(3).getByRole('link')).toHaveAttribute('href', '#/gebiet/grenzwerte-stetigkeit')
@@ -53,10 +57,12 @@ test('Seite eines Gebiets: Themen, kommende blass mit „bis dahin in …“, Kl
   await expect(topics).toHaveCount(7)
   await expect(topics.nth(0).getByRole('link')).toHaveAttribute('href', '#/thema/brueche')
   await expect(topics.nth(0)).toContainText(/5 Stufen · \d+ Bausteine/)
-  await expect(topics.nth(1)).toContainText('Potenzen und Wurzeln')
-  await expect(topics.nth(1)).toContainText('Bis dahin in Terme umformen')
-  await expect(topics.nth(1)).toContainText('kommt noch')
-  await expect(topics.nth(1).getByRole('link')).toHaveCount(0)
+  await expect(topics.nth(1).getByRole('link')).toHaveAttribute('href', '#/thema/potenzen-wurzeln')
+  await expect(topics.nth(2).getByRole('link')).toHaveAttribute('href', '#/thema/logarithmen')
+  await expect(topics.nth(3)).toContainText('Termumformungen')
+  await expect(topics.nth(3)).toContainText('Partialbrüche bis dahin in Bruchrechnung, Stufe 5')
+  await expect(topics.nth(3)).toContainText('kommt noch')
+  await expect(topics.nth(3).getByRole('link')).toHaveCount(0)
   await expect(topics.nth(4).getByRole('link')).toHaveAttribute('href', '#/thema/umstellen')
   // Algebra hat keine eigene Klausuraufgabe
   const exam = page.getByRole('region', { name: 'Klausuraufgaben' })
@@ -66,7 +72,7 @@ test('Seite eines Gebiets: Themen, kommende blass mit „bis dahin in …“, Kl
 
   // Thema → zurück zum Gebiet → zurück zum Fach
   await topics.nth(4).getByRole('link').click()
-  await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Gleichungen', level: 1 })).toBeVisible()
   await page.getByRole('main').getByRole('link', { name: 'Algebra', exact: true }).click()
   await expect(page).toHaveURL(/#\/gebiet\/grundlagen$/)
   await page.getByRole('main').getByRole('link', { name: 'Mathematik MB1', exact: true }).click()
@@ -244,5 +250,69 @@ test('Funktionen: fünf Themen, alte Adressen führen zum neuen Thema, Stufe üb
   await expect(page.getByTestId('function-graph').first()).toBeVisible()
   await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/mischen/mathe')
   await expectCleanPage(page, 'gemischte Aufgabe Graph ablesen')
+  expect(errors).toEqual([])
+})
+
+// M14 Schritt 5a: „Terme umformen“ geteilt in Bruchrechnung, Potenzen und Wurzeln, Logarithmen; Brüche mit Wurzeln bzw. mit e und ln
+// gehören zu den beiden neuen Themen, die Bruchrechnung (bei den Logarithmen auch Potenzen und Wurzeln) darin ist Handwerkszeug
+test('Algebra: Terme umformen geteilt, Handwerkszeug, alte Adressen, Stufe übernommen, gezielt üben von der Lernkarte', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // alte Adressen: dieselbe Aufgabe, X führt zum Thema, in dem der Baustein jetzt steht
+  for (const [old, topic] of [
+    ['ueben/brueche/potenzgesetze.2-17', 'potenzen-wurzeln'],
+    ['ueben/brueche/wurzelgesetze.3-5', 'potenzen-wurzeln'],
+    ['ueben/brueche/logarithmengesetze.1-9', 'logarithmen'],
+  ] as const) {
+    await page.goto(`./#/${old}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', `#/thema/${topic}`)
+  }
+
+  // Stufe 3 in Bruchrechnung (bisher „Terme umformen“): die neuen Themen übernehmen sie
+  await page.goto('./#/thema/brueche')
+  await page.getByRole('radio', { name: /^Stufe 3/ }).locator('..').click()
+  await expect(page.getByRole('radio', { name: /^Stufe 3/ })).toBeChecked()
+  await page.goto('./#/thema/potenzen-wurzeln')
+  await expect(page.getByRole('heading', { name: 'Potenzen und Wurzeln', level: 1 })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Stufe 3/ })).toBeChecked()
+  const blocks = page.getByRole('region', { name: 'Was soll drankommen?' })
+  await expect(blocks.getByRole('heading', { level: 3 })).toHaveText(['Gesetze', 'Brüche'])
+  await expect(page.locator('#blocks-hint')).toHaveText(
+    'Eine Aufgabe kommt nur dran, wenn alle ihre Bausteine angekreuzt sind; Bausteine aus „Bruchrechnung“ können als Handwerkszeug dazukommen. Deine Auswahl gilt für alle Stufen.',
+  )
+  await expect(page.getByText(/^Brüche mit Wurzeln.*· erst ab Stufe 5$/)).toBeVisible()
+  await expectCleanPage(page, 'Thema Potenzen und Wurzeln')
+
+  // Logarithmen: nur Brüche mit e und ln, ab Stufe 4; Ausklammern und Doppelbrüche kommen als Handwerkszeug mit
+  await page.goto('./#/thema/logarithmen')
+  await expect(page.getByRole('heading', { name: 'Logarithmen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Stufe 3/ })).toBeChecked()
+  await page.getByText('Auswahl-Antworten').click()
+  await page.getByRole('radio', { name: /^Stufe 4/ }).locator('..').click()
+  await blocks.getByRole('button', { name: 'Nur Brüche mit e und ln' }).click()
+  const start = page.getByRole('link', { name: /geführt üben ·/ })
+  await expect(start).toHaveText('Stufe 4 geführt üben · 1 Baustein')
+  await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Thema Logarithmen')
+  const source = courseById(LOGARITHMS)!.course.source!
+  for (let i = 0; i < 3; i++) {
+    await page.goto('./#/thema/logarithmen')
+    await start.click()
+    await expect(page).toHaveURL(/#\/ueben\/logarithmen\/4-\d+$/)
+    const ref = parseTaskNumber(/(\d-\d+)$/.exec(page.url())![1])!
+    const found = fractionTaskBlocks(generateFractionTask({ level: 4, seed: ref.seed }))
+    expect(fitsSource(source, found, new Set(['expln'])), page.url()).toBe(true)
+    await expect(page.locator('#question')).toBeVisible()
+  }
+  await expectCleanPage(page, 'Aufgabe Logarithmen')
+
+  // Lernkarte im gemeinsamen Ordner „Terme umformen“: „Gezielt üben“ führt zum Thema des Fehlers
+  await page.goto('./#/karten/brueche/pot-klammer')
+  const focus = page.getByRole('link', { name: 'Gezielt üben' }).first()
+  await expect(focus).toHaveAttribute('href', /^#\/ueben\/potenzen-wurzeln\/3\?fokus=pot-/)
+  await focus.click()
+  await expect(page).toHaveURL(/#\/ueben\/potenzen-wurzeln\/potenzgesetze\.\d-\d+\?fokus=pot-/)
+  await expect(page.getByText(/^Gezielt üben:/)).toBeVisible()
   expect(errors).toEqual([])
 })

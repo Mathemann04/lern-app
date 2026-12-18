@@ -4448,3 +4448,23 @@ Neue Entscheidungen unten anfügen.
     ist genau die Größe, die man aus dem Durchmesser holt. Der Zusatz „an der … gemessen“ steht nur bei Jupiter, Saturn und Sonne.
   - Unabhängige Prüfung durch eine zweite Sitzung entfällt (kleiner Schritt): Die Tests rechnen jeden neuen Fehlerwert nach (Durchmesser: Faktor
     $\frac{1}{4}$ bzw. $\left(\frac{r}{D_1 + d + D_2}\right)^2$, Masse: Faktor $m$, Gewichtskraft: gleich der gegebenen), Texte von Hand gelesen.
+- 18.12.2026: **M14 Schritt 5a „Algebra“** (Spur A, [PLAN-M14.md](PLAN-M14.md), Schritt 5). Entschieden beim Bauen:
+  - **Handwerkszeug je Thema, nicht je Aufgabe:** Ein Thema nennt, welche Bausteine anderer Themen in seinen Aufgaben vorkommen dürfen
+    (`tools`). Eine Aufgabe passt, wenn mindestens einer ihrer Bausteine zum Thema gehört, alle diese angekreuzt sind und der Rest
+    Handwerkszeug ist. Weil die Bruchrechnung selbst keines hat, landet jede Aufgabe aus „Terme umformen“ in genau einem Thema: Brüche mit
+    e und ln (auch mit Ausklammern und Doppelbrüchen) bei den Logarithmen, Brüche mit Wurzeln bei Potenzen und Wurzeln.
+  - **Gäste bis M14-5b:** Terme mit Winkel- und Hyperbelfunktionen, Grenzwerte und Differenzenquotienten gehören laut Tabelle in andere
+    Gebiete, die erst 5b mit Termen füllt. Bis dahin bleiben sie in der Bruchrechnung und dürfen Brüche mit Wurzeln und mit e und ln
+    dabeihaben (`guests`); sonst gingen Aufgaben mit Sinus und $e^x$ oder mit Wurzeln im Differenzenquotienten oder Grenzwert verloren.
+  - **Ziehen:** Jeder angekreuzte Baustein des Themas kommt etwa gleich oft dran, Handwerkszeug zählt nicht mit (wie bisher in
+    „Terme umformen“). Logarithmen Stufe 5 und Potenzen und Wurzeln Stufe 5 liegen damit unter den Kennzahlen der Abwechslung; wie im
+    Plan vorgesehen stehen sie mit ihren Zahlen im Test und bekommen eigene Aufgaben (vorgemerkt), statt die Anteile zu verbiegen. Der
+    Test misst ohne Zufall wie in M2b; mit echtem Zufall schwankt die häufigste Form auch in der Bruchrechnung zwischen 2,5 und 4 %.
+  - **Namen:** Die Gruppe „Grundlagen“ beim Umstellen heißt „Algebra“, die späteren Formeln „Formeln aus späteren Kapiteln“ (eigene Gruppe,
+    weil die Bruchrechnung „Aus späteren Kapiteln“ behält); die Bausteine heißen nach der Art der Gleichung. In der Bruchrechnung heißen die
+    Bausteine wie in der Tabelle der Gliederung, die Ids bleiben (gespeicherte Auswahl geht nicht verloren). Neue Gruppe „Brüche“ für Brüche
+    mit Wurzeln bzw. mit e und ln neben „Gesetze“.
+  - **Lernkarten und Fehler:** Der Ordner „Terme umformen“ bleibt bis M14-7 gemeinsam (heißt weiter so, Stufen der Bruchrechnung); die typischen
+    Fehler sind nach Vorsilben getrennt, darum sucht „Gezielt üben“ auf einer Karte das Thema, zu dessen Fehlern sie gehören. Fehler der
+    Brüche in Aufgaben mit e und ln zählen weiter bei der Bruchrechnung (Vorsilbe `frac-`). Der Ordner „Gleichungen lösen“ heißt „Gleichungen“.
+  - Keine eigene Klausuraufgabe, kein neues Bild: Die Aufgaben selbst sind unverändert, nur ihr Platz und ihre Namen.

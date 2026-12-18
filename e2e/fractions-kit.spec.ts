@@ -65,8 +65,8 @@ test('Dezimalzahl zuerst als Bruch', async ({ page }) => {
 test('Abwechslung: zehn neue Aufgaben nacheinander mit verschiedener Form', async ({ page }) => {
   for (let i = 0; i < 10; i++) {
     await page.goto('./#/ueben/brueche/1')
-    // seit M13 Schritt 5c-2a, 5c-2b bzw. 5c-3a kommen auch Potenz-, Wurzel- und Logarithmengesetze dran (eigene Nummern)
-    await expect(page).toHaveURL(/#\/ueben\/brueche\/((potenz|wurzel|logarithmen)gesetze\.)?1-\d+$/)
+    // Potenz-, Wurzel- und Logarithmengesetze (eigene Nummern) seit M14 Schritt 5a in eigenen Themen: hier nur Brüche
+    await expect(page).toHaveURL(/#\/ueben\/brueche\/1-\d+$/)
     await expect(page.locator('#question')).toBeVisible()
   }
   const forms = await page.evaluate(() => (JSON.parse(localStorage.getItem('rechenweg-formen') ?? '{}') as Record<string, string[]>)['brueche:1'] ?? [])

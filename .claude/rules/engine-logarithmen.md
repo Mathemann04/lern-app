@@ -10,9 +10,10 @@ paths:
 Plan: docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“ und „Basiswechsel und Abschätzen: so gebaut“; Entscheidungen in
 docs/ENTSCHEIDUNGEN.md (19.11.2026); Bild „Hochzahlen-Leiter“ (5c-3c) unten.
 
-- Baustein `logarithmengesetze` (Code 84, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`), eigene Engine wie
+- Baustein `logarithmengesetze` (Code 84, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`, seit M14 Schritt 5a im Thema
+  Logarithmen, `logarithmen`, mit den Brüchen mit e und ln), eigene Engine wie
   Potenz- und Wurzelgesetze: `ui/courseEngines.ts` (`isLogRef`), `tasks/termCombos.ts` (`OWN_ENGINE_BLOCKS`), `tasks/termPick.ts`,
-  gezielt üben in `ui/practice.ts` (Fehler `log-…` → `findLogTaskWithError`), Fehler in `errorCatalog.ts` bei `brueche`.
+  gezielt üben in `ui/practice.ts` (Fehler `log-…` → `findLogTaskWithError`), Fehler in `errorCatalog.ts` seit M14-5a bei `logarithmen`.
 - `logs/value.ts`: exakter Wert `LVal` = Bruch zweier Polynome in Atomen „p2“ (ln einer Primzahl) und „Lx“ (ln eines Buchstaben),
   ln e = 1; log_b u = ln u / ln b; gleich, wenn über Kreuz gleich (`lvEquals`), Zahl über `lvRational`.
 - `logs/term.ts`: zwei Ebenen. Argumente `A` (num mit `dec` für Kommazahlen, e, var, pow mit Bruch-Hochzahl, root, prod, frac,

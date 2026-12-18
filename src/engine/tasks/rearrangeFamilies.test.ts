@@ -17,7 +17,8 @@ import { pickFresh, varietyStats } from './variety.ts'
 // Aufgaben einzelner Bausteine beim Umstellen (M6 Schritt 4): Nummern wie „exp.1-4711", je Baustein und Stufe genug
 // verschiedene Aufgaben, das Ziehen nach Bausteinen
 
-const GROUNDWORK = REARRANGE_BLOCKS.filter((block) => block.group !== 'spaeter').map((block) => block.id)
+// seit M14 Schritt 5a heißt die Gruppe der späteren Kapitel beim Umstellen „gl-spaeter“
+const GROUNDWORK = REARRANGE_BLOCKS.filter((block) => block.group !== 'gl-spaeter').map((block) => block.id)
 const familyCells = Object.entries(REARRANGE_FAMILY_LEVELS).flatMap(([block, levels]) => levels.map((level) => [block, level] as const))
 
 describe('Aufgabennummer mit Baustein', () => {

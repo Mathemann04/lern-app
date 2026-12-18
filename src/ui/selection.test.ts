@@ -164,7 +164,8 @@ describe('Bausteine ankreuzen (M6 Schritt 3, Gleichungen umstellen)', () => {
 
   it('kennt Bausteine mit Gruppen und je Stufe die Mengen, die zusammen vorkommen', () => {
     expect(all).toHaveLength(17)
-    expect(new Set(rearrange.parts!.map((part) => part.group))).toEqual(new Set(['grundlagen', 'funktionen', 'spaeter']))
+    // seit M14 Schritt 5a „Formeln aus späteren Kapiteln“ als eigene Gruppe (gl-spaeter)
+    expect(new Set(rearrange.parts!.map((part) => part.group))).toEqual(new Set(['grundlagen', 'funktionen', 'gl-spaeter']))
     expect(partWords(rearrange).many).toBe('Bausteine')
     expect(partWords(atombau).many).toBe('Unterthemen')
     // in Stufe 1 alle Bausteine aus „Grundlagen" und „Funktionen" (M6 Schritt 4), die aus späteren Kapiteln erst ab Stufe 5

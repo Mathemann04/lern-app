@@ -43,7 +43,7 @@ test('Gebiete und Tätigkeiten zeigen sich in ihrer eigenen Farbe', async ({ pag
   await page.goto('./#/thema/ableiten')
   const button = page.getByRole('link', { name: 'Stufe 1 geführt üben' })
   const violet = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
-  // In der Galerie: Ableiten violett wie auf seiner Seite, Terme umformen orange
+  // In der Galerie: Ableiten violett wie auf seiner Seite, Bruchrechnung orange
   await page.goto('./#/galerie/ableiten')
   const newTasks = page.getByRole('button', { name: 'Neue Aufgaben' })
   expect(await newTasks.evaluate((el) => getComputedStyle(el).backgroundColor)).toEqual(violet)
@@ -54,14 +54,15 @@ test('Gebiete und Tätigkeiten zeigen sich in ihrer eigenen Farbe', async ({ pag
   await expect(page.getByRole('link', { name: /^Mathematik MB1/ })).toHaveAttribute('data-tone', 'blue')
   await expect(page.getByRole('link', { name: /^Chemie 1/ })).toHaveAttribute('data-tone', 'indigo')
   await expect(page.getByRole('region', { name: 'Los geht’s' })).toHaveAttribute('data-tone', 'violet')
-  // Gebiete in ihrer Farbe (seit M14 Schritt 1), auf ihrer Seite die Tätigkeiten in ihrer: Terme umformen orange, Gleichungen lösen
-  // blau, Ableiten violett
+  // Gebiete in ihrer Farbe (seit M14 Schritt 1), auf ihrer Seite die Themen in ihrer: Bruchrechnung, Potenzen und Wurzeln, Logarithmen
+  // orange wie das Gebiet, Gleichungen blau, Ableiten violett
   await page.goto('./#/fach/mathe')
   await expect(page.getByRole('link', { name: /^Algebra/ })).toHaveAttribute('data-tone', 'orange')
   await expect(page.getByRole('link', { name: /^Grenzwerte und Stetigkeit/ })).toHaveAttribute('data-tone', 'sky')
   await page.goto('./#/gebiet/grundlagen')
-  await expect(page.getByRole('link', { name: /^Terme umformen/ })).toHaveAttribute('data-tone', 'orange')
-  await expect(page.getByRole('link', { name: /^Gleichungen lösen/ })).toHaveAttribute('data-tone', 'blue')
+  await expect(page.getByRole('link', { name: /^Bruchrechnung/ })).toHaveAttribute('data-tone', 'orange')
+  await expect(page.getByRole('link', { name: /^Logarithmen/ })).toHaveAttribute('data-tone', 'orange')
+  await expect(page.getByRole('link', { name: /^Gleichungen/ })).toHaveAttribute('data-tone', 'blue')
   await page.goto('./#/gebiet/differentialrechnung')
   await expect(page.getByRole('link', { name: /^Ableiten/ })).toHaveAttribute('data-tone', 'violet')
 })

@@ -263,7 +263,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   und analytische Geometrie“ (`lineare-algebra`), Tätigkeiten „Terme umformen“ (`brueche`, orange) und „Gleichungen lösen“ (`umstellen`,
   blau), Lernkarten-Ordner ebenso. „Terme umformen“ hat Bausteine (`ActivityScreen.tsx` statt `CourseScreen.tsx`), Stufen mit Kurznamen
   Zahlen, Produkte, Summen, Zerlegen, Profi. `PartPicker.tsx` zeigt die Gruppen in der Reihenfolge ihrer Bausteine. Browser-Test
-  `e2e/fraction-blocks.spec.ts`.
+  `e2e/fraction-blocks.spec.ts`. Seit M14 Schritt 5a heißen sie Bruchrechnung und Gleichungen (dazu Potenzen und Wurzeln, Logarithmen; `gliederung.md`); „Gezielt
+  üben“ auf einer Lernkarte sucht bei gemeinsamem Ordner das Thema des Fehlers (`courseOfError` in `cards/CardBody.tsx`).
 - Seit M13 Schritt 5c-2c das Bild „Faktoren zählen“ `ui/draw/FactorCount.tsx` (reines HTML: je Tafel ein CSS-Raster mit gleich breiten Spalten,
   `minmax(2em, 1fr)` in `w-max` und `FitWidth`, damit oben und unten Paare stehen; Kästchen `--vec-a`, übrig nach dem Kürzen `--vec-r`,
   negative Hochzahl `--vec-b`, Fehler `--vec-bad`). `task.resultFactors` beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, Lernkarten der

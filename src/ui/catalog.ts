@@ -1,6 +1,6 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
 import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
-import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
+import { LOG_BLOCK_ID, POWER_BLOCK_ID, ROOT_BLOCK_ID, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -158,6 +158,36 @@ export type CourseSource = {
   // Vorsilben der Aufgabennummern, die zu diesem Thema gehören, wenn sie nicht seine Bausteine sind (M14 Schritt 3: In „Funktion
   // untersuchen“ trägt eine Nummer ihre erste Frage oder „diskussion“, und Fragen wie „luecken“ stehen in zwei Themen)
   readonly numbers?: readonly string[]
+  // Handwerkszeug (M14 Schritt 5a, docs/PLAN-M14.md „Grundprinzip“ 5): Bausteine früherer Themen derselben Tätigkeit, die in einer
+  // Aufgabe dabei sein dürfen, ohne dass man sie hier ankreuzen kann (Potenzen und Wurzeln: die Bruchrechnung). Regel in fitsSource
+  readonly tools?: readonly string[]
+  // Gäste: Bausteine, die nur vorläufig in diesem Thema stehen und zu einem späteren Thema gehören (Bruchrechnung bis M14-5b:
+  // Winkel- und Hyperbelfunktionen, Grenzwerte, Differenzenquotienten), mit ihrem zusätzlichen Handwerkszeug (Brüche mit Wurzeln,
+  // mit e und ln, aus Themen nach der Bruchrechnung)
+  readonly guests?: Readonly<Record<string, readonly string[]>>
+}
+
+// Gehört eine Aufgabe mit diesen Bausteinen (combo) bei dieser Auswahl (chosen: angekreuzte Bausteine des Themas) zum Thema? Ja,
+// wenn sie mindestens einen Baustein des Themas hat, alle ihre Bausteine des Themas angekreuzt sind und die übrigen Handwerkszeug
+// sind (M14 Schritt 5a: „mindestens ein Unterthema, sonst nur Handwerkszeug“). Ohne Handwerkszeug wie vorher: alle angekreuzt.
+export function fitsSource(source: CourseSource, combo: readonly string[], chosen: ReadonlySet<string>): boolean {
+  const own = combo.filter((id) => source.blocks.includes(id))
+  if (own.length === 0 || !own.every((id) => chosen.has(id))) return false
+  const tools = new Set([...(source.tools ?? []), ...own.flatMap((id) => source.guests?.[id] ?? [])])
+  return combo.every((id) => source.blocks.includes(id) || tools.has(id))
+}
+
+// Themen, deren Bausteine als Handwerkszeug in den Aufgaben eines Themas vorkommen können (M14 Schritt 5a), für den Hinweis über den
+// Kästchen: bei Potenzen und Wurzeln die Bruchrechnung, bei Logarithmen dazu Potenzen und Wurzeln; bei der Bruchrechnung die Themen
+// der Gäste (Brüche mit Wurzeln, e und ln bis M14-5b)
+export function toolTopics(course: Course): readonly Course[] {
+  const source = course.source
+  if (!source) return []
+  const tools = new Set([...(source.tools ?? []), ...Object.values(source.guests ?? {}).flat()])
+  if (tools.size === 0) return []
+  return COURSES.map((entry) => entry.course).filter(
+    (other) => other.id !== course.id && other.source?.activity === source.activity && other.source.blocks.some((id) => tools.has(id)),
+  )
 }
 
 // Ein Gebiet, z. B. „Differentialrechnung"
@@ -275,6 +305,9 @@ export type Subject = {
 
 export const DERIVATIVES = 'ableiten'
 export const FRACTIONS = 'brueche'
+// „Terme umformen“ geteilt (M14 Schritt 5a): Bruchrechnung behält die Id, dazu Potenzen und Wurzeln und Logarithmen
+export const POWERS_ROOTS = 'potenzen-wurzeln'
+export const LOGARITHMS = 'logarithmen'
 export const REARRANGE = 'umstellen'
 export const VECTORS = 'vektoren'
 export const LINES = 'geraden'
@@ -401,7 +434,7 @@ const fractionLevels: LevelPreview[] = [
     level: 2,
     available: true,
     name: 'Produkte',
-    title: 'Buchstaben in Produkten: Hauptnenner, über Kreuz kürzen, viele Buchstaben',
+    title: 'Bruchterme mit Produkten: Hauptnenner, über Kreuz kürzen, viele Buchstaben',
     examples: [String.raw`\frac{5}{6a^2b} - \frac{3}{4ab^3} + \frac{1}{3b}`, String.raw`\frac{12m^3n}{18mn^4} \cdot \frac{9n^2}{4m}`, String.raw`\frac{3x}{4y} : \frac{9x^2}{8y^3} - \frac{2}{3x}`],
   },
   {
@@ -415,19 +448,98 @@ const fractionLevels: LevelPreview[] = [
     level: 4,
     available: true,
     name: 'Zerlegen',
-    title: 'Zerlegen: Zahl vorn, zwei Buchstaben, in Gruppen; Doppelbrüche, e-Funktion, ln, sin',
+    title: 'Zerlegen: Zahl vorn, zwei Buchstaben, in Gruppen; Doppelbrüche, Sinus und Kosinus',
     examples: [String.raw`\frac{2x^2 - x - 3}{x^2 - 1}`, String.raw`\frac{ax - ay + bx - by}{x^2 - y^2}`, String.raw`\frac{\frac{1}{a} - \frac{1}{b}}{\frac{1}{a^2} - \frac{1}{b^2}}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi: alles ineinander, Differenzenquotienten, dritte Potenzen, Wurzeln, Winkelfunktionen, e und ln, Partialbruchzerlegung, komplexe Zahlen, Grenzwerte, Teleskopsummen, Hyperbelfunktionen',
+    title: 'Profi: alles ineinander, dritte Potenzen, Partialbruchzerlegung, Teleskopsummen, komplexe Zahlen, Differenzenquotienten, Grenzwerte, Winkel- und Hyperbelfunktionen',
     examples: [String.raw`\frac{\sqrt{x+h} - \sqrt{x}}{h}`, String.raw`\frac{3 + 4\mathrm{i}}{1 - 2\mathrm{i}}`, String.raw`{\frac{2}{x^2 - 1} = \frac{1}{x - 1} - \frac{1}{x + 1}}`],
   },
 ]
 
-// Gleichungen lösen (Plan M3, bis M13 Schritt 5c-1 „Gleichungen umstellen“): Stufen 1 bis 5 geführt und frei spielbar. Seit M6 (Schritt 3) heißt die Stufe nur
+// Potenzen und Wurzeln (M14 Schritt 5a): Potenz- und Wurzelgesetze in jeder Stufe, Brüche mit Wurzeln in Stufe 5. Beispiele aus der
+// Engine (Aufgaben der Bausteine).
+const powerRootLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Zahlen',
+    title: 'Zahlen: gleiche Basis, negative Hochzahlen, Wurzeln aus Zahlen, Brüche als Hochzahl',
+    examples: [String.raw`\frac{2^{6}}{\left(2^{-1}\right)^{2} \cdot 2^{4} \cdot 5^{0}}`, String.raw`\frac{\sqrt{15} \cdot \sqrt{18} \cdot \sqrt{24}}{\sqrt{6}}`, String.raw`\sqrt{3^{5}} \cdot 3^{-\frac{7}{2}} \cdot 2^{-\frac{5}{3}}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Buchstaben',
+    title: 'Buchstaben: Klammern mit Hochzahl, Wurzeln als Potenzen, teilweise Wurzel ziehen, Nenner rational machen',
+    examples: [String.raw`\frac{\left(z^{-2} v^{-2}\right)^{2}}{10 v^{-5}}`, String.raw`\frac{y^{\frac{5}{6}} \cdot \sqrt[3]{y}}{y^{-\frac{1}{4}}}`, String.raw`\frac{3}{2\sqrt[3]{9q^{2}}}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert: n in der Hochzahl, Summen als Basis, Brüche in Klammern; Summen mit Wurzeln, binomische Formeln, mit dem Gegenstück erweitern',
+    examples: [String.raw`\frac{p^{-n - 2}}{p^{4} p^{n - 3}}`, String.raw`3\sqrt{150} + 2\sqrt{24}`, String.raw`\frac{2\sqrt{5} - \sqrt{10}}{2\sqrt{5} + \sqrt{10}}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Ausklammern',
+    title: 'Ausklammern: Summen von Potenzen mit n; Wurzeln mit verschiedenen Wurzelexponenten, Summen mit Buchstaben unter der Wurzel',
+    examples: [String.raw`\frac{3^{2n + 1} + 3^{2n - 1}}{2 \cdot 3^{2n + 2} - 2 \cdot 3^{2n} - 3^{2n - 1}}`, String.raw`2\sqrt{20v^{3}} - 2\sqrt{20v} + \sqrt{125v^{3}}`, String.raw`\frac{\sqrt[5]{b^{4}r^{5}} \cdot r^{-\frac{1}{6}}}{\sqrt[6]{r}}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi: alles ineinander, Wurzeln in Wurzeln, Brüche mit Wurzeln',
+    examples: [String.raw`\frac{\left(\frac{s^{3n - 2} x^{-2}}{s^{2n + 1} x^{n - 2}}\right)^{2}}{s^{n + 1}}`, String.raw`\sqrt[3]{w^{2}\sqrt[3]{w^{5}}}`, String.raw`\frac{\sqrt{x}}{\sqrt{x} - \sqrt{a}}`],
+  },
+]
+
+// Logarithmen (M14 Schritt 5a): Logarithmengesetze in jeder Stufe, Brüche mit e und ln ab Stufe 4. Beispiele aus der Engine.
+const logLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Zahlen',
+    title: 'Logarithmen von Zahlen: Werte, Summen von Logarithmen, Basis hoch Logarithmus',
+    examples: [String.raw`3 \ln\sqrt[4]{e^{3}} + \log_{4} 8`, String.raw`\log_{2}\sqrt[4]{32} - \log_{8} \frac{1}{16} - 3 \ln e^{2}`, String.raw`2^{\log_{2} 5 - 2 \log_{2} 3 + 1}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Zerlegen',
+    title: 'Zerlegen: Logarithmus eines Produkts, Bruchs, einer Potenz oder Wurzel als Summe schreiben',
+    examples: [String.raw`\ln\frac{z^{2} \sqrt{v}}{\sqrt[3]{r^{2}}}`, String.raw`\lg\frac{\sqrt[3]{p^{2}} \sqrt{v^{3}}}{1000}`, String.raw`\ln\frac{r^{5} \sqrt{u}}{\sqrt{e}}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Zusammenfassen',
+    title: 'Zusammenfassen zu einem Logarithmus, Basis hoch Summe, Basiswechsel, vertauschte Basen',
+    examples: [String.raw`2 \ln z - 4 \ln v - 5 \ln q`, String.raw`10^{\lg r + 2 \lg q - \lg 5 - 2 \lg p}`, String.raw`\log_{100} w + 3 \log_{100} y - 2 \lg x`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Verschachtelt',
+    title: 'Verschachtelt: Logarithmen tiefer zerlegen und zusammenfassen, abschätzen; Brüche mit e und ln',
+    examples: [String.raw`\ln\sqrt{\frac{y^{4} z}{e^{3}}}`, String.raw`3 \log_{2} r - \log_{2} w + \frac{1}{3} \log_{2} b + 2 \log_{2} 7`, String.raw`\frac{3e^{x} + 6}{e^{2x} + 2e^{x}}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi: alles ineinander, Produkte von Logarithmen, e hoch eine Summe, Brüche mit e und ln',
+    examples: [String.raw`e^{-2 + \frac{1}{3} \ln z}`, String.raw`\log_{8}\sqrt{125} \cdot \log_{5} 32`, String.raw`\frac{e^{x}\ln x + \ln x}{e^{2x} + e^{x}}`],
+  },
+]
+
+// Gleichungen (Plan M3, bis M13 Schritt 5c-1 „Gleichungen umstellen“, bis M14 Schritt 5a „Gleichungen lösen“): Stufen 1 bis 5 geführt und frei spielbar. Seit M6 (Schritt 3) heißt die Stufe nur
 // noch „wie verschachtelt"; was drankommt, sagen die angekreuzten Bausteine. Die Beispiele zeigt die Galerie, die Seite
 // der Tätigkeit zieht ein Beispiel aus der Auswahl.
 const rearrangeLevels: LevelPreview[] = [
@@ -1823,23 +1935,55 @@ const splitCombos = (combos: Readonly<Record<Level, readonly string[]>>) =>
 
 // Thema aus einem Teil der Bausteine einer Tätigkeit (M14 Schritt 2): Kästchen, Mengen je Stufe und Quelle. Eine Menge zählt nur,
 // wenn alle ihre Bausteine zum Thema gehören. Seit M14 Schritt 3 optional die Vorsilben der Nummern (numbers) und eigene Zusätze
-// unter den Kästchen (notes), wo ein Baustein in zwei Themen steht und der Zusatz der Tätigkeit beide Themen beschreibt.
+// unter den Kästchen (notes), wo ein Baustein in zwei Themen steht und der Zusatz der Tätigkeit beide Themen beschreibt. Seit
+// Schritt 5a mit Handwerkszeug (tools, guests): Eine Menge zählt, wenn sie zum Thema passt (fitsSource), und steht nur mit den
+// Bausteinen des Themas da (das Handwerkszeug kann man hier nicht ankreuzen).
 function fromSource(
   activity: string,
   blocks: readonly Block[],
   combos: Readonly<Record<Level, readonly string[]>>,
   chosen: readonly string[],
-  more: { readonly numbers?: readonly string[]; readonly notes?: Readonly<Record<string, string>> } = {},
+  more: {
+    readonly numbers?: readonly string[]
+    readonly notes?: Readonly<Record<string, string>>
+    readonly tools?: readonly string[]
+    readonly guests?: Readonly<Record<string, readonly string[]>>
+  } = {},
 ) {
-  const own = Object.fromEntries(LEVELS.map((level) => [level, combos[level].filter((combo) => combo.split('+').every((id) => chosen.includes(id)))])) as Record<Level, string[]>
+  const source: CourseSource = {
+    activity,
+    blocks: chosen,
+    ...(more.numbers ? { numbers: more.numbers } : {}),
+    ...(more.tools ? { tools: more.tools } : {}),
+    ...(more.guests ? { guests: more.guests } : {}),
+  }
+  const all = new Set(chosen)
+  const ownOf = (level: Level) => [
+    ...new Set(
+      combos[level]
+        .map((combo) => combo.split('+'))
+        .filter((combo) => fitsSource(source, combo, all))
+        .map((combo) => combo.filter((id) => all.has(id)).join('+')),
+    ),
+  ]
+  const own = Object.fromEntries(LEVELS.map((level) => [level, ownOf(level)])) as Record<Level, string[]>
   const notes = more.notes ?? {}
   const offered = blocks.filter((block) => chosen.includes(block.id)).map((block) => (notes[block.id] ? { ...block, note: notes[block.id] } : block))
-  return {
-    parts: blockParts(offered, own),
-    blockCombos: splitCombos(own),
-    source: { activity, blocks: chosen, ...(more.numbers ? { numbers: more.numbers } : {}) },
-  }
+  return { parts: blockParts(offered, own), blockCombos: splitCombos(own), source }
 }
+
+// „Terme umformen“ geteilt (M14 Schritt 5a, docs/PLAN-M14.md „Was wohin kommt“): Bausteine je Thema. Die Bruchrechnung ist
+// Handwerkszeug für Potenzen und Wurzeln, beides für Logarithmen (eine Aufgabe gehört zum Thema ihres spätesten Stoffs). Bis M14-5b
+// stehen Winkel- und Hyperbelfunktionen, Grenzwerte und Differenzenquotienten als Gäste in der Bruchrechnung: Sie gehören zu späteren
+// Themen, deshalb sind für sie auch Brüche mit Wurzeln und mit e und ln Handwerkszeug.
+const TERM_TOPICS = {
+  fractions: ['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte', 'winkel', 'hyperbel', 'partialbruch', 'diffquot', 'grenzwert', 'teleskop', 'komplex'],
+  powersRoots: [POWER_BLOCK_ID, ROOT_BLOCK_ID, 'wurzeln'],
+  logarithms: [LOG_BLOCK_ID, 'expln'],
+}
+const TERM_GUESTS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(['winkel', 'hyperbel', 'diffquot', 'grenzwert'].map((id) => [id, ['wurzeln', 'expln']]))
+// Stoff der Bruchrechnung als Handwerkszeug späterer Themen: ohne die Gäste und ohne die Vorlagen aus späteren Kapiteln
+const FRACTION_TOOLS: readonly string[] = ['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte']
 
 export const SUBJECTS: readonly Subject[] = [
   {
@@ -1901,7 +2045,7 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'indigo',
         courses: [
           mathSoon('mengen', 'Mengen und Zahlenbereiche', 'Mengen, Zahlenbereiche und Intervalle', 'sets'),
-          mathSoon('summen', 'Summen- und Produktzeichen, Fakultät', 'Summen und Produkte mit Laufindex, Index verschieben, Fakultät', 'sets', 'Teleskopsummen bis dahin in Terme umformen, Stufe 5'),
+          mathSoon('summen', 'Summen- und Produktzeichen, Fakultät', 'Summen und Produkte mit Laufindex, Index verschieben, Fakultät', 'sets', 'Teleskopsummen bis dahin in Bruchrechnung, Stufe 5'),
           mathSoon('trigonometrie', 'Trigonometrie', 'Grad und Bogenmaß, Winkel im rechtwinkligen Dreieck, Einheitskreis', 'oscillation'),
         ],
       },
@@ -1916,30 +2060,55 @@ export const SUBJECTS: readonly Subject[] = [
         courses: [
           {
             id: FRACTIONS,
-            // Tätigkeit „Terme umformen“ (M6, bis M13 Schritt 5c-1 „Vereinfachen“; die Id bleibt): seit 5c-1 mit Bausteinen zu den
-            // Aufgaben, die es schon gibt (Stufen wie bisher)
-            title: 'Terme umformen',
-            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Potenz-, Wurzel- und Logarithmengesetze, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
+            // bis M14 Schritt 5a die Tätigkeit „Terme umformen“ (M6, bis M13 Schritt 5c-1 „Vereinfachen“; die Id bleibt), seither das Thema
+            // Bruchrechnung; die Engine von „Terme umformen“ baut die Aufgaben aller drei Themen daraus (Bausteine je Thema: TERM_TOPICS)
+            title: 'Bruchrechnung',
+            description: 'Zahlenbrüche, Bruchterme mit Produkten und Summen, zerlegen, Doppelbrüche; in Stufe 5 auch Partialbrüche, Teleskopsummen, komplexe Zahlen, Grenzwerte, Differenzenquotienten, Winkel- und Hyperbelfunktionen',
             icon: 'fraction',
             cards: 'brueche',
             levels: fractionLevels,
             free: true,
             focus: true,
-            parts: blockParts(FRACTION_BLOCKS, TERM_COMBOS),
-            blockCombos: splitCombos(TERM_COMBOS),
+            ...fromSource(FRACTIONS, FRACTION_BLOCKS, TERM_COMBOS, TERM_TOPICS.fractions, { guests: TERM_GUESTS }),
             plainNumbers: true,
-            // seit M13 Schritt 5c-2a: Potenzgesetze, seit 5c-2b Wurzelgesetze, seit 5c-3a Logarithmengesetze mit eigener Engine
-            // und eigenen Nummern („potenzgesetze.2-4711“, „wurzelgesetze.2-4711“, „logarithmengesetze.2-4711“)
-            numberBlocks: OWN_ENGINE_BLOCKS,
           },
-          mathSoon('potenzen-wurzeln', 'Potenzen und Wurzeln', 'Potenzgesetze, Wurzelgesetze, Brüche mit Wurzeln', 'powers', 'Bis dahin in Terme umformen'),
-          mathSoon('logarithmen', 'Logarithmen', 'Logarithmengesetze, Brüche mit e und ln', 'powers', 'Bis dahin in Terme umformen'),
-          mathSoon('termumformungen', 'Termumformungen', 'Ausmultiplizieren, binomische Formeln, Faktorisieren, Polynomdivision, Partialbruchzerlegung', 'basics', 'Partialbrüche bis dahin in Terme umformen, Stufe 5'),
+          {
+            // M14 Schritt 5a: aus „Terme umformen“ die Potenz- und Wurzelgesetze (eigene Engines, Nummern mit Baustein wie
+            // „potenzgesetze.2-4711“) und die Brüche mit Wurzeln (Stufe 5, Bruch-Engine); die Bruchrechnung ist Handwerkszeug
+            id: POWERS_ROOTS,
+            title: 'Potenzen und Wurzeln',
+            description: 'Potenzgesetze, Wurzelgesetze, Wurzeln als Potenzen, Nenner rational machen, Summen mit Wurzeln; in Stufe 5 Brüche mit Wurzeln',
+            icon: 'powers',
+            cards: 'brueche',
+            levels: powerRootLevels,
+            free: true,
+            focus: true,
+            ...fromSource(FRACTIONS, FRACTION_BLOCKS, TERM_COMBOS, TERM_TOPICS.powersRoots, { tools: FRACTION_TOOLS }),
+            plainNumbers: true,
+            numberBlocks: [POWER_BLOCK_ID, ROOT_BLOCK_ID],
+          },
+          {
+            // M14 Schritt 5a: aus „Terme umformen“ die Logarithmengesetze (eigene Engine, „logarithmengesetze.2-4711“) und die Brüche mit
+            // e und ln (ab Stufe 4, Bruch-Engine); Bruchrechnung, Potenzen und Wurzeln sind Handwerkszeug
+            id: LOGARITHMS,
+            title: 'Logarithmen',
+            description: 'Logarithmengesetze: Werte, zerlegen, zusammenfassen, Basiswechsel, abschätzen; ab Stufe 4 Brüche mit e und ln',
+            icon: 'powers',
+            cards: 'brueche',
+            levels: logLevels,
+            free: true,
+            focus: true,
+            ...fromSource(FRACTIONS, FRACTION_BLOCKS, TERM_COMBOS, TERM_TOPICS.logarithms, { tools: [...FRACTION_TOOLS, ...TERM_TOPICS.powersRoots] }),
+            plainNumbers: true,
+            numberBlocks: [LOG_BLOCK_ID],
+          },
+          mathSoon('termumformungen', 'Termumformungen', 'Ausmultiplizieren, binomische Formeln, Faktorisieren, Polynomdivision, Partialbruchzerlegung', 'basics', 'Partialbrüche bis dahin in Bruchrechnung, Stufe 5'),
           {
             id: REARRANGE,
-            // bis M13 Schritt 5c-1 „Gleichungen umstellen“ (die Id bleibt)
-            title: 'Gleichungen lösen',
-            description: 'Gleichungen lösen und Formeln umstellen: Bausteine ankreuzen, von Brüchen und Wurzeln bis quer durch die Mathematik',
+            // bis M13 Schritt 5c-1 „Gleichungen umstellen“, bis M14 Schritt 5a „Gleichungen lösen“ (die Id bleibt); Bausteine seither nach
+            // der Art der Gleichung
+            title: 'Gleichungen',
+            description: 'Nach der Variable auflösen und Formeln umstellen: lineare, Bruch-, Wurzel-, Potenz-, Exponential-, Logarithmus- und quadratische Gleichungen bis quer durch die Mathematik',
             icon: 'rearrange',
             tone: 'blue',
             cards: 'umstellen',
@@ -1950,7 +2119,7 @@ export const SUBJECTS: readonly Subject[] = [
             blockCombos: splitCombos(REARRANGE_PLAYABLE_COMBOS),
           },
           mathSoon('ungleichungen', 'Ungleichungen und Beträge', 'Lineare und quadratische Ungleichungen, Bruchungleichungen, Beträge mit Fallunterscheidung', 'rearrange', 'Ungleichungen für Definitionsbereiche bis dahin in Grundbegriffe'),
-          mathSoon('komplexe-zahlen', 'Komplexe Zahlen', 'Normalform und Polarform, rechnen, Betrag und Winkel, Gleichungen', 'basics', 'Erste Aufgaben bis dahin in Terme umformen und Gleichungen lösen, Stufe 5'),
+          mathSoon('komplexe-zahlen', 'Komplexe Zahlen', 'Normalform und Polarform, rechnen, Betrag und Winkel, Gleichungen', 'basics', 'Erste Aufgaben bis dahin in Bruchrechnung und Gleichungen, Stufe 5'),
         ],
       },
       {
@@ -2043,7 +2212,7 @@ export const SUBJECTS: readonly Subject[] = [
             levels: trigLevels,
             free: true,
             focus: false,
-            later: 'Terme und Gleichungen mit Winkel- und Hyperbelfunktionen (bis dahin in Terme umformen und Gleichungen lösen)',
+            later: 'Terme und Gleichungen mit Winkel- und Hyperbelfunktionen (bis dahin in Bruchrechnung und Gleichungen)',
             ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['ablesen', 'arkustangens']),
           },
         ],
