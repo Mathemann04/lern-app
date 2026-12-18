@@ -12,11 +12,7 @@ paths:
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
-Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
-6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
-und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
-8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 Klausuraufgabe, 8b-4 Bild f, f′, f″ fertig, 8b-5 offen),
-Einzelheiten unter „… : so gebaut“.
+Plan: docs/PLAN-M13.md (Schritte 6a bis 8b-4 fertig, 8b-5 offen; Einzelheiten unter „… : so gebaut“); Nachtrag Tangenten: docs/PLAN-M14.md.
 
 - Seit M14-3 drei Themen daraus (`gliederung.md`): `rationale-funktionen`, `tangenten`, `untersuchen` (Kurvendiskussion).
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -121,6 +117,11 @@ Einzelheiten unter „… : so gebaut“.
   (`unt-tan-point-p`, `-point-graph`, `-no-prime`, `-param-solve` auf Karte `unt-tan-durch`; `-param-lost` auf `unt-tan-ableiten`;
   `-parallel-fg`, `-parallel-height` auf `unt-tan-parallel`). Bild: `tangentGraph(…, second)` zeichnet g orange, Punkte mit `color`.
   Tests `curve/tangentKinds.test.ts`, Punktprobe in `tangentTasks.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
+- Nachtrag Tangenten (18.12.2026, aus der GitHub-Fassung von 7b): `durch` ab Stufe 4 auch Grad 3 (`durchCubic`) und $(ax^2 + bx + c)e^{kx}$
+  mit P auf der x-Achse (`durchPolyExp`), 40 % bzw. 60 %: `oneRootDurch` (Lösung raten, Polynomdivision, Rest ohne Nullstelle), Form einmal je
+  `buildMore`, Bild nicht zu hoch (`squeezed`); gebrochen ab Stufe 3; Ansatz mit `factorParen`. Parallel in Stufe 3 manchmal eine Stelle. Karte
+  `unt-tan-parameter` (`-a-wrt`, `-param-solve`); neue Fehler `-p-order`, `-p-xy`, `-p-one`, `-p-slope`, `-q-only-b` (Karte `unt-tan-durch`),
+  `-par-zero`, `-par-only-f`, `-par-missing` (bei parallel statt `unt-tan-root-missing`), `-par-divide`.
 - Berührstelle ziehen (7d): nur bei `durch` (`buildDurch` gibt `tangentGraph` als achtes Argument `SweepSpec`: P, Lösungen mit Namen und Satz,
   `intro`, `done`; Linien und Punkte der Lösungen mit `hit`). `touchSweep` in `tangentGraph.ts` (Raster `SWEEP_STEPS_PER_UNIT` 20, Stellen nur
   mit Berührpunkt im Bild, `start` nächste Stelle bei x_P ohne Lösung, null ohne Stelle für eine Lösung; kein Zufall, die Aufgaben bleiben

@@ -8,7 +8,7 @@ import { ratToNumber } from '../rational.ts'
 import { type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { TANGENT_FAMILIES, evNumber, termValue } from './tangentFns.ts'
-import { type MoreKind, hasMoreKind } from './tangentKinds.ts'
+import { type MoreKind, hasMoreKind, squeezed } from './tangentKinds.ts'
 import { type TangentTask, buildTangentTask } from './tangentTasks.ts'
 
 // Tests der weiteren Tangenten-Arten (M13 Schritt 7b): Tangente durch einen Punkt außerhalb, Parameter so wählen, parallele
@@ -80,6 +80,8 @@ function checkChoices(t: TangentTask, id: string) {
     for (const c of step.choices) if (!c.correct) expect(CURVE_ERROR_RULES.some((r) => r.id === c.errorRuleId), `${id} ${c.errorRuleId}`).toBe(true)
   }
 }
+// Inhalt der falschen Antwort mit diesem Fehler in diesem Schritt (oder null)
+const ruleChoice = (t: TangentTask, step: string, rule: string) => t.steps.find((s) => s.id === step)?.choices.find((c) => c.errorRuleId === rule)?.content ?? null
 const stepOf = (t: TangentTask, id: string) => {
   const s = t.steps.find((st) => st.id === id)
   if (!s) throw new Error(`Schritt ${id} fehlt: ${t.functionLatex}`)
@@ -110,6 +112,9 @@ function checkDurch(t: TangentTask, id: string) {
     const hw = eqOf(w)
     expect(roots.some((x) => Math.abs(hw(x)) > 1e-6), `${id} ${w}`).toBe(true)
   }
+  // Koordinaten vertauscht: links steht x_P, in der Klammer y_P
+  const xy = ruleChoice(t, 'ansatz', 'unt-tan-p-xy')
+  if (xy) expect(xy.startsWith(`$${xP} = `) && xy.includes(yP === 0 ? '\\left(-x_0\\right)' : `\\left(${yP} - x_0\\right)`), `${id} ${xy}`).toBe(true)
   // Berührstellen: Die Tangente geht dort durch P; es gibt keine weiteren
   const b = stepOf(t, 'beruehrstellen')
   const xs = [...b.correct.matchAll(/\$x_0 = (.*?)\$/g)].map((m) => numberOf(m[1]))
@@ -127,12 +132,20 @@ function checkDurch(t: TangentTask, id: string) {
     expect(close(slopeOf(l.f), fd(x0), 1e-5), `${id} ${l.name} Steigung`).toBe(true)
     expect(close(l.f(xP), yP), `${id} ${l.name} durch P`).toBe(true)
   })
-  for (const w of tl.wrongs) {
-    const ls = linesOf(w)
-    const same = ls.length === lines.length && ls.every((l, i) => [-1, 0, 2].every((x) => close(l.f(x), lines[i].f(x))))
-    expect(same, `${id} ${w}`).toBe(false)
+  const sameLine = (u: Fx, v: Fx) => [-1, 0, 2].every((x) => close(u(x), v(x)))
+  for (const w of t.steps.find((s) => s.id === 'tangenten')!.choices.filter((c) => !c.correct)) {
+    const ls = linesOf(w.content)
+    const same = ls.length === lines.length && ls.every((l, i) => sameLine(l.f, lines[i].f))
+    expect(same, `${id} ${w.content}`).toBe(false)
+    // nur eine der Tangenten (Nachtrag Tangenten): genau eine richtige, obwohl es mehrere gibt
+    if (w.errorRuleId === 'unt-tan-p-one') {
+      expect(lines.length >= 2 && ls.length === 1 && lines.some((k) => sameLine(k.f, ls[0].f)), `${id} ${w.content}`).toBe(true)
+      continue
+    }
+    // Steigung bei x_P: Gerade durch P mit f'(x_P)
+    if (w.errorRuleId === 'unt-tan-p-slope') expect(ls.length === 1 && close(ls[0].f(xP), yP) && close(slopeOf(ls[0].f), fd(xP), 1e-5), `${id} ${w.content}`).toBe(true)
     // jede falsche Antwort geht an P vorbei oder berührt nicht
-    expect(ls.some((l) => !close(l.f(xP), yP) || !roots.some((x0) => close(l.f(x0), f(x0)) && close(slopeOf(l.f), fd(x0), 1e-5))), `${id} ${w}`).toBe(true)
+    expect(ls.some((l) => !close(l.f(xP), yP) || !roots.some((x0) => close(l.f(x0), f(x0)) && close(slopeOf(l.f), fd(x0), 1e-5))), `${id} ${w.content}`).toBe(true)
   }
   // Bild: Tangenten durch P, der rote Fehler nicht
   const g = t.resultGraph!
@@ -168,6 +181,9 @@ function checkParameter(t: TangentTask, id: string) {
   for (const a of [1.3, -0.7])
     for (const x of SAMPLES) if (defined(fa(a)(x))) expect(close(dOf(d.correct)(a)(x), deriv(fa(a), x), 1e-5), `${id} f'(${x}), a = ${a}`).toBe(true)
   for (const w of d.wrongs) expect([1.3, -0.7].some((a) => SAMPLES.some((x) => defined(fa(a)(x)) && !close(dOf(w)(a)(x), deriv(fa(a), x), 1e-4))), `${id} ${w}`).toBe(true)
+  // nach a statt nach x abgeleitet (Nachtrag Tangenten): genau die Ableitung nach a
+  const wrt = ruleChoice(t, 'ableitung', 'unt-tan-a-wrt')
+  if (wrt) for (const x of SAMPLES) if (defined(fa(1.3)(x))) expect(close(dOf(wrt)(0)(x), (fa(1.3 + 1e-4)(x) - fa(1.3 - 1e-4)(x)) / 2e-4, 1e-5), `${id} ${wrt}`).toBe(true)
   // Höhe und Steigung an x₀ mit a
   const v = stepOf(t, 'werte')
   const m = v.correct.match(/^\$f\((-?\d+)\) = (.*),\\quad f'\((-?\d+)\) = (.*)\$$/)!
@@ -241,6 +257,20 @@ function checkParallel(t: TangentTask, id: string) {
     for (const x of cs) expect(Math.abs(f(x) - g(x)), `${id} ${fg.content}`).toBeLessThan(1e-6 * Math.max(1, Math.abs(f(x))))
     changesOnlyAt((x) => f(x) - g(x), f, cs, `${id} f = g`)
   }
+  // f'(x) = 0 gelöst (Nachtrag Tangenten): genau alle Nullstellen von f'
+  const onlyF = ruleChoice(t, 'stellen', 'unt-tan-par-only-f')
+  if (onlyF) {
+    const zs = [...onlyF.matchAll(/\$x = (.*?)\$/g)].map((mm) => numberOf(mm[1]))
+    for (const x of zs) expect(Math.abs(deriv(f, x)), `${id} ${onlyF}`).toBeLessThan(1e-5)
+    changesOnlyAt((x) => deriv(f, x), f, zs, `${id} f' = 0`)
+  }
+  // nicht durch die Zahl vor x geteilt: nur bei einer Stelle, f' − g' linear
+  const divide = ruleChoice(t, 'stellen', 'unt-tan-par-divide')
+  if (divide) {
+    expect(xs.length, id).toBe(1)
+    const c = diff(1) - diff(0)
+    expect(close(numberOf(divide.match(/^\$x = (.*)\$$/)![1]), c * xs[0], 1e-6) && Math.abs(c) > 1.5, `${id} ${divide}`).toBe(true)
+  }
   // an keiner Stelle dieselbe Tangente: die Graphen berühren sich dort nicht
   for (const x of xs) if (defined(f(x))) expect(close(f(x), g(x), 1e-9), `${id} f = g bei ${x}`).toBe(false)
   if (line) {
@@ -301,10 +331,37 @@ describe('Weitere Tangenten: Arten je Stufe und Abwechslung', () => {
     }
   })
 
-  it('Tangente durch einen Punkt hat meist zwei Lösungen, mit e-Funktion eine', () => {
-    const two = TANGENT_FAMILIES.filter((f) => f !== 'efunktion').flatMap((family) => tasksOf(5, family, 'durch', 40))
-    expect(two.every((t) => t.touch!.length === 2)).toBe(true)
-    expect(tasksOf(4, 'efunktion', 'durch', 40).every((t) => t.touch!.length === 1)).toBe(true)
+  it('Tangente durch einen Punkt: Parabel und Hyperbel zwei Lösungen, Gleichung dritten Grades und e-Funktion eine', () => {
+    expect(tasksOf(3, 'polynome', 'durch', 40).every((t) => t.touch!.length === 2 && t.fn.polyF!.length === 3)).toBe(true)
+    for (const level of LEVELS_MORE) expect(tasksOf(level, 'gebrochen', 'durch', 40).every((t) => t.touch!.length === 2), `${level}`).toBe(true)
+    for (const level of [4, 5] as const) {
+      // Nachtrag Tangenten: kubische Polynome mit genau einer Tangente, Anteil 40 % bzw. 60 %
+      const poly = tasksOf(level, 'polynome', 'durch', 100)
+      const cubic = poly.filter((t) => t.fn.polyF!.length === 4)
+      expect(poly.every((t) => t.touch!.length === (t.fn.polyF!.length === 4 ? 1 : 2)), `${level}`).toBe(true)
+      expect(cubic.length, `${level}`).toBeGreaterThan(level === 4 ? 25 : 45)
+      expect(cubic.length, `${level}`).toBeLessThan(level === 4 ? 55 : 75)
+      // (a·x² + b·x + c)·e^{kx} mit P auf der x-Achse, sonst a·e^{kx} + m·x + c mit P auf der Asymptote
+      const exp = tasksOf(level, 'efunktion', 'durch', 100)
+      expect(exp.every((t) => t.touch!.length === 1)).toBe(true)
+      const onAxis = exp.filter((t) => t.fn.shape.startsWith('d2e'))
+      expect(onAxis.every((t) => evNumber(t.point!.y) === 0)).toBe(true)
+      expect(onAxis.length, `${level}`).toBeGreaterThan(level === 4 ? 25 : 45)
+      // Bild nicht zu hoch: P und Berührpunkt nicht in einem schmalen Streifen
+      for (const t of [...cubic, ...onAxis]) expect(squeezed(t.resultGraph!), t.functionLatex).toBe(false)
+    }
+    expect(tasksOf(3, 'efunktion', 'durch', 40).every((t) => !t.fn.shape.startsWith('d2e'))).toBe(true)
+  })
+
+  it('Nachtrag Tangenten: Gleichung dritten Grades mit Polynomdivision, eine Stelle bei parallelen Tangenten in Stufe 3', () => {
+    for (const t of tasksOf(5, 'polynome', 'durch', 60).filter((u) => u.fn.polyF!.length === 4)) {
+      const how = t.steps.find((s) => s.id === 'beruehrstellen')!.explanation.detailed
+      expect(how, t.functionLatex).toMatch(t.touch![0] === 0 ? /ausklammern/ : /Polynomdivision/)
+      expect(how, t.functionLatex).toMatch(/keine Nullstelle/)
+    }
+    const one = tasksOf(3, 'polynome', 'parallel', 100).filter((t) => t.touch!.length === 1)
+    expect(one.length).toBeGreaterThan(20)
+    expect(one.every((t) => t.steps.find((s) => s.id === 'paar')!.question.includes('dieser Stelle'))).toBe(true)
   })
 
   it('je Art und Funktion viele verschiedene Formen', () => {

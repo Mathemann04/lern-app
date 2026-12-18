@@ -270,11 +270,29 @@ export const CURVE_CARD_LIST: readonly Card[] = [
       r`a \text{ unbekannt: Gleichung für } a`,
       r`\text{Probe: } t(x_Q) = y_Q\,?`,
     ],
-    memo: 'Ein Punkt liegt auf der Tangente an der Stelle $x_0$, wenn $t(x_P) = y_P$ ist. Je nachdem, was unbekannt ist, wird daraus eine Gleichung für die Berührstelle $x_0$ (Tangente von einem Punkt außerhalb, oft zwei Lösungen), für einen Parameter $a$ in $f$ oder nur eine Probe, wenn alles bekannt ist.',
+    memo: 'Ein Punkt liegt auf der Tangente an der Stelle $x_0$, wenn $t(x_P) = y_P$ ist. Je nachdem, was unbekannt ist, wird daraus eine Gleichung für die Berührstelle $x_0$ (Tangente von einem Punkt außerhalb: bei Parabeln und Hyperbeln meist zwei Lösungen; ist die Gleichung dritten Grades, eine Lösung raten und mit Polynomdivision prüfen, ob es weitere gibt), für einen Parameter $a$ in $f$ oder nur eine Probe, wenn alles bekannt ist.',
     note: 'Ein Punkt außerhalb des Graphen ist nie der Berührpunkt: Die Tangente an der Stelle $x_P$ geht durch $\\left(x_P \\mid f(x_P)\\right)$, nicht durch $P$. Ob ein Punkt auf der Tangente liegt, entscheidet $t$, nicht $f$. Der Parameter $a$ ist beim Ableiten eine feste Zahl.',
     when: 'Wenn eine Tangente durch einen gegebenen Punkt gehen soll, wenn ein Parameter so zu wählen ist oder wenn gefragt ist, ob ein Punkt auf der Tangente liegt.',
-    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'durch' } }, { tan: { level: 3, seed: 2, family: 'polynome', kind: 'parameter' } }],
-    errors: ['unt-tan-point-p', 'unt-tan-point-graph', 'unt-tan-no-prime', 'unt-tan-param-solve'],
+    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'durch' } }, { tan: { level: 3, seed: 2, family: 'gebrochen', kind: 'durch' } }],
+    errors: ['unt-tan-point-p', 'unt-tan-point-graph', 'unt-tan-no-prime', 'unt-tan-p-order', 'unt-tan-p-xy', 'unt-tan-p-one', 'unt-tan-p-slope', 'unt-tan-q-only-b'],
+  },
+  // Nachtrag Tangenten (17.12.2026): eigene Karte für „Parameter so wählen“
+  {
+    id: 'unt-tan-parameter',
+    topic: 'untersuchen',
+    title: 'Tangente mit Parameter: $a$ so wählen',
+    level: 3,
+    rules: [],
+    formulas: [
+      r`\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1}`,
+      r`y_Q = f'(x_0)\,(x_Q - x_0) + f(x_0)`,
+      r`H\,a + G = y_Q \;\Rightarrow\; a = \frac{y_Q - G}{H}`,
+    ],
+    memo: 'Steht in $f$ ein Parameter $a$, ist er beim Ableiten eine feste Zahl: Abgeleitet wird nach $x$, $a$ bleibt als Faktor stehen. $f(x_0)$ und $f\'(x_0)$ enthalten dann noch $a$. Setze $Q$ in die Tangente an der Stelle $x_0$ ein: Das ist eine Gleichung für $a$. Mit diesem $a$ die Tangente aufstellen.',
+    note: 'Meist ist die Gleichung für $a$ linear: zusammenfassen, Zahlen auf die andere Seite (Vorzeichen wechseln), durch die Zahl vor $a$ teilen. Probe: Mit deinem $a$ muss $t(x_Q) = y_Q$ herauskommen.',
+    when: 'Wenn in der Funktion ein Parameter steht und er so zu wählen ist, dass die Tangente an einer Stelle durch einen gegebenen Punkt geht.',
+    examples: [{ tan: { level: 3, seed: 24, family: 'polynome', kind: 'parameter' } }, { tan: { level: 4, seed: 1, family: 'gebrochen', kind: 'parameter' } }],
+    errors: ['unt-tan-a-wrt', 'unt-tan-param-solve'],
   },
   {
     id: 'unt-tan-parallel',
@@ -287,7 +305,7 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     note: 'Ist $g$ eine Gerade, hat sie überall dieselbe Steigung: Dann $f\'(x) =$ Steigung von $g$. $f(x) = g(x)$ liefert dagegen die Schnittstellen. Bei Funktionen mit demselben Faktor $e^{kx}$ kürzt er sich, weil er nie $0$ ist.',
     when: 'Wenn nach Stellen mit parallelen Tangenten zweier Funktionen gefragt ist oder nach einer Tangente parallel zu einer Geraden.',
     examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'parallel' } }, { tan: { level: 4, seed: 1, family: 'gebrochen', kind: 'parallel' } }],
-    errors: ['unt-tan-parallel-fg', 'unt-tan-parallel-height'],
+    errors: ['unt-tan-parallel-fg', 'unt-tan-parallel-height', 'unt-tan-par-zero', 'unt-tan-par-only-f', 'unt-tan-par-missing', 'unt-tan-par-divide'],
   },
   // ---------------------------------------------------------------- Kurvendiskussion mit e und ln (M13 Schritt 8a-1)
   {

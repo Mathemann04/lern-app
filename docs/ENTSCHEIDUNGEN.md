@@ -4416,3 +4416,21 @@ Neue Entscheidungen unten anfügen.
   nachgetragen (mit ihnen sind die Gegenproben gerechnet). Die ursprüngliche Fassung bleibt nur auf dem PC. Ab jetzt wieder
   Cloud-Sitzungen mit Pull Requests, **höchstens zwei bis drei Pull Requests pro Stunde** über alle Spuren: Die Sperre vom
   20.11.2026 kam vermutlich von sehr vielen Pull Requests in kurzer Zeit. [LOKAL.md](LOKAL.md) bleibt als Rückfallweg.
+- 18.12.2026: **Nachtrag Tangenten** (Spur A, aus der GitHub-Fassung von M13 Schritt 7b, Liste in [PLAN-M14.md](PLAN-M14.md)).
+  Entschieden beim Bauen:
+  - **Grad 3 und $(ax^2 + bx + c)\,e^{kx}$ nur mit genau einer Lösung** (eine ganze Stelle, der Rest ohne Nullstelle): So bleibt es
+    mit Raten und Polynomdivision lösbar wie in der Klausur; Aufgaben mit drei ganzen Lösungen kamen beim Ausprobieren praktisch nie vor.
+    Anteil ab Stufe 4 40 %, in Stufe 5 60 %; die Form wird einmal je Aufgabe gewählt und dann bis zu 200-mal versucht (sonst
+    überwögen die leicht zu bauenden Parabeln). Bilder, in denen $P$ und der Berührpunkt in einem schmalen Streifen stünden (Bild
+    mehr als achtmal so hoch wie ihr Abstand), werden verworfen.
+  - $A\,e^{kx} + c$ mit $P$ auf der Asymptote gab es am PC schon (Steigung $m = 0$ in `expLineFn`); nur der Text sagt jetzt „Asymptote“.
+  - **Eigene Lernkarte „Tangente mit Parameter“** wie auf GitHub: „nach $a$ statt nach $x$ abgeleitet“ und „beim Auflösen nach $a$
+    das Vorzeichen nicht gewechselt“ stehen dort; „nur der Berührpunkt liege auf der Tangente“ steht bei „Tangente durch einen
+    gegebenen Punkt“, weil die Punktprobe dazugehört.
+  - **„Eine Lösung von $f'(x) = g'(x)$ vergessen“** heißt bei parallelen Tangenten `unt-tan-par-missing` (eigener Text mit
+    $(x - r)^2 = s^2$); `unt-tan-root-missing` bleibt bei waagrechten Tangenten.
+  - **„Nicht durch die Zahl vor $x$ geteilt“** braucht eine einzige Stelle: In Stufe 3 hat etwa jede dritte Aufgabe zu parallelen
+    Tangenten mit Polynomen nur eine Stelle (Frage „an dieser Stelle“).
+  - **Klammern im Ansatz** nur, wo nötig (`factorParen`): sonst stünde bei $(ax^2 + bx + c)\,e^{kx}$ eine doppelte Klammer; die
+    Klausuraufgabe 5 zeigt den Ansatz ebenso.
+  - Die Bausteine der Klausuraufgabe 5 kommen aus der Tätigkeit, darum bekommt sie die neuen Formen und Fehler ohne eigenen Code.

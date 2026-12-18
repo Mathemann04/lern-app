@@ -156,6 +156,11 @@ describe.each(LEVELS)('Tangenten Stufe %i', (level) => {
           expect(close(c.v, deriv(f, x0) * (q.x - x0) + at(f, x0)), `${id} ${correct.content}`).toBe(true)
           expect(c.off, id).toBe(!close(c.v, yQ))
           for (const w of wrongs) {
+            // Nachtrag Tangenten: „nur der Berührpunkt liegt auf der Tangente“ nur, wenn Q auf ihr liegt
+            if (w.errorRuleId === 'unt-tan-q-only-b') {
+              expect(c.off, `${id} ${w.content}`).toBe(false)
+              continue
+            }
             const r = read(w.content)
             expect(r.off, `${id} ${w.content}`).toBe(!close(r.v, yQ))
             // „in f eingesetzt“ ist ein wahrer Wert, also nur mit dem falschen Urteil eine falsche Antwort (Fund der unabhängigen Prüfung)

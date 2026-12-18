@@ -111,6 +111,9 @@ test('Weitere Tangenten (durch einen Punkt, Parameter, parallel, Punktprobe) las
   for (const [number, kind] of [
     ['tangenten.3-47', 'durch'],
     ['tangenten.4-22', 'durch'],
+    // Nachtrag Tangenten: Gleichung dritten Grades (ganzrational) und P auf der x-Achse bei (x² + x + 1)e^{2x}
+    ['tangenten.5-4', 'durch'],
+    ['tangenten.5-13', 'durch'],
     ['tangenten.3-49', 'parameter'],
     ['tangenten.3-3', 'parallel'],
     ['tangenten.4-16', 'parallel'],
@@ -195,10 +198,11 @@ test('Berührstelle ziehen: Regler dreht die Tangente, wandern lassen findet bei
   expect(errors).toEqual([])
 })
 
-test('Lernkarten „Tangente durch einen gegebenen Punkt“ und „Parallele Tangenten“ zeigen Rechenweg und Graph', async ({ page }) => {
+test('Lernkarten „Tangente durch einen gegebenen Punkt“, „Tangente mit Parameter“ und „Parallele Tangenten“ zeigen Rechenweg und Graph', async ({ page }) => {
   const errors = collectErrors(page)
   for (const [id, title] of [
     ['unt-tan-durch', 'Tangente durch einen gegebenen Punkt'],
+    ['unt-tan-parameter', 'Tangente mit Parameter'],
     ['unt-tan-parallel', 'Parallele Tangenten: gleiche Steigung'],
   ] as const) {
     await page.goto(`./#/karten/untersuchen/${id}`)
