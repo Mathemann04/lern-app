@@ -4482,6 +4482,9 @@ Neue Entscheidungen unten anfügen.
     die fehlenden Skriptkapitel enthält ([konstruktion-teil2.md](konstruktion/konstruktion-teil2.md)). Folge: Montage, Drehen und Schleifen, Zuschnitt,
     Stanzen, Schweißen und Löten kommen zuerst (71 von 90 Punkten der Prüfungen), Gießgerecht später (4 von 90). Neunzehn statt elf Themen. Der Teil
     Fertigungsgerechte Konstruktion des Bauplans folgt den Prüfungen, der Teil Fertigungsverfahren bleibt geschätzt.
+  - **Musterprüfung Fertigungsverfahren (28.12.2026):** Sie stammt vom eigenen Dozenten, ist aktuell und folgt den Folien fast wörtlich. Der Bauplan für
+    diesen Teil richtet sich jetzt danach (Produktion 11, Kosten 7, Gießen 17, additiv 5, Umformen 5), Gießen rückt wieder nach vorn. Die Einteilung des
+    Fachs wird auf Wunsch des Nutzers noch an das Inhaltsverzeichnis des Buchs angelehnt.
   - **Quelle aus zweiter Hand:** Die Zusammenfassung ist mit KI erstellt. Alle Rechnungen wurden nachgerechnet, strittige Aussagen an freien Quellen
     geprüft; drei Stellen werden nicht abgefragt (DIN 509 „ersetzt“, Spannung an der kalten Naht, MIG bei hochlegiertem Stahl). Was nur aus dem Buch
     kommt, ist markiert und wird mit den Folien abgeglichen.

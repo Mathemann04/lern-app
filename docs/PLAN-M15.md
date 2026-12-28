@@ -9,12 +9,37 @@ Seite des Fachs, die Platte zum Anfassen (Poka Yoke), das Gebiet „Gießen“, 
 die Rückfederung zum Anfassen, einen Kostenvergleich in drei Schritten, eine Lernkarte, den Klausur-Überblick, eine
 Klausuraufgabe und die Passungen. Der Entwurf ist nur ein Muster; die App baut alles neu aus der Engine.
 
+## Umbau in Arbeit (28.12.2026)
+
+Der Nutzer ist mit der Einteilung noch nicht ganz zufrieden und möchte sie näher am **Inhaltsverzeichnis des Buchs „Fertigungstechnik“** haben, mit
+dessen Ober- und Unterbegriffen. Das Verzeichnis schickt er noch. Bis dahin gelten die Tabelle unter „Aufbau in der App“ und die Reihenfolge unter
+„Schritte“ als vorläufig, **die Freigabe steht aus**. Was schon feststeht:
+
+- **Teil Fertigungsverfahren nach der aktuellen Musterprüfung** ([konstruktion-teil2.md](konstruktion/konstruktion-teil2.md), 1.4) statt geschätzt. Neuer
+  Bauplan für diesen Teil, ersetzt Nr. 1 bis 6 unter „Klausurmodus“:
+
+| Nr. | Klausuraufgabe | Punkte | Teile (Beispiele) |
+| --- | --- | --- | --- |
+| 1 | Produktion und Verfahrenswahl | 11 | Wert über der Zeit und Durchlaufzeit, Anlässe für ein neues Verfahren, Zeit, Kosten und Qualität, DIN 8580 einordnen |
+| 2 | Kostenvergleich | 7 | Fixkosten und Gesamtkosten je Stück, Grenzstückzahl, Empfehlung mit Grund; seltener Maschinenstundensatz, Amortisation |
+| 3 | Gusswerkstoffe und Gussfehler | 7 | Gruppen von Eigenschaften, Speisung, Folgen und Maßnahmen |
+| 4 | Gießverfahren: Ablauf, Form und Kerne | 10 | Schritte ordnen, Kernverfahren mit Aushärtung, Verfahren wählen |
+| 5 | Additive Fertigung oder Pulvermetallurgie | 5 | Werkstoffe und Verfahren zuordnen, Kosten begründen |
+| 6 | Umformen (sobald die Folien da sind, auch Trennen und Fügen) | 5 | Anisotropie und Textur, Walzarten, Umformgrad |
+
+- **Gießen rückt nach vorn:** 17 von 45 Punkten in diesem Teil. Dazu kommen Produktion (11) und Kostenvergleich (7), beide in je einer Sitzung zu schaffen.
+- **Neues Thema** „Produktion und Verfahrenswahl“ in den Grundlagen; Metallkunde des Umformens gehört in „Umformverfahren“.
+- **Neue Bilder:** Wert über der Zeit als Treppe (Wartezeiten kürzen), Sandguss in elf Bildern zum Ordnen, Dreieck der FDM-Werkstoffe zum Einordnen.
+- **Offene Antworten in eigenen Worten** (30 von 45 Punkten): auf Papier schreiben, dann Stichpunkte mit Punkten abhaken.
+
+## Grundlagen des Plans
+
 Grundlage sind die Notizen in [konstruktion/](konstruktion/):
 
 | Datei | Wofür |
 | --- | --- |
 | [konstruktion-unterlagen.md](konstruktion/konstruktion-unterlagen.md) | Inhalt der Vorlesung in eigenen Worten: Regeln mit Grund (5), Rechenwege mit Gegenproben (6), Klausur (7), typische Fehler (8), Widersprüche (11) |
-| [konstruktion-teil2.md](konstruktion/konstruktion-teil2.md) | Zwei alte Prüfungen mit Punkten je Thema (1), Umformen, Tiefziehen, Trennen, Fügen, Montage mit Regel und Grund (2 bis 8), Fallen und Festlegungen (9) |
+| [konstruktion-teil2.md](konstruktion/konstruktion-teil2.md) | Drei Prüfungen mit Punkten je Thema (1), Umformen, Tiefziehen, Trennen, Fügen, Montage mit Regel und Grund (2 bis 8), Fallen und Festlegungen (9) |
 | [lernaufgaben-konstruktion.md](konstruktion/lernaufgaben-konstruktion.md) | Lernziele, Lernkarten, Aufgaben und Zufallsbereiche je Thema (L1 bis L9) |
 | [werkzeuge-konstruktion.md](konstruktion/werkzeuge-konstruktion.md) | Rechner W1 bis W8, davon für M15 nur die Rechenwege; W7 Passungen |
 | [simulator-bauauftraege-konstruktion.md](konstruktion/simulator-bauauftraege-konstruktion.md) | Simulatoren K1 bis K6; nicht Teil von M15 |
@@ -318,9 +343,9 @@ ordnet die Fächer dann nach Semestern (gehört zu M14).
 
 ## Offene Fragen an den Nutzer
 
-1. **Freigabe** (blockiert Schritt 1a): Passen Aufbau, drei Stufen, Reihenfolge und Aussehen im Entwurf?
-2. **Musterprüfung im Original** (blockiert nichts, hilft am meisten): Kannst du die Datei der Musterprüfung hochladen? Sie zeigt die Form der Aufgaben
-   und welche Formeln gestellt werden.
+1. **Inhaltsverzeichnis des Buchs** (blockiert den Umbau der Einteilung), danach **Freigabe** (blockiert Schritt 1a).
+2. *Teils beantwortet (28.12.2026):* **Musterprüfung:** Teil Fertigungsverfahren mit Lösung ist da. Vom Teil Fertigungsgerechte Konstruktion fehlt das
+   Original mit der Formelsammlung (blockiert nichts).
 3. *Beantwortet (28.12.2026):* **Passungen:** unsicher, ob sie drankommen; wenn ja, werden Tabellen gestellt.
 4. *Beantwortet (28.12.2026):* **Taschenrechner:** erlaubt.
 5. *Beantwortet (28.12.2026):* **Lehrbuch:** „Fertigungstechnik“ (Springer Vieweg); statt des Buchs kam eine Zusammenfassung aus Skripten, alten Prüfungen
@@ -338,3 +363,5 @@ Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.
   enthält. Toleranzen und Passungen: nicht sicher, ob sie drankommen; wenn ja, gibt es Tabellen. Taschenrechner ist erlaubt.
 - **28.12.2026:** Zusammenfassung hochgeladen (98 Seiten, mit KI aus Skripten, zwei alten Prüfungen und dem Buch erstellt; Dateien selbst waren zu
   groß). Ausgewertet in [konstruktion-teil2.md](konstruktion/konstruktion-teil2.md).
+- **28.12.2026:** Musterprüfung Fertigungsverfahren mit Lösung hochgeladen. „Mir gefällt die Einteilung noch nicht zu 100%“: Sie soll sich mehr nach dem
+  Inhaltsverzeichnis des Buchs richten, mit Ober- und Unterbegriffen; das Verzeichnis folgt.
