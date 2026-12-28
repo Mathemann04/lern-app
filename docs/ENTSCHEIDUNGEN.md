@@ -4468,3 +4468,21 @@ Neue Entscheidungen unten anfügen.
     Fehler sind nach Vorsilben getrennt, darum sucht „Gezielt üben“ auf einer Karte das Thema, zu dessen Fehlern sie gehören. Fehler der
     Brüche in Aufgaben mit e und ln zählen weiter bei der Bruchrechnung (Vorsilbe `frac-`). Der Ordner „Gleichungen lösen“ heißt „Gleichungen“.
   - Keine eigene Klausuraufgabe, kein neues Bild: Die Aufgaben selbst sind unverändert, nur ihr Platz und ihre Namen.
+- 28.12.2026: **M15 Konstruktion 1: Plan und Entwurf** (neue Spur E, [PLAN-M15.md](PLAN-M15.md)). Der Nutzer möchte jetzt beginnen; das ersetzt
+  „erst die vier Spuren fertig“ vom 20.11.2026. Gebaut wird erst nach der Freigabe. Entschieden beim Planen:
+  - **Drei Stufen statt fünf:** Die Lernaufgaben im claude.ai-Projekt hatten fünf. Wie bei den anderen Fächern mit viel Wissen (Chemie, Werkstoffkunde)
+    sind es drei; das passt zu wenigen Formeln und vielen Regeln.
+  - **Reihenfolge nach Punkten je Sitzung,** der erste Klausurmodus kommt schon nach den ersten vier Schritten.
+  - **Weniger Wissensfragen zum Start:** 15 statt 25 je Thema und Stufe, damit bis zur Klausur alle Themen vorkommen; auf 25 nach den Klausuren.
+  - **Tabellen des Skripts nicht übernehmen:** Werte stehen in der Aufgabe. Den Ausgleichswert rechnet die Formel nach DIN 6935, den
+    Rückfederungsfaktor eine Näherung (vor dem Bau an einer freien Quelle prüfen).
+  - **Simulatoren, Rechner und CAx 1** erst nach den Klausuren; der Rechenkern für Gussquerschnitt und Biegen wird aber gleich so gebaut, dass
+    die Simulatoren ihn nutzen können.
+  - **Umbau nach zwei alten Prüfungen (28.12.2026):** Der Nutzer hat eine Zusammenfassung hochgeladen, die Punkte je Thema aus zwei alten Prüfungen und
+    die fehlenden Skriptkapitel enthält ([konstruktion-teil2.md](konstruktion/konstruktion-teil2.md)). Folge: Montage, Drehen und Schleifen, Zuschnitt,
+    Stanzen, Schweißen und Löten kommen zuerst (71 von 90 Punkten der Prüfungen), Gießgerecht später (4 von 90). Neunzehn statt elf Themen. Der Teil
+    Fertigungsgerechte Konstruktion des Bauplans folgt den Prüfungen, der Teil Fertigungsverfahren bleibt geschätzt.
+  - **Quelle aus zweiter Hand:** Die Zusammenfassung ist mit KI erstellt. Alle Rechnungen wurden nachgerechnet, strittige Aussagen an freien Quellen
+    geprüft; drei Stellen werden nicht abgefragt (DIN 509 „ersetzt“, Spannung an der kalten Naht, MIG bei hochlegiertem Stahl). Was nur aus dem Buch
+    kommt, ist markiert und wird mit den Folien abgeglichen.
+  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 9, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.
