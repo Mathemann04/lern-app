@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CARDS } from '../explain/cards.ts'
 import { CHEM_TOPICS } from './banks.ts'
+import { isKonFigureId, konFigure } from '../kon/figures.ts'
 import { isWkFigureId, wkFigureById } from '../wk/figures.ts'
 import { type LatticeFigure, coordinationOf, figureById } from './figures.ts'
 
@@ -26,6 +27,6 @@ describe('Ionengitter', () => {
   it('Fragen und Karten nennen nur vorhandene Bilder', () => {
     for (const topic of CHEM_TOPICS) for (const q of topic.bank.questions) if (q.figure) expect(figureById(q.figure), q.id).toBeDefined()
     // Karten aller Fächer; Bilder der Werkstoffkunde („wk-…“) kommen aus engine/wk/figures.ts
-    for (const card of CARDS) for (const f of card.figures ?? []) expect(isWkFigureId(f) ? wkFigureById(f) : figureById(f), `${card.id}: ${f}`).toBeDefined()
+    for (const card of CARDS) for (const f of card.figures ?? []) expect((isKonFigureId(f) ? konFigure(f) : isWkFigureId(f) ? wkFigureById(f) : figureById(f)) ?? undefined, `${card.id}: ${f}`).toBeDefined()
   })
 })

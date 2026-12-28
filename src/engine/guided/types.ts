@@ -164,8 +164,12 @@ export type BoxInputStep = {
 }
 
 export type OrderStep = {
-  // in der richtigen Reihenfolge, von first nach last
-  readonly items: readonly { readonly id: string; readonly content: string }[]
+  // in der richtigen Reihenfolge, von first nach last. figure: Bild des Glieds (Id wie Choice.figure). Haben alle ein Bild,
+  // ordnet man die Bilder durch Antippen (allgemein, seit M15 Schritt 1a, ui/guided/PictureOrder.tsx); seen beschreibt das Bild
+  // für Vorlesehilfen, ohne den Schritt zu nennen
+  readonly items: readonly { readonly id: string; readonly content: string; readonly figure?: string; readonly seen?: string }[]
+  // Bilder ordnen: Text der Glieder schon vor dem Prüfen unter den Bildern (sonst erst danach)
+  readonly captions?: boolean
   // Reihenfolge am Anfang (Ids), nie schon die richtige
   readonly start: readonly string[]
   readonly first: string
@@ -211,6 +215,9 @@ export type GuidedTaskBase = {
   readonly instruction: string
   // Zusatz unter der Aufgabe (Text mit Formeln), z. B. „Alle Buchstaben stehen für positive Zahlen."
   readonly note?: string
+  // Ausgangslage, auf die sich alle Schritte beziehen (seit M15 Schritt 1a, „Verfahren wählen“: Teil, Werkstoff, Stückzahl): gut
+  // lesbar in einem Kasten über den Schritten
+  readonly situation?: string
   readonly steps: readonly GuidedStep[]
   // Lernkarten zu allen Regeln der Aufgabe, außen zuerst
   readonly cards: readonly string[]

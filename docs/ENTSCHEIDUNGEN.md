@@ -4492,3 +4492,14 @@ Neue Entscheidungen unten anfügen.
     geprüft; drei Stellen werden nicht abgefragt (DIN 509 „ersetzt“, Spannung an der kalten Naht, MIG bei hochlegiertem Stahl). Was nur aus dem Buch
     kommt, ist markiert und wird mit den Folien abgeglichen.
   - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 11, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.
+- 28.12.2026: **M15 Schritt 1a** (Fach Konstruktion 1, „Form- und Gießverfahren“). Entschieden beim Bauen:
+  - **Bilder ordnen durch Antippen** statt Ziehen: Am Handy sind elf Bilder zu groß zum Schieben. Man tippt sie der Reihe nach an, noch einmal Antippen
+    nimmt eines zurück. Grundlagen mit Text unter dem Bild, ab Vertiefung ohne.
+  - **Kern gleich nach dem Bereitlegen:** Wann der Kern gebaut wird, ist Ansichtssache, solange er vor dem Einlegen fertig ist. Damit die Aufgabe eindeutig ist, steht
+    der Zeitpunkt in jeder Aufgabe zum Ordnen dabei.
+  - **Jede zweite neue Aufgabe ist erzeugt** (Werkstoffkunde: jede vierte), weil hier Bilder und Entscheidungen den Stoff tragen.
+  - **Erzeugte Aufgaben haben dieselben Denkfehler wie die Wissensfragen,** keine zweite Liste. So zählt der Fortschritt einen Fehler nur einmal, und „Gezielt
+    üben“ findet beides.
+  - **Verfahren wählen:** Die Engine kennt zu jedem Teil, was gegen jedes Verfahren spricht. Grenzfälle bei Stückzahl und Masse kommen nicht vor.
+  - **Stranggießen außerhalb des Baums:** Es liefert Halbzeug statt einzelner Teile. Es kommt bei den Bildern, der Verfahrenswahl und in Fragen vor, nie beim Einteilen in die drei Äste.
+  - **„Gezielt üben“ ohne Treffer** (alle Fächer mit Wissensfragen): Zeigt eine Aufgabe den gesuchten Fehler nicht, kommt sie ohne ihn, statt dass die Seite abbricht.

@@ -54,6 +54,7 @@ import {
   toolTopics,
   hasMixTile,
   isAreaAvailable,
+  sectionsOf,
   isCourseAvailable,
   isChemCourse,
   isFreeAt,
@@ -435,6 +436,41 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
     expect(examTasksText([8, 9, 10, 11, 12, 13])).toBe('Klausuraufgaben 8 bis 13')
     expect(examTasksText([4, 5])).toBe('Klausuraufgaben 4 und 5')
     expect(examTasksText([1, 4, 7])).toBe('Klausuraufgaben 1, 4 und 7')
+  })
+})
+
+describe('Gliederung von Konstruktion (M15 Schritt 1a)', () => {
+  const kon = subjectById('konstruktion')!
+
+  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar ist „Form- und Gießverfahren“', () => {
+    expect(kon.outline).toBe(true)
+    expect(kon.areas.map((a) => a.title)).toEqual(['Einteilung und Grundlagen', 'Urformen', 'Umformen', 'Trennen', 'Fügen'])
+    expect(kon.areas.map((a) => a.courses.length)).toEqual([5, 7, 5, 5, 4])
+    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-giessverfahren'])
+    expect(kon.areas.filter(isAreaAvailable).map((a) => a.id)).toEqual(['kon-urformen'])
+    // je Gebiet eine eigene Farbe
+    expect(new Set(kon.areas.map((a) => a.tone)).size).toBe(5)
+  })
+
+  it('jedes Thema hat Beschreibung und Fundstelle, Ids mit Vorsilbe „kon-“', () => {
+    for (const course of kon.areas.flatMap((a) => a.courses)) {
+      expect(course.id).toMatch(/^kon-[a-z0-9-]{1,36}$/)
+      expect(course.description.length, course.id).toBeGreaterThan(10)
+      expect(course.place, course.id).toMatch(/^(Buch \d|Vorlesung$)/)
+      if (!isCourseAvailable(course)) expect(course.cards, course.id).toBeNull()
+    }
+  })
+
+  it('Zwischenüberschriften fassen aufeinanderfolgende Themen zusammen, ohne Überschrift bleibt eine Liste', () => {
+    const titles = (id: string) => sectionsOf(areaById(id)!.area.courses).map((s) => [s.title, s.courses.length])
+    expect(titles('kon-urformen')).toEqual([['Gießen', 4], ['Pulvermetallurgie', 1], ['Additive Fertigung', 2]])
+    expect(titles('kon-umformen')).toEqual([[undefined, 5]])
+    // in allen Gebieten: kein Thema geht verloren, keine Überschrift steht zweimal da
+    for (const area of SUBJECTS.flatMap((s) => s.areas)) {
+      const sections = sectionsOf(area.courses)
+      expect(sections.flatMap((s) => s.courses).map((c) => c.id), area.id).toEqual(area.courses.map((c) => c.id))
+      expect(new Set(sections.map((s) => s.title)).size, area.id).toBe(sections.length)
+    }
   })
 })
 

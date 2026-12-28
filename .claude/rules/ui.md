@@ -299,3 +299,4 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `data-testid="sweep-slider"`, `sweep-readout` mit `data-hit` = Name der Tangente oder none), `drag` über pointerdown/-up am Regler; der Regler liegt mit `relative z-10` über dem Satz, weil KaTeX unsichtbar nach oben ragt und
   sonst die Finger abfängt (auch in `TangentGraph`), Knopf „Berührstelle wandern lassen“, Ablauf
   `ui/draw/sweepTimeline.ts` (rein, mit Test).
+- „Bilder ordnen“ und Kasten `situation` (M15 1a): `engine-gefuehrt.md`.

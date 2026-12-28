@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Programmiert ist noch nichts, als Nächstes Schritt 1a.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritt 1a ist fertig (28.12.2026), als Nächstes Schritt 1b.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -291,7 +291,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | Schritt | Inhalt | Aufwand |
 | --- | --- | --- |
 | 0 | Plan und Entwurf (28.12.2026, am selben Tag nach drei Prüfungen und dem Inhaltsverzeichnis des Buchs umgebaut) | fertig, freigegeben 28.12.2026 |
-| 1a | Fach mit fünf Gebieten und Zwischenüberschriften; „Form- und Gießverfahren“ mit Sandguss in elf Bildern und Kernverfahren | Extra hoch |
+| 1a | Fach mit fünf Gebieten und Zwischenüberschriften; „Form- und Gießverfahren“ mit Sandguss in elf Bildern und Kernverfahren | **fertig** (28.12.2026, siehe unten) |
 | 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | Hoch |
 | 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | Extra hoch |
 | 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | Extra hoch |
@@ -309,10 +309,26 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 14 | Mit den Folien: „Scherschneiden“, „Spanen“, „Abtragen und Strahlschneiden“, „Schweißverfahren“, Kleben (mehrere Sitzungen) | Hoch |
 | 15 | Prüfung aus mehreren Blickwinkeln, Ratefallen, Doku | Extra hoch |
 
-**Einstieg für Schritt 1a:** Vorbild sind die Dateien von Werkstoffkunde (`src/engine/wk/`, Eintrag im Katalog, `.claude/rules/werkstoffkunde.md`) und für
-„Ordnen“ die Fragen der Chemie. Stoff: Übersicht 3.3 und 4.2, Teil 2, Abschnitt 1.4 und 1.5 (elf Schritte des Sandgusses, Denkfehler), Lernaufgaben L3.
-Aussehen: Entwurf, Seiten „Seite des Fachs“ und „Urformen“. Die elf Bilder selbst zeichnen, nicht nach der Prüfung oder den Folien. Skripte, Prüfungen und Buch
-liegen der neuen Sitzung nicht vor; fehlt etwas, den Nutzer um die Datei bitten.
+**Schritt 1a gebaut (28.12.2026):**
+
+- **Fach** mit allen fünf Gebieten und 26 Themen (25 und Passungen), kommende blass mit „kommt noch“, Zwischenüberschriften bei Urformen, Fundstelle klein auf
+  jeder Kachel, „Themen mischen“, Lernkarten. Scherschneiden, Spanen, Abtragen und Schweißverfahren sagen „Kommt, sobald die Folien da sind“.
+- **„Form- und Gießverfahren“** in drei Stufen und fünf Unterthemen: 57 Wissensfragen (18, 20, 19) und zehn Arten erzeugter Aufgaben: Sandguss-Bilder
+  ordnen (5 mit Text, 7 ohne, alle 11), „Was kommt als Nächstes?“, Sandform beschriften, Stelle antippen und benennen, Kernverfahren am Bild, Verfahren am
+  Bild erkennen, passendes Bild wählen, in die drei Äste einteilen, zwei Verfahren vergleichen, Verfahren wählen (Klausurniveau: dazu ein anderes
+  begründet ausschließen und mit geänderter Bedingung neu wählen).
+- **Bilder,** alle aus Daten gerechnet: elf Schritte des Sandgusses für fünf Werkstücke, geschlossene Sandform mit wechselnden Nummern (auch gespiegelt), drei
+  Kernverfahren, Prinzipbilder der Gießverfahren, Verfahrensbaum, Ablauf zum Durchblättern im Ergebnis und auf der Karte.
+- **Neu und allgemein:** „Bilder ordnen“ durch Antippen, Kasten für die Ausgangslage einer Aufgabe. Nebenbei behoben: „Gezielt üben“ brach in allen
+  Fächern mit Wissensfragen ab, wenn eine Aufgabe den gesuchten Fehler gar nicht zeigen kann.
+
+- **Inhaltliche Prüfung** (28.12.2026): 26 Einzelfunde und eine Liste von Texten, die die Antwort verrieten, alles behoben (z. B. Feingießen erst ab 300 kg
+  ausgeschlossen, Stahl beim Schleudergießen nicht mehr abgefragt, Hot-Box-Sand enthält weiter seinen Härter).
+
+**Einstieg für Schritt 1b:** Notizen in `.claude/rules/konstruktion.md`, Muster sind `bank/giessverfahren1.ts` bis `3.ts`, `processes.ts` und die Generatoren. Stoff:
+„Gusswerkstoffe und Gießbarkeit“ und „Produktion“ in Übersicht und Teil 2 unter [konstruktion/](konstruktion/) (Überschriften mit `grep -n '^#'` ansehen),
+Lernaufgaben L3. Neues Bild: Wert über der Zeit als Treppe mit Wartezeiten zum Kürzen (der Endwert bleibt). „Produktion und Verfahrenswahl“ macht das Gebiet
+„Einteilung und Grundlagen“ spielbar.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.

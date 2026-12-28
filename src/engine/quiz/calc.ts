@@ -83,9 +83,12 @@ export function calcRegistry(prefix: string, table: Readonly<Record<string, read
     if (!generator) return null
     const rng = rngOf(course, ref)
     rng.next()
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const calc = generator.generate(ref.level, rng, ref, focus)
-      if (calc) return calc
+    // Kommt der gesuchte Fehler in dieser Aufgabe gar nicht vor (z. B. eine Adresse mit fremdem fokus), entsteht sie ohne ihn
+    for (const wanted of focus ? [focus, undefined] : [undefined]) {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const calc = generator.generate(ref.level, rng, ref, wanted)
+        if (calc) return calc
+      }
     }
     throw new Error(`Keine Aufgabe zu ${ref.level}-${ref.seed} im Thema ${course}`)
   }

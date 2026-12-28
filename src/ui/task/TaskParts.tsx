@@ -53,9 +53,9 @@ export function CheckBadge({ large = false }: { large?: boolean }) {
 // „Stufe 2 · Leite ab" (in Chemie „Vertiefung · …") und die Funktion; ohne
 // functionLatex (Wissensfragen) keine Formel; note: Zusatz darunter, z. B. Bedingungen. In der
 // Mischung (mix) und in der Wiederholung (review) steht darüber, aus welchem Thema die Aufgabe kommt.
-type IntroProps = { course: string; mix?: string | null; review?: string | null; taskRef: TaskRef; functionLatex?: string; instruction: string; note?: string }
+type IntroProps = { course: string; mix?: string | null; review?: string | null; taskRef: TaskRef; functionLatex?: string; instruction: string; note?: string; situation?: string }
 
-export function TaskIntro({ course, mix = null, review = null, taskRef, functionLatex, instruction, note }: IntroProps) {
+export function TaskIntro({ course, mix = null, review = null, taskRef, functionLatex, instruction, note, situation }: IntroProps) {
   return (
     <>
       {(mix || review) && (
@@ -74,6 +74,11 @@ export function TaskIntro({ course, mix = null, review = null, taskRef, function
         </FitWidth>
       )}
       {note && <RichText text={note} className="text-sm text-zinc-500" />}
+      {situation && (
+        <div className="rounded-xl bg-zinc-100 px-4 py-3" data-testid="situation">
+          <RichText text={situation} className="text-zinc-900" />
+        </div>
+      )}
     </>
   )
 }

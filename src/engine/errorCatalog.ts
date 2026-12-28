@@ -27,6 +27,7 @@ import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 import { KRAEFTE_MISCONCEPTIONS } from './phys/misconceptions/kraefte.ts'
 import { DIAGRAMME_MISCONCEPTIONS } from './phys/misconceptions/diagramme.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
+import { GIESS_MISCONCEPTIONS } from './kon/misconceptions/giessverfahren.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
 import { HEBEL_MISCONCEPTIONS } from './wk/misconceptions/hebel.ts'
@@ -125,6 +126,8 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
     ...DIAGRAMME_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-diagramme').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
+  // Konstruktion 1 (M15): Denkfehler „kon-mis-“, auch in den erzeugten Aufgaben
+  'kon-giessverfahren': GIESS_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [
     ...GRUPPEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),

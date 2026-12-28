@@ -1,7 +1,7 @@
 import { solvedInCourse, useProgress } from '../state/progress.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
-import { type Area, type Course, type Subject, type Tone, areaById, areaExamBlocks, isCourseAvailable } from './catalog.ts'
+import { type Area, type Course, type Subject, type Tone, areaById, areaExamBlocks, isCourseAvailable, sectionsOf } from './catalog.ts'
 import { courseHref, examTaskHref, subjectHref } from './routes.ts'
 import { partWords } from './selection.ts'
 
@@ -59,13 +59,9 @@ function OutlineArea({ subject, area }: { subject: Subject; area: Area }) {
         <h2 id="topics" className="text-sm font-semibold tracking-wide text-zinc-600 uppercase">
           Themen
         </h2>
-        <ul className="space-y-3">
-          {area.courses.map((course) => (
-            <li key={course.id}>
-              <CourseTile course={course} tone={course.tone ?? area.tone} soonLabel="kommt noch" showParts />
-            </li>
-          ))}
-        </ul>
+        {sectionsOf(area.courses).map(({ title, courses }) => (
+          <OutlineSection key={title ?? 'alle'} title={title} courses={courses} area={area} />
+        ))}
       </section>
       {subject.examBlocks && (
         <section aria-labelledby="area-exam" className="space-y-3">
@@ -96,6 +92,28 @@ function OutlineArea({ subject, area }: { subject: Subject; area: Area }) {
         </section>
       )}
     </>
+  )
+}
+
+function OutlineSection({ title, courses, area }: { title?: string; courses: readonly Course[]; area: Area }) {
+  const list = (
+    <ul className="space-y-3">
+      {courses.map((course) => (
+        <li key={course.id}>
+          <CourseTile course={course} tone={course.tone ?? area.tone} soonLabel="kommt noch" showParts />
+        </li>
+      ))}
+    </ul>
+  )
+  if (!title) return list
+  const id = `section-${courses[0].id}`
+  return (
+    <section aria-labelledby={id} className="space-y-2">
+      <h3 id={id} className="pt-1 text-base font-semibold text-zinc-700">
+        {title}
+      </h3>
+      {list}
+    </section>
   )
 }
 
@@ -134,6 +152,7 @@ export function CourseTile({ course, tone, soonLabel = 'kommt bald', showParts =
   const parts = showParts ? (course.parts ?? []).length : 0
   const words = partWords(course)
   const meta = [
+    ...(course.place ? [course.place] : []),
     `${course.levels.length} Stufen`,
     ...(parts > 0 ? [`${parts} ${parts === 1 ? words.one : words.many}`] : []),
     ...(solved > 0 ? [`${solved} ${solved === 1 ? 'Aufgabe' : 'Aufgaben'} gelöst`] : []),
@@ -148,6 +167,7 @@ export function CourseTile({ course, tone, soonLabel = 'kommt bald', showParts =
           <span className="block text-sm text-zinc-500">{meta}</span>
         ) : (
           <>
+            {course.place && <span className="block text-sm text-zinc-500">{course.place}</span>}
             {course.meanwhile && <span className="block text-sm text-pretty text-zinc-600">{course.meanwhile}</span>}
             <span className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">{soonLabel}</span>
           </>

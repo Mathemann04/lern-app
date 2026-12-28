@@ -109,3 +109,15 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     (wie ein Summand der Summe) für Summanden ohne Regeln ineinander; die übrigen Fragen kommen aus `planForExpression`
   - Seit M13 Schritt 4b-2 steht `typicality` in `derive/typicality.ts` (plan.ts gibt es weiter); `planGuidedTask` und `planSecond`
     setzen `resultTangent` (Bild „Tangente und Steigung“, `.claude/rules/engine-analysis.md`)
+
+## Bilder ordnen und Ausgangslage (seit M15 Schritt 1a)
+
+- **Bilder ordnen:** Haben alle Glieder von `GuidedStep.order` ein Bild (`items[].figure`), zeigt `TaskScreen.tsx` statt der Liste
+  `ui/guided/PictureOrder.tsx`: Bilder im Raster der Reihe nach antippen (Nummer im Kreis `data-testid="order-number"`), noch einmal antippen
+  nimmt zurück, die folgenden rücken auf. Geprüft wird einmal wie beim Ordnen; danach stehen die Bilder richtig, mit `data-verdict` und dem Platz.
+  `captions`: Text schon vorher unter dem Bild (leichter), sonst erst danach; `seen` beschreibt das Bild für Vorlesehilfen, ohne den Schritt
+  zu nennen. Bisher Bilder der Konstruktion (`FigureChoice` in `FigureById.tsx`), für andere Fächer dort ergänzen.
+- **Ausgangslage** `GuidedTaskBase.situation`: Text, auf den sich alle Schritte beziehen (Teil, Werkstoff, Stückzahl), im grauen Kasten über den
+  Schritten (`TaskIntro`, `data-testid="situation"`). `note` bleibt der kleine Hinweis.
+- **Gezielt üben ohne Treffer:** Kann eine erzeugte Aufgabe den gesuchten Fehler nicht zeigen (alte oder fremde Adresse mit `fokus`), baut
+  `generatedCalc` (`quiz/calc.ts`) sie ohne ihn; vorher brach die Seite ab. Gilt für alle Fächer mit Wissensfragen.

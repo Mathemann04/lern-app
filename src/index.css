@@ -205,6 +205,21 @@
   --vec-bad: oklch(57.7% 0.245 27.325);
   --vec-grid: oklch(93.5% 0.004 286);
   --vec-axis: oklch(70.5% 0.015 286.067);
+  /* Farben der Bilder in Konstruktion (M15, ui/kon/): Formsand, Kern, Modell, Kasten, Metall, Schmelze, Wachs, Schaum, Keramik, Linien */
+  --kon-sand: oklch(87% 0.055 82);
+  --kon-grain: oklch(70% 0.065 75);
+  --kon-core: oklch(72% 0.1 62);
+  --kon-model: oklch(70% 0.1 245);
+  --kon-box: oklch(48% 0.02 260);
+  --kon-metal: oklch(74% 0.012 260);
+  --kon-melt: oklch(66% 0.21 38);
+  --kon-wax: oklch(76% 0.11 165);
+  --kon-shell: oklch(82% 0.03 320);
+  --kon-foam: oklch(97% 0.006 220);
+  --kon-gas: oklch(62% 0.12 230);
+  --kon-table: oklch(80% 0.02 260);
+  --kon-line: oklch(34% 0.015 280);
+  --kon-air: #fff;
 }
 
 /* Dunkles Design (Klasse dark am html-Element, gesetzt in index.html und useTheme.ts). Die Leitern
@@ -223,6 +238,20 @@
   --vec-bad: oklch(70.4% 0.191 22.216);
   --vec-grid: oklch(25% 0.006 286);
   --vec-axis: oklch(55.2% 0.016 285.938);
+  --kon-sand: oklch(47% 0.045 80);
+  --kon-grain: oklch(63% 0.055 78);
+  --kon-core: oklch(66% 0.105 60);
+  --kon-model: oklch(62% 0.12 248);
+  --kon-box: oklch(70% 0.02 260);
+  --kon-metal: oklch(56% 0.014 260);
+  --kon-melt: oklch(70% 0.2 42);
+  --kon-wax: oklch(68% 0.11 165);
+  --kon-shell: oklch(58% 0.04 320);
+  --kon-foam: oklch(86% 0.012 220);
+  --kon-gas: oklch(74% 0.12 225);
+  --kon-table: oklch(42% 0.015 260);
+  --kon-line: oklch(88% 0.008 280);
+  --kon-air: oklch(17% 0.006 286);
 
   --color-zinc-50: oklch(21% 0.006 285.885);
   --color-zinc-100: oklch(27.4% 0.006 286.033);

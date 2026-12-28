@@ -65,6 +65,7 @@ import { CURVE_CARD_LIST } from './curveCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
+import { KON_CARD_LIST } from './konCards.ts'
 import type { MechBlock } from '../mech/frameTasks.ts'
 import type { PartsBlock } from '../mech/freeBodyParts.ts'
 import type { MODELL_BLOCK } from '../mech/thingTasks.ts'
@@ -121,6 +122,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
   { id: 'wk-hebelgesetz', title: 'Werkstoffkunde: Hebelgesetz und Gefüge', description: 'Hebelarme, Anteile und Massen der Phasen, Gefügeanteile' },
   { id: 'wk-zugversuch', title: 'Werkstoffkunde: Zugversuch', description: 'Spannung, Dehnung, Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze' },
+  { id: 'kon-giessverfahren', title: 'Konstruktion: Form- und Gießverfahren', description: 'Form, Modell und Kern, Einguss und Speiser, Sandguss in elf Schritten, Kerne, Maskenformen, Feingießen, Kokille, Druckguss, Schleuder- und Stranggießen, Verfahren wählen' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },
   { id: 'chem-pse', title: 'Aufbau des Periodensystems', description: 'Perioden, Gruppen, Blöcke, Metalle und Nichtmetalle, Edelgasregel, Ionen, Ionisierungsenergie' },
@@ -586,6 +588,7 @@ export const CARDS: readonly Card[] = [
   ...MECH_CARD_LIST,
   ...PHYS_CARD_LIST,
   ...WK_CARD_LIST,
+  ...KON_CARD_LIST,
   ...ATOMBAU_CARDS,
   ...STOFFMENGE_CARDS,
   ...GLEICHUNGEN_CARDS,
