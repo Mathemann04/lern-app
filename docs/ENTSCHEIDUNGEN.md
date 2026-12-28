@@ -4469,7 +4469,7 @@ Neue Entscheidungen unten anfügen.
     Brüche in Aufgaben mit e und ln zählen weiter bei der Bruchrechnung (Vorsilbe `frac-`). Der Ordner „Gleichungen lösen“ heißt „Gleichungen“.
   - Keine eigene Klausuraufgabe, kein neues Bild: Die Aufgaben selbst sind unverändert, nur ihr Platz und ihre Namen.
 - 28.12.2026: **M15 Konstruktion 1: Plan und Entwurf** (neue Spur E, [PLAN-M15.md](PLAN-M15.md)). Der Nutzer möchte jetzt beginnen; das ersetzt
-  „erst die vier Spuren fertig“ vom 20.11.2026. Gebaut wird erst nach der Freigabe. Entschieden beim Planen:
+  „erst die vier Spuren fertig“ vom 20.11.2026. Freigegeben am selben Tag („Das passt so alles“). Entschieden beim Planen:
   - **Drei Stufen statt fünf:** Die Lernaufgaben im claude.ai-Projekt hatten fünf. Wie bei den anderen Fächern mit viel Wissen (Chemie, Werkstoffkunde)
     sind es drei; das passt zu wenigen Formeln und vielen Regeln.
   - **Reihenfolge nach Punkten je Sitzung,** der erste Klausurmodus kommt schon nach den ersten vier Schritten.
@@ -4482,7 +4482,13 @@ Neue Entscheidungen unten anfügen.
     die fehlenden Skriptkapitel enthält ([konstruktion-teil2.md](konstruktion/konstruktion-teil2.md)). Folge: Montage, Drehen und Schleifen, Zuschnitt,
     Stanzen, Schweißen und Löten kommen zuerst (71 von 90 Punkten der Prüfungen), Gießgerecht später (4 von 90). Neunzehn statt elf Themen. Der Teil
     Fertigungsgerechte Konstruktion des Bauplans folgt den Prüfungen, der Teil Fertigungsverfahren bleibt geschätzt.
+  - **Musterprüfung Fertigungsverfahren (28.12.2026):** Sie stammt vom eigenen Dozenten, ist aktuell und folgt den Folien fast wörtlich. Der Bauplan für
+    diesen Teil richtet sich jetzt danach (Produktion 11, Kosten 7, Gießen 17, additiv 5, Umformen 5), Gießen rückt wieder nach vorn.
+  - **Einteilung wie im Buch „Fertigungstechnik“** (Wunsch des Nutzers, 28.12.2026): fünf Gebiete nach den Kapiteln (Einteilung, Urformen, Umformen, Trennen,
+    Fügen), Themen nach den Abschnitten, je Verfahren am Ende „Gestaltung von …“ mit den Regeln der zweiten Vorlesung. 25 Themen. Keine Kapitelnummern
+    vor den Gebieten, weil sie um eins neben den Hauptgruppen der DIN 8580 liegen. Was nur im Buch steht, kommt nicht in die App. Das ersetzt die
+    Einteilung in sechs Gebiete mit neunzehn Themen und die Reihenfolge „Montage zuerst“: Schritt 1a ist jetzt „Form- und Gießverfahren“.
   - **Quelle aus zweiter Hand:** Die Zusammenfassung ist mit KI erstellt. Alle Rechnungen wurden nachgerechnet, strittige Aussagen an freien Quellen
     geprüft; drei Stellen werden nicht abgefragt (DIN 509 „ersetzt“, Spannung an der kalten Naht, MIG bei hochlegiertem Stahl). Was nur aus dem Buch
     kommt, ist markiert und wird mit den Folien abgeglichen.
-  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 9, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.
+  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 11, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.

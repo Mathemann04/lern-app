@@ -1,11 +1,12 @@
 # Konstruktion 1, Teil 2: Prüfungen, Umformen, Trennen, Fügen, Montage
 
-**Zweck:** ergänzt [konstruktion-unterlagen.md](konstruktion-unterlagen.md) um das, was dort fehlte: Aufbau zweier echter Prüfungen,
+**Zweck:** ergänzt [konstruktion-unterlagen.md](konstruktion-unterlagen.md) um das, was dort fehlte: Aufbau dreier echter Prüfungen,
 Umformen, Tiefziehen, dreh-, schleif-, stanz-, schweiß-, löt- und montagegerecht, dazu Trenn- und Fügeverfahren. Alles in eigenen Worten,
 ohne Aufgabentexte und ohne Zahlen aus Aufgaben. Grundlage für die Themen in [PLAN-M15.md](../PLAN-M15.md).
 
 **Quelle (28.12.2026):** eine Zusammenfassung des Nutzers (98 Seiten, mit KI aus den Skripten, zwei alten Prüfungen und einem Lehrbuch erstellt,
-Stand 20.12.2026). Die Originale lagen in dieser Sitzung **nicht** vor. Seitenangaben sind deshalb aus der Zusammenfassung übernommen.
+Stand 20.12.2026). Die Originale lagen dafür **nicht** vor, Seitenangaben sind aus der Zusammenfassung übernommen. Ausnahme: Die Musterprüfung zum
+Teil Fertigungsverfahren mit Lösung kam am selben Tag im Original (Abschnitte 1.4 und 1.5).
 
 **Kürzel:** FGK = aktuelles Skript Fertigungsgerechte Konstruktion (jetzt 257 Seiten, neu gegenüber unserer Fassung: Tiefziehen ab S. 225) ·
 FGK-V = Vollfassung (315 Seiten, September 2026) · FV-Um = Folien Umformen (bis Freiformen) · Buch = „Fertigungstechnik“ (Springer Vieweg,
@@ -17,11 +18,12 @@ der Zusammenfassung oder von uns, steht nicht in den Unterlagen.
 ## 1 Die Prüfung
 
 - 90 Minuten, zwei Teile mit je 45 Punkten. Laut Zusammenfassung am **25.01.2027**, Prüfungsvorbereitung am 13. und 14.01.2027.
-- Beide alten Prüfungen decken **nur den Teil Fertigungsgerechte Konstruktion** ab und stammen von anderen Dozenten; der Stoff und viele Bilder
-  stehen aber so im heutigen Skript. Zum Teil Fertigungsverfahren gibt es nichts, dort bleibt das Gewicht geschätzt.
-- Der MP lag eine Formelsammlung bei. Laut Nutzer ist der Taschenrechner erlaubt.
+- MP und AK decken **nur den Teil Fertigungsgerechte Konstruktion** ab und stammen von anderen Dozenten; der Stoff und viele Bilder stehen aber so
+  im heutigen Skript. Zum Teil **Fertigungsverfahren** gibt es eine eigene, aktuelle Musterprüfung (1.4).
+- Hilfsmittel laut Deckblatt der aktuellen Musterprüfung, das für beide Teile gilt: Schreibzeug und Taschenrechner. Von einem eigenen Blatt steht dort
+  nichts. Der MP lag eine Formelsammlung bei, der Musterprüfung Fertigungsverfahren nicht.
 
-### 1.1 Punkte je Thema (zusammen 90) ✔
+### 1.1 Teil Fertigungsgerechte Konstruktion: Punkte je Thema (MP und AK zusammen 90) ✔
 
 | Thema | MP | AK | Summe |
 | --- | --- | --- | --- |
@@ -60,6 +62,51 @@ im Skript das größte Kapitel, brachte aber nur 4. Die MP verteilt kleine Aufga
   kleinster Biegeradius; Lochabstand zur Biegung; Fläche und Volumen einer Naht.
 - **App:** Auf Klausurniveau nennt die Aufgabe nur Formeln der ersten Liste; die zweite bekommt eigene Fragen „Welche Formel?“ und Lernkarten.
 
+### 1.4 Teil Fertigungsverfahren: Musterprüfung für das WS 2026/27 ✔
+
+Vom Dozenten der eigenen Vorlesung, 45 Punkte, mit Lösung. Nach unseren Notizen kommen **alle sechs Aufgaben direkt aus den
+Folien**, beim Kostenvergleich bis hin zu den Zahlen. Wer die Folien kann, kann diesen Teil.
+
+| Nr. | Thema | Punkte | Was verlangt ist | Folien | Stand der Notizen |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Produktion im Unternehmen | 11 | Wert über der Zeit skizzieren, Ziel der Planung (5); Anlässe für ein neues Verfahren (3); Zeit, Kosten und Qualität an einem eigenen Beispiel (3) | GL 4, 6, 9 | fehlte, jetzt 1.5 |
+| 2 | Kostenvergleich | 7 | Fixkosten und Gesamtkosten je Stück (4), Grenzstückzahl mit Empfehlung (3) | GL 16, 17 | Übersicht 6.1 |
+| 3 | Gusswerkstoffe | 7 | zwei Gruppen von Eigenschaften (3); Speisung, Folge und zwei Maßnahmen (4) | UF 7, 8 | teils, ergänzt in 1.5 |
+| 4 | Sandguss | 10 | Ablauf aus elf Bildern ordnen (5,5); drei Kernverfahren mit Aushärtung (4,5) | UF 22, 23, 28 | Übersicht 3.3, Ablauf in 1.5 |
+| 5 | Additive Fertigung | 4,5 | Kunststoffe in das Dreieck der FDM-Werkstoffe einordnen (2,5); warum bessere teurer sind (2) | UF 71 | ergänzt in 1.5 |
+| 6 | Umformen, Metallkunde | 5,5 | Anisotropie, Quasi-Isotropie, Textur mit Kristallart und Arten der Textur | FV-Um 11 | ergänzt in 3.1 |
+
+- **Gewicht:** Grundlagen mit Kosten 18, Gießen 17, Umformen 5,5, additive Fertigung 4,5. Nicht gefragt waren DIN 8580, Pulvermetallurgie, Trennen
+  und Fügen. Es ist eine einzige Prüfung: Die Themen können wechseln, die Nähe zu den Folien wohl nicht.
+- **Zusammen mit dem anderen Teil** ist Gießen damit doch das größte Thema (17 plus etwa 2 von 90). Der Satz „Gießen brachte nur 4“ gilt nur für den
+  Teil Fertigungsgerechte Konstruktion.
+- **Art:** Nur 7 von 45 Punkten sind Rechnen, 8 sind Ordnen und Zuordnen, 30 sind Nennen, Erklären und Skizzieren in eigenen Worten. Je Stichpunkt gibt
+  es meist einen Punkt. Für die App heißt das: Klausuraufgaben auf Papier beantworten und mit Stichpunkten samt Punkten vergleichen.
+- **Formeln:** Abschreibung und Zins waren in der Tabelle schon ausgerechnet; Fixkosten je Stück und Grenzstückzahl muss man ohne Formel können.
+
+### 1.5 Stoff dazu, der in den Notizen fehlte
+
+- **Wert über der Zeit** (GL 4): Hinein kommen Rohstoffe und Zukaufteile, heraus Produkte für den Kunden. Der Wert wächst nur, solange am Teil gearbeitet
+  wird; liegt es oder wird es bewegt, bleibt die Linie waagerecht. So entsteht eine Treppe. Ihre ganze Länge ist die **Durchlaufzeit**. Die Planung will
+  sie verkürzen, am leichtesten beim Liegen und Warten, denn das bringt keinen Wert. Denkfehler: Linie fällt beim Liegen; Durchlaufzeit gleich
+  Bearbeitungszeit; schneller zerspanen als wichtigster Hebel. **Bild zum Anfassen:** Wartezeiten kürzen, die Treppe rückt zusammen, der Endwert bleibt.
+- **Anlässe für ein neues Verfahren** (GL 6): neues Produkt; Teil stark geändert; mehr Stück nötig; altes Verfahren technisch überholt.
+- **Zeit, Kosten, Qualität** (GL 9): Wer eines verbessert, bezahlt fast immer mit einem anderen, gesucht ist der beste Kompromiss. Eigenes Beispiel:
+  Eine Dichtfläche wird nach dem Fräsen noch geläppt. Sie dichtet besser, braucht aber einen Arbeitsgang mehr und kostet Zeit und Geld. Umgekehrt: mehr
+  Vorschub beim Drehen ist schneller und billiger, aber rauer.
+- **Gusswerkstoff wählen** (UF 7, 8): nach **Gebrauchseigenschaften** (was das Teil später leisten muss) und **Gießeigenschaften** (wie gut es sich gießen
+  lässt: Form füllen, fließen, speisen, Warmrisse, Gase). Besonderheit: Beim Guss entscheidet nicht allein die Legierung; Schmelze und Abkühlung bestimmen das
+  Gefüge mit. Dieselbe Legierung ist in einer dünnen Wand fester als in einer dicken (FGK 105).
+- **Speisungsvermögen:** wie gut Schmelze nachfließen kann, solange das Teil erstarrt und dabei schrumpft. Reicht es nicht, entstehen Lunker. In der
+  Fertigung hilft ein Speiser an der richtigen Stelle und groß genug, beim Konstruieren eine Gestalt ohne Materialanhäufung.
+- **Sandguss von Hand in elf Schritten** (UF 23): Modell, Kernkasten und Teile für Einguss und Speiser bereitlegen; Kern herstellen; erste Modellhälfte in den
+  Kasten legen; Sand einfüllen; verdichten und glatt abziehen; zweite Hälfte mit Einguss und Speisern aufsetzen; zweiten Kasten füllen; Modell herausziehen;
+  Kern einlegen; Kästen schließen, Einguss und Speiser sind offen; gießen. Merkpunkte: Der Kern wird früh gebaut und spät eingelegt; das Modell ist vor dem
+  Kern draußen. Denkfehler: Kern vor dem Ziehen des Modells einlegen; Einguss erst nach dem Schließen formen.
+- **Kunststoffe für FDM** (UF 71): drei Stufen, je Stufe teilkristallin oder amorph. Einfach: PLA (teilkristallin), ABS (amorph). Technisch: PA (teilkristallin),
+  PC (amorph). Hochleistung: PEEK (teilkristallin), PEI (amorph). Teurer nach oben, weil das Filament mehr kostet und die höhere Drucktemperatur eine bessere
+  Maschine und mehr Aufwand verlangt.
+
 ## 2 Grundsätze und Nachhaltigkeit (Ergänzung zu 5.1 der Übersicht)
 
 - **„Gerechtigkeiten“** (gefragt sind sechs): Funktion, Beanspruchung, Werkstoff, Fertigung, Kosten, Montage; weitere: Prüfung, Recycling. Sie
@@ -87,7 +134,17 @@ Kragenziehen), Zug (Streckziehen), Biegung, Schub (Verdrehen). In der Praxis: Ma
 
 Gegen Spanen (B): wenig Abfall, schnell, Faserverlauf bleibt erhalten, fester; dafür teure Werkzeuge, also Serie.
 
-**Zustand im Gitter** (Gleiten, Versetzungen, Verfestigung, Textur) übt Werkstoffkunde, Thema „Ver- und Entfestigung“; hier nur Verweise.
+**Metallkunde** (FV-Um 8 bis 11, in der Musterprüfung 5,5 Punkte, also auch hier üben; Gleiten, Versetzungen und Verfestigung ausführlich in
+Werkstoffkunde, „Ver- und Entfestigung“):
+
+| Begriff | Was es heißt | Wo man es findet |
+| --- | --- | --- |
+| Anisotropie | Festigkeit und Steifigkeit hängen von der Richtung ab | im Einkristall, etwa reines Silizium |
+| Quasi-Isotropie | nach außen in jeder Richtung gleich, weil viele Körner regellos liegen und sich ausgleichen | im Vielkristall, etwa nach dem Gießen |
+| Textur | Körner sind ausgerichtet, dadurch hängt das Verhalten wieder von der Richtung ab | im Vielkristall nach dem Umformen, etwa Walzblech |
+
+Zwei Arten der Textur: durch die Lage der **Kristallgitter** (Kristallanisotropie) und durch die Form und Anordnung im **Gefüge** (Gefügeanisotropie), etwa
+gestreckte Körner (E). Folge beim Tiefziehen: Zipfel. Denkfehler: Quasi-Isotropie heiße, das einzelne Korn sei isotrop.
 
 ### 3.2 Rechnen: Umformgrad und Umformarbeit (FV-Um 12 bis 14) ✔
 
@@ -287,6 +344,8 @@ Bohrbild zulässt (Drehungen und Spiegelungen, die es auf sich selbst abbilden).
 | „DIN 509 ist ersetzt“ | stimmt nur halb ✔: Die Ausgabe 2006 ging in **DIN EN ISO 18388** (2020) auf, seit Dezember 2022 gibt es aber wieder eine **DIN 509** als Ergänzung mit Toleranzen. Die App nennt beide und fragt nie „welche gilt nicht mehr?“ |
 | Spannung an der kalten Schweißnaht (FGK-V 252) | Skript: Druck an der Naht. Fachlich ist es dort meist Zug ✔. Die App fragt nur die Form der vier Zustände, nicht das Vorzeichen, bis der Dozent es geklärt hat |
 | MIG für hochlegierten Stahl | Hersteller ordnen hochlegierten Stahl auch MAG zu ✔. Die App fragt nur Aluminium (MIG) gegen Baustahl (MAG) |
+| Empfehlung nahe der Grenzstückzahl | Liegt die geplante Menge knapp darunter, ist die Maschine mit den kleinen Fixkosten rechnerisch noch billiger. Die Musterlösung empfiehlt trotzdem die andere, weil der Abstand klein ist (Reserve, wenn die Menge wächst). Die App verlangt deshalb Zahl **und** Begründung und lässt nahe der Grenze beide Antworten mit passendem Grund gelten; Aufgaben mit nur einer Antwort halten mindestens 10 % Abstand |
+| Bezeichnung der Varianten in der Kostenaufgabe | Text und Tabelle passen dort nicht zusammen: Die Maschine mit automatischem Werkstückwechsler müsste mehr kosten und weniger Lohn brauchen. Eigene Aufgaben ordnen es richtig zu |
 | Grenze für schlanke Rohlinge beim Stauchen, Drucktoleranzen, Mindestwände | keine Zahl abfragen, nur die Richtung |
 | Sintertemperatur, Hot-Box | mit dem Buch geklärt: Faustregel in **Kelvin**; beim Hot-Box-Verfahren härtet der Kern in der **Hitze**. Beides darf jetzt gefragt werden |
 | Lösungen der Zusammenfassung | Skizzen und manche Begründung sind Vorschläge der KI, keine Musterlösung; bei uns als eigene Festlegung mit Regel und Grund |
@@ -298,5 +357,5 @@ stimmen. Quellen der Prüfung: DIN Media (DIN 509, DIN EN ISO 18388), Fronius (M
 
 - Folien zu Trennen, Fügen, Beschichten, Stoffeigenschaften ändern, zum Rest von Umformen und Kapitel 0 (Qualitätsmanagement); laut Nutzer noch
   nicht ausgegeben. Bis dahin gilt der Teil (B), mit wenig Gewicht. Beschichten und Stoffeigenschaften kommen nur als Überblick in DIN 8580 vor.
-- Die **Musterprüfung** im Original (Formelsammlung und Form der Aufgaben) wäre die nützlichste einzelne Datei.
-- Toleranzen und Passungen: in keiner der beiden alten Prüfungen gefragt.
+- Die Musterprüfung zum Teil **Fertigungsgerechte Konstruktion** im Original, vor allem ihre Formelsammlung.
+- Toleranzen und Passungen: in keiner der drei Prüfungen gefragt.
