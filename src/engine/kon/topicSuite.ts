@@ -44,6 +44,17 @@ export const expectExplanation = (e: Explanation, context: string) => {
   expectRenderable(e.detailed, `${context} (ausführlich)`)
   expectRenderable(e.short, `${context} (kurz)`)
 }
+// Wortstämme (erste fünf Buchstaben) ohne Füllwörter: Sagt ein Text dasselbe wie die Antwort, nur anders gebaut?
+const FILLER = new Set(['nicht', 'einen', 'einer', 'eines', 'dann', 'denn', 'wird', 'werden', 'sind', 'damit', 'mehr', 'weil', 'diese', 'dieser', 'dieses', 'kommt', 'teil', 'teile'])
+const stems = (text: string) => new Set((text.toLowerCase().replace(/\$[^$]*\$/g, ' ').match(/[a-zäöüß]{4,}/g) ?? []).filter((w) => !FILLER.has(w)).map((w) => w.slice(0, 5)))
+// mindestens drei Wörter und 60 % der Antwort, die weder in der Frage noch in der gewählten Antwort stehen
+export function retells(why: string, answer: string, known: string): boolean {
+  const seen = stems(known)
+  const fresh = [...stems(answer)].filter((w) => !seen.has(w))
+  const said = stems(why)
+  const hits = fresh.filter((w) => said.has(w)).length
+  return hits >= 3 && hits >= 0.6 * fresh.length
+}
 const normalized = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').replace(/[.!?…\s]+$/, '').trim()
 
 export const tasksAt = (course: string, level: Level, count: number): Calc[] =>
@@ -201,6 +212,30 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
           const right = s.choices.find((c) => c.correct)
           if (!right || right.content.length < 8) continue
           for (const c of s.choices) if (c.whyWrong) expect(told(`${c.whyWrong.detailed} ${c.whyWrong.short}`, right.content), `${calc.form} ${s.id} „${c.content}“`).toBe(false)
+        }
+      }
+    })
+
+    it('„Warum ist das falsch?“ erzählt die richtige Antwort auch nicht mit fast denselben Wörtern nach', () => {
+      // der Test sucht nicht ins Leere
+      expect(retells('Zwischen den Maschinen liegt ein Teil viel länger, als daran gearbeitet wird.', 'Ein Teil liegt länger, als daran gearbeitet wird', 'Was stimmt?')).toBe(true)
+      for (const q of live) {
+        const whyOf = (w: { misconception: string; why?: Explanation }) => w.why ?? misconceptions.find((m) => m.id === w.misconception)!.why
+        if (q.kind === 'single' || q.kind === 'multi') {
+          for (const right of correctOptionsOf(q)) for (const w of q.wrong) for (const why of [whyOf(w).detailed, whyOf(w).short]) expect(retells(why, right.text, `${q.prompt} ${w.text}`), `${q.id}/${w.id}: ${right.text}`).toBe(false)
+        }
+        if (q.kind === 'match') {
+          for (const t of q.traps) {
+            const pair = q.pairs.find((p) => p.id === t.pair)!
+            for (const why of [whyOf(t).detailed, whyOf(t).short]) expect(retells(why, pair.right, `${pair.left} ${t.right}`), `${q.id}: ${pair.left} → ${t.right}`).toBe(false)
+          }
+        }
+      }
+      for (const { calc } of POOL) {
+        for (const s of calc.task.steps) {
+          const right = s.choices.find((c) => c.correct)
+          if (!right) continue
+          for (const c of s.choices) if (c.whyWrong) for (const why of [c.whyWrong.detailed, c.whyWrong.short]) expect(retells(why, right.content, `${s.question} ${c.content}`), `${calc.form} ${s.id} „${c.content}“: ${why}`).toBe(false)
         }
       }
     })

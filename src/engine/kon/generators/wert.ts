@@ -317,7 +317,7 @@ export function measuresFor(c: ValueChain): Measure[] {
     { id: 'kuerzestes', text: 'Die kürzeste Liegezeit halbieren', saves: Math.min(...lying.map((s) => s.hours)) / 2, kind: 'pause' },
     { id: 'arbeit-halb', text: 'Alle Arbeitsgänge doppelt so schnell machen', saves: hoursOf(c, 'arbeit') / 2, kind: 'arbeit' },
     { id: 'arbeit-lang', text: `„${work.name}“ dreimal so schnell machen`, saves: (2 * work.hours) / 3, kind: 'arbeit' },
-    { id: 'arbeit-viertel', text: 'Mit besseren Werkzeugen ein Viertel schneller bearbeiten', saves: hoursOf(c, 'arbeit') / 4, kind: 'arbeit' },
+    { id: 'arbeit-viertel', text: 'Mit besseren Werkzeugen ein Viertel der Bearbeitungszeit sparen', saves: hoursOf(c, 'arbeit') / 4, kind: 'arbeit' },
     ...(transport > 0 ? [{ id: 'transport', text: 'Den Transport ganz streichen', saves: transport, kind: 'pause' as const }] : []),
   ]
 }

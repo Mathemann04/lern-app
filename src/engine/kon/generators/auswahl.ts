@@ -171,6 +171,8 @@ const perPart = (o: Option, n: number) => (o.setup / n < 0.005 ? 'weniger als ei
 // Warum ein Verfahren bei n Stück nicht das günstigste ist
 function costWrong(o: Option, best: Option, c: SelectionCase, n: number): KonWrong {
   if (!fits(o, c)) return { content: o.name, mis: 'kon-mis-pr-preis-zuerst', why: ex(`Vergleiche die Genauigkeit: Gebraucht werden ±${`$${numberTex(c.needs)}\\,\\text{mm}$`}. Der Preis hilft nicht, wenn das Teil am Ende nicht passt.`, 'Wird das Teil damit genau genug?') }
+  // Das Werkzeug allein ist nur dann ein Gegengrund, wenn es schon mehr kostet als die beste Lösung insgesamt
+  if (o.setup > best.setup && o.setup <= totalCost(best, n)) return { content: o.name, mis: 'kon-mis-pr-werkzeug-wenig', why: ex(`Zähle zusammen: ${euroTex(o.setup)} für Werkzeug und Einrichten, dazu ${countText(n)} zu je ${euroTex(o.unit)}. Mach dasselbe bei den anderen.`, 'Rechne Werkzeug und alle Stücke zusammen.') }
   if (o.setup > best.setup) return { content: o.name, mis: 'kon-mis-pr-werkzeug-wenig', why: ex(`Hier kostet das Werkzeug allein schon ${euroTex(o.setup)}. Verteile das auf ${countText(n)} und vergleiche.`, `Das Werkzeug kostet allein schon ${euroTex(o.setup)}.`) }
   return { content: o.name, mis: 'kon-mis-pr-menge-egal', why: ex(`Der Einstieg ist billig, aber jedes Stück kostet ${euroTex(o.unit)}. Nimm das mal mit ${countText(n)}.`, `Jedes Stück kostet hier ${euroTex(o.unit)}. Wie viele sind es?`) }
 }
@@ -325,9 +327,8 @@ const TRADE_CARDS = ['kon-dreieck']
 // Rückmeldung, wenn jemand den Preis chosen für die Maßnahme t nennt
 function priceMixup(t: Trade, chosen: (typeof PRICES)[number]): { mis: string; why: Explanation } {
   const wrongly = chosen.goals.find((g) => t.effects[g] >= 0)
-  if (wrongly) return { mis: 'kon-mis-pr-wirkung', why: ex(`${GOAL_NAME[wrongly]}: Hier wird durch die Maßnahme nichts schlechter. Stell dir vor, was sich in der Werkstatt ändert.`, `${GOAL_NAME[wrongly]} wird hier nicht schlechter.`) }
-  const missed = worseGoals(t).find((g) => !chosen.goals.includes(g))!
-  return { mis: 'kon-mis-pr-alles-besser', why: ex(`Das stimmt nur zum Teil. Prüfe auch: ${GOAL_NAME[missed]}.`, `Prüfe auch: ${GOAL_NAME[missed]}.`) }
+  if (wrongly) return { mis: 'kon-mis-pr-wirkung', why: ex(`${GOAL_NAME[wrongly]}: Hier wird durch die Maßnahme nichts schlechter. Stell dir vor, was sich in der Werkstatt ändert.`, `${GOAL_NAME[wrongly]}: Hier wird nichts schlechter.`) }
+  return { mis: 'kon-mis-pr-alles-besser', why: ex('Das ist noch nicht der ganze Preis. Geh Zeit, Kosten und Qualität einzeln durch: Was wird außerdem schlechter?', 'Das ist noch nicht der ganze Preis.') }
 }
 
 const dreieckPreis: KonGenerator = {
@@ -436,7 +437,7 @@ const dreieckWirkung: KonGenerator = {
 type Wish = { readonly goal: Goal; readonly hold: Goal; readonly text: string }
 const WISHES: readonly Wish[] = [
   { goal: 'zeit', hold: 'qualitaet', text: 'Der Kunde braucht die Teile dringend. Er zahlt auch mehr, aber sie müssen so gut sein wie immer' },
-  { goal: 'zeit', hold: 'qualitaet', text: 'Eine Anlage steht still, das Ersatzteil muss schnell her. Geld ist zweitrangig, schlechter darf es nicht werden' },
+  { goal: 'zeit', hold: 'qualitaet', text: 'Eine Anlage steht still, viele Ersatzteile müssen schnell her. Geld ist zweitrangig, schlechter dürfen sie nicht werden' },
   { goal: 'kosten', hold: 'qualitaet', text: 'Der Kunde hat viel Zeit, will aber sparen. Schlechter dürfen die Teile nicht werden' },
   { goal: 'qualitaet', hold: 'qualitaet', text: 'Die Teile sind zu grob, der Kunde beschwert sich. Er wartet länger und zahlt mehr, wenn sie nur besser werden' },
   { goal: 'qualitaet', hold: 'qualitaet', text: 'Für ein Flugzeug reicht die übliche Güte nicht. Zeit und Geld sind genug da' },

@@ -32,7 +32,7 @@ export const GUSS_LEVEL3: readonly Question[] = [
     prompt: 'Welcher Werkstoff passt wegen dieser Forderung? Ordne zu.',
     pairs: [
       { id: 'p1', left: 'Die Schleifmaschine darf nicht zittern', right: 'Gusseisen mit Lamellengraphit' },
-      { id: 'p2', left: 'Die Welle wird bei jeder Zündung gestoßen und soll ohne Glühen zäh sein', right: 'Gusseisen mit Kugelgraphit' },
+      { id: 'p2', left: 'Die Welle muss Stöße aushalten und trotzdem leicht zu gießen sein', right: 'Gusseisen mit Kugelgraphit' },
       { id: 'p3', left: 'An das Teil werden Stahlrohre geschweißt', right: 'Stahlguss' },
       { id: 'p4', left: 'Das Gehäuse der Bohrmaschine hält man in der Hand', right: 'Aluminiumguss' },
     ],
@@ -40,10 +40,10 @@ export const GUSS_LEVEL3: readonly Question[] = [
       { pair: 'p1', right: 'Stahlguss', misconception: 'kon-mis-gw-kugel-daempft' },
       { pair: 'p2', right: 'Gusseisen mit Lamellengraphit', misconception: 'kon-mis-gw-lamelle-zaeh' },
       { pair: 'p3', right: 'Gusseisen mit Kugelgraphit', misconception: 'kon-mis-gw-gusseisen-schweissen' },
-      { pair: 'p4', right: 'Gusseisen mit Lamellengraphit', misconception: 'kon-mis-gw-gewicht' },
+      { pair: 'p4', right: 'Gusseisen mit Lamellengraphit', misconception: 'kon-mis-gw-gewicht', why: ex('Wer mit der Maschine arbeitet, hält sie lange in der Hand. Was heißt das für ihr Gewicht?', 'Was heißt „in der Hand halten“ für das Gewicht?') },
     ],
     hint: 'Such in jeder Zeile das eine Wort, das den Werkstoff festlegt.',
-    explanation: ex('Nicht zittern: Lamellen dämpfen. Stöße ohne Glühen: Kugelgraphit. Schweißen: Stahlguss. In der Hand halten: leichtes Aluminium.', 'Dämpfen, Stoß, Schweißen, Gewicht: je ein Werkstoff.'),
+    explanation: ex('Nicht zittern: Lamellen dämpfen. Zäh und leicht zu gießen: Kugelgraphit. Schweißen: Stahlguss. In der Hand halten: leichtes Aluminium.', 'Dämpfen, Stoß, Schweißen, Gewicht: je ein Werkstoff.'),
     cards: ['kon-gusswahl'],
   }),
   // FGK 95
@@ -189,7 +189,7 @@ export const GUSS_LEVEL3: readonly Question[] = [
       ['Dünne Wände füllen sich nun leichter.', 'kon-mis-gw-stahl-giesst-gut'],
     ],
     hint: 'Welcher der beiden Werkstoffe schrumpft stärker?',
-    explanation: ex('Stahlguss schwindet etwa doppelt so stark. Das kalte Teil wird kleiner, beim Erstarren fehlt mehr Schmelze, und beim Schrumpfen entsteht mehr Zug. Modell und Speiser müssen neu ausgelegt werden.', 'Mehr Schwindung: neues Modell, größere Speiser, mehr Rissgefahr.'),
+    explanation: ex('Als festes Teil schwindet Stahlguss etwa doppelt so stark, das kalte Teil wird also kleiner, und es entsteht mehr Zug. Auch beim Erstarren fehlt mehr Schmelze, weil im Stahl kein Graphit wächst. Modell und Speiser müssen neu ausgelegt werden.', 'Mehr Schwindung: neues Modell, größere Speiser, mehr Rissgefahr.'),
     cards: ['kon-schwindung', 'kon-gusswahl'],
   }),
   // FGK 95 bis 107
@@ -247,7 +247,7 @@ export const GUSS_LEVEL3: readonly Question[] = [
       { id: 'p2', left: 'Runde, glatte Bläschen überall', right: 'Schmelze entgasen, Form trocknen' },
       { id: 'p3', left: 'Naht in der dünnen Wand, wo sich zwei Ströme trafen', right: 'Heißer gießen oder Form vorwärmen' },
       { id: 'p4', left: 'Gezackter Riss um einen harten Kern', right: 'Kern verwenden, der nachgibt' },
-      { id: 'p5', left: 'Sandkörner in der Bruchfläche', right: 'Ruhig und durch einen Filter gießen' },
+      { id: 'p5', left: 'Sandkörner in der Bruchfläche', right: 'Losen Sand ausblasen, durch einen Filter gießen' },
     ],
     traps: [
       { pair: 'p1', right: 'Schmelze entgasen, Form trocknen', misconception: 'kon-mis-gw-lunker-pore' },
@@ -285,7 +285,7 @@ export const GUSS_LEVEL3: readonly Question[] = [
     prompt: 'Zwei Legierungen in derselben Form: A erstarrt fast bei einer Temperatur, B über einen breiten Bereich. Welche neigt eher zu Warmrissen?',
     correct: 'B, sie ist lange nur halb fest und dabei schwach',
     wrong: [
-      ['A, denn sie wird so plötzlich fest', 'kon-mis-gw-eutektisch', ex('Plötzlich fest heißt auch: Die gefährliche, schwache Zeit ist kurz. Wie ist das bei B?', 'Wie lange dauert die schwache Zeit bei B?')],
+      ['A, denn sie wird so plötzlich fest', 'kon-mis-gw-eutektisch', ex('Plötzlich fest heißt auch: Die gefährliche Zeit zwischen flüssig und fest ist kurz. Was ist also besser?', 'Plötzlich fest heißt: Die gefährliche Zeit ist kurz.')],
       ['Beide gleich, denn Risse hängen nur von der Form ab', 'kon-mis-gw-form-egal', ex('Die Form ist hier für beide dieselbe. Der Unterschied muss im Metall liegen.', 'Die Form ist für beide dieselbe.')],
       ['Keine, denn Risse gibt es erst im Betrieb', 'kon-mis-gw-riss-kalt'],
       ['A, denn dünnflüssige Schmelze enthält mehr Gas und wird dadurch brüchig', 'kon-mis-gw-fehlerbild', ex('Gas macht runde Poren. Für einen Riss kommt es darauf an, wie lange das Metall schwach ist, während es schrumpft.', 'Gas macht Poren, keine Risse.')],

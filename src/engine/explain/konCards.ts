@@ -362,7 +362,7 @@ export const KON_CARD_LIST: readonly Card[] = [
     rules: [],
     formulas: [],
     memo: 'Metall schrumpft als Schmelze, beim Erstarren und als festes Teil.',
-    note: 'Solange noch Schmelze da ist, füllt der Speiser den fehlenden Raum. Ist alles fest, wird das ganze Teil kleiner. Dagegen hilft kein Speiser, sondern ein Modell, das um das Schwindmaß größer ist.',
+    note: 'Solange noch Schmelze da ist, füllt der Speiser den fehlenden Raum. Ist alles fest, wird das ganze Teil kleiner. Dagegen hilft kein Speiser, sondern ein Modell, das um das Schwindmaß größer ist. Bei Gusseisen wächst beim Erstarren Graphit und gleicht viel vom Schrumpfen aus.',
     examples: [
       {
         chemTask: 'Ein Gussteil ist dicht, aber zu kurz. Welche Phase wurde nicht beachtet?',
@@ -474,7 +474,7 @@ export const KON_CARD_LIST: readonly Card[] = [
     rules: [],
     formulas: [],
     memo: 'Ein Verfahren wählt man neu, wenn sich das Produkt, die Stückzahl oder die Technik ändert.',
-    note: 'Vier Anlässe: ein neues Produkt, ein geändertes Produkt, eine andere Stückzahl oder ein neues Verfahren, Material oder eine neue Maschine. Eine andere Farbe oder ein neuer Verpackungskarton sind kein Anlass, denn am Teil und seiner Fertigung ändert sich nichts.',
+    note: 'Vier Anlässe: ein neues Produkt, ein stark geändertes Teil (auch ein neuer Werkstoff), eine deutlich andere Stückzahl oder ein altes Verfahren, das technisch überholt ist. Eine andere Farbe oder ein neuer Verpackungskarton sind kein Anlass, denn am Teil und seiner Fertigung ändert sich nichts.',
     examples: [
       {
         chemTask: 'Statt 50 Teilen im Jahr werden nun 20000 bestellt. Muss man etwas prüfen?',
@@ -495,7 +495,7 @@ export const KON_CARD_LIST: readonly Card[] = [
     figures: [],
     rules: [],
     formulas: [],
-    memo: 'Erst Anforderungen klären, dann ungeeignete Verfahren streichen, dann Kosten vergleichen, zuletzt entscheiden.',
+    memo: 'Erst Anforderungen klären, dann ungeeignete Verfahren streichen, dann Kosten vergleichen und entscheiden, zuletzt mit ersten Teilen prüfen.',
     note: 'Der Preis kommt spät: Ein billiges Verfahren nützt nichts, wenn es das Teil nicht genau genug oder gar nicht herstellen kann. Vor der Serie prüft man die Wahl mit einem Muster.',
     examples: [
       {

@@ -4510,6 +4510,6 @@ Neue Entscheidungen unten anfügen.
   - **Zahlen im Kostenvergleich** sind erfunden und stehen so da („Die Zahlen gelten nur für diese Aufgabe“). Das günstigste Verfahren ist immer mindestens ein
     Zehntel billiger als das zweite, knappe Fälle kommen nicht vor. Die Grenzstückzahl selbst folgt in Schritt 2.
   - **Lunker am einfachen Querschnitt:** Ein Teil besteht aus dicken und dünnen Abschnitten. Eine dicke Stelle ohne offenen Weg zu einem Speiser bekommt einen Lunker, ein zu
-    dünner Speiser hilft nicht. Heuvers-Kreise und Knoten kommen erst in Schritt 13.
+    dünner Speiser hilft nicht. Gefragt ist nur nach dem Gussteil; bleibt es dicht, tippt man auf den Speiser. Denn auch im Speiser entsteht ein Hohlraum. Heuvers-Kreise und Knoten kommen erst in Schritt 13.
   - **Keine Zahlen zur Schwindung oder Festigkeit abfragen:** Verglichen wird nur, was sich klar unterscheidet. Kurzzeichen liest man, die Zahlen stehen darin.
   - **Maßnahmen, die gegen zwei Gussfehler helfen,** stehen nie neben dem zweiten zur Wahl (z. B. gleiche Wanddicken gegen Warmriss und Lunker).

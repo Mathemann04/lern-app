@@ -153,7 +153,7 @@ export const PRODUKTION_LEVEL2: readonly Question[] = [
     wrong: [
       ['Weil Kosten bei der Auswahl keine Rolle spielen', 'kon-mis-pr-preis-zuerst', ex('Kosten spielen sehr wohl eine Rolle, aber erst im zweiten Schritt. Warum nicht im ersten?', 'Kosten zählen auch, nur später.')],
       ['Weil das technisch beste Verfahren immer auch das billigste ist', 'kon-mis-pr-alles-besser', ex('Oft ist das genaueste Verfahren sogar das teuerste. Überlege, was man sich mit dieser Reihenfolge erspart.', 'Das genaueste Verfahren ist oft das teuerste.')],
-      ['Es ist umgekehrt: Erst sucht man das billigste, dann prüft man die Technik', 'kon-mis-pr-preis-zuerst'],
+      ['Es ist umgekehrt: Erst sucht man das billigste, dann prüft man die Technik', 'kon-mis-pr-preis-zuerst', ex('Andersherum rechnet man womöglich lange an einem Verfahren und muss es dann doch streichen. Warum?', 'So rechnet man womöglich umsonst. Warum?')],
       ['Weil man das genaueste Verfahren nehmen soll, egal was es kostet und wie genau das Teil sein muss', 'kon-mis-pr-qualitaet-max'],
     ],
     hint: 'Was würdest du mit einem billigen Teil machen, das nicht passt?',
@@ -169,7 +169,7 @@ export const PRODUKTION_LEVEL2: readonly Question[] = [
     prompt: 'Warum lohnt sich ein teures Schmiedewerkzeug erst bei vielen Teilen?',
     correct: 'Seine Kosten verteilen sich dann auf viele Teile',
     wrong: [
-      ['Das Werkzeug wird billiger, wenn man mehr Teile bestellt', 'kon-mis-pr-menge-egal', ex('Das Werkzeug kostet immer gleich viel. Was sich ändert, ist der Anteil, den jedes Teil davon trägt.', 'Das Werkzeug kostet immer gleich viel.')],
+      ['Das Werkzeug wird billiger, wenn man mehr Teile bestellt', 'kon-mis-pr-menge-egal', ex('Der Preis des Werkzeugs hängt nicht davon ab, wie viele Teile man damit macht. Was hängt davon ab?', 'Das Werkzeug kostet immer gleich viel.')],
       ['Bei wenigen Teilen wird geschmiedeter Stahl nicht fest genug', 'kon-mis-pr-menge-egal', ex('Wie fest ein geschmiedetes Teil wird, hängt nicht an der Stückzahl. Es geht ums Geld.', 'Die Festigkeit hängt nicht an der Menge.')],
       ['Es lohnt sich auch bei wenigen, weil jedes Teil sehr schnell fertig ist', 'kon-mis-pr-werkzeug-wenig'],
       ['Mit jedem weiteren Teil wird das Werkzeug genauer und die Nacharbeit geringer', 'kon-mis-pr-alles-besser', ex('Ein Werkzeug nutzt sich mit jedem Teil eher ab. Rechne mit dem Preis des Werkzeugs.', 'Ein Werkzeug nutzt sich eher ab.')],
@@ -288,7 +288,7 @@ export const PRODUKTION_LEVEL2: readonly Question[] = [
     correct: ['Mit der Stückzahl kann sich das beste Verfahren ändern.', 'Bei wenigen Teilen sind niedrige einmalige Kosten wichtig.', 'Bei sehr vielen Teilen sind niedrige Kosten je Stück wichtig.'],
     wrong: [
       ['Ein teures Werkzeug lohnt sich schon beim ersten Teil.', 'kon-mis-pr-werkzeug-wenig'],
-      ['Das Verfahren wählt man einmal und bleibt dann dabei.', 'kon-mis-pr-nur-neu'],
+      ['Das Verfahren wählt man einmal und bleibt dann dabei.', 'kon-mis-pr-nur-neu', ex('Was heute passt, passt in fünf Jahren vielleicht nicht mehr. Welche Anlässe für eine neue Wahl kennst du?', 'Welche Anlässe für eine neue Wahl kennst du?')],
       ['Das billigste Verfahren passt immer, auch wenn es ungenau ist.', 'kon-mis-pr-preis-zuerst'],
       ['Ob man zehn oder zehntausend Teile braucht, ist für die Wahl egal.', 'kon-mis-pr-menge-egal'],
     ],

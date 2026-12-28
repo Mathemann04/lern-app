@@ -93,7 +93,7 @@ export const PRODUKTION_LEVEL3: readonly Question[] = [
     prompt: 'Ein Betrieb verkürzt die Liegezeiten zwischen den Maschinen. Die Teile sind früher fertig und binden weniger Geld, die Qualität bleibt. Widerspricht das der Regel vom Kompromiss?',
     correct: 'Nein, sie gilt meist, aber reine Verschwendung lässt sich ohne Nachteil streichen',
     wrong: [
-      ['Ja, denn Zeit, Kosten und Qualität verbessern sich fast immer gemeinsam', 'kon-mis-pr-alles-besser'],
+      ['Ja, denn Zeit, Kosten und Qualität verbessern sich fast immer gemeinsam', 'kon-mis-pr-alles-besser', ex('„Fast immer“ stimmt nicht: Feineres Schleifen zum Beispiel kostet Zeit und Geld. Was ist beim Liegen anders?', '„Fast immer“ stimmt nicht. Was ist beim Liegen anders?')],
       ['Nein, denn die Qualität muss dabei gesunken sein, auch wenn es niemand merkt', 'kon-mis-pr-wirkung', ex('Am Teil ändert kürzeres Liegen nichts. Überlege, was man hier eigentlich weglässt.', 'Am Teil ändert kürzeres Liegen nichts.')],
       ['Nein, denn der Wert des Teils sinkt entsprechend', 'kon-mis-pr-endwert'],
       ['Ja, deshalb sollte man die Regel nicht anwenden', 'kon-mis-pr-alles-besser', ex('Eine Ausnahme hebt die Regel nicht auf. Was ist an diesem Fall besonders?', 'Eine Ausnahme hebt die Regel nicht auf.')],

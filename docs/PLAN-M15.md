@@ -337,7 +337,9 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 - **Zum Anfassen:** Treppe zum Zusammenschieben (Liegen kürzen oder schneller bearbeiten, der Endwert bleibt) im Ergebnis und auf der Karte. Film vom Erstarren:
   Das Gussteil wird vom Sand her fest, abgeschnittene Reste werden zum Lunker, mit Speiser sitzt der Hohlraum im Speiser. Die Tests rechnen den Lunker
   aus dem gezeichneten Bild nach, nicht aus der Regel.
-- **Inhaltliche Prüfung** (28.12.2026): @@PRUEFUNG@@
+- **Inhaltliche Prüfung** (28.12.2026): 13 sichere Fehler, sechs strittige Stellen und 14 Texte, die die Antwort verrieten, alles behoben (z. B. zählt beim Lunker nur noch das
+  Gussteil und nicht der Speiser; größere Speiser für Stahlguss, weil im Stahl kein Graphit wächst, nicht wegen des Schwindmaßes; „ein Viertel der Zeit sparen“
+  statt „ein Viertel schneller“). Danach mit einem Skript nach demselben Muster gesucht, acht weitere verräterische Texte behoben und die Suche als Test aufgenommen.
 
 **Einstieg für Schritt 2:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“), Muster sind `selection.ts` mit `generators/auswahl.ts` (Kosten je Fall, klare
 Sieger) und `ValueStairs.tsx` (Bild mit Reglern). Vorlage der Rechnung: „Beispiel einer geführten Rechnung“ oben, Fehler: „Katalog der typischen Fehler“, Stoff mit

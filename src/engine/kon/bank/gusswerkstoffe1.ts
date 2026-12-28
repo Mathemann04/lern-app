@@ -60,7 +60,7 @@ export const GUSS_LEVEL1: readonly Question[] = [
       { pair: 'p3', right: 'kein Graphit', misconception: 'kon-mis-gw-temper', why: ex('Direkt nach dem Gießen stimmt das. Danach wird das Teil aber lange geglüht. Was entsteht dabei?', 'Was entsteht beim langen Glühen danach?') },
       { pair: 'p4', right: 'zerklüftete Knoten', misconception: 'kon-mis-gw-graphit', why: ex('Stahl enthält viel weniger Kohlenstoff als Gusseisen. Reicht das für dunkle Knoten?', 'Stahl enthält viel weniger Kohlenstoff.') },
     ],
-    hint: 'Lamelle heißt Blättchen.',
+    hint: 'Zwei Namen verraten die Gestalt. Denk bei den anderen beiden an Kohlenstoff und an das Glühen.',
     explanation: ex('Im Gusseisen steckt viel Kohlenstoff, ein großer Teil davon als Graphit. Je nach Sorte bildet er Blättchen, Kugeln oder, nach dem Glühen, Knoten. Stahlguss enthält dafür zu wenig Kohlenstoff.', 'Lamellen, Kugeln, Knoten oder gar kein Graphit.'),
     cards: ['kon-graphit'],
   }),
@@ -297,7 +297,7 @@ export const GUSS_LEVEL1: readonly Question[] = [
     correct: 'Festes Metall kann weniger Gas lösen als flüssiges',
     wrong: [
       ['Festes Metall saugt Gas aus der Luft an', 'kon-mis-gw-gas-fest'],
-      ['Das Metall fängt beim Erstarren an zu kochen und wirft dabei Blasen', 'kon-mis-gw-gas-fest', ex('Beim Erstarren kühlt das Metall ab, zum Kochen müsste es viel heißer werden. Die Blasen waren vorher schon gelöst.', 'Zum Kochen müsste es viel heißer werden.')],
+      ['Das Metall fängt beim Erstarren an zu kochen und wirft dabei Blasen', 'kon-mis-gw-gas-fest', ex('Beim Erstarren kühlt das Metall ab, zum Kochen müsste es viel heißer werden. Das Gas steckte vorher schon gelöst in der Schmelze.', 'Zum Kochen müsste es viel heißer werden.')],
       ['Es fließt zu wenig Schmelze nach', 'kon-mis-gw-lunker-pore'],
       ['Der Speiser war zu groß', 'kon-mis-gw-abhilfe', ex('Ein großer Speiser liefert länger Schmelze nach. Mit gelöstem Gas hat er wenig zu tun.', 'Der Speiser hat mit gelöstem Gas wenig zu tun.')],
     ],
@@ -315,7 +315,7 @@ export const GUSS_LEVEL1: readonly Question[] = [
     prompt: 'Warum lässt man die Schmelze die Form gern ruhig von unten füllen?',
     correct: 'So entstehen weniger Wirbel, die Luft und Sand mitreißen',
     wrong: [
-      ['So stürzt sie schneller hinein und mischt sich gut', 'kon-mis-gw-wild'],
+      ['So stürzt sie schneller hinein und mischt sich gut', 'kon-mis-gw-wild', ex('Schnell und wild ist hier kein Vorteil. Überlege, was ein Strahl alles mitnimmt, der von oben in die Form stürzt.', 'Was nimmt ein stürzender Strahl alles mit?')],
       ['So braucht das Teil keinen Speiser mehr', 'kon-mis-gw-abhilfe', ex('Geschrumpft wird trotzdem. Überlege, was eine ruhige Schmelze anders macht als eine, die von oben hineinfällt.', 'Geschrumpft wird trotzdem.')],
       ['So schrumpft das Metall nicht', 'kon-mis-gw-schwund', ex('Jedes Metall schrumpft beim Abkühlen, egal, wie es in die Form kommt.', 'Schrumpfen hängt nicht vom Weg in die Form ab.')],
       ['So bleibt die Schmelze kälter und kann deshalb weiter fließen als eine heiße', 'kon-mis-gw-heiss-kuerzer'],

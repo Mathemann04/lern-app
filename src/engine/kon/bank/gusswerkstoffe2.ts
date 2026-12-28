@@ -85,12 +85,13 @@ export const GUSS_LEVEL2: readonly Question[] = [
   }),
   // Wikipedia „Stahlguss“
   single(205, {
+    // Graphit gleicht beim Erstarren von Gusseisen einen Teil der Schwindung aus: geprüft 28.12.2026, en.wikipedia.org/wiki/Gray_iron
     id: 'kon-gw-stahlguss-schwer',
     fact: 'stahlguss',
     part: 'werkstoffe',
     title: 'Stahl gießen',
     prompt: 'Ein Teil aus Stahlguss braucht meist größere Speiser als das gleiche Teil aus Gusseisen. Warum?',
-    correct: 'Stahl schrumpft beim Abkühlen stärker',
+    correct: 'Stahl schrumpft beim Erstarren stärker',
     wrong: [
       ['Stahl dehnt sich beim Erstarren aus', 'kon-mis-gw-schwund'],
       ['Stahl ist leichter und braucht mehr Druck von oben', 'kon-mis-gw-gewicht', ex('Stahl und Gusseisen wiegen ähnlich viel. Überlege, wofür ein Speiser da ist.', 'Wofür ist ein Speiser da?')],
@@ -98,7 +99,7 @@ export const GUSS_LEVEL2: readonly Question[] = [
       ['Stahl erstarrt schon bei viel niedrigerer Temperatur als Gusseisen und muss länger warm bleiben', 'kon-mis-gw-stahl-giesst-gut'],
     ],
     hint: 'Was liefert ein Speiser, und wann wird davon viel gebraucht?',
-    explanation: ex('Der Speiser füllt den Raum, der beim Erstarren frei wird. Stahl schwindet etwa doppelt so stark wie Gusseisen mit Lamellengraphit, also fehlt mehr Schmelze.', 'Mehr Schwindung braucht mehr Nachschub.'),
+    explanation: ex('Der Speiser füllt den Raum, der beim Erstarren frei wird. Im Gusseisen wächst dabei Graphit. Er braucht Platz und gleicht viel vom Schrumpfen aus. Im Stahl fehlt dieser Ausgleich, also muss mehr Schmelze nachfließen.', 'Im Stahl wächst kein Graphit, der das Schrumpfen ausgleicht.'),
     cards: ['kon-gusswahl', 'kon-schwindung'],
   }),
   // Wikipedia „Gießbarkeit“
@@ -299,8 +300,8 @@ export const GUSS_LEVEL2: readonly Question[] = [
     correct: 'An der Wand des Lochs: zackig oder glatt',
     wrong: [
       ['An der Farbe des Metalls neben dem Loch', 'kon-mis-gw-fehlerbild', ex('Die Farbe ist bei beiden gleich. Überlege, wie das Loch entstanden ist und was das für seine Wand heißt.', 'Die Farbe ist bei beiden gleich.')],
-      ['Gar nicht, beides ist dasselbe', 'kon-mis-gw-lunker-pore'],
-      ['An der Masse des Teils, denn mit Gas gefüllt ist es deutlich schwerer', 'kon-mis-gw-lunker-pore', ex('Gas wiegt fast nichts. Schau dir lieber die Gestalt des Lochs an.', 'Gas wiegt fast nichts.')],
+      ['Gar nicht, beides ist dasselbe', 'kon-mis-gw-lunker-pore', ex('Die Ursachen sind verschieden, und das sieht man dem Loch an. Überlege, was Gas macht, das nach allen Seiten drückt.', 'Verschiedene Ursachen sieht man dem Loch an.')],
+      ['An der Masse des Teils, denn mit Gas gefüllt ist es deutlich schwerer', 'kon-mis-gw-lunker-pore', ex('Gas wiegt fast nichts, an der Masse merkst du es nicht. Überlege, wie das Loch entstanden ist.', 'Gas wiegt fast nichts.')],
       ['Daran, ob das Teil schon benutzt wurde', 'kon-mis-gw-riss-kalt', ex('Beide Löcher entstehen beim Erstarren, lange bevor das Teil benutzt wird.', 'Beide entstehen beim Erstarren.')],
     ],
     hint: 'Gas drückt nach allen Seiten gleich.',

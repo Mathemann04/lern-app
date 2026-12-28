@@ -59,9 +59,12 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 - Der Wert wächst nur beim Bearbeiten, Liegen und Transport sind waagerecht, die Linie beginnt über null (Rohstoffe). Durchlaufzeit = alles vom ersten bis zum letzten Arbeitsgang.
 - Ablauf der Auswahl (Anforderungen → sammeln → Ungeeignete streichen → Zeit, Kosten, Qualität vergleichen → entscheiden) ist eine **eigene Festlegung** (Frage im Plan).
 - Kosten: Zahlen erfunden und so gekennzeichnet; der Sieger ist mindestens ein Zehntel billiger. Grenzstückzahl erst in Schritt 2.
-- Lunker: dicke Stelle ohne offenen Weg (Dicke nimmt nie ab) zu einem Speiser, der dicker ist als die Stelle darunter. Heuvers-Kreise erst in Schritt 13.
+- Lunker: dicke Stelle ohne offenen Weg (Dicke nimmt nie ab) zu einem Speiser, der dicker ist als die Stelle darunter. Frage immer nach dem **Gussteil** (auch im
+  Speiser entsteht ein Hohlraum); bleibt es dicht, ist der Speiser die Antwort. Heuvers-Kreise erst in Schritt 13.
 - Gestaltung, die gegen zwei Gussfehler hilft, steht mit `also` in `DEFECTS`; beide kommen nie zusammen vor (Test). „Keine scharfen Sprünge“ gilt für das
   Eingusssystem, nicht für das Teil.
+- Speiser und Schwindmaß trennen: Der Speiser gleicht das Schrumpfen beim **Erstarren** aus (bei Gusseisen hilft der wachsende Graphit), das Schwindmaß das des festen
+  Teils. „Schneller“ nur für Tempo, sonst „… der Zeit sparen“.
 - Keine Zahlen zu Schwindung oder Festigkeit abfragen, nur klare Vergleiche; die Zahlen eines Kurzzeichens stehen darin.
 
 ## Festlegungen zum Inhalt (Form- und Gießverfahren)
@@ -77,6 +80,7 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   wäre, nennen das Verfahren in `skip` (Felge, Laufrad, Saugrohr: auch rund oder hohl, also kein Schleudergießen anbieten).
 - **Häufigster Fund der inhaltlichen Prüfung (28.12.2026):** Der allgemeine Text eines Denkfehlers verriet die Antwort einer einzelnen Frage. Bei jeder neuen
   Frage die allgemeinen Texte ihrer falschen Antworten neben die richtige legen; klingt es ähnlich, ein eigenes `why` mit einer Gegenfrage schreiben.
+  In 1b wieder der häufigste Fund, auch bei erzeugten Aufgaben; `retells` in `topicSuite.ts` fängt seitdem die groben Fälle ab, die feinen nicht.
 
 ## Bilder `src/ui/kon/`
 

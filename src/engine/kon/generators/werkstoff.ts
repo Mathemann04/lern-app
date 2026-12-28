@@ -83,6 +83,14 @@ const EFFECTS: Readonly<Record<Graphite['id'], readonly { readonly text: string;
 }
 const EFFECT_MIS: Readonly<Record<Graphite['id'], string>> = { lamellen: 'kon-mis-gw-kugel-daempft', kugeln: 'kon-mis-gw-lamelle-zaeh', knoten: 'kon-mis-gw-temper', ohne: 'kon-mis-gw-stahl-giesst-gut' }
 
+// So sähe das Bild beim falsch gewählten Werkstoff aus
+const WOULD_SHOW: Readonly<Record<Graphite['id'], string>> = {
+  lamellen: 'Dann lägen im Bild lauter dünne Blättchen.',
+  kugeln: 'Dann wären im Bild lauter runde Punkte.',
+  knoten: 'Temperguss hätte zerklüftete Knoten.',
+  ohne: 'Stahlguss hätte gar keinen Graphit, im Bild wäre nichts Dunkles.',
+}
+
 const graphit: KonGenerator = {
   kind: 'graphit',
   part: 'werkstoffe',
@@ -101,7 +109,7 @@ const graphit: KonGenerator = {
       choices: konChoices(
         rng,
         toPicture ? { content: g.seen, figure: figure(g) } : { content: g.name },
-        others.map((x): KonWrong => ({ content: toPicture ? x.seen : x.name, mis: 'kon-mis-gw-graphit', ...(toPicture ? { figure: figure(x), why: ex(`Dieses Bild zeigt etwas anderes. ${x.why}`, `Dieses Bild zeigt: ${x.name}.`) } : {}) })),
+        others.map((x): KonWrong => ({ content: toPicture ? x.seen : x.name, mis: 'kon-mis-gw-graphit', ...(toPicture ? { figure: figure(x), why: ex(`Dieses Bild zeigt etwas anderes. ${x.why}`, `Dieses Bild zeigt: ${x.name}.`) } : { why: ex(`${WOULD_SHOW[x.id]} Vergleiche das mit dem Dunklen im Bild.`, WOULD_SHOW[x.id]) }) })),
         focus,
       ),
       hint: 'Welche Gestalt hat das Dunkle: Blättchen, Kugeln, zackige Knoten oder ist gar nichts Dunkles da?',
@@ -120,7 +128,7 @@ const graphit: KonGenerator = {
         others.map((x): KonWrong => ({ content: rng.pick(EFFECTS[x.id]).text, mis: EFFECT_MIS[x.id], why: ex(`Das passt zu einem anderen Werkstoff: ${x.name}. ${x.why}`, `Das passt zu: ${x.name}.`) })),
         focus,
       ),
-      hint: 'Spitze Blättchen wirken wie Kerben. Runde Kugeln kerben kaum.',
+      hint: 'Wie viel Graphit steckt darin, und wie stark kerbt seine Gestalt das Eisen?',
       explanation: ex(`${g.why} ${castMetal(g.metal).why}`, `${right.text}. Typisches Teil: ${right.use}.`),
       cards: ['kon-graphit'],
       figure: figure(g),
@@ -177,7 +185,7 @@ const graphiteName = (d: Designation) => (d.graphite === 'L' ? 'Gusseisen mit La
 
 function letterStep(rng: Rng, d: Designation, focus?: string): GuidedStep {
   const wrong: KonWrong[] = [
-    { content: d.graphite === 'L' ? 'Gusseisen mit Kugelgraphit' : 'Gusseisen mit Lamellengraphit', mis: 'kon-mis-gw-graphit', why: ex('L kommt von lamellar, also blättchenförmig, S von sphärisch, also kugelförmig. Welcher Buchstabe steht hier?', 'L: Lamellen. S: sphärisch, also Kugeln.') },
+    { content: d.graphite === 'L' ? 'Gusseisen mit Kugelgraphit' : 'Gusseisen mit Lamellengraphit', mis: 'kon-mis-gw-graphit', why: ex('Der Buchstabe nach GJ ist der Anfang eines Fremdworts für die Gestalt des Graphits: blättchenförmig oder kugelförmig. Welcher steht hier?', 'Der Buchstabe nach GJ kürzt die Gestalt des Graphits ab.') },
     { content: 'Temperguss', mis: 'kon-mis-gw-temper', why: ex('Temperguss hat den Buchstaben M. Sieh dir den dritten Buchstaben nach „EN-“ noch einmal an.', 'Temperguss hat den Buchstaben M.') },
     { content: 'Stahlguss', mis: 'kon-mis-gw-kurzzeichen', why: ex('GJ steht immer für Gusseisen. Stahlguss erkennt man an einem G vor der Stahlsorte.', 'GJ steht für Gusseisen.') },
   ]
@@ -238,11 +246,11 @@ function compareStep(rng: Rng, d: Designation, focus?: string): GuidedStep {
     question: lamellar ? 'Bei Kugelgraphit steht noch eine zweite Zahl. Warum hier nicht?' : 'Bei Lamellengraphit steht nur eine Zahl. Warum hier zwei?',
     choices: konChoices(
       rng,
-      { content: lamellar ? 'Es bricht fast ohne sich zu dehnen' : 'Es dehnt sich merklich, bevor es bricht' },
+      { content: lamellar ? 'Es bricht fast ohne sich zu dehnen' : 'Es dehnt sich messbar, bevor es bricht' },
       [
         { content: lamellar ? 'Es hat gar keine Zugfestigkeit' : 'Es hat zwei verschiedene Zugfestigkeiten', mis: 'kon-mis-gw-kurzzeichen', why: ex('Die erste Zahl ist die Zugfestigkeit, und davon gibt es genau eine. Die Frage ist, was die zweite beschreibt.', 'Zugfestigkeit gibt es genau eine.') },
         { content: lamellar ? 'Bei Lamellen kennt man den Graphit nicht' : 'Die zweite Zahl zählt die Kugeln', mis: 'kon-mis-gw-kurzzeichen', why: ex('Die Gestalt des Graphits steht schon im Buchstaben. Die Zahlen beschreiben, was die Probe beim Ziehen aushält.', 'Den Graphit beschreibt schon der Buchstabe.') },
-        { content: lamellar ? 'Es wird nach dem Gießen nicht geglüht' : 'Es wird nach dem Gießen zweimal geglüht', mis: 'kon-mis-gw-temper', why: ex('Lange geglüht wird nur Temperguss. Die Zahlen sagen etwas über das Verhalten im Zugversuch.', 'Lange geglüht wird nur Temperguss.') },
+        { content: lamellar ? 'Es wird nach dem Gießen nicht geglüht' : 'Es wird nach dem Gießen zweimal geglüht', mis: 'kon-mis-gw-temper', why: lamellar ? ex('Das stimmt meist, erklärt aber die fehlende Zahl nicht. Die Zahlen beschreiben das Verhalten im Zugversuch.', 'Das erklärt die fehlende Zahl nicht.') : ex('Kugelgraphit entsteht schon beim Gießen, nicht erst beim Glühen. Die Zahlen beschreiben das Verhalten im Zugversuch.', 'Kugelgraphit entsteht schon beim Gießen.') },
       ],
       focus,
     ),
@@ -286,9 +294,9 @@ function whyNot(rng: Rng, c: MetalCase, m: CastMetal, focus?: string): GuidedSte
   const against = needsAgainst(m, c)
   if (against.length === 0) return null
   const right = against[0]
-  const wrong = rng.shuffle((Object.keys(NEEDS) as NeedId[]).map((id) => NEEDS[id]).filter((n) => n.ok(m))).map((n): KonWrong => ({ content: n.fail, mis: n.mis, why: ex(`Das trifft auf ${m.name} nicht zu. ${m.why}`, `Das trifft auf ${m.name} nicht zu.`) }))
+  const wrong = rng.shuffle((Object.keys(NEEDS) as NeedId[]).map((id) => NEEDS[id]).filter((n) => n.ok(m))).map((n): KonWrong => ({ content: n.fail, mis: n.mis, why: ex(`Das trifft auf ${m.name} nicht zu. Geh die Anforderungen oben einzeln durch: Welche davon erfüllt er nicht?`, `Das trifft auf ${m.name} nicht zu.`) }))
   if (wrong.length < 3) {
-    for (const n of rng.shuffle((Object.keys(NEEDS) as NeedId[]).map((id) => NEEDS[id]).filter((x) => !x.ok(m) && !c.needs.includes(x.id)))) wrong.push({ content: n.fail, mis: n.mis, why: ex(`Das mag stimmen, ist aber hier nicht der Grund: Verlangt ist, das Teil ${joinNeeds(needText(c))}.`, 'Das ist hier nicht verlangt.') })
+    for (const n of rng.shuffle((Object.keys(NEEDS) as NeedId[]).map((id) => NEEDS[id]).filter((x) => !x.ok(m) && !c.needs.includes(x.id)))) wrong.push({ content: n.fail, mis: n.mis, why: ex('Das mag stimmen, ist hier aber nicht verlangt. Geh die Anforderungen oben einzeln durch.', 'Das ist hier nicht verlangt.') })
   }
   return {
     id: `warum-nicht-${m.id}`,

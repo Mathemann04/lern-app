@@ -302,7 +302,7 @@ export const PRODUKTION_LEVEL1: readonly Question[] = [
     wrong: [
       ['Beim Liegen sinkt der Wert eines Teils.', 'kon-mis-pr-liegen-faellt'],
       ['Die Durchlaufzeit ist die Höhe der Treppe.', 'kon-mis-pr-achsen'],
-      ['Die Durchlaufzeit ist die Zeit, in der gearbeitet wird.', 'kon-mis-pr-durchlauf-arbeit'],
+      ['Die Durchlaufzeit ist die Zeit, in der gearbeitet wird.', 'kon-mis-pr-durchlauf-arbeit', ex('Stell dir eine Stoppuhr vor, die beim ersten Arbeitsgang startet. Hält sie jemand an, wenn das Teil im Regal steht?', 'Hält die Uhr an, wenn das Teil im Regal steht?')],
       ['Vor dem ersten Arbeitsgang ist der Wert null.', 'kon-mis-pr-start-null'],
     ],
     hint: 'Zeichne in Gedanken die Treppe: Länge ist Zeit, Höhe ist Wert.',

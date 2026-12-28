@@ -36,8 +36,8 @@ export const PRODUKTION_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Eine Dauer liest man von links nach rechts ab.',
   },
   'kon-mis-pr-start-null': {
-    detailed: 'Bevor die Fertigung beginnt, hat der Betrieb schon eingekauft. Rohstoffe und Zukaufteile bekommt niemand geschenkt.',
-    short: 'Auch das Material hat schon Geld gekostet.',
+    detailed: 'Überlege, was vor dem ersten Arbeitsgang schon auf dem Tisch liegt und ob der Betrieb es geschenkt bekommt.',
+    short: 'Was liegt vor dem ersten Arbeitsgang schon auf dem Tisch?',
   },
   'kon-mis-pr-anteil': {
     detailed: 'Ein Anteil vergleicht immer einen Teil mit dem Ganzen. Überlege, was hier der Teil ist und was das Ganze.',
@@ -80,7 +80,7 @@ export const PRODUKTION_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Was ändert sich dadurch in der Werkstatt?',
   },
   'kon-mis-pr-qualitaet-max': {
-    detailed: 'Der Kunde bezahlt nur, was er braucht. Genauer als nötig kostet Zeit und Geld und bringt ihm nichts.',
-    short: 'Genauer als nötig kostet nur.',
+    detailed: 'Frag dich, was der Kunde vom letzten bisschen Genauigkeit hat und wer dafür bezahlt.',
+    short: 'Wer braucht diese Genauigkeit, und wer bezahlt sie?',
   },
 }

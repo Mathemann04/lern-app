@@ -66,12 +66,12 @@ const spiraleWirkung: KonGenerator = {
         { content: say(good, RIGHT_REASON[c.id]) },
         [
           { content: say(bad, r.other), mis: c.mis },
-          { content: say(good, r.same), mis: c.mis, why: ex('Die Richtung stimmt, der Grund nicht. Überlege, wann die Schmelze stehen bleibt: wenn sie zu viel Wärme verloren hat.', 'Die Richtung stimmt, der Grund nicht.') },
-          { content: 'Gleich weit, daran ändert das nichts', mis: 'kon-mis-gw-form-egal', why: ex('Doch, denn die Schmelze bleibt stehen, sobald sie fest wird. Frag dich, ob das nun früher oder später geschieht.', 'Wird sie nun früher oder später fest?') },
+          { content: say(good, r.same), mis: c.mis, why: ex('Die Richtung stimmt, der Grund nicht. Überlege, was die Schmelze unterwegs zum Stehen bringt.', 'Die Richtung stimmt, der Grund nicht.') },
+          { content: 'Gleich weit, daran ändert das nichts', mis: 'kon-mis-gw-form-egal', why: ex('Doch, eines von drei Dingen ändert sich: wie lange die Schmelze flüssig ist, wie schnell sie läuft oder was in ihr schwimmt.', 'Eines ändert sich: Zeit, Tempo oder Kristalle.') },
         ],
         focus,
       ),
-      hint: 'Die Schmelze fließt, bis sie erstarrt. Geschieht das jetzt früher oder später?',
+      hint: 'Achte auf drei Dinge: Wie lange ist die Schmelze flüssig, wie schnell läuft sie, und schwimmen schon Kristalle darin?',
       explanation: ex(c.why, `${cap(RIGHT_REASON[c.id])}.`),
       cards: ['kon-fliessen'],
       figure: spiralId(spiralPercent(p)),
@@ -208,8 +208,8 @@ const fliessenEinteilen: KonGenerator = {
       question: 'Wie ändert sich der Weg, den die Schmelze schafft? Ordne zu.',
       choices: [],
       match: { rows, targets: targets.map((t) => ({ id: t, content: { weiter: 'fließt weiter', kuerzer: 'fließt weniger weit', gleich: 'ändert daran nichts' }[t] })) },
-      hint: 'Frag jedes Mal: Bleibt die Schmelze dadurch länger oder kürzer flüssig?',
-      explanation: ex(shown.map((x) => `${x.text}: ${x.why}`).join('\n'), 'Alles, was die Schmelze länger flüssig hält, bringt sie weiter.'),
+      hint: 'Frag jedes Mal: Bleibt die Schmelze länger flüssig, läuft sie schneller, oder bremst sie etwas?',
+      explanation: ex(shown.map((x) => `${x.text}: ${x.why}`).join('\n'), 'Länger flüssig oder schneller heißt weiter. Was bremst oder kühlt, verkürzt den Weg.'),
       cards: ['kon-fliessen'],
     }
     if (!hasFocus([step], focus)) return null
@@ -292,7 +292,7 @@ const zuletzt: KonGenerator = {
         focus,
       ),
       hint: 'Was macht das Metall beim Erstarren mit seinem Platzbedarf?',
-      explanation: ex('Beim Erstarren wird das Metall kleiner. Ringsum ist dann schon alles fest, also kann nichts nachfließen. In der Mitte bleibt ein Hohlraum, der Lunker.', 'Ringsum ist alles fest, es fehlt Nachschub: ein Lunker.'),
+      explanation: ex('Beim Erstarren braucht fast jedes Metall weniger Platz. Ringsum ist dann schon alles fest, also kann nichts nachfließen. In der Mitte bleibt ein Hohlraum, der Lunker.', 'Ringsum ist alles fest, es fehlt Nachschub: ein Lunker.'),
       cards: ['kon-speisung'],
     }
     const steps = [step, next]
@@ -348,8 +348,8 @@ const lunker: KonGenerator = {
     const wrongFor = (spot: string): { mis: string; why: Explanation } => {
       const k = Number(spot) - 1 - c.blocks.length
       if (k >= 0) {
-        if (s.risers[k].thin) return { mis: 'kon-mis-gw-speiser-klein', why: ex('Vergleiche die Dicke: Dieser Speiser ist dünn und deshalb früh fest. Er kann dann nichts mehr liefern. Wo fehlt danach Schmelze?', 'Dieser Speiser ist dünn und früh fest.') }
-        return { mis: 'kon-mis-gw-speiser-ort', why: ex('Im Speiser entsteht auch ein Hohlraum, aber er erreicht nicht jede dicke Stelle. Such eine, die von ihm durch ein dünnes Stück getrennt ist.', 'Erreicht dieser Speiser jede dicke Stelle?') }
+        if (s.risers[k].thin) return { mis: 'kon-mis-gw-speiser-klein', why: ex('Dann wäre das Teil dicht. Vergleiche aber die Dicke: Dieser Speiser ist dünn und deshalb früh fest. Wo fehlt danach Schmelze?', 'Dieser Speiser ist dünn und früh fest.') }
+        return { mis: 'kon-mis-gw-speiser-ort', why: ex('Dann wäre das Teil dicht. Such eine dicke Stelle, die von diesem Speiser durch ein dünnes Stück getrennt ist.', 'Dann wäre das Teil dicht. Erreicht dieser Speiser jede dicke Stelle?') }
       }
       const i = Number(spot) - 1
       if (hotSpots(c).includes(i) && isFed(c, i, s.risers)) return { mis: 'kon-mis-gw-speiser-ort', why: ex('Diese Stelle ist dick, aber direkt am Speiser. Er liefert ihr Schmelze nach, bis sie fest ist.', 'Diese Stelle bekommt Schmelze aus dem Speiser.') }
@@ -357,15 +357,15 @@ const lunker: KonGenerator = {
     }
     const where: GuidedStep = {
       id: 'lunker-ort',
-      title: 'Wo entsteht der Hohlraum?',
-      question: `Das Teil erstarrt in der Sandform, oben ${s.risers.length > 1 ? 'sitzen zwei Speiser' : 'sitzt ein Speiser'}. An welcher Stelle bleibt am Ende ein Lunker?`,
+      title: 'Lunker im Teil?',
+      question: `Oben ${s.risers.length > 1 ? 'sitzen zwei Speiser' : 'sitzt ein Speiser'}. Wo im Gussteil entsteht ein Lunker? Bleibt es dicht, tippe auf ${s.risers.length > 1 ? 'einen Speiser' : 'den Speiser'}.`,
       choices: spots.map((spot) => {
         const base = { id: spot === right ? 'richtig' : `stelle-${spot}`, content: spotName(spot), spot, correct: spot === right }
         if (spot === right) return base
         const m = wrongFor(spot)
         return { ...base, errorRuleId: m.mis, whyWrong: m.why }
       }),
-      hint: 'Dünne Stellen werden zuerst fest. Welche dicke Stelle ist dann vom Speiser abgeschnitten?',
+      hint: 'Dünne Stellen werden zuerst fest. Ist danach eine dicke Stelle vom Speiser abgeschnitten, oder kommt überall noch Schmelze an?',
       explanation: inRiser
         ? ex(`Alle Stellen sind mit dem Speiser verbunden, bis sie fest sind. Er ist am dicksten und erstarrt zuletzt. Der Hohlraum entsteht in ihm, und ihn sägt man ab.`, 'Der Speiser erstarrt zuletzt, also liegt der Hohlraum in ihm.')
         : ex(`Stelle ${right} ist dicker als ihre Nachbarn und wird nach ihnen fest. ${thinRiser && s.risers.some((r) => r.at === hole) ? 'Der dünne Speiser darüber ist dann schon erstarrt und liefert nichts mehr.' : 'Das dünne Stück zum Speiser ist dann schon fest, es kommt keine Schmelze mehr an.'}`, `Stelle ${right} ist zuletzt flüssig und bekommt keinen Nachschub.`),
@@ -426,7 +426,7 @@ function fixStep(rng: Rng, s: FeedingScene, hole: number, focus?: string): Guide
       rng,
       { content: right },
       [
-        { content: `Einen großen Speiser auf Stelle ${spotOfBlock(thinnest)} setzen`, mis: 'kon-mis-gw-speiser-ort' },
+        { content: `Einen großen Speiser auf Stelle ${spotOfBlock(thinnest)} setzen`, mis: 'kon-mis-gw-speiser-ort', why: ex(`Stelle ${spotOfBlock(thinnest)} ist selbst dünn und früh fest. Danach kommt vom Speiser nichts mehr bei der dicken Stelle an.`, `Stelle ${spotOfBlock(thinnest)} ist selbst dünn und früh fest.`) },
         thinHere
           ? { content: `Den Speiser auf Stelle ${spotOfBlock(hole)} noch dünner machen`, mis: 'kon-mis-gw-speiser-klein' }
           : { content: `Einen dünnen Speiser auf Stelle ${spotOfBlock(hole)} setzen`, mis: 'kon-mis-gw-speiser-klein' },
@@ -526,7 +526,7 @@ const phasen: KonGenerator = {
       choices: [],
       match: { rows: claims.map((x) => ({ id: x.id, content: x.text, answer: x.phase, traps: SHRINK_PHASES.filter((p) => p.id !== x.phase).map((p) => rowTrap(p.id, 'kon-mis-gw-phasen', PHASE_WHY[p.id])) })), targets: SHRINK_PHASES.map((p) => ({ id: p.id, content: p.name })) },
       hint: 'Ist noch Schmelze da? Sind schon Kristalle da?',
-      explanation: ex(SHRINK_PHASES.map((p) => `${p.name}: ${p.why}`).join('\n'), 'Flüssig, beim Erstarren, fest: In jeder Phase schrumpft das Metall.'),
+      explanation: ex(SHRINK_PHASES.map((p) => `${p.name}: ${p.why}`).join('\n'), 'Flüssig, beim Erstarren, fest: Nur solange Schmelze da ist, kann etwas nachfließen.'),
       cards: ['kon-schwindung'],
     }
     const asked = rng.pick(SHRINK_PHASES)
@@ -539,7 +539,7 @@ const phasen: KonGenerator = {
         { content: HELPERS[asked.id] },
         [
           ...SHRINK_PHASES.filter((p) => p !== asked).map((p): KonWrong => ({ content: HELPERS[p.id], mis: 'kon-mis-gw-phasen', why: PHASE_WHY[p.id] })),
-          { content: 'Nichts, das Metall behält in dieser Phase seine Größe', mis: 'kon-mis-gw-phasen', why: ex('Das Metall schrumpft vom Eingießen bis zum kalten Teil, in jeder der drei Phasen.', 'Geschrumpft wird in jeder Phase.') },
+          { content: 'Nichts, das Metall behält in dieser Phase seine Größe', mis: 'kon-mis-gw-phasen', why: ex('Fast jedes Metall schrumpft in allen drei Phasen, vom Eingießen bis zum kalten Teil.', 'Geschrumpft wird auch in dieser Phase.') },
         ],
         focus,
       ),
