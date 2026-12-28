@@ -7,9 +7,13 @@ import { Arrow } from './parts.tsx'
 import { K, pathOf, useSand } from './shapes.tsx'
 import { ProcessView } from './ProcessView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
+import { CastingView, SolidifyView } from './CastingView.tsx'
+import { DefectView, GraphiteView, ShrinkView, SpiralView } from './MetalView.tsx'
+import { OptionsTable, TriangleView } from './SelectionView.tsx'
+import { StairsPlay, ValueView } from './ValueStairs.tsx'
 
 // Bilder der Konstruktion (M15 Schritt 1a; Ids und Daten in engine/kon/figures.ts). Alles selbst entworfen, Farben --kon-… in
-// index.css. Ohne eigene Bewegung, darum auch bei „Bewegung reduzieren“ gleich.
+// index.css. Bewegung nur in der Treppe (ValueStairs.tsx) und beim Erstarren (CastingView.tsx), jeweils auf Knopfdruck.
 
 export function KonFigure({ id, tap }: { id: string; tap?: SpotTap }) {
   const figure = konFigure(id)
@@ -27,6 +31,14 @@ export function KonFigure({ id, tap }: { id: string; tap?: SpotTap }) {
 function CAPTION(f: Figure): string | null {
   if (f.kind === 'mold') return f.named ? 'Geschlossene Sandform im Schnitt, bereit zum Gießen' : 'Sandform im Schnitt'
   if (f.kind === 'tree') return 'Gießverfahren nach Form und Modell'
+  if (f.kind === 'value' && !f.sketch) return 'Wert eines Teils auf dem Weg durch die Fertigung'
+  if (f.kind === 'stairs') return 'Schieb die Regler: Was macht die Durchlaufzeit wirklich kürzer?'
+  if (f.kind === 'options') return f.tolerance ? 'Verfahren im Vergleich, Zahlen als Beispiel' : 'Kosten der Verfahren, die genau genug sind'
+  if (f.kind === 'graphite') return f.graphite.id === 'ohne' ? 'Metall unter dem Mikroskop' : 'Metall unter dem Mikroskop, dunkel ist Graphit'
+  if (f.kind === 'spiral') return f.lengths.length > 1 ? 'Zwei Gießspiralen, gefüllt von der Mitte aus' : 'Gießspirale, gefüllt von der Mitte aus'
+  if (f.kind === 'casting' || f.kind === 'solidify') return 'Gussteil in der Sandform, im Schnitt'
+  if (f.kind === 'defect') return 'Ausschnitt aus einem Gussteil'
+  if (f.kind === 'shrink') return 'Platzbedarf des Metalls beim Abkühlen, stark übertrieben'
   return null
 }
 
@@ -53,6 +65,26 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <CoresView methods={figure.methods} named={figure.named} tap={tap} />
     case 'tree':
       return <TreeView marked={figure.marked} label={konFigureText(figure)} />
+    case 'value':
+      return <ValueView figure={figure} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'stairs':
+      return <StairsPlay chain={figure.chain} label={konFigureText(figure)} />
+    case 'options':
+      return <OptionsTable rows={figure.rows} tolerance={figure.tolerance} label={konFigureText(figure)} />
+    case 'triangle':
+      return <TriangleView effects={figure.effects} label={label ?? konFigureText(figure)} />
+    case 'graphite':
+      return <GraphiteView id={figure.graphite.id} turn={figure.turn} label={label ?? konFigureText(figure)} />
+    case 'spiral':
+      return <SpiralView lengths={figure.lengths} label={label ?? konFigureText(figure)} />
+    case 'casting':
+      return <CastingView scene={figure.scene} mode={figure.mode} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'solidify':
+      return <SolidifyView scene={figure.scene} label={konFigureText(figure)} />
+    case 'defect':
+      return <DefectView id={figure.defect.id} label={label ?? konFigureText(figure)} />
+    case 'shrink':
+      return <ShrinkView order={figure.order} label={konFigureText(figure)} tap={tap} />
   }
 }
 

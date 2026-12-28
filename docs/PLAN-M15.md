@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritt 1a ist fertig (28.12.2026), als Nächstes Schritt 1b.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a und 1b sind fertig (28.12.2026), als Nächstes Schritt 2.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -292,7 +292,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | --- | --- | --- |
 | 0 | Plan und Entwurf (28.12.2026, am selben Tag nach drei Prüfungen und dem Inhaltsverzeichnis des Buchs umgebaut) | fertig, freigegeben 28.12.2026 |
 | 1a | Fach mit fünf Gebieten und Zwischenüberschriften; „Form- und Gießverfahren“ mit Sandguss in elf Bildern und Kernverfahren | **fertig** (28.12.2026, siehe unten) |
-| 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | Hoch |
+| 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | **fertig** (28.12.2026, siehe unten) |
 | 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | Extra hoch |
 | 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | Extra hoch |
 | 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | Extra hoch |
@@ -325,10 +325,25 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 - **Inhaltliche Prüfung** (28.12.2026): 26 Einzelfunde und eine Liste von Texten, die die Antwort verrieten, alles behoben (z. B. Feingießen erst ab 300 kg
   ausgeschlossen, Stahl beim Schleudergießen nicht mehr abgefragt, Hot-Box-Sand enthält weiter seinen Härter).
 
-**Einstieg für Schritt 1b:** Notizen in `.claude/rules/konstruktion.md`, Muster sind `bank/giessverfahren1.ts` bis `3.ts`, `processes.ts` und die Generatoren. Stoff:
-„Gusswerkstoffe und Gießbarkeit“ und „Produktion“ in Übersicht und Teil 2 unter [konstruktion/](konstruktion/) (Überschriften mit `grep -n '^#'` ansehen),
-Lernaufgaben L3. Neues Bild: Wert über der Zeit als Treppe mit Wartezeiten zum Kürzen (der Endwert bleibt). „Produktion und Verfahrenswahl“ macht das Gebiet
-„Einteilung und Grundlagen“ spielbar.
+**Schritt 1b gebaut (28.12.2026):**
+
+- **„Produktion und Verfahrenswahl“** (macht „Einteilung und Grundlagen“ spielbar) in drei Stufen und drei Unterthemen: 48 Wissensfragen und 14 Arten erzeugter
+  Aufgaben: Wertlinie beschriften und antippen, passende Skizze wählen, Durchlaufzeit, Anteil der Bearbeitung und kürzeres Liegen rechnen, größten Hebel
+  finden, vorher und nachher, Anlässe zuordnen und finden, Ablauf der Auswahl ordnen, mit Kosten und Genauigkeit wählen (Klausurniveau: mit geänderter
+  Menge neu wählen und begründen), Wirkung einer Maßnahme auf Zeit, Kosten und Qualität.
+- **„Gusswerkstoffe und Gießbarkeit“** in drei Stufen und vier Unterthemen: 48 Wissensfragen und 13 Arten erzeugter Aufgaben: Gießeigenschaft oder
+  Gebrauchseigenschaft, Graphit am Bild erkennen, Kurzzeichen lesen, Werkstoff wählen und andere begründet ausschließen, Gießspirale, Stelle mit Lunker im
+  Schnitt antippen und Speiser versetzen, drei Phasen der Schwindung, Gussfehler am Bild mit Ursache und Abhilfe.
+- **Zum Anfassen:** Treppe zum Zusammenschieben (Liegen kürzen oder schneller bearbeiten, der Endwert bleibt) im Ergebnis und auf der Karte. Film vom Erstarren:
+  Das Gussteil wird vom Sand her fest, abgeschnittene Reste werden zum Lunker, mit Speiser sitzt der Hohlraum im Speiser. Die Tests rechnen den Lunker
+  aus dem gezeichneten Bild nach, nicht aus der Regel.
+- **Inhaltliche Prüfung** (28.12.2026): 13 sichere Fehler, sechs strittige Stellen und 14 Texte, die die Antwort verrieten, alles behoben (z. B. zählt beim Lunker nur noch das
+  Gussteil und nicht der Speiser; größere Speiser für Stahlguss, weil im Stahl kein Graphit wächst, nicht wegen des Schwindmaßes; „ein Viertel der Zeit sparen“
+  statt „ein Viertel schneller“). Danach mit einem Skript nach demselben Muster gesucht, acht weitere verräterische Texte behoben und die Suche als Test aufgenommen.
+
+**Einstieg für Schritt 2:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“), Muster sind `selection.ts` mit `generators/auswahl.ts` (Kosten je Fall, klare
+Sieger) und `ValueStairs.tsx` (Bild mit Reglern). Vorlage der Rechnung: „Beispiel einer geführten Rechnung“ oben, Fehler: „Katalog der typischen Fehler“, Stoff mit
+`grep -n -i 'abschreib\|grenzst' docs/konstruktion/*.md`. „Stückzahl und Werkzeugkosten“ ist in 1b schon als Vergleich ohne Grenzstückzahl da; Schritt 2 baut darauf auf.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.
@@ -371,6 +386,9 @@ ordnet die Fächer dann nach Semestern (gehört zu M14).
 4. *Beantwortet (28.12.2026):* **Taschenrechner:** erlaubt.
 5. *Beantwortet (28.12.2026):* **Lehrbuch:** „Fertigungstechnik“ (Springer Vieweg); statt des Buchs kam eine Zusammenfassung aus Skripten, alten Prüfungen
    und Buch.
+
+6. **Offen, blockiert nichts (28.12.2026):** Nennt die Vorlesung einen festen Ablauf für die Auswahl eines Verfahrens? In den Notizen stehen nur die Anlässe. Unsere
+   Reihenfolge (Anforderungen, Verfahren sammeln, Ungeeignete streichen, Zeit, Kosten und Qualität vergleichen, entscheiden) ist eine eigene Festlegung.
 
 Weitere Fragen zu Einzelheiten der Vorlesung stehen in [konstruktion-unterlagen.md](konstruktion/konstruktion-unterlagen.md),
 Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.

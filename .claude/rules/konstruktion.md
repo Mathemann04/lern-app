@@ -46,6 +46,27 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   benennen, Kernverfahren), `verfahren.ts` (am Bild erkennen, Bild wählen, einteilen, vergleichen), `wahl.ts` (Verfahren wählen → ausschließen →
   geänderte Bedingung).
 
+- **Produktion** (`kon-produktion`, 1b): `valueChain.ts` (Kette aus Stationen arbeit, liegen, transport mit Stunden und Zuwachs; `leadTime`, `endValue`, `scaled` zum
+  Kürzen, falsche Skizzen `variantPoints`, Nummern `chainMarks`), `selection.ts` (Anlässe `OCCASION_CASES`, Ablauf `SELECTION_STEPS`, Kostenfälle `SELECTION_CASES` mit
+  `cheapest` = klarer Sieger oder null, Maßnahmen `TRADES` mit Wirkung je Ziel), Generatoren `wert.ts` und `auswahl.ts`. Zahlen, €, h und % nur über `format.ts`
+  (das Eurozeichen steht hinter der Formel, KaTeX kennt es nicht; `RichText` hält es bei der Zahl).
+- **Gusswerkstoffe** (`kon-gusswerkstoffe`, 1b): `castMetals.ts` (Graphitformen, sechs Werkstoffe, `METAL_CASES` mit `needsAgainst`, Kurzzeichen), `fluidity.ts` (Modell der
+  Gießspirale, nur Richtungen), `feeding.ts` (Gussteil aus Abschnitten, `cavities` = Regel, `solidField` = Abstand zum Sand für Bild und Film), `castDefects.ts` (fünf Gussfehler, drei
+  Phasen der Schwindung), Generatoren `werkstoff.ts` und `giessbarkeit.ts`. Teile gibt es auch gespiegelt (Id mit „-r“).
+
+## Festlegungen zum Inhalt (Produktion, Gusswerkstoffe)
+
+- Der Wert wächst nur beim Bearbeiten, Liegen und Transport sind waagerecht, die Linie beginnt über null (Rohstoffe). Durchlaufzeit = alles vom ersten bis zum letzten Arbeitsgang.
+- Ablauf der Auswahl (Anforderungen → sammeln → Ungeeignete streichen → Zeit, Kosten, Qualität vergleichen → entscheiden) ist eine **eigene Festlegung** (Frage im Plan).
+- Kosten: Zahlen erfunden und so gekennzeichnet; der Sieger ist mindestens ein Zehntel billiger. Grenzstückzahl erst in Schritt 2.
+- Lunker: dicke Stelle ohne offenen Weg (Dicke nimmt nie ab) zu einem Speiser, der dicker ist als die Stelle darunter. Frage immer nach dem **Gussteil** (auch im
+  Speiser entsteht ein Hohlraum); bleibt es dicht, ist der Speiser die Antwort. Heuvers-Kreise erst in Schritt 13.
+- Gestaltung, die gegen zwei Gussfehler hilft, steht mit `also` in `DEFECTS`; beide kommen nie zusammen vor (Test). „Keine scharfen Sprünge“ gilt für das
+  Eingusssystem, nicht für das Teil.
+- Speiser und Schwindmaß trennen: Der Speiser gleicht das Schrumpfen beim **Erstarren** aus (bei Gusseisen hilft der wachsende Graphit), das Schwindmaß das des festen
+  Teils. „Schneller“ nur für Tempo, sonst „… der Zeit sparen“.
+- Keine Zahlen zu Schwindung oder Festigkeit abfragen, nur klare Vergleiche; die Zahlen eines Kurzzeichens stehen darin.
+
 ## Festlegungen zum Inhalt (Form- und Gießverfahren)
 
 - **Sandguss von Hand in elf Schritten**; der Kern wird gleich nach dem Bereitlegen gebaut, noch vor dem Formen. Weil die Lage dieses Schritts sonst Ansichtssache
@@ -59,20 +80,26 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   wäre, nennen das Verfahren in `skip` (Felge, Laufrad, Saugrohr: auch rund oder hohl, also kein Schleudergießen anbieten).
 - **Häufigster Fund der inhaltlichen Prüfung (28.12.2026):** Der allgemeine Text eines Denkfehlers verriet die Antwort einer einzelnen Frage. Bei jeder neuen
   Frage die allgemeinen Texte ihrer falschen Antworten neben die richtige legen; klingt es ähnlich, ein eigenes `why` mit einer Gegenfrage schreiben.
+  In 1b wieder der häufigste Fund, auch bei erzeugten Aufgaben; `retells` in `topicSuite.ts` fängt seitdem die groben Fälle ab, die feinen nicht.
 
 ## Bilder `src/ui/kon/`
 
-- Ids und Bedeutung oben in `figures.ts` (`kon-sand`, `kon-ablauf`, `kon-form`, `kon-kerne`, `kon-prinzip`, `kon-baum`); ungültige Ids ergeben null
+- Ids und Bedeutung oben in `figures.ts` (`kon-sand`, `kon-ablauf`, `kon-form`, `kon-kerne`, `kon-prinzip`, `kon-baum`, `kon-wert`, `kon-treppe`, `kon-auswahl`, `kon-dreieck`,
+  `kon-gefuege`, `kon-spirale`, `kon-guss`, `kon-erstarren`, `kon-gussfehler`, `kon-schwinden`); ungültige Ids ergeben null
   (Test: jede Id in Fragen, Aufgaben und Karten ergibt ein Bild). Nummern und Hervorhebung zusammen sind verboten (verrieten die Antwort),
   ebenso ein Name in der Beschreibung für Vorlesehilfen (`konFigureText`).
 - `KonFigure.tsx` (Rahmen, Sandform, Kernverfahren, Baum, Ablauf zum Durchblättern `data-testid="sand-flow"`), `SandStep.tsx` (elf Schritte), `ProcessView.tsx`
   (Prinzipbilder), `parts.tsx` (Kasten, Modell, Kern, Pfanne, Pfeil), `shapes.tsx` (Farben `K`, Sandmuster `useSand`, Umrisse). Koordinaten der
   Sandform nur aus `sandCasting.ts` (Teilungsebene y = 0, oben negativ), nie im Bild von Hand.
 - Farben `--kon-*` in `src/index.css`, je einmal hell und dunkel: Sand, Korn, Kern, Modell, Kasten, Schmelze, Wachs, Schaum usw. Neue Stoffe dort ergänzen.
+- 1b: `ValueStairs.tsx` (Wertlinie, Treppe zum Zusammenschieben `data-testid="value-stairs"`), `SelectionView.tsx` (Tabelle, Dreieck), `MetalView.tsx` (Gefüge, Spirale, Gussfehler,
+  Schwindung), `CastingView.tsx` (Gussteil im Schnitt, Film `solidify`). Wo der Text von „Stelle 1“ spricht, stehen die Nummern auch im Bild.
 - `FigureChoice` in `FigureById.tsx` zeigt ein Bild ohne Rahmen (Antwort als Bild, Bilder ordnen).
 
 ## Tests
 
+- **Neues Thema:** `konTopicSuite({ course, forbidden, minCards })` aus `kon/topicSuite.ts` in einer eigenen Testdatei aufrufen (Fragen, Aufgaben, `errors` der Generatoren genau, Denkfehler
+  auf Karten, „Warum falsch“ nennt nie die Antwort, Abwechslung); daneben eine Datei `…Rechnung.test.ts`, die aus dem Aufgabentext oder dem Bild nachrechnet.
 - `kon/giessverfahren.test.ts` (Fragen, Aufgaben, Wahl, Denkfehler, Abwechslung: 200 Aufgaben je Stufe mit mindestens 100 Formen, keine über 3 %),
   `kon/figures.test.ts` (Bild passt zur Aufgabe, Umrisse, Nummern überdecken sich nicht), `kon/guessing.test.ts` (Ratefallen; neue Themen laufen
-  von selbst mit), Browser-Test `e2e/konstruktion.spec.ts` (sucht sich seine Aufgaben über `seedWith(Stufe, Schritt)` aus der Engine).
+  von selbst mit), Browser-Tests `e2e/konstruktion.spec.ts` und `konstruktion-guss.spec.ts` (1b; sucht sich seine Aufgaben über `seedWith(Stufe, Schritt)` aus der Engine).

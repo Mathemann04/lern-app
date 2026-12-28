@@ -92,7 +92,8 @@ const gluable = (latex: string) => latex.length <= GLUE_MAX_LATEX && visibleLeng
 function gluedPunctuation(segments: readonly Segment[], i: number): string {
   const [formula, next] = [segments[i], segments[i + 1]]
   if (formula?.kind !== 'math' || next?.kind !== 'text' || !gluable(formula.latex)) return ''
-  return /^[.,:;!?)“]+/.exec(next.text)?.[0] ?? ''
+  // auch das Eurozeichen, das KaTeX nicht kennt und das deshalb hinter der Formel steht (M15 Schritt 1b)
+  return /^(?:\u00a0€)?[.,:;!?)“]*/.exec(next.text)?.[0] ?? ''
 }
 
 // Öffnende Klammer oder Anführungszeichen direkt vor der Formel an Stelle i, die bei ihr bleiben

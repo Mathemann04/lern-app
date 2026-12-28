@@ -20,6 +20,11 @@ describe('RichText: Formeln mit Satzzeichen und Klammern', () => {
     expect(layout(String.raw`Wie viele Neutronen hat $\ce{^{14}_{6}C}$?`)).toBe(String.raw`|Wie viele Neutronen hat |[<i>\ce{^{14}_{6}C}</i>?]||`)
   })
 
+  it('hält das Eurozeichen bei seiner Zahl, mit Satzzeichen dahinter', () => {
+    expect(layout('Das kostet $350$\u00a0€, mehr nicht')).toBe('|Das kostet |[<i>350</i>\u00a0€,]| mehr nicht|')
+    expect(layout('$7$\u00a0€ je Stück')).toBe('[<i>7</i>\u00a0€]| je Stück|')
+  })
+
   it('hält eine öffnende Klammer oder ein Anführungszeichen direkt davor mit der Formel zusammen', () => {
     expect(layout(String.raw`Ein Elektron ($m = 9{,}1 \cdot 10^{-31}\,\mathrm{kg}$) fliegt.`)).toBe(
       String.raw`|Ein Elektron |[(<i>m = 9{,}1 \cdot 10^{-31}\,\mathrm{kg}</i>)]| fliegt.|`,

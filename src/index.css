@@ -220,6 +220,12 @@
   --kon-table: oklch(80% 0.02 260);
   --kon-line: oklch(34% 0.015 280);
   --kon-air: #fff;
+  /* Treppe der Werte (Schritt 1b): Bearbeiten, Liegen, Transport; Gefüge: helles Eisen, dunkler Graphit */
+  --kon-work: oklch(55% 0.13 160);
+  --kon-wait: oklch(64% 0.14 65);
+  --kon-move: oklch(56% 0.15 255);
+  --kon-ferrite: oklch(93% 0.012 85);
+  --kon-graphite: oklch(30% 0.012 280);
 }
 
 /* Dunkles Design (Klasse dark am html-Element, gesetzt in index.html und useTheme.ts). Die Leitern
@@ -252,6 +258,11 @@
   --kon-table: oklch(42% 0.015 260);
   --kon-line: oklch(88% 0.008 280);
   --kon-air: oklch(17% 0.006 286);
+  --kon-work: oklch(72% 0.14 160);
+  --kon-wait: oklch(76% 0.14 72);
+  --kon-move: oklch(70% 0.14 252);
+  --kon-ferrite: oklch(78% 0.014 85);
+  --kon-graphite: oklch(22% 0.012 280);
 
   --color-zinc-50: oklch(21% 0.006 285.885);
   --color-zinc-100: oklch(27.4% 0.006 286.033);
