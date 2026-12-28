@@ -4468,3 +4468,14 @@ Neue Entscheidungen unten anfügen.
     Fehler sind nach Vorsilben getrennt, darum sucht „Gezielt üben“ auf einer Karte das Thema, zu dessen Fehlern sie gehören. Fehler der
     Brüche in Aufgaben mit e und ln zählen weiter bei der Bruchrechnung (Vorsilbe `frac-`). Der Ordner „Gleichungen lösen“ heißt „Gleichungen“.
   - Keine eigene Klausuraufgabe, kein neues Bild: Die Aufgaben selbst sind unverändert, nur ihr Platz und ihre Namen.
+- 28.12.2026: **M15 Konstruktion 1: Plan und Entwurf** (neue Spur E, [PLAN-M15.md](PLAN-M15.md)). Der Nutzer möchte jetzt beginnen; das ersetzt
+  „erst die vier Spuren fertig“ vom 20.11.2026. Gebaut wird erst nach der Freigabe. Entschieden beim Planen:
+  - **Drei Stufen statt fünf:** Die Lernaufgaben im claude.ai-Projekt hatten fünf. Wie bei den anderen Fächern mit viel Wissen (Chemie, Werkstoffkunde)
+    sind es drei; das passt zu wenigen Formeln und vielen Regeln.
+  - **Reihenfolge nach Punkten je Sitzung:** Kosten, Biegen, Gießgerecht, dann schon der erste Klausurmodus. Die fehlenden Kapitel (geschätzt 35 von
+    90 Punkten) rücken direkt dahinter, sobald sie hochgeladen sind.
+  - **Weniger Wissensfragen zum Start:** 15 statt 25 je Thema und Stufe, damit bis zur Klausur alle Themen vorkommen; auf 25 nach den Klausuren.
+  - **Tabellen des Skripts nicht übernehmen:** Werte stehen in der Aufgabe. Den Ausgleichswert rechnet die Formel nach DIN 6935, den
+    Rückfederungsfaktor eine Näherung (vor dem Bau an einer freien Quelle prüfen).
+  - **Simulatoren, Rechner und CAx 1** erst nach den Klausuren; der Rechenkern für Gussquerschnitt und Biegen wird aber gleich so gebaut, dass
+    die Simulatoren ihn nutzen können.

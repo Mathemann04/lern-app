@@ -23,7 +23,7 @@ werden mit einer **Klausur von 90 Minuten** geprüft.
 | 1 | Physik 1 (**mit Chemie**) | Klausur 90 min, Vorleistung | Chemie: M4; Physik: M10 |
 | 1 | Technische Mechanik 1: Statik | Klausur 90 min | M11 |
 | 1 und 2 | Werkstoffkunde (mit Labor) | Klausur 90 min, Laborarbeit als Vorleistung | M5 |
-| 1 | Konstruktion 1 | Klausur 90 min | M15 (Rahmen in PLAN-M15.md, Unterlagen fehlen noch) |
+| 1 | Konstruktion 1 | Klausur 90 min | M15, Spur E (Plan in PLAN-M15.md, wartet auf Freigabe; ein Teil der Unterlagen fehlt noch) |
 | 1 | CAx 1 (CAD und Visualisieren) | Prüfung 30 min (Art nicht genannt) | **fehlt** (eignet sich nur zum Teil) |
 | 2 | Mathematik 2 | Klausur 90 min | später |
 | 2 | Physik 2 (mit Labor) | Klausur 90 min, Laborarbeit als Vorleistung | später |
@@ -126,7 +126,7 @@ Abgleich mit docs/WERKSTOFFKUNDE.md: deckt sich mit den 15 Kapiteln der Vorlesun
 steht im Handbuch als eigenes Thema; in der Kapitelliste der Vorlesung taucht sie nicht eigens
 auf. Passt gut zu Redox aus Chemie (N4), sobald Unterlagen dazu da sind.
 
-### Konstruktion 1 (noch nicht in der App)
+### Konstruktion 1 (Plan geschrieben am 28.12.2026, noch nicht in der App)
 
 Laut Handbuch: Überblick über die Fertigungsverfahren in Hauptgruppen (Urformen, Umformen,
 Trennen, Fügen, Beschichten) mit Vor- und Nachteilen, Qualität und Wirtschaftlichkeit;
@@ -189,6 +189,6 @@ Fächer mit. Ein eigener Meilenstein für das 2. Semester lohnt sich, sobald die
    12.02.2027, laut Skript Kapitel 1); M5 läuft deshalb als Spur D.
 3. **Chemie:** Kommen Gläser, Keramik oder Eigenschaften von Lösungen (Siede- und Gefrierpunkt,
    Löslichkeit) in Teil 2 der Chemie-Klausur dran?
-4. **Konstruktion 1:** Soll das Fach in die App (Wissensfragen und Passungen rechnen)? Dann
+4. *Beantwortet (28.12.2026: ja, Plan in [PLAN-M15.md](PLAN-M15.md)):* **Konstruktion 1:** Soll das Fach in die App (Wissensfragen und Passungen rechnen)? Dann
    bitte die Unterlagen in einer eigenen Sitzung hochladen; danach entsteht eine Übersicht wie
    bei den anderen Fächern.
