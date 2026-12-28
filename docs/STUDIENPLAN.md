@@ -23,7 +23,7 @@ werden mit einer **Klausur von 90 Minuten** geprüft.
 | 1 | Physik 1 (**mit Chemie**) | Klausur 90 min, Vorleistung | Chemie: M4; Physik: M10 |
 | 1 | Technische Mechanik 1: Statik | Klausur 90 min | M11 |
 | 1 und 2 | Werkstoffkunde (mit Labor) | Klausur 90 min, Laborarbeit als Vorleistung | M5 |
-| 1 | Konstruktion 1 | Klausur 90 min | M15, Spur E (Plan in PLAN-M15.md, wartet auf Freigabe; ein Teil der Unterlagen fehlt noch) |
+| 1 | Konstruktion 1 | Klausur 90 min | M15, Spur E (Plan in PLAN-M15.md, wartet auf Freigabe; laut Unterlagen am 25.01.2027) |
 | 1 | CAx 1 (CAD und Visualisieren) | Prüfung 30 min (Art nicht genannt) | **fehlt** (eignet sich nur zum Teil) |
 | 2 | Mathematik 2 | Klausur 90 min | später |
 | 2 | Physik 2 (mit Labor) | Klausur 90 min, Laborarbeit als Vorleistung | später |
@@ -192,10 +192,10 @@ geplanten.
 | Physik | fünf Foliensätze (194 Seiten), vier Übungen mit Lösung; Buch „Physik für Ingenieure“ in Teilen | Schwingungen, Übung zu Kräften, Altklausuren | 4 von 10 | **Folien zu Schwingungen; Altklausur**; Buch S. 32 bis 69 und 397 bis 405 |
 | Technische Mechanik | acht Skripte und elf Blätter (181 Seiten), Buch „Technische Mechanik 1“ fast ganz (S. 2 bis 267) | Skript Kapitel 9 Reibung (Buch deckt es ab), Altklausur, Formelsammlung | 2 von 8 | **Altklausur oder Probeklausur** |
 | Werkstoffkunde | Kapitel 1 bis 9 mit Blättern (19 Dateien, 397 Seiten); Buch „Physik für Ingenieure“ Kapitel 9 | Kapitel 10 bis 14 (Stähle bezeichnen und anwenden, Gusseisen, Nichteisenmetalle, Kunststoffe) | 5 von 21 | **Kapitel 10 bis 14, sobald sie erscheinen** |
-| Konstruktion 1 | fünf Folien und Skripte (418 Seiten); kein Buch | Umformen, Trennen, Fügen, Beschichten, zerspanungs- und fügegerecht (geschätzt 35 von 90 Punkten) | 0 von 11 | **Lehrbuch von Springer oder die Folien; Altklausur; Formelsammlung** |
+| Konstruktion 1 | fünf Folien und Skripte (418 Seiten); dazu eine Zusammenfassung des Nutzers aus Skripten, zwei alten Prüfungen und dem Buch „Fertigungstechnik“ | Folien zu Trennen, Fügen, Beschichten und zum Qualitätsmanagement; keine Prüfung zum Teil Fertigungsverfahren | 0 von 19 | **Musterprüfung im Original mit Formelsammlung**; neue Folien |
 
 **Folgerung:** In Mathe, Mechanik und Physik bremst nicht das Material, sondern das Bauen. Neues Material lohnt sich vor allem dort, wo ein ganzer
-Klausurteil ohne Grundlage ist: Konstruktion, Chemie Teil 2 und Werkstoffkunde Kapitel 10 bis 14.
+Klausurteil ohne Grundlage ist: Chemie Teil 2 und Werkstoffkunde Kapitel 10 bis 14 (Konstruktion ist seit 28.12.2026 fast vollständig).
 
 ## Fragen an den Nutzer
 

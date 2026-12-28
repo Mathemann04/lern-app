@@ -4,7 +4,7 @@
 
 **Zweck:** Diese Übersicht fasst alle vorliegenden Unterlagen zum Modul Konstruktion 1 (LV Fertigungsverfahren und LV Fertigungsgerechte Konstruktion) in eigenen Worten zusammen. Sie zeigt, was wo steht und was fehlt. Daraus entstehen später Lernaufgaben, Rechner und Simulatoren.
 
-**Stand:** 09.12.2026
+**Stand:** 09.12.2026. **Seit 28.12.2026 ergänzt durch [konstruktion-teil2.md](konstruktion-teil2.md):** alte Prüfungen mit Punkten, Umformen, Tiefziehen, Trennen, Fügen, Montage. Was hier als fehlend steht (1.2, 5.5, 7), ist dort größtenteils gefüllt.
 
 **Weiter ausgearbeitet in:** [lernaufgaben-konstruktion.md](lernaufgaben-konstruktion.md) (Lernaufgaben für M15), [werkzeuge-konstruktion.md](werkzeuge-konstruktion.md) (Werkzeuge für M16 des claude.ai-Projekts), [simulator-bauauftraege-konstruktion.md](simulator-bauauftraege-konstruktion.md) (Bauaufträge K1 bis K6).
 
@@ -671,12 +671,12 @@ Nur Name, Zweck, Fundstelle, höchstens ein Beispielwert.
 
 ## 12 Offene Fragen an den Nutzer
 1. *Teils beantwortet (28.12.2026):* Taschenrechner ist erlaubt (Folie: keine Hilfsmittel; altes Deckblatt: Taschenrechner [FGK 6]). Offen: Gibt es ein Muster der gestellten Formelsammlung?
-2. *Beantwortet (28.12.2026): noch nicht ausgegeben; der Nutzer bietet dafür ein Lehrbuch von Springer an.* Hast du die fehlenden Unterlagen oder kommen sie noch: FGK Kap. 5 und 6, Fertigungsverfahren Kap. 0 und 2–6, Urformen Teil II (Rest Pulvermetallurgie), Folien des Blech-Gastvortrags?
-3. Hast du die alte Klausur, deren Deckblatt [FGK 6] zeigt, oder Übungen mit Lösungen, etwa zu [FGK 24], [FGK 88], [FGK 113]?
+2. *Beantwortet (28.12.2026): Folien noch nicht ausgegeben; Inhalt aus einer Zusammenfassung des Nutzers in [konstruktion-teil2.md](konstruktion-teil2.md).* Hast du die fehlenden Unterlagen oder kommen sie noch: FGK Kap. 5 und 6, Fertigungsverfahren Kap. 0 und 2–6, Urformen Teil II (Rest Pulvermetallurgie), Folien des Blech-Gastvortrags?
+3. *Teils beantwortet (28.12.2026): zwei alte Prüfungen, Aufbau und Punkte in [konstruktion-teil2.md](konstruktion-teil2.md), Abschnitt 1; die Originale lagen nicht vor.* Hast du die alte Klausur, deren Deckblatt [FGK 6] zeigt, oder Übungen mit Lösungen, etwa zu [FGK 24], [FGK 88], [FGK 113]?
 4. *Beantwortet (28.12.2026): unsicher, ob es drankommt; wenn ja, werden Tabellen gestellt.* Laut Startauftrag gehört „Technisches Zeichnen mit Toleranzen und Passungen“ zum Modul, in den Unterlagen fehlt es aber. Gibt es dazu Folien? Davon hängt ab, wie weit ISO-Passungen und Maßketten in die App kommen (das Werkzeug W7 ist schon beschrieben).
 5. Was wurde zu den leeren Lücken gesagt: [UF 21] letzter Kasten, [UF 74] FFF-Genauigkeit, [UF 95–101] Legende, Prozesskette, Pulvereigenschaften, Sinterstufen; und zur Entscheidung A/B [GL 17]?
-6. Hot-Box [UF 28]: Wurde in der Vorlesung „bei Raumtemperatur“ gesagt, oder gehört das zum Cold-Box-Verfahren?
-7. Sintertemperatur [UF 101]: Wurde in °C oder in Kelvin gerechnet?
+6. *Beantwortet (28.12.2026): härtet durch Wärme.* Hot-Box [UF 28]: Wurde in der Vorlesung „bei Raumtemperatur“ gesagt, oder gehört das zum Cold-Box-Verfahren?
+7. *Beantwortet (28.12.2026): in Kelvin.* Sintertemperatur [UF 101]: Wurde in °C oder in Kelvin gerechnet?
 8. Rentabilität [GL 19]: voller oder mittlerer Kapitaleinsatz? Enthalten die Herstellkosten [GL 11] das Material?
 9. Welche Werte gelten bei Widersprüchen (Mindestwand [UF 19] gegen [FGK 94], FDM-Werte EN/FGK)? Sind englische Folien und Gastvortrag prüfungsrelevant?
 10. Steht in deiner Unterlage bei der RMA-Tabelle, Zeile 160–250 mm, Grad D, wirklich 0,1 [FGK 142]?

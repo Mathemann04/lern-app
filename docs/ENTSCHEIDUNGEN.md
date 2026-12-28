@@ -4472,14 +4472,17 @@ Neue Entscheidungen unten anfügen.
   „erst die vier Spuren fertig“ vom 20.11.2026. Gebaut wird erst nach der Freigabe. Entschieden beim Planen:
   - **Drei Stufen statt fünf:** Die Lernaufgaben im claude.ai-Projekt hatten fünf. Wie bei den anderen Fächern mit viel Wissen (Chemie, Werkstoffkunde)
     sind es drei; das passt zu wenigen Formeln und vielen Regeln.
-  - **Reihenfolge nach Punkten je Sitzung:** Kosten, Biegen, Gießgerecht, dann schon der erste Klausurmodus. Die fehlenden Kapitel (geschätzt 35 von
-    90 Punkten) rücken direkt dahinter, sobald sie hochgeladen sind.
+  - **Reihenfolge nach Punkten je Sitzung,** der erste Klausurmodus kommt schon nach den ersten vier Schritten.
   - **Weniger Wissensfragen zum Start:** 15 statt 25 je Thema und Stufe, damit bis zur Klausur alle Themen vorkommen; auf 25 nach den Klausuren.
   - **Tabellen des Skripts nicht übernehmen:** Werte stehen in der Aufgabe. Den Ausgleichswert rechnet die Formel nach DIN 6935, den
     Rückfederungsfaktor eine Näherung (vor dem Bau an einer freien Quelle prüfen).
   - **Simulatoren, Rechner und CAx 1** erst nach den Klausuren; der Rechenkern für Gussquerschnitt und Biegen wird aber gleich so gebaut, dass
     die Simulatoren ihn nutzen können.
-  - **Lehrbuch als Ersatz für fehlende Folien:** Die Folien zu Umformen, Trennen, Fügen und Beschichten sind noch nicht ausgegeben; der Nutzer bietet
-    ein Buch von Springer an. Den Umfang bestimmt die Gliederung der Vorlesung, das Buch liefert den Inhalt (in eigenen Worten, als „nur Lehrbuch“
-    markiert), später wird mit den Folien abgeglichen. Vorbild: Reibung in Mechanik.
-  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach den fehlenden Kapiteln, mit Abmaßen in der Aufgabe.
+  - **Umbau nach zwei alten Prüfungen (28.12.2026):** Der Nutzer hat eine Zusammenfassung hochgeladen, die Punkte je Thema aus zwei alten Prüfungen und
+    die fehlenden Skriptkapitel enthält ([konstruktion-teil2.md](konstruktion/konstruktion-teil2.md)). Folge: Montage, Drehen und Schleifen, Zuschnitt,
+    Stanzen, Schweißen und Löten kommen zuerst (71 von 90 Punkten der Prüfungen), Gießgerecht später (4 von 90). Neunzehn statt elf Themen. Der Teil
+    Fertigungsgerechte Konstruktion des Bauplans folgt den Prüfungen, der Teil Fertigungsverfahren bleibt geschätzt.
+  - **Quelle aus zweiter Hand:** Die Zusammenfassung ist mit KI erstellt. Alle Rechnungen wurden nachgerechnet, strittige Aussagen an freien Quellen
+    geprüft; drei Stellen werden nicht abgefragt (DIN 509 „ersetzt“, Spannung an der kalten Naht, MIG bei hochlegiertem Stahl). Was nur aus dem Buch
+    kommt, ist markiert und wird mit den Folien abgeglichen.
+  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 9, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.

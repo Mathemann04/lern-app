@@ -5,7 +5,7 @@ Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte j
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/PJSoumxtpBmFqNxfLNsTTJ. Er zeigt die
-Seite des Fachs, das Gebiet „Gießen“, ein Thema mit Stufen und Unterthemen, eine Aufgabe mit Antippen im Bild, den Gussknoten und
+Seite des Fachs, die Platte zum Anfassen (Poka Yoke), das Gebiet „Gießen“, ein Thema mit Stufen und Unterthemen, eine Aufgabe mit Antippen im Bild, den Gussknoten und
 die Rückfederung zum Anfassen, einen Kostenvergleich in drei Schritten, eine Lernkarte, den Klausur-Überblick, eine
 Klausuraufgabe und die Passungen. Der Entwurf ist nur ein Muster; die App baut alles neu aus der Engine.
 
@@ -14,26 +14,28 @@ Grundlage sind die Notizen in [konstruktion/](konstruktion/):
 | Datei | Wofür |
 | --- | --- |
 | [konstruktion-unterlagen.md](konstruktion/konstruktion-unterlagen.md) | Inhalt der Vorlesung in eigenen Worten: Regeln mit Grund (5), Rechenwege mit Gegenproben (6), Klausur (7), typische Fehler (8), Widersprüche (11) |
+| [konstruktion-teil2.md](konstruktion/konstruktion-teil2.md) | Zwei alte Prüfungen mit Punkten je Thema (1), Umformen, Tiefziehen, Trennen, Fügen, Montage mit Regel und Grund (2 bis 8), Fallen und Festlegungen (9) |
 | [lernaufgaben-konstruktion.md](konstruktion/lernaufgaben-konstruktion.md) | Lernziele, Lernkarten, Aufgaben und Zufallsbereiche je Thema (L1 bis L9) |
 | [werkzeuge-konstruktion.md](konstruktion/werkzeuge-konstruktion.md) | Rechner W1 bis W8, davon für M15 nur die Rechenwege; W7 Passungen |
 | [simulator-bauauftraege-konstruktion.md](konstruktion/simulator-bauauftraege-konstruktion.md) | Simulatoren K1 bis K6; nicht Teil von M15 |
 
-Damit ist Schritt 0 des alten Rahmens (Unterlagen auswerten) für den vorhandenen Stoff erledigt; eine eigene Datei
+Damit ist Schritt 0 des alten Rahmens (Unterlagen auswerten) erledigt; eine eigene Datei
 `KONSTRUKTION.md` braucht es nicht. Vorbild für Aufbau und Technik ist Werkstoffkunde ([PLAN-M5.md](PLAN-M5.md)).
 
 ## Warum so
 
-- **Die Klausur** dauert 90 Minuten und liegt zwischen dem 25.01. und dem 12.02.2027. Sie hat zwei Teile mit je 45 Punkten, je
+- **Die Klausur** dauert 90 Minuten und ist laut Zusammenfassung des Nutzers am **25.01.2027**. Sie hat zwei Teile mit je 45 Punkten, je
   Vorlesung einen: **Fertigungsverfahren** und **Fertigungsgerechte Konstruktion**. Gefragt sind Wissen und Rechnungen;
   Formelsammlung, Tabellen und Diagramme werden gestellt.
+- **Es gibt zwei alte Prüfungen** für den Teil Fertigungsgerechte Konstruktion (Punkte je Thema:
+  [konstruktion-teil2.md](konstruktion/konstruktion-teil2.md), Abschnitt 1). 71 von 90 Punkten liegen bei Montage, Schweißen und Löten,
+  Biegen und Zuschnitt, Drehen, Schleifen und Stanzen, nur 4 bei Gießen. Das dreht die Reihenfolge der ersten Planfassung um.
 - **Keine Zahlen auswendig:** Laut Vorlesung zählen Zusammenhänge, Regeln mit Grund und Rechenwege. Tabellenwerte stehen deshalb
   immer in der Aufgabe. Wissensfragen fragen nach Richtung und Grund („dünner oder dicker als die Wand, und warum?“).
-- **Es fehlt noch viel Stoff:** Vorhanden sind Grundlagen, Gießen, additive Fertigung, der Anfang der Pulvermetallurgie und Blech
-  biegen. Es fehlen Umformen (außer Biegen), Trennen, Fügen, Beschichten, Stoffeigenschaften ändern, dazu zerspanungs- und
-  fügegerechtes Gestalten. Geschätzt sind das **35 von 90 Punkten**. Die Folien dazu sind noch nicht ausgegeben (Nutzer, 28.12.2026);
-  bis dahin hilft ein Lehrbuch („Fehlende Kapitel“ unter „Schritte“).
-- **Die Zeit ist knapp:** In vier bis sechs Wochen sind nicht alle Schritte aller fünf Spuren zu schaffen. Darum steht vorn, was
-  Punkte bringt und gerechnet wird, und der Klausurmodus kommt schon nach den ersten vier Themen. Jeder Schritt ist für sich nützlich.
+- **Der Stoff ist fast vollständig** (Stand 28.12.2026): Nur aus dem Lehrbuch kommen Trennen und Fügen als Verfahren und der Rest von Umformen;
+  Beschichten und Stoffeigenschaften gibt es nur als Überblick, Kapitel 0 (Qualitätsmanagement) fehlt.
+- **Die Zeit ist knapp:** In vier Wochen sind nicht alle Schritte aller fünf Spuren zu schaffen. Darum steht vorn, was in den
+  Prüfungen Punkte brachte, und der Klausurmodus kommt schon nach den ersten vier Themen. Jeder Schritt ist für sich nützlich.
 
 ## Aufbau in der App
 
@@ -44,19 +46,27 @@ Wie Werkstoffkunde und Chemie: Fach → Gebiete → Themen → Unterthemen zum A
 | --- | --- | --- |
 | **Grundlagen der Fertigung** (violett) `kon-grundlagen` | Kosten und Wirtschaftlichkeit `kon-kosten` | Kostenarten; Abschreibung, Zins und Maschinenstundensatz; Kostenvergleich und Grenzstückzahl; Break-even und Gewinn; Rentabilität und Amortisation |
 | | Fertigungsverfahren nach DIN 8580 `kon-din8580` | Hauptgruppen und Zusammenhalt; Gruppen; Prozessketten; Verfahren nach Stückzahl |
-| | Grundsätze des fertigungsgerechten Gestaltens `kon-grundsaetze` | Wer legt Kosten fest; Toleranzen und Rauheit; Nachhaltigkeit; Checkliste |
+| | Grundsätze des fertigungsgerechten Gestaltens `kon-grundsaetze` | „Gerechtigkeiten“ und Grundregeln; wer legt Kosten fest; Toleranzen und Rauheit; Nachhaltigkeit |
 | **Gießen** (orange) `kon-giessen` | Gießverfahren `kon-giessverfahren` | Form und Modell; Abläufe; Verfahren wählen; Gussfehler |
 | | Modell, Schwindung und Gusstoleranzen `kon-modell` | Modell, Form und Kern; Modellmaß; Formschräge; Toleranz und Bearbeitungszugabe; Zeichnungskette |
 | | Gießgerecht gestalten `kon-giessgerecht` | Wanddicken und Übergänge; Rippen, Radien und Knoten; Kreismethode und Speiser; Kerne und Hinterschneidungen; Teilung, Formschräge, Entformen |
 | **Additive Fertigung und Pulvermetallurgie** (himmelblau) `kon-additiv` | Additive Verfahren `kon-additivverfahren` | Verfahren einordnen; Stärken und Grenzen; Schichten, Druckzeit und Toleranz |
 | | 3D-druckgerecht gestalten `kon-druckgerecht` | Überhang, Brücke, Auskragung; Lage auf dem Druckbett; Löcher, Spalte, Gewinde |
 | | Pulvermetallurgie `kon-pulver` | Kette vom Pulver zum Teil; Einsatz und Grenzen; Sintertemperatur |
-| **Blech umformen** (smaragdgrün) `kon-blech` | Biegeradius und Rückfederung `kon-biegen` | Biegefehler; kleinster Biegeradius; Rückfederung |
-| | Zuschnitt und biegegerechtes Gestalten `kon-zuschnitt` | Zuschnittlänge; Mindestmaße (Loch, Stufe, Schenkel); Teil beurteilen |
-| **Trennen, Fügen, Beschichten** (rosé) `kon-weitere` | kommt noch | sobald Folien oder Lehrbuch da sind; auch Tiefziehen und Massivumformen |
-| **Technisches Zeichnen** (indigo) `kon-zeichnen` | kommt noch | Toleranzen und Passungen (unsicher, ob sie drankommen; Tabellen würden gestellt) |
+| **Umformen** (smaragdgrün) `kon-umformen` | Umformverfahren `kon-umformverfahren` | Einteilung, kalt und warm; Walzen, Stauchen, Recken; weitere Verfahren; Umformgrad und Umformarbeit |
+| | Biegeradius und Rückfederung `kon-biegen` | Biegefehler; kleinster Biegeradius; Rückfederung |
+| | Zuschnitt und biegegerechtes Gestalten `kon-zuschnitt` | Gestreckte Länge; Mindestmaße (Loch, Stufe, Schenkel); Loch in der Biegezone; Teil beurteilen |
+| | Tiefziehen `kon-tiefziehen` | Ziehfehler; günstige Formen und Sicken; Ronde und Ziehverhältnis |
+| **Trennen** (rosé) `kon-trennen` | Trennverfahren `kon-trennverfahren` | Scherschneiden; Spanen und Schneidstoffe; Schleifen, Honen, Läppen; Trennen ohne Schneide |
+| | Dreh- und schleifgerecht gestalten `kon-drehgerecht` | Welle und Aufspannung; Gewindegrundloch; Zentrierbohrung; Freistich |
+| | Stanzgerecht gestalten `kon-stanzgerecht` | Kontur und Ecken; Abwicklung skizzieren; Teile im Streifen anordnen |
+| **Fügen und Montage** (blau) `kon-fuegen` | Fügeverfahren `kon-fuegeverfahren` | Schweißen, Löten oder Kleben; Schweißverfahren; Löten und mechanisch Fügen |
+| | Schweiß- und lötgerecht gestalten `kon-schweissgerecht` | Nähte anordnen; Nahtdicke und Kosten; Schweißverzug; Ausführungen vergleichen; Löten |
+| | Montagegerecht gestalten `kon-montagegerecht` | Kosten und Bauweisen; leicht fügen; Poka Yoke |
+| **Technisches Zeichnen** (indigo) `kon-zeichnen` | kommt noch | Toleranzen und Passungen (unsicher, ob sie drankommen; in keiner alten Prüfung; Tabellen würden gestellt) |
 
-- Elf Themen mit vorhandenem Stoff. Themen und Gebiete ohne spielbare Stufe stehen blass mit „kommt noch“ an ihrem Platz.
+- Neunzehn Themen in sechs Gebieten. Beschichten und Stoffeigenschaften ändern stehen nur im Überblick nach DIN 8580.
+  Themen und Gebiete ohne spielbare Stufe stehen blass mit „kommt noch“ an ihrem Platz.
 - Die Ids sind fest, sobald der erste Schritt veröffentlicht ist (Regeln wie in PLAN-M4, Teil B).
 - **CAx 1** („Räumliches Vorstellen“) gehört nicht zu dieser Klausur und kommt frühestens nach den Klausuren.
 
@@ -80,6 +90,10 @@ beantwortet: Die App kann es seit Chemie und Werkstoffkunde.
   den geführten Schritten der Rechnungen, ohne neue Oberfläche.
 - **Bauteil beurteilen:** Die Engine setzt einen Querschnitt aus Bausteinen zusammen (Wand, Rippe, Auge, Ecke, Übergang, Kern) und
   baut eine bis drei Schwachstellen ein. Antippen, begründen, bessere Gestalt wählen.
+- **Aufzählen** (in der Musterprüfung mehrfach drei Punkte): „Wähle alle richtigen“ mit falschen Begriffen aus Nachbarthemen; in der
+  Klausuraufgabe auf Papier und dann vergleichen.
+- **Zwei Ausführungen vergleichen:** Vor- und Nachteile zuordnen, dann die Wahl nach der Stückzahl begründen.
+- **Montagefehler finden:** Die Engine kennt das Bohrbild und zählt die falschen Lagen, die es zulässt; Fehler, Abhilfe und deren Preis.
 - **Skizzieren:** Wo die Klausur eine Skizze verlangt, heißt es „Zeichne auf Papier, dann vergleiche“; danach „Welche Skizze stimmt?“
   mit Varianten, die typische Fehler zeigen.
 
@@ -110,6 +124,15 @@ Knopfdruck. Bilder der Folien werden nie nachgezeichnet.
 | Abwicklung mit Biegelinien neben dem gebogenen Teil | Zuschnitt | Teil auf Knopfdruck abwickeln |
 | Teil auf dem Druckbett mit Schichten, Überhängen und Last | Druckgerecht | Teil drehen |
 | Baum der Fertigungsverfahren mit markiertem Weg | DIN 8580 | – |
+| Platte und Halter mit Bohrbild, wenden und vertauschen | Montagegerecht | Bohrung versetzen, falsche Lagen verschwinden |
+| Stift und Bohrung mit und ohne Fase, Balken der Fügezeit | Montagegerecht | – |
+| Wellenabsatz mit Freistich E oder F, bearbeitete Flächen farbig | Dreh- und schleifgerecht | Form wählen |
+| Gewindegrundloch und Zentrierbohrungen im Schnitt | Dreh- und schleifgerecht | – |
+| Träger in vier Zuständen beim Schweißen | Schweißgerecht | auf Knopfdruck ablaufen lassen |
+| Zwei Nähte mit gleicher Fläche und ihrem Volumen | Schweißgerecht | Nahtdicke schieben |
+| Teile im Blechstreifen mit Ausnutzung in Prozent | Stanzgerecht | jedes zweite Teil drehen |
+| Ronde und Napf mit gleicher Fläche | Tiefziehen | Höhe schieben |
+| Zylinder vor und nach dem Stauchen mit gleichem Volumen | Umformverfahren | Höhe schieben |
 | Toleranzfelder von Bohrung und Welle | Passungen | Passung wählen |
 
 Kreis am Knoten aus Wand $s$ und Rippe $s_R$ mit Innenradius $r$ (eigene Herleitung, für die Tests):
@@ -119,26 +142,29 @@ berührt ($D/2 \le s + r$). Beispiel: $s = 20$, $s_R = 14$, $r = 0$ gibt 22,45 m
 ## Klausurmodus
 
 Wie Werkstoffkunde: Klausur-Karte (Wiederholen, Probeklausur, Klausur-Überblick), Klausuraufgaben wie auf dem Blatt mit Teilen und
-Punkten, „Auf Papier gelöst, Antworten zeigen“, Folgefehler, Verlauf. Es liegt keine Altklausur vor; der Bauplan ist aus dem
-Semesterplan und den Übungen geschätzt, und die App sagt das.
+Punkten, „Auf Papier gelöst, Antworten zeigen“, Folgefehler, Verlauf. Der Teil **Fertigungsgerechte Konstruktion** folgt den zwei alten Prüfungen
+(gemittelt, die Musterprüfung zählt für die Breite). Zum Teil **Fertigungsverfahren** gibt es keine; er ist nach dem Umfang der Folien
+geschätzt, und die App sagt das.
 
-| Nr. | Klausuraufgabe | Teil | Punkte (geschätzt) | Teile (Beispiele) | ab Schritt |
+| Nr. | Klausuraufgabe | Teil | Punkte | Teile (Beispiele) | ab Schritt |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Fertigungsverfahren einordnen | FV | 5 | Hauptgruppe und Zusammenhalt, Prozesskette ordnen und zuordnen | 8 |
-| 2 | Kosten und Wirtschaftlichkeit | FV | 9 | Fixkosten, Grenzstückzahl, Entscheidung mit Kapazität, Amortisation | 4 |
-| 3 | Gießen: Verfahren und Modell | FV | 8 | Verfahren wählen und begründen, Ablauf ordnen, Modellmaß | 6 |
-| 4 | 3D-Druck und Pulvermetallurgie | FV | 6 | Verfahren zuordnen, Schichtdicke und Zeit, Einsatz begründen | 9 |
-| 5 | Umformen, Trennen, Fügen, Beschichten | FV | 17 | kommt noch | nach Unterlagen |
-| 6 | Grundsätze und Kosten | FGK | 5 | Kosten festlegen, Toleranz wählen, Regelkreis | 8 |
-| 7 | Gussteil beurteilen und verbessern | FGK | 9 | Schwachstellen antippen, begründen, Kreismethode, bessere Skizze wählen | 4 |
-| 8 | 3D-druckgerecht gestalten | FGK | 5 | Lage wählen, Überhang prüfen, Loch und Gewinde | 7 |
-| 9 | Blechteil biegen | FGK | 8 | Biegeradius prüfen, Werkzeugradius und Winkel, Zuschnitt | 4 |
-| 10 | Zerspanungsgerecht gestalten | FGK | 9 | kommt noch | nach Unterlagen |
-| 11 | Fügegerecht gestalten | FGK | 9 | kommt noch | nach Unterlagen |
+| 1 | Fertigungsverfahren einordnen | FV | 6 | Hauptgruppe und Zusammenhalt, Gruppen des Fügens, Prozesskette ordnen | 6 |
+| 2 | Kosten und Wirtschaftlichkeit | FV | 10 | Maschinenstundensatz, Grenzstückzahl, Entscheidung mit Kapazität, Amortisation | 5b |
+| 3 | Gießen: Verfahren und Modell | FV | 10 | Verfahren wählen und begründen, Ablauf ordnen, Zugaben am Modell | 7 |
+| 4 | 3D-Druck und Pulvermetallurgie | FV | 6 | Verfahren zuordnen, Stückkosten erklären, Einsatz begründen | 12 |
+| 5 | Umformen | FV | 8 | Walzart zuordnen, Umformgrad und Umformarbeit, Grund erklären | 8 |
+| 6 | Trennen und Fügen: Verfahren | FV | 5 | Verfahren wählen, Schutzgas, Schneidspalt | 12 |
+| 7 | Grundsätze und Nachhaltigkeit | FGK | 8 | „Gerechtigkeiten“ und Prinzipien nennen, Zielkonflikt, Toleranz wählen | 6 |
+| 8 | Guss- und Druckteil gestalten | FGK | 5 | Formschräge mit Grund, Rohteil für eine Bohrung, Lage der Schichten | 9 |
+| 9 | Blechteil: Zuschnitt, Stanzen, Biegen, Ziehen | FGK | 8 | gestreckte Länge, Abwicklung prüfen, anordnen, Loch in der Biegezone | 4 |
+| 10 | Drehen und Schleifen | FGK | 8 | Freistich mit Grund und Form, Gewindegrundloch, Zentrierbohrung nachrechnen | 4 |
+| 11 | Schweißen und Löten | FGK | 8 | zwei Ausführungen vergleichen, Verzug ordnen, Lage beim Löten | 4 |
+| 12 | Montage | FGK | 8 | Kostenfaktoren, Fügezeit, Bauweise, Montagefehler und Abhilfe | 4 |
 
-FV = Fertigungsverfahren, FGK = Fertigungsgerechte Konstruktion, je 45 Punkte. **Probeklausur:** zuerst eine kurze aus dem, was da
-ist (45 Minuten, 45 Punkte), die ganze (90 Minuten, zweimal 45) mit den fehlenden Kapiteln. Bestanden ab 40 % als Schätzung wie bei
-den anderen Fächern. Der Taschenrechner ist erlaubt (Nutzer, 28.12.2026); die Aufgaben rechnen deshalb mit Zahlen wie in der Praxis.
+FV = Fertigungsverfahren, FGK = Fertigungsgerechte Konstruktion, je 45 Punkte. Nr. 10 und 12 wechseln zwischen vielen kleinen Teilen (wie die
+Musterprüfung) und einer großen Aufgabe (wie die Altklausur). **Probeklausur:** zuerst nur der Teil FGK (45 Minuten, 45 Punkte), sobald Nr. 7 bis
+12 da sind, danach die ganze (90 Minuten, zweimal 45). Bestanden ab 40 % als Schätzung wie bei den anderen Fächern. Der Taschenrechner ist erlaubt
+(Nutzer, 28.12.2026). **Formeln:** Auf Klausurniveau stehen nur die in der Aufgabe, die auch der Musterprüfung beilagen (Teil 2 der Notizen, 1.3).
 
 ## Feste Regeln für die Inhalte
 
@@ -155,8 +181,9 @@ den anderen Fächern. Der Taschenrechner ist erlaubt (Nutzer, 28.12.2026); die A
    $L_M = L_G\,(1 + S/100)$; die Form mit Division gilt auch als richtig. DCT ist die ganze Toleranz, Abmaße $\pm$ DCT/2. Rentabilität und
    Amortisation: Die Aufgabe nennt den Kapitaleinsatz. Sintertemperatur: Die Aufgabe sagt, ob in °C oder Kelvin. „FK“ nie allein
    schreiben (Fixkosten oder Fertigungskosten), sondern ausschreiben.
-5. **Nicht abfragen**, bis es geklärt ist: Sintern und die Lücken in den Gruppennummern von DIN 8580, Sandstrahlen, Hot-Box gegen
-   Cold-Box, PETG als teilkristallin, Mindestwanddicken als Zahl, FDM-Grenzwerte ohne Vorgabe (Unterlagen, Abschnitt 11).
+5. **Nicht abfragen**, bis es geklärt ist: die Lücken in den Gruppennummern von DIN 8580, Sandstrahlen, das Vorzeichen der Spannung an der
+   kalten Schweißnaht, MIG oder MAG bei hochlegiertem Stahl, ob DIN 509 noch gilt, PETG als teilkristallin,
+   Mindestwanddicken als Zahl, FDM-Grenzwerte ohne Vorgabe (Unterlagen, Abschnitt 11, und Teil 2, Abschnitt 9). Seit der Zusammenfassung geklärt: Sintertemperatur in Kelvin, Hot-Box härtet durch Wärme.
 6. **„Aus dem Gedächtnis“** in den Notizen heißt: vor dem Einbau an einer frei zugänglichen Quelle prüfen; Quelle und Datum in den Code.
 7. **Normen:** nur mit Namen nennen. Gusstoleranzen mit den Graden der Vorlesung (ältere Ausgabe der Norm); die Aufgabe gibt die Werte.
 
@@ -199,6 +226,16 @@ Wird je Schritt ergänzt; jede Regel bekommt Katalogbeispiel, eigenen Text und L
 | `kon-rma-einseitig` | Bearbeitungszugabe nur auf einer Seite | 62,8 → 61,8 mm |
 | `kon-druckzeit` | halbe Schichtdicke, halbe Zeit | 90 → 22,5 min |
 | `kon-toleranz-mindest` | Mindestwert der Toleranz übersehen | ±0,3 → ±0,18 mm |
+| `kon-zentrier-faktor` | Faktor 1,15 vor der Wurzel vergessen | 2,79 → 2,43 mm |
+| `kon-zentrier-schnitt` | Faktor 2,5 beim Schnittanteil vergessen | 2,79 → 2,08 mm |
+| `kon-zentrier-abrunden` | kleinere statt nächstgrößere Bohrung gewählt | 3,15 → 2,5 mm |
+| `kon-naht-volumen` | Volumen aus $a \cdot L$ statt $a^2 L$: „gleich viel Schweißgut“ | 6000 gegen 12 000 mm³ → gleich |
+| `kon-fuegezeit` | Fase am Stift und an der Bohrung vertauscht | 60 % → 70 % |
+| `kon-umform-dehnung` | $\frac{\Delta h}{h_0}$ statt $\ln$ | −0,470 → −0,375 |
+| `kon-umform-eta` | mit dem Wirkungsgrad malgenommen | 10,2 → 4,3 kJ |
+| `kon-ronde-kehrwert` | $\frac{\pi}{4}$ statt $\frac{4}{\pi}$ unter der Wurzel | 120 → 94,2 mm |
+| `kon-ronde-boden` | Boden des Napfs vergessen | 120 → 103,9 mm |
+| `kon-zieh-kehrwert` | $\frac{d}{D}$ statt $\frac{D}{d}$ | 2,0 → 0,5 |
 | `kon-sinter-celsius` | in °C statt Kelvin gerechnet | 745,5 → 813,8 °C |
 
 Werte, die weniger als 6 % neben der Lösung liegen, fallen als falsche Antwort weg (`tolerantWrongs`). Das trifft Schwindmaß,
@@ -209,7 +246,8 @@ der Zahl, und frei zählt das Ergebnis mit enger Toleranz.
 
 - **Engine** `src/engine/kon/` nach dem Vorbild von `src/engine/wk/`: `engine.ts`, `bank/<thema>.ts`, `misconceptions/`,
   `errorRules….ts` je Bereich, `generators/<thema>.ts`, `figures.ts`, `exam/`. Rechenkerne ohne Oberfläche: `costs.ts` (Kosten),
-  `bending.ts` (Biegen und Zuschnitt), `section.ts` (Gussquerschnitt aus Bausteinen mit größtem Kreis), `casting.ts` (Zugaben).
+  `bending.ts` (Biegen und Zuschnitt), `section.ts` (Gussquerschnitt aus Bausteinen mit größtem Kreis), `casting.ts` (Zugaben),
+  `turning.ts` (Zentrierbohrung), `assembly.ts` (falsche Lagen eines Bohrbilds), `welding.ts` (Naht), `forming.ts` (Umformgrad, Ronde), `nesting.ts` (Ausnutzung des Streifens).
   Vorsilbe des Zufalls „kon“, Lernkarten in `explain/konCards.ts`.
 - **`section.ts` und `bending.ts`** so bauen, dass die Simulatoren K1 und K2 sie später nutzen können. Das beantwortet die Frage aus
   den Lernaufgaben, ob Bilder und Simulatoren denselben Rechenkern haben sollen: ja.
@@ -218,7 +256,8 @@ der Zahl, und frei zählt das Ergebnis mit enger Toleranz.
 - **Gemeinsame Teile** nur ergänzen (Liste der Fächer, Engines der Themen, Fehlerkatalog, Bilder der Gebiete, Klausur).
 - **Tests** wie Werkstoffkunde: Rechnungen mit Gegenrechnung aus den Angaben, falsche Antworten nie gleichwertig, Katalogbeispiele,
   jeder Fehler auf einer Karte, Bild passt zur Aufgabe, Ratefallen, Abwechslung, Klausur mit Folgefehlern. Der größte Kreis wird
-  gegen ein Raster aus Punkten geprüft, die Zuschnittlänge gegen die Länge der neutralen Faser.
+  gegen ein Raster aus Punkten geprüft, die Zuschnittlänge gegen die Länge der neutralen Faser, die falschen Lagen eines Bohrbilds gegen Ausprobieren
+  aller Drehungen und Spiegelungen, die Ausnutzung gegen Auszählen von Punkten.
 
 ## Schritte
 
@@ -227,34 +266,36 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 
 | Schritt | Inhalt | Aufwand |
 | --- | --- | --- |
-| 0 | Plan und Entwurf (28.12.2026) | fertig, wartet auf Freigabe |
-| 1a | Fach mit allen Gebieten; Thema „Kosten und Wirtschaftlichkeit“, Teil 1: Kostenarten, Abschreibung, Zins, Maschinenstundensatz | Extra hoch |
-| 1b | Kosten, Teil 2: Kostenvergleich mit Grenzstückzahl und Kapazität, Break-even, Gewinn, Rentabilität, Amortisation; Bild Kostengeraden zum Anfassen | Extra hoch |
-| 2a | „Biegeradius und Rückfederung“ mit Bild zum Anfassen | Hoch |
-| 2b | „Zuschnitt und biegegerechtes Gestalten“ mit Abwicklung und Teil zum Beurteilen | Hoch |
-| 3a | „Gießgerecht gestalten“, Teil 1: Querschnitt aus Bausteinen, Bildpaare, Schwachstelle antippen, Regel mit Grund | Extra hoch |
-| 3b | Gießgerecht, Teil 2: Kreismethode, Rippe, Radius, Übergang bemessen; Gussknoten zum Anfassen | Hoch |
-| 4 | Klausurmodus, Teil 1: Klausur-Karte, Klausur-Überblick, Klausuraufgaben 2, 7 und 9 | Extra hoch |
-| 5 | „Gießverfahren“ mit Abläufen, Verfahrenswahl und Gussfehlern | Hoch |
-| 6 | „Modell, Schwindung und Gusstoleranzen“, Klausuraufgabe 3 | Hoch |
-| 7 | „Additive Verfahren“ und „3D-druckgerecht gestalten“, Klausuraufgabe 8 (bei Bedarf geteilt) | Extra hoch |
-| 8 | „Fertigungsverfahren nach DIN 8580“ und „Grundsätze“, Klausuraufgaben 1 und 6 | Hoch |
-| 9 | „Pulvermetallurgie“, Klausuraufgabe 4 | Hoch |
-| 10 | Kurze Probeklausur (45 Minuten, 45 Punkte), Auswertung | Hoch |
-| 11 | Prüfung aus mehreren Blickwinkeln, Ratefallen, Doku | Extra hoch |
+| 0 | Plan und Entwurf (28.12.2026, am selben Tag nach den alten Prüfungen umgebaut) | fertig, wartet auf Freigabe |
+| 1a | Fach mit allen Gebieten; „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | Extra hoch |
+| 1b | „Dreh- und schleifgerecht gestalten“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | Extra hoch |
+| 2a | „Zuschnitt und biegegerechtes Gestalten“ mit gestreckter Länge und Abwicklung | Extra hoch |
+| 2b | „Stanzgerecht gestalten“ mit Anordnen im Streifen; „Biegeradius und Rückfederung“ | Hoch |
+| 3 | „Schweiß- und lötgerecht gestalten“ mit Verzug in vier Zuständen (bei Bedarf geteilt) | Extra hoch |
+| 4 | Klausurmodus, Teil 1: Klausur-Karte, Klausur-Überblick, Klausuraufgaben 9 bis 12 | Extra hoch |
+| 5a | „Kosten und Wirtschaftlichkeit“, Teil 1: Kostenarten, Abschreibung, Zins, Maschinenstundensatz | Hoch |
+| 5b | Kosten, Teil 2: Kostenvergleich mit Grenzstückzahl und Kapazität, Break-even, Gewinn, Rentabilität, Amortisation; Kostengeraden zum Anfassen; Klausuraufgabe 2 | Extra hoch |
+| 6 | „Grundsätze“ mit Nachhaltigkeit und „Fertigungsverfahren nach DIN 8580“; Klausuraufgaben 1 und 7 | Hoch |
+| 7 | „Gießverfahren“ und das Nötigste aus „Modell“ (Zugaben, Formschräge); Klausuraufgabe 3 | Hoch |
+| 8 | „Umformverfahren“ mit Umformgrad und Umformarbeit; Klausuraufgabe 5 | Hoch |
+| 9 | „Gießgerecht gestalten“ und „3D-druckgerecht gestalten“, erst als Bildpaare mit Regel und Grund; Klausuraufgabe 8; danach Probeklausur Teil FGK | Extra hoch |
+| 10 | „Tiefziehen“ mit Ziehfehlern und Ronde | Hoch |
+| 11 | Gießgerecht, Teil 2: Kreismethode, Gussknoten zum Anfassen, Bauteil aus Bausteinen; Rest von „Modell“ | Extra hoch |
+| 12 | „Trennverfahren“, „Fügeverfahren“, „Additive Verfahren“, „Pulvermetallurgie“ (in zwei Sitzungen); Klausuraufgaben 4 und 6 | Hoch |
+| 13 | Ganze Probeklausur (90 Minuten), Auswertung | Hoch |
+| 14 | Prüfung aus mehreren Blickwinkeln, Ratefallen, Doku | Extra hoch |
 
-**Fehlende Kapitel:** Die Folien sind noch nicht ausgegeben. Der Nutzer bietet ein Lehrbuch von Springer an, das den Stoff des
-Semesters enthält. Sobald die passenden Buchkapitel oder die Folien im Chat sind, wertet eine eigene Sitzung sie aus („Extra hoch“:
-Notizen in eigenen Worten nach `konstruktion/`, Zuschnitt in Themen hier im Plan). Weil dort geschätzt 35 Punkte liegen, kommen ihre
-Themen **direkt nach Schritt 4**, vor den Schritten 5 bis 9. Regeln dafür (wie bei Reibung in Mechanik, wo auch das Buch der Maßstab ist):
-- **Umfang aus der Gliederung der Vorlesung**, nicht aus dem Buch: Umformen, Trennen, Fügen, Beschichten, Stoffeigenschaften ändern,
-  zerspanungs- und fügegerecht gestalten. Was nur das Buch bringt, kommt höchstens in die Lernkarten.
-- Jede Notiz nennt ihre Herkunft („nur Lehrbuch“). Kommen die Folien, wird abgeglichen; bei Widerspruch gilt die Vorlesung.
-- Vom Buch kommt nichts ins Repo: keine Texte, Bilder, Tabellen oder Beispielzahlen (CLAUDE.md, Urheberrecht).
+**Was wann abgedeckt ist** (Punkte des Bauplans): nach Schritt 4 sind es 32 von 90, nach 5b 42, nach 6 56, nach 7 66, nach 8 74, nach 9 79.
 
-**Passungen:** ein kleines Thema (ein Schritt, „Hoch“) nach den fehlenden Kapiteln. Abmaße stehen in der Aufgabe, weil Tabellen gestellt
-würden; geübt wird das Rechnen (Höchst- und Mindestmaß, Spiel und Übermaß, Art der Passung). In den Klausur-Bauplan kommen sie erst, wenn
-feststeht, dass sie drankommen.
+**Wenn die Zeit nicht reicht:** Die Schritte 10 bis 12 kommen zuletzt, sie bringen zusammen etwa 11 Punkte. Zum Lernen vor der Klausur hat der
+Nutzer seine Zusammenfassung.
+
+**Neue Folien** (Trennen, Fügen, Beschichten, Rest Umformen, Kapitel 0): Der Teil „nur Lehrbuch“ in den Notizen wird dann abgeglichen; bei
+Widerspruch gilt die Vorlesung. Umfang aus der Gliederung der Vorlesung, nicht aus dem Buch. Von Buch, Skript und Zusammenfassung kommt nichts
+wörtlich ins Repo, auch keine Bilder oder Beispielzahlen (CLAUDE.md, Urheberrecht).
+
+**Passungen:** ein kleines Thema (ein Schritt, „Hoch“) nach Schritt 9, nur wenn feststeht, dass sie drankommen; sonst nach den Klausuren. Abmaße
+stehen in der Aufgabe; geübt wird das Rechnen (Höchst- und Mindestmaß, Spiel und Übermaß, Art der Passung).
 
 **Erst nach den Klausuren:** Simulatoren K1 bis K6, Rechner W1 bis W8, Nachschlagewerk (mit M12), Wissensfragen auf 25 je Stufe,
 „Räumliches Vorstellen“ für CAx 1.
@@ -267,20 +308,23 @@ ordnet die Fächer dann nach Semestern (gehört zu M14).
 
 ## Bekannte Risiken
 
-- **Fünf Spuren, vier bis sechs Wochen:** Jeder Schritt hier fehlt bei Mathe, Physik, Mechanik oder Werkstoffkunde. In Mechanik gibt es
+- **Fünf Spuren, vier Wochen:** Jeder Schritt hier fehlt bei Mathe, Physik, Mechanik oder Werkstoffkunde. In Mechanik gibt es
   noch keinen Klausurmodus. Gegenmittel: zuerst nur Schritte 1 bis 4, dann neu entscheiden.
-- **Fehlender Stoff:** Ohne die übrigen Kapitel deckt die App höchstens etwa 55 von 90 Punkten ab.
-- **Geschätzter Bauplan:** offen so gekennzeichnet, wird mit einer Altklausur angepasst.
-- **Bauteil-Bilder:** Der Querschnitt aus Bausteinen ist das größte neue Stück. Gegenmittel: in 3a mit vier Bausteinen beginnen (Wand,
-  Rippe, Ecke, Auge), den Rest nachziehen.
+- **Quelle aus zweiter Hand:** Die neuen Notizen beruhen auf einer Zusammenfassung, nicht auf den Originalen. Gegenmittel: Rechnungen und
+  Fachaussagen vor dem Einbau prüfen (Teil 2, Abschnitt 9), Skizzen als eigene Festlegung mit Regel und Grund kennzeichnen.
+- **Bauplan:** Die alten Prüfungen stammen von anderen Dozenten, der Teil Fertigungsverfahren ist geschätzt. Beides steht so in der App.
+- **Bauteil-Bilder:** Der Querschnitt aus Bausteinen ist das größte neue Stück. Gegenmittel: in Schritt 9 zuerst feste
+  Bildpaare, in 11 mit vier Bausteinen beginnen (Wand, Rippe, Ecke, Auge), den Rest nachziehen.
 
 ## Offene Fragen an den Nutzer
 
 1. **Freigabe** (blockiert Schritt 1a): Passen Aufbau, drei Stufen, Reihenfolge und Aussehen im Entwurf?
-2. **Lehrbuch von Springer** (blockiert nur die fehlenden Kapitel): Wie heißt es? Zuerst reicht das Inhaltsverzeichnis im Chat; dann nennt Claude
-   die Kapitel, die gebraucht werden. Folien nachreichen, sobald sie ausgegeben sind.
+2. **Musterprüfung im Original** (blockiert nichts, hilft am meisten): Kannst du die Datei der Musterprüfung hochladen? Sie zeigt die Form der Aufgaben
+   und welche Formeln gestellt werden.
 3. *Beantwortet (28.12.2026):* **Passungen:** unsicher, ob sie drankommen; wenn ja, werden Tabellen gestellt.
 4. *Beantwortet (28.12.2026):* **Taschenrechner:** erlaubt.
+5. *Beantwortet (28.12.2026):* **Lehrbuch:** „Fertigungstechnik“ (Springer Vieweg); statt des Buchs kam eine Zusammenfassung aus Skripten, alten Prüfungen
+   und Buch.
 
 Weitere Fragen zu Einzelheiten der Vorlesung stehen in [konstruktion-unterlagen.md](konstruktion/konstruktion-unterlagen.md),
 Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.
@@ -292,3 +336,5 @@ Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.
 - **28.12.2026:** Mit Konstruktion beginnen, Aufwand „Extra hoch“.
 - **28.12.2026:** Die fehlenden Folien sind noch nicht ausgegeben. Der Nutzer kann ein Lehrbuch von Springer geben, das den Stoff des Semesters
   enthält. Toleranzen und Passungen: nicht sicher, ob sie drankommen; wenn ja, gibt es Tabellen. Taschenrechner ist erlaubt.
+- **28.12.2026:** Zusammenfassung hochgeladen (98 Seiten, mit KI aus Skripten, zwei alten Prüfungen und dem Buch erstellt; Dateien selbst waren zu
+  groß). Ausgewertet in [konstruktion-teil2.md](konstruktion/konstruktion-teil2.md).
