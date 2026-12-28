@@ -122,6 +122,8 @@ export const TOPICS: readonly Topic[] = [
   { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
   { id: 'wk-hebelgesetz', title: 'Werkstoffkunde: Hebelgesetz und Gefüge', description: 'Hebelarme, Anteile und Massen der Phasen, Gefügeanteile' },
   { id: 'wk-zugversuch', title: 'Werkstoffkunde: Zugversuch', description: 'Spannung, Dehnung, Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze' },
+  { id: 'kon-produktion', title: 'Konstruktion: Produktion und Verfahrenswahl', description: 'Wert über der Zeit, Durchlaufzeit verkürzen, Anlässe und Ablauf der Auswahl, Stückzahl und Werkzeugkosten, Zeit, Kosten und Qualität' },
+  { id: 'kon-gusswerkstoffe', title: 'Konstruktion: Gusswerkstoffe und Gießbarkeit', description: 'Gebrauchs- und Gießeigenschaften, Graphit im Gusseisen, Kurzzeichen, Fließen, Schwindung, Speisen und Lunker, Gussfehler' },
   { id: 'kon-giessverfahren', title: 'Konstruktion: Form- und Gießverfahren', description: 'Form, Modell und Kern, Einguss und Speiser, Sandguss in elf Schritten, Kerne, Maskenformen, Feingießen, Kokille, Druckguss, Schleuder- und Stranggießen, Verfahren wählen' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },

@@ -67,6 +67,7 @@ export type AreaIcon =
   | 'cutting'
   | 'joining'
   | 'families'
+  | 'stairs'
   // Physik (M10): Bewegungen, Diagramme, Würfe, Drehbewegungen, Kräfte, Impuls, Energie, starre Körper, Schwingungen
   | 'motion'
   | 'diagram'
@@ -367,6 +368,8 @@ export const WK_ZUG = 'wk-zugversuch'
 export const WK_EIGENSCHAFTEN = 'wk-eigenschaften'
 // Konstruktion 1 (M15): Themen mit der Vorsilbe „kon-“, Engine aus Wissensfragen und erzeugten Aufgaben (engine/kon/)
 export const KON_GIESSVERFAHREN = 'kon-giessverfahren'
+export const KON_GUSSWERKSTOFFE = 'kon-gusswerkstoffe'
+export const KON_PRODUKTION = 'kon-produktion'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1708,6 +1711,31 @@ const giessParts: CoursePart[] = [
   { id: 'verlorenesmodell', title: 'Verlorene Modelle', levels: [1, 2, 3] },
   { id: 'dauerform', title: 'Dauerformen', levels: [1, 2, 3] },
   { id: 'wahl', title: 'Verfahren wählen', levels: [1, 2, 3] },
+]
+
+// „Gusswerkstoffe und Gießbarkeit“ (M15 Schritt 1b): Unterthemen wie die Zuordnung (part) in engine/kon/bank/gusswerkstoffe*.ts
+const gussLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Graphit am Bild erkennen, Gießspirale, Lunker im Bild antippen, Gussfehler benennen', examples: [] },
+  { level: 2, available: true, title: 'Kurzzeichen lesen, Werkstoff wählen, Speiser versetzen, Fehler und Abhilfe', examples: [] },
+  { level: 3, available: true, title: 'Vom Befund zur Ursache und zur Abhilfe in Gießerei und Konstruktion', examples: [] },
+]
+const gussParts: CoursePart[] = [
+  { id: 'werkstoffe', title: 'Eisen- und Nichteisenguss', levels: [1, 2, 3] },
+  { id: 'fuellen', title: 'Fließen und Form füllen', levels: [1, 2, 3] },
+  { id: 'speisung', title: 'Schwindung und Speisung', levels: [1, 2, 3] },
+  { id: 'fehler', title: 'Warmrisse, Gase und Gussfehler', levels: [1, 2, 3] },
+]
+
+// „Produktion und Verfahrenswahl“ (M15 Schritt 1b): Treppe der Werte zum Zusammenschieben, Unterthemen wie in bank/produktion*.ts
+const produktionLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Wert und Zeit im Bild lesen, Anlässe erkennen, Ablauf der Auswahl ordnen', examples: [] },
+  { level: 2, available: true, title: 'Durchlaufzeit berechnen und verkürzen, Verfahren in einer Tabelle vergleichen', examples: [] },
+  { level: 3, available: true, title: 'Vorschläge bewerten, Verfahren mit Zahlen wählen, Ziele abwägen', examples: [] },
+]
+const produktionParts: CoursePart[] = [
+  { id: 'wert', title: 'Wert und Durchlaufzeit', levels: [1, 2, 3] },
+  { id: 'wahl', title: 'Anlässe und Ablauf der Auswahl', levels: [1, 2, 3] },
+  { id: 'dreieck', title: 'Zeit, Kosten und Qualität', levels: [1, 2, 3] },
 ]
 
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
@@ -3085,7 +3113,7 @@ export const SUBJECTS: readonly Subject[] = [
     // Themen von Anfang an sichtbar; Klausur-Karte erst mit Schritt 4
     id: 'konstruktion',
     title: 'Konstruktion 1',
-    description: 'Fertigungsverfahren und Gestalten: Gießen, bald auch Umformen, Trennen, Fügen und Kosten',
+    description: 'Fertigungsverfahren und Gestalten: Gießen und Verfahrenswahl, bald auch Umformen, Trennen, Fügen und Kosten',
     icon: 'construct',
     tone: 'orange',
     outline: true,
@@ -3101,7 +3129,18 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'violet',
         courses: [
           konSoon('kon-din8580', 'Einteilung nach DIN 8580', 'Buch 1', 'Hauptgruppen und Zusammenhalt, Gruppen, Prozessketten', 'families'),
-          konSoon('kon-produktion', 'Produktion und Verfahrenswahl', 'Vorlesung', 'Wert und Durchlaufzeit, Anlässe und Ablauf der Auswahl, Zeit, Kosten und Qualität', 'families'),
+          {
+            id: KON_PRODUKTION,
+            title: 'Produktion und Verfahrenswahl',
+            description: 'Wert und Durchlaufzeit an der Treppe, Anlässe und Ablauf der Auswahl, Zeit, Kosten und Qualität',
+            icon: 'stairs',
+            place: 'Vorlesung',
+            cards: 'kon-produktion',
+            levels: produktionLevels,
+            free: false,
+            focus: true,
+            parts: produktionParts,
+          },
           konSoon('kon-kosten', 'Kosten und Wirtschaftlichkeit', 'Vorlesung', 'Kostenvergleich und Grenzstückzahl, Abschreibung, Zins und Maschinenstundensatz, Break-even und Gewinn, Rentabilität und Amortisation', 'diagram'),
           konSoon('kon-grundsaetze', 'Grundsätze des Gestaltens', 'Vorlesung', '„Gerechtigkeiten“, wer die Kosten festlegt, Toleranzen und Rauheit, Nachhaltigkeit', 'construct'),
           konSoon('kon-passungen', 'Toleranzen und Passungen', 'Vorlesung', 'Nur, wenn sie in der Klausur drankommen', 'construct'),
@@ -3114,7 +3153,19 @@ export const SUBJECTS: readonly Subject[] = [
         icon: 'casting',
         tone: 'orange',
         courses: [
-          konSoon('kon-gusswerkstoffe', 'Gusswerkstoffe und Gießbarkeit', 'Buch 2.2 bis 2.4', 'Eisen- und Nichteisenguss, Fließen und Form füllen, Schwindung und Speisung, Warmrisse, Gase und Gussfehler', 'casting', { section: 'Gießen' }),
+          {
+            id: KON_GUSSWERKSTOFFE,
+            title: 'Gusswerkstoffe und Gießbarkeit',
+            description: 'Eisen- und Nichteisenguss, Fließen und Form füllen, Schwindung und Speisung, Warmrisse, Gase und Gussfehler',
+            icon: 'casting',
+            place: 'Buch 2.2 bis 2.4',
+            section: 'Gießen',
+            cards: 'kon-gusswerkstoffe',
+            levels: gussLevels,
+            free: false,
+            focus: true,
+            parts: gussParts,
+          },
           {
             id: KON_GIESSVERFAHREN,
             title: 'Form- und Gießverfahren',

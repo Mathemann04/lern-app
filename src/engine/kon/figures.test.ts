@@ -12,19 +12,20 @@ import { CORE_METHODS, GATING, MOLD, MOLD_PARTS, MOLD_VIEW, type MoldPartId, typ
 // Einguss, Lauf und Speiser hängen am Gussteil, jede Nummer zeigt auf ihr Teil.
 
 const COURSE = 'kon-giessverfahren'
-const questions = KON_TOPICS[0].bank.questions
+const bankOf = (course: string) => KON_TOPICS.find((t) => t.bank.course === course)!.bank.questions
+const questions = bankOf(COURSE)
 
-function usedIds(): Set<string> {
+function usedIds(course: string): Set<string> {
   const ids = new Set<string>()
   const add = (id?: string) => id !== undefined && ids.add(id)
-  for (const q of questions) {
+  for (const q of bankOf(course)) {
     add(q.figure)
     add(q.resultFigure)
   }
-  for (const card of cardsInTopic(COURSE)) for (const id of card.figures ?? []) add(id)
+  for (const card of cardsInTopic(course)) for (const id of card.figures ?? []) add(id)
   for (const level of [1, 2, 3] as const) {
     for (let i = 0; i < 400; i++) {
-      const { task } = KON_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + i * 7919 })!
+      const { task } = KON_CALCS.generatedCalc(course, { level, seed: GENERATED_MIN + i * 7919 })!
       add(task.resultFigure)
       for (const s of task.steps) {
         add(s.figure)
@@ -37,15 +38,15 @@ function usedIds(): Set<string> {
 }
 
 describe('Konstruktion: Ids der Bilder', () => {
-  it('jede Id in Fragen, Aufgaben und Karten ergibt ein Bild mit Beschreibung', () => {
-    const ids = usedIds()
+  it.each(KON_TOPICS.map((t) => t.bank.course))('%s: jede Id in Fragen, Aufgaben und Karten ergibt ein Bild mit Beschreibung', (course) => {
+    const ids = usedIds(course)
     expect(ids.size).toBeGreaterThan(100)
     for (const id of ids) {
       expect(isKonFigureId(id), id).toBe(true)
       const figure = konFigure(id)
       expect(figure, id).not.toBeNull()
       expect(konFigureText(figure!), id).toMatch(/\.$/)
-      expect(konFigureText(figure!), id).not.toMatch(/undefined|null/)
+      expect(konFigureText(figure!), id).not.toMatch(/undefined|NaN|\[object/)
     }
   })
 
@@ -54,6 +55,8 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-sand:flansch,0', 'kon-sand:flansch,12', 'kon-sand:flansch', 'kon-sand:topf,3', 'kon-sand:flansch,3,4', 'kon-ablauf:topf', 'kon-ablauf',
       'kon-form:topf', 'kon-form:flansch,links', 'kon-form:flansch,z-topf', 'kon-form:flansch,n-kern-topf', 'kon-form:flansch,n-kern-kern', 'kon-form:flansch,z-kern,n-kern',
       'kon-kerne:hot,cold', 'kon-kerne:hot,cold,cold', 'kon-kerne:hot,cold,warm', 'kon-kerne:hot,cold,kalt,namen', 'kon-prinzip:hand', 'kon-prinzip:topf', 'kon-baum:strang', 'kon-baum:topf', 'kon-topf:flansch', 'kon-topf',
+      'kon-wert:20', 'kon-wert:20,a3-15,l8', 'kon-wert:20,x3,l8,a2-5', 'kon-treppe:20,l8', 'kon-treppe', 'kon-auswahl:topf,0,0-1', 'kon-auswahl:halter,9,0-1', 'kon-dreieck:bb', 'kon-dreieck:xyz',
+      'kon-gefuege:topf', 'kon-spirale:abc', 'kon-spirale', 'kon-guss:topf,0', 'kon-guss:platte,9', 'kon-erstarren:topf,0', 'kon-gussfehler:topf', 'kon-gussfehler', 'kon-schwinden:fluessig-fluessig-fest', 'kon-schwinden:topf',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })

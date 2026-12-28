@@ -4503,3 +4503,13 @@ Neue Entscheidungen unten anfügen.
   - **Verfahren wählen:** Die Engine kennt zu jedem Teil, was gegen jedes Verfahren spricht. Grenzfälle bei Stückzahl und Masse kommen nicht vor.
   - **Stranggießen außerhalb des Baums:** Es liefert Halbzeug statt einzelner Teile. Es kommt bei den Bildern, der Verfahrenswahl und in Fragen vor, nie beim Einteilen in die drei Äste.
   - **„Gezielt üben“ ohne Treffer** (alle Fächer mit Wissensfragen): Zeigt eine Aufgabe den gesuchten Fehler nicht, kommt sie ohne ihn, statt dass die Seite abbricht.
+- 28.12.2026: **M15 Schritt 1b** („Gusswerkstoffe und Gießbarkeit“, „Produktion und Verfahrenswahl“). Entschieden beim Bauen:
+  - **Die Treppe lässt sich auf zwei Arten kürzen:** Liegen und Transport verkürzen oder schneller bearbeiten. So sieht man, dass kurze Pausen viel mehr
+    bringen als eine schnellere Maschine. Der Wert am Ende bleibt in beiden Fällen gleich.
+  - **Ablauf der Verfahrensauswahl** ist eine eigene Festlegung (erst Technik, dann Kosten), weil die Notizen keinen nennen. Als Frage im Plan.
+  - **Zahlen im Kostenvergleich** sind erfunden und stehen so da („Die Zahlen gelten nur für diese Aufgabe“). Das günstigste Verfahren ist immer mindestens ein
+    Zehntel billiger als das zweite, knappe Fälle kommen nicht vor. Die Grenzstückzahl selbst folgt in Schritt 2.
+  - **Lunker am einfachen Querschnitt:** Ein Teil besteht aus dicken und dünnen Abschnitten. Eine dicke Stelle ohne offenen Weg zu einem Speiser bekommt einen Lunker, ein zu
+    dünner Speiser hilft nicht. Heuvers-Kreise und Knoten kommen erst in Schritt 13.
+  - **Keine Zahlen zur Schwindung oder Festigkeit abfragen:** Verglichen wird nur, was sich klar unterscheidet. Kurzzeichen liest man, die Zahlen stehen darin.
+  - **Maßnahmen, die gegen zwei Gussfehler helfen,** stehen nie neben dem zweiten zur Wahl (z. B. gleiche Wanddicken gegen Warmriss und Lunker).

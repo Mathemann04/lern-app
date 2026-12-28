@@ -439,15 +439,15 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
   })
 })
 
-describe('Gliederung von Konstruktion (M15 Schritt 1a)', () => {
+describe('Gliederung von Konstruktion (M15 Schritt 1a und 1b)', () => {
   const kon = subjectById('konstruktion')!
 
-  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar ist „Form- und Gießverfahren“', () => {
+  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar sind die Themen aus Schritt 1', () => {
     expect(kon.outline).toBe(true)
     expect(kon.areas.map((a) => a.title)).toEqual(['Einteilung und Grundlagen', 'Urformen', 'Umformen', 'Trennen', 'Fügen'])
     expect(kon.areas.map((a) => a.courses.length)).toEqual([5, 7, 5, 5, 4])
-    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-giessverfahren'])
-    expect(kon.areas.filter(isAreaAvailable).map((a) => a.id)).toEqual(['kon-urformen'])
+    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-produktion', 'kon-gusswerkstoffe', 'kon-giessverfahren'])
+    expect(kon.areas.filter(isAreaAvailable).map((a) => a.id)).toEqual(['kon-grundlagen', 'kon-urformen'])
     // je Gebiet eine eigene Farbe
     expect(new Set(kon.areas.map((a) => a.tone)).size).toBe(5)
   })

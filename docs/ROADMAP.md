@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 28.12.2026 (M15 Schritt 1a fertig: Fach Konstruktion 1 mit „Form- und Gießverfahren“, als Nächstes Schritt 1b; davor am 18.12.2026 Nachtrag Tangenten und Nachtrag Gravitation fertig; zurück auf GitHub seit 17.12.2026, siehe docs/ENTSCHEIDUNGEN.md)
+Stand: 28.12.2026 (M15 Schritte 1a und 1b fertig: Fach Konstruktion 1 mit „Form- und Gießverfahren“, „Gusswerkstoffe und Gießbarkeit“ und „Produktion und Verfahrenswahl“, als Nächstes Schritt 2; davor am 18.12.2026 Nachtrag Tangenten und Nachtrag Gravitation fertig; zurück auf GitHub seit 17.12.2026, siehe docs/ENTSCHEIDUNGEN.md)
 
 | Meilenstein | Inhalt | Status |
 | --- | --- | --- |

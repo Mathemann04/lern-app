@@ -578,6 +578,16 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <path d="M24 15.5V8M17.5 16.5 14 11M30.5 16.5 34 11" className="stroke-tone-600" strokeWidth="2.2" strokeLinecap="round" />
     </>
   ),
+  // Wert über der Zeit (M15 Schritt 1b): Treppe mit waagerechten Pausen
+  stairs: () => (
+    <>
+      <Card />
+      <path d="M10.5 33 16 26H23L29 18.5H34L38 12.5V34H10.5Z" className="fill-tone-300" />
+      <path d="M10.5 33 16 26M23 26 29 18.5M34 18.5 38 12.5" className="stroke-tone-700" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M16 26H23M29 18.5H34" className="stroke-tone-500" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M10 11V34H39" className="stroke-tone-600" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
   // Einteilung der Fertigungsverfahren: sechs Gruppen unter einem Dach
   families: () => (
     <>
