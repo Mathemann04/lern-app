@@ -4469,7 +4469,7 @@ Neue Entscheidungen unten anfügen.
     Brüche in Aufgaben mit e und ln zählen weiter bei der Bruchrechnung (Vorsilbe `frac-`). Der Ordner „Gleichungen lösen“ heißt „Gleichungen“.
   - Keine eigene Klausuraufgabe, kein neues Bild: Die Aufgaben selbst sind unverändert, nur ihr Platz und ihre Namen.
 - 28.12.2026: **M15 Konstruktion 1: Plan und Entwurf** (neue Spur E, [PLAN-M15.md](PLAN-M15.md)). Der Nutzer möchte jetzt beginnen; das ersetzt
-  „erst die vier Spuren fertig“ vom 20.11.2026. Gebaut wird erst nach der Freigabe. Entschieden beim Planen:
+  „erst die vier Spuren fertig“ vom 20.11.2026. Freigegeben am selben Tag („Das passt so alles“). Entschieden beim Planen:
   - **Drei Stufen statt fünf:** Die Lernaufgaben im claude.ai-Projekt hatten fünf. Wie bei den anderen Fächern mit viel Wissen (Chemie, Werkstoffkunde)
     sind es drei; das passt zu wenigen Formeln und vielen Regeln.
   - **Reihenfolge nach Punkten je Sitzung,** der erste Klausurmodus kommt schon nach den ersten vier Schritten.
@@ -4491,4 +4491,4 @@ Neue Entscheidungen unten anfügen.
   - **Quelle aus zweiter Hand:** Die Zusammenfassung ist mit KI erstellt. Alle Rechnungen wurden nachgerechnet, strittige Aussagen an freien Quellen
     geprüft; drei Stellen werden nicht abgefragt (DIN 509 „ersetzt“, Spannung an der kalten Naht, MIG bei hochlegiertem Stahl). Was nur aus dem Buch
     kommt, ist markiert und wird mit den Folien abgeglichen.
-  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 9, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.
+  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach Schritt 11, mit Abmaßen in der Aufgabe, nur wenn feststeht, dass sie drankommen.

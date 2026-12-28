@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **Plan geschrieben am 28.12.2026, wartet auf Freigabe** („Offene Fragen an den Nutzer“). Programmiert ist noch nichts.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Programmiert ist noch nichts, als Nächstes Schritt 1a.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -290,7 +290,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 
 | Schritt | Inhalt | Aufwand |
 | --- | --- | --- |
-| 0 | Plan und Entwurf (28.12.2026, am selben Tag nach drei Prüfungen und dem Inhaltsverzeichnis des Buchs umgebaut) | fertig, wartet auf Freigabe |
+| 0 | Plan und Entwurf (28.12.2026, am selben Tag nach drei Prüfungen und dem Inhaltsverzeichnis des Buchs umgebaut) | fertig, freigegeben 28.12.2026 |
 | 1a | Fach mit fünf Gebieten und Zwischenüberschriften; „Form- und Gießverfahren“ mit Sandguss in elf Bildern und Kernverfahren | Extra hoch |
 | 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | Hoch |
 | 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | Extra hoch |
@@ -308,6 +308,11 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 13 | „Modell, Schwindmaß und Gusstoleranzen“, Kreismethode mit Gussknoten zum Anfassen, „Druckumformen“, „Zug-Druck- und Zugumformen“, „Urformen durch Sintern“ (mehrere Sitzungen) | Hoch |
 | 14 | Mit den Folien: „Scherschneiden“, „Spanen“, „Abtragen und Strahlschneiden“, „Schweißverfahren“, Kleben (mehrere Sitzungen) | Hoch |
 | 15 | Prüfung aus mehreren Blickwinkeln, Ratefallen, Doku | Extra hoch |
+
+**Einstieg für Schritt 1a:** Vorbild sind die Dateien von Werkstoffkunde (`src/engine/wk/`, Eintrag im Katalog, `.claude/rules/werkstoffkunde.md`) und für
+„Ordnen“ die Fragen der Chemie. Stoff: Übersicht 3.3 und 4.2, Teil 2, Abschnitt 1.4 und 1.5 (elf Schritte des Sandgusses, Denkfehler), Lernaufgaben L3.
+Aussehen: Entwurf, Seiten „Seite des Fachs“ und „Urformen“. Die elf Bilder selbst zeichnen, nicht nach der Prüfung oder den Folien. Skripte, Prüfungen und Buch
+liegen der neuen Sitzung nicht vor; fehlt etwas, den Nutzer um die Datei bitten.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.
@@ -343,7 +348,7 @@ ordnet die Fächer dann nach Semestern (gehört zu M14).
 
 ## Offene Fragen an den Nutzer
 
-1. **Freigabe** (blockiert Schritt 1a): Passt die Einteilung nach dem Buch, passen Reihenfolge und Aussehen im Entwurf?
+1. *Beantwortet (28.12.2026):* **Freigabe:** ja, Einteilung nach dem Buch, Reihenfolge und Aussehen passen.
 2. *Teils beantwortet (28.12.2026):* **Musterprüfung:** Teil Fertigungsverfahren mit Lösung ist da. Vom Teil Fertigungsgerechte Konstruktion fehlt das
    Original mit der Formelsammlung (blockiert nichts).
 3. *Beantwortet (28.12.2026):* **Passungen:** unsicher, ob sie drankommen; wenn ja, werden Tabellen gestellt.
@@ -366,3 +371,4 @@ Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.
 - **28.12.2026:** Musterprüfung Fertigungsverfahren mit Lösung hochgeladen. „Mir gefällt die Einteilung noch nicht zu 100%“: Sie soll sich mehr nach dem
   Inhaltsverzeichnis des Buchs richten, mit Ober- und Unterbegriffen; das Verzeichnis folgt.
 - **28.12.2026:** Inhaltsverzeichnis des Buchs hochgeladen; Einteilung, Bauplan und Schritte danach umgebaut.
+- **28.12.2026:** „Das passt so alles“: Plan mit der Einteilung nach dem Buch freigegeben (auch auf die Frage, ob der Klausurtermin 25.01.2027 stimmt).
