@@ -180,6 +180,23 @@ Die Engine der App (Terme, Ableiten, Umstellen, komplexe Zahlen, Matrizen) träg
 Fächer mit. Ein eigener Meilenstein für das 2. Semester lohnt sich, sobald die Klausuren des
 1. Semesters vorbei sind.
 
+## Welche Unterlagen ausgewertet sind und was noch hilft (Stand 28.12.2026)
+
+Im Repo stehen nur Notizen in eigenen Worten, nie die Unterlagen selbst. „Themen in der App“ zählt die spielbaren Themen von allen
+geplanten.
+
+| Fach | Ausgewertet | Lücke | Themen in der App | Was am meisten hilft |
+| --- | --- | --- | --- | --- |
+| Mathe | 82 Dateien, 961 Seiten, darunter 16 echte Klausuren; vom Buch „Mathe für Ingenieure“ nur das Inhaltsverzeichnis | Skript Kapitel 2, Lösungen der Klausuren | 20 von 29, alle 13 Klausuraufgaben | nichts nötig; Kapitel 2, falls vorhanden |
+| Chemie | neun Skripte, drei Übungen, zwei Altklausuren; Buch „Physik für Ingenieure“ S. 613 bis 703 | Säuren und Basen, Redox (15 bis 20 von 50 Punkten) | 13 von 19 | **Skripte und Übungen zu Säure-Base und Redox** |
+| Physik | fünf Foliensätze (194 Seiten), vier Übungen mit Lösung; Buch „Physik für Ingenieure“ in Teilen | Schwingungen, Übung zu Kräften, Altklausuren | 4 von 10 | **Folien zu Schwingungen; Altklausur**; Buch S. 32 bis 69 und 397 bis 405 |
+| Technische Mechanik | acht Skripte und elf Blätter (181 Seiten), Buch „Technische Mechanik 1“ fast ganz (S. 2 bis 267) | Skript Kapitel 9 Reibung (Buch deckt es ab), Altklausur, Formelsammlung | 2 von 8 | **Altklausur oder Probeklausur** |
+| Werkstoffkunde | Kapitel 1 bis 9 mit Blättern (19 Dateien, 397 Seiten); Buch „Physik für Ingenieure“ Kapitel 9 | Kapitel 10 bis 14 (Stähle bezeichnen und anwenden, Gusseisen, Nichteisenmetalle, Kunststoffe) | 5 von 21 | **Kapitel 10 bis 14, sobald sie erscheinen** |
+| Konstruktion 1 | fünf Folien und Skripte (418 Seiten); kein Buch | Umformen, Trennen, Fügen, Beschichten, zerspanungs- und fügegerecht (geschätzt 35 von 90 Punkten) | 0 von 11 | **Lehrbuch von Springer oder die Folien; Altklausur; Formelsammlung** |
+
+**Folgerung:** In Mathe, Mechanik und Physik bremst nicht das Material, sondern das Bauen. Neues Material lohnt sich vor allem dort, wo ein ganzer
+Klausurteil ohne Grundlage ist: Konstruktion, Chemie Teil 2 und Werkstoffkunde Kapitel 10 bis 14.
+
 ## Fragen an den Nutzer
 
 1. **Mathe:** Kommen in der Vorlesung Parameterkurven, Polarkoordinaten, Drehmatrizen, das

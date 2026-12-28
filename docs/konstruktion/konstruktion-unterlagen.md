@@ -660,7 +660,7 @@ Nur Name, Zweck, Fundstelle, höchstens ein Beispielwert.
 | 32 | FGK 199 | Text Innendurchmesser, Formel Radius | unklar |
 | 33 | FGK 202–219 | E-Cu-Wert einstellig; Onlinetool ohne URL [FGK 207]; falsche Wegweiser [FGK 208]; v-Tabelle laut Kopf zurückgezogen [FGK 219] | unklar |
 | 34 | FGK 7 | Plan-Seitenzahlen passen nicht zur Fassung bis FGK 224; Kap. 5/6 fehlen; in der Labor-Woche lag laut Bestandsliste der 3D-Gastvortrag | unklar |
-| 35 | FGK 6 | Hilfsmittel „keine“ gegen Deckblatt mit Taschenrechner | unklar, siehe 12 |
+| 35 | FGK 6 | Hilfsmittel „keine“ gegen Deckblatt mit Taschenrechner | Taschenrechner erlaubt (Nutzer, 28.12.2026) |
 | 36 | FGK 90, viele Bilder | mit KI-Hilfe formuliert, „AI MODIFIED“ | Bilddetails prüfen |
 | 37 | EN, FGK, GV | FDM: Wand 1–2 / 1 / 0,8 mm [EN 20, EN 32, FGK 174]; Grenzwinkel 15° [EN 20] gegen 45° [FGK 163]; Spalt beweglich 0,3–0,6 / 0,4 / 0,5 mm [EN 20, EN 32, FGK 172]; Toleranz ±0,15 % [EN 32] gegen ±0,5 % [EN 40] | unklar; FGK als Vorlesungsstand nehmen |
 | 38 | EN 26–40 | weitere Zahlenwidersprüche (SLA, SLS, Polyjet, SLM) zwischen Regel- und Vergleichstabelle | unklar |
@@ -670,10 +670,10 @@ Nur Name, Zweck, Fundstelle, höchstens ein Beispielwert.
 | 42 | UF 26–27, FGK 80, FGK 140–142 | Formschräge und Schwindmaß nach DIN EN 12890; Gusstoleranzen mit DCTG 1–16, also nach der älteren Ausgabe von DIN EN ISO 8062-3 | Heute gilt DIN EN ISO 8062-3:2023-05 (ersetzt 2008-09): neu mit Formschrägen-Tabellen für Hand- und Maschinenformen, Kokillen-, Druck- und Feinguss; DCTG 16 ist durch DCTG 15wt ersetzt (geprüft: Änderungsvermerk bei DIN Media). Für die Klausur zählt die gestellte Tabelle |
 
 ## 12 Offene Fragen an den Nutzer
-1. Ist ein Taschenrechner erlaubt? Folie: keine Hilfsmittel; altes Deckblatt: Taschenrechner [FGK 6]. Gibt es ein Muster der gestellten Formelsammlung?
-2. Hast du die fehlenden Unterlagen oder kommen sie noch: FGK Kap. 5 und 6, Fertigungsverfahren Kap. 0 und 2–6, Urformen Teil II (Rest Pulvermetallurgie), Folien des Blech-Gastvortrags?
+1. *Teils beantwortet (28.12.2026):* Taschenrechner ist erlaubt (Folie: keine Hilfsmittel; altes Deckblatt: Taschenrechner [FGK 6]). Offen: Gibt es ein Muster der gestellten Formelsammlung?
+2. *Beantwortet (28.12.2026): noch nicht ausgegeben; der Nutzer bietet dafür ein Lehrbuch von Springer an.* Hast du die fehlenden Unterlagen oder kommen sie noch: FGK Kap. 5 und 6, Fertigungsverfahren Kap. 0 und 2–6, Urformen Teil II (Rest Pulvermetallurgie), Folien des Blech-Gastvortrags?
 3. Hast du die alte Klausur, deren Deckblatt [FGK 6] zeigt, oder Übungen mit Lösungen, etwa zu [FGK 24], [FGK 88], [FGK 113]?
-4. Laut Startauftrag gehört „Technisches Zeichnen mit Toleranzen und Passungen“ zum Modul, in den Unterlagen fehlt es aber. Gibt es dazu Folien? Davon hängt ab, wie weit ISO-Passungen und Maßketten in die App kommen (das Werkzeug W7 ist schon beschrieben).
+4. *Beantwortet (28.12.2026): unsicher, ob es drankommt; wenn ja, werden Tabellen gestellt.* Laut Startauftrag gehört „Technisches Zeichnen mit Toleranzen und Passungen“ zum Modul, in den Unterlagen fehlt es aber. Gibt es dazu Folien? Davon hängt ab, wie weit ISO-Passungen und Maßketten in die App kommen (das Werkzeug W7 ist schon beschrieben).
 5. Was wurde zu den leeren Lücken gesagt: [UF 21] letzter Kasten, [UF 74] FFF-Genauigkeit, [UF 95–101] Legende, Prozesskette, Pulvereigenschaften, Sinterstufen; und zur Entscheidung A/B [GL 17]?
 6. Hot-Box [UF 28]: Wurde in der Vorlesung „bei Raumtemperatur“ gesagt, oder gehört das zum Cold-Box-Verfahren?
 7. Sintertemperatur [UF 101]: Wurde in °C oder in Kelvin gerechnet?

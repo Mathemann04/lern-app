@@ -30,8 +30,8 @@ Damit ist Schritt 0 des alten Rahmens (Unterlagen auswerten) für den vorhandene
   immer in der Aufgabe. Wissensfragen fragen nach Richtung und Grund („dünner oder dicker als die Wand, und warum?“).
 - **Es fehlt noch viel Stoff:** Vorhanden sind Grundlagen, Gießen, additive Fertigung, der Anfang der Pulvermetallurgie und Blech
   biegen. Es fehlen Umformen (außer Biegen), Trennen, Fügen, Beschichten, Stoffeigenschaften ändern, dazu zerspanungs- und
-  fügegerechtes Gestalten. Geschätzt sind das **35 von 90 Punkten**. Laut Semesterplan liefen diese Termine im November und Dezember,
-  die Folien gibt es also vermutlich schon.
+  fügegerechtes Gestalten. Geschätzt sind das **35 von 90 Punkten**. Die Folien dazu sind noch nicht ausgegeben (Nutzer, 28.12.2026);
+  bis dahin hilft ein Lehrbuch („Fehlende Kapitel“ unter „Schritte“).
 - **Die Zeit ist knapp:** In vier bis sechs Wochen sind nicht alle Schritte aller fünf Spuren zu schaffen. Darum steht vorn, was
   Punkte bringt und gerechnet wird, und der Klausurmodus kommt schon nach den ersten vier Themen. Jeder Schritt ist für sich nützlich.
 
@@ -53,8 +53,8 @@ Wie Werkstoffkunde und Chemie: Fach → Gebiete → Themen → Unterthemen zum A
 | | Pulvermetallurgie `kon-pulver` | Kette vom Pulver zum Teil; Einsatz und Grenzen; Sintertemperatur |
 | **Blech umformen** (smaragdgrün) `kon-blech` | Biegeradius und Rückfederung `kon-biegen` | Biegefehler; kleinster Biegeradius; Rückfederung |
 | | Zuschnitt und biegegerechtes Gestalten `kon-zuschnitt` | Zuschnittlänge; Mindestmaße (Loch, Stufe, Schenkel); Teil beurteilen |
-| **Trennen, Fügen, Beschichten** (rosé) `kon-weitere` | kommt noch | sobald die Unterlagen da sind; auch Tiefziehen und Massivumformen |
-| **Technisches Zeichnen** (indigo) `kon-zeichnen` | kommt noch | Toleranzen und Passungen (siehe Frage 3) |
+| **Trennen, Fügen, Beschichten** (rosé) `kon-weitere` | kommt noch | sobald Folien oder Lehrbuch da sind; auch Tiefziehen und Massivumformen |
+| **Technisches Zeichnen** (indigo) `kon-zeichnen` | kommt noch | Toleranzen und Passungen (unsicher, ob sie drankommen; Tabellen würden gestellt) |
 
 - Elf Themen mit vorhandenem Stoff. Themen und Gebiete ohne spielbare Stufe stehen blass mit „kommt noch“ an ihrem Platz.
 - Die Ids sind fest, sobald der erste Schritt veröffentlicht ist (Regeln wie in PLAN-M4, Teil B).
@@ -138,7 +138,7 @@ Semesterplan und den Übungen geschätzt, und die App sagt das.
 
 FV = Fertigungsverfahren, FGK = Fertigungsgerechte Konstruktion, je 45 Punkte. **Probeklausur:** zuerst eine kurze aus dem, was da
 ist (45 Minuten, 45 Punkte), die ganze (90 Minuten, zweimal 45) mit den fehlenden Kapiteln. Bestanden ab 40 % als Schätzung wie bei
-den anderen Fächern. Bis zur Antwort auf Frage 4 rechnet die App mit Taschenrechner, wie es ein altes Deckblatt nahelegt.
+den anderen Fächern. Der Taschenrechner ist erlaubt (Nutzer, 28.12.2026); die Aufgaben rechnen deshalb mit Zahlen wie in der Praxis.
 
 ## Feste Regeln für die Inhalte
 
@@ -243,9 +243,18 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 10 | Kurze Probeklausur (45 Minuten, 45 Punkte), Auswertung | Hoch |
 | 11 | Prüfung aus mehreren Blickwinkeln, Ratefallen, Doku | Extra hoch |
 
-**Fehlende Kapitel:** Sobald der Nutzer sie hochlädt, wertet eine eigene Sitzung sie aus („Extra hoch“: Notizen in eigenen Worten
-nach `konstruktion/`, Zuschnitt in Themen hier im Plan). Weil dort geschätzt 35 Punkte liegen, kommen ihre Themen **direkt nach
-Schritt 4**, vor den Schritten 5 bis 9. Passungen kommen nach Schritt 4, wenn der Nutzer sie möchte (Frage 3).
+**Fehlende Kapitel:** Die Folien sind noch nicht ausgegeben. Der Nutzer bietet ein Lehrbuch von Springer an, das den Stoff des
+Semesters enthält. Sobald die passenden Buchkapitel oder die Folien im Chat sind, wertet eine eigene Sitzung sie aus („Extra hoch“:
+Notizen in eigenen Worten nach `konstruktion/`, Zuschnitt in Themen hier im Plan). Weil dort geschätzt 35 Punkte liegen, kommen ihre
+Themen **direkt nach Schritt 4**, vor den Schritten 5 bis 9. Regeln dafür (wie bei Reibung in Mechanik, wo auch das Buch der Maßstab ist):
+- **Umfang aus der Gliederung der Vorlesung**, nicht aus dem Buch: Umformen, Trennen, Fügen, Beschichten, Stoffeigenschaften ändern,
+  zerspanungs- und fügegerecht gestalten. Was nur das Buch bringt, kommt höchstens in die Lernkarten.
+- Jede Notiz nennt ihre Herkunft („nur Lehrbuch“). Kommen die Folien, wird abgeglichen; bei Widerspruch gilt die Vorlesung.
+- Vom Buch kommt nichts ins Repo: keine Texte, Bilder, Tabellen oder Beispielzahlen (CLAUDE.md, Urheberrecht).
+
+**Passungen:** ein kleines Thema (ein Schritt, „Hoch“) nach den fehlenden Kapiteln. Abmaße stehen in der Aufgabe, weil Tabellen gestellt
+würden; geübt wird das Rechnen (Höchst- und Mindestmaß, Spiel und Übermaß, Art der Passung). In den Klausur-Bauplan kommen sie erst, wenn
+feststeht, dass sie drankommen.
 
 **Erst nach den Klausuren:** Simulatoren K1 bis K6, Rechner W1 bis W8, Nachschlagewerk (mit M12), Wissensfragen auf 25 je Stufe,
 „Räumliches Vorstellen“ für CAx 1.
@@ -268,12 +277,10 @@ ordnet die Fächer dann nach Semestern (gehört zu M14).
 ## Offene Fragen an den Nutzer
 
 1. **Freigabe** (blockiert Schritt 1a): Passen Aufbau, drei Stufen, Reihenfolge und Aussehen im Entwurf?
-2. **Fehlende Unterlagen** (blockiert nur deren Themen): Gibt es schon die Folien zu Umformen, Trennen, Fügen, Beschichten, den zweiten Teil
-   Urformen und im Skript Fertigungsgerechte Konstruktion die Kapitel 5 und 6 (trennende Fertigung, fügegerecht)? Bitte in einer Sitzung hochladen.
-3. **Passungen** (blockiert nur dieses Thema): Kommen Toleranzen und Passungen in der Klausur dran? In den Unterlagen fehlen sie, im
-   Modulhandbuch stehen sie. Bis zur Antwort bleiben sie auf „kommt noch“.
-4. **Taschenrechner** (blockiert nicht): Ist er erlaubt? Die Folie sagt „keine Hilfsmittel“, ein altes Deckblatt nennt ihn. Bis zur
-   Antwort rechnet die App mit Taschenrechner.
+2. **Lehrbuch von Springer** (blockiert nur die fehlenden Kapitel): Wie heißt es? Zuerst reicht das Inhaltsverzeichnis im Chat; dann nennt Claude
+   die Kapitel, die gebraucht werden. Folien nachreichen, sobald sie ausgegeben sind.
+3. *Beantwortet (28.12.2026):* **Passungen:** unsicher, ob sie drankommen; wenn ja, werden Tabellen gestellt.
+4. *Beantwortet (28.12.2026):* **Taschenrechner:** erlaubt.
 
 Weitere Fragen zu Einzelheiten der Vorlesung stehen in [konstruktion-unterlagen.md](konstruktion/konstruktion-unterlagen.md),
 Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.
@@ -283,3 +290,5 @@ Abschnitt 12; sie blockieren nichts, die App folgt den Festlegungen oben.
 - **20.11.2026:** Die Klausur liegt im selben Zeitraum wie die anderen (25.01. bis 12.02.2027). Aufbau wie in Chemie passt. Damals:
   erst die vier Spuren fertig, dann M15.
 - **28.12.2026:** Mit Konstruktion beginnen, Aufwand „Extra hoch“.
+- **28.12.2026:** Die fehlenden Folien sind noch nicht ausgegeben. Der Nutzer kann ein Lehrbuch von Springer geben, das den Stoff des Semesters
+  enthält. Toleranzen und Passungen: nicht sicher, ob sie drankommen; wenn ja, gibt es Tabellen. Taschenrechner ist erlaubt.

@@ -4479,3 +4479,7 @@ Neue Entscheidungen unten anfügen.
     Rückfederungsfaktor eine Näherung (vor dem Bau an einer freien Quelle prüfen).
   - **Simulatoren, Rechner und CAx 1** erst nach den Klausuren; der Rechenkern für Gussquerschnitt und Biegen wird aber gleich so gebaut, dass
     die Simulatoren ihn nutzen können.
+  - **Lehrbuch als Ersatz für fehlende Folien:** Die Folien zu Umformen, Trennen, Fügen und Beschichten sind noch nicht ausgegeben; der Nutzer bietet
+    ein Buch von Springer an. Den Umfang bestimmt die Gliederung der Vorlesung, das Buch liefert den Inhalt (in eigenen Worten, als „nur Lehrbuch“
+    markiert), später wird mit den Folien abgeglichen. Vorbild: Reibung in Mechanik.
+  - **Taschenrechner erlaubt, Passungen unsicher** (Nutzer): Passungen werden ein kleines Thema nach den fehlenden Kapiteln, mit Abmaßen in der Aufgabe.
