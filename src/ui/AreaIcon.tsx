@@ -518,6 +518,80 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       ))}
     </>
   ),
+  // Konstruktion (M15): Welle mit Absatz, Mittellinie und Maßlinie
+  construct: () => (
+    <>
+      <Card />
+      <path d="M10 16.5h11v-4h9v4h8v10h-8v4h-9v-4H10z" className="fill-tone-400" />
+      <path d="M10 16.5h11v-4h9v4h8v10h-8v4h-9v-4H10z" className="stroke-tone-700" strokeWidth="2.2" strokeLinejoin="round" fill="none" />
+      <path d="M7 21.5h34" className="stroke-tone-800" strokeWidth="1.3" strokeDasharray="5 2 1.4 2" />
+      <path d="M10 36h28M13.5 33.8 10 36l3.5 2.2M34.5 33.8 38 36l-3.5 2.2" className="stroke-tone-600" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  // Urformen: Pfanne gießt Schmelze in eine Form
+  casting: () => (
+    <>
+      <Card />
+      <path d="M12 12.5 27 8l3.5 9.5a6.5 6.5 0 0 1-4.3 7.6l-3 .9a6.5 6.5 0 0 1-7.7-4z" className="fill-tone-700" />
+      <path d="M12.6 14.2 27.6 9.7" className="stroke-tone-300" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M28.5 10.5Q34 13 34 20v8" className="stroke-tone-500" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M12 28h28v11H12z" className="fill-tone-300" />
+      <path d="M32 28h4v3h-3.5v5H17v-5h15z" className="fill-tone-600" />
+    </>
+  ),
+  // Form- und Gießverfahren: Formkasten in zwei Hälften mit Hohlraum und Kern
+  mould: () => (
+    <>
+      <Card />
+      <path d="M8 11h32v26H8z" className="fill-tone-300" />
+      <path d="M14 11h4v9h14v-9h3v9h1v9H14z" className="fill-white" />
+      <path d="M20 17.5h9v15h-9z" className="fill-tone-500" />
+      <path d="M8 11v26M40 11v26" className="stroke-tone-700" strokeWidth="3" strokeLinecap="round" />
+      <path d="M6 24h8M36 24h6" className="stroke-tone-800" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
+  // Umformen: Stempel biegt ein Blech in das Gesenk
+  forming: () => (
+    <>
+      <Card />
+      <path d="M8 27h9l7 9 7-9h9v12H8z" className="fill-tone-400" />
+      <path d="M8 23.5h11l5 7 5-7h11" className="stroke-tone-700" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+      <path d="M20.5 9h7v10L24 24.5 20.5 19z" className="fill-tone-600" />
+    </>
+  ),
+  // Trennen: Meißel hebt einen Span ab
+  cutting: () => (
+    <>
+      <Card />
+      <path d="M8 28h15v-5h17v16H8z" className="fill-tone-400" />
+      <path d="M23 23.5 15.5 9h9.5l5 13.5z" className="fill-tone-700" transform="translate(-2 4)" />
+      <path d="M24 23c6-1 9-4.5 8-8.5s-6-3.5-5.6-.4" className="stroke-tone-500" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  // Fügen: zwei Bleche mit Schweißnaht
+  joining: () => (
+    <>
+      <Card />
+      <path d="M8 22h12l3 10H8z" className="fill-tone-400" />
+      <path d="M40 22H28l-3 10h15z" className="fill-tone-500" />
+      <path d="M19 22q5-4 10 0l-3.5 10h-3z" className="fill-tone-700" />
+      <path d="M24 15.5V8M17.5 16.5 14 11M30.5 16.5 34 11" className="stroke-tone-600" strokeWidth="2.2" strokeLinecap="round" />
+    </>
+  ),
+  // Einteilung der Fertigungsverfahren: sechs Gruppen unter einem Dach
+  families: () => (
+    <>
+      <Card />
+      <path d="M24 15v6M11 27v-6h26v6M24 21v6" className="stroke-tone-500" strokeWidth="2.2" strokeLinejoin="round" fill="none" />
+      <rect x="17" y="8.5" width="14" height="7.5" rx="2" className="fill-tone-700" />
+      {[8, 20.5, 33].map((x) => (
+        <g key={x}>
+          <rect x={x} y="26.5" width="7" height="5.6" rx="1.6" className="fill-tone-600" />
+          <rect x={x} y="34" width="7" height="5.6" rx="1.6" className="fill-tone-400" />
+        </g>
+      ))}
+    </>
+  ),
 }
 
 // Atome der Kunststoff-Kette im Bild „Weitere Werkstoffe“ als (x, y)

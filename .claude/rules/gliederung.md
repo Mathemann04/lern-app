@@ -82,3 +82,5 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   Lernkarte nimmt das Thema, zu dessen Fehlern sie gehören (`courseOfError` in `CardBody.tsx`). Abwechslung je Thema und Stufe ohne Zufall
   (`termShares` in `termPick.ts`; Test in `catalog.test.ts`, zwei Stufen 5 unter den Kennzahlen, Zahlen in PLAN-M14). Browser-Test in
   `e2e/gliederung.spec.ts` („Algebra: Terme umformen geteilt …“).
+- **Konstruktion (seit M15 Schritt 1a)** ist das zweite Fach mit `outline`: `Course.section` = Zwischenüberschrift auf der Seite des Gebiets
+  (`sectionsOf` in `catalog.ts`), `Course.place` = Fundstelle klein auf der Kachel; Einzelheiten in `konstruktion.md`.

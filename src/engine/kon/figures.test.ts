@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+import { cardsInTopic } from '../explain/cards.ts'
+import { GENERATED_MIN } from '../quiz/numbers.ts'
+import { correctOptionsOf } from '../quiz/types.ts'
+import { KON_CALCS, KON_TOPICS } from './engine.ts'
+import { coresId, isKonFigureId, konFigure, konFigureText, moldFocusId, moldNamesId, moldNumbersId } from './figures.ts'
+import { PICTURED, PROCESSES, processFigureId, treeFigureId } from './processes.ts'
+import { CORE_METHODS, GATING, MOLD, MOLD_PARTS, MOLD_VIEW, type MoldPartId, type Pt, SAND_STEPS, TAPER, WORKPIECES, type Workpiece, coreOutline, halfOutline, heightOf, moldMarks, moldPoint, riserFoot, riserX, runnerEnd, sandFigureId, sandFlowId } from './sandCasting.ts'
+
+// Bilder der Gießverfahren (M15 Schritt 1a): Jede Id in Fragen, Aufgaben und Karten ergibt ein Bild, die Beschreibung für
+// Vorlesehilfen verrät keine Antwort, und die Form ist gießbar: Das Modell lässt sich ziehen, der Kern steckt in seinen Marken,
+// Einguss, Lauf und Speiser hängen am Gussteil, jede Nummer zeigt auf ihr Teil.
+
+const COURSE = 'kon-giessverfahren'
+const questions = KON_TOPICS[0].bank.questions
+
+function usedIds(): Set<string> {
+  const ids = new Set<string>()
+  const add = (id?: string) => id !== undefined && ids.add(id)
+  for (const q of questions) {
+    add(q.figure)
+    add(q.resultFigure)
+  }
+  for (const card of cardsInTopic(COURSE)) for (const id of card.figures ?? []) add(id)
+  for (const level of [1, 2, 3] as const) {
+    for (let i = 0; i < 400; i++) {
+      const { task } = KON_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + i * 7919 })!
+      add(task.resultFigure)
+      for (const s of task.steps) {
+        add(s.figure)
+        for (const c of s.choices) add(c.figure)
+        for (const item of s.order?.items ?? []) add(item.figure)
+      }
+    }
+  }
+  return ids
+}
+
+describe('Konstruktion: Ids der Bilder', () => {
+  it('jede Id in Fragen, Aufgaben und Karten ergibt ein Bild mit Beschreibung', () => {
+    const ids = usedIds()
+    expect(ids.size).toBeGreaterThan(100)
+    for (const id of ids) {
+      expect(isKonFigureId(id), id).toBe(true)
+      const figure = konFigure(id)
+      expect(figure, id).not.toBeNull()
+      expect(konFigureText(figure!), id).toMatch(/\.$/)
+      expect(konFigureText(figure!), id).not.toMatch(/undefined|null/)
+    }
+  })
+
+  it('unbekannte und widersprüchliche Ids ergeben kein Bild', () => {
+    const wrong = [
+      'kon-sand:flansch,0', 'kon-sand:flansch,12', 'kon-sand:flansch', 'kon-sand:topf,3', 'kon-sand:flansch,3,4', 'kon-ablauf:topf', 'kon-ablauf',
+      'kon-form:topf', 'kon-form:flansch,links', 'kon-form:flansch,z-topf', 'kon-form:flansch,n-kern-topf', 'kon-form:flansch,n-kern-kern', 'kon-form:flansch,z-kern,n-kern',
+      'kon-kerne:hot,cold', 'kon-kerne:hot,cold,cold', 'kon-kerne:hot,cold,warm', 'kon-kerne:hot,cold,kalt,namen', 'kon-prinzip:hand', 'kon-prinzip:topf', 'kon-baum:strang', 'kon-baum:topf', 'kon-topf:flansch', 'kon-topf',
+    ]
+    for (const id of wrong) expect(konFigure(id), id).toBeNull()
+  })
+
+  it('Bilder mit Nummern verraten in der Beschreibung keinen Namen, Prinzipbilder nicht ihr Verfahren', () => {
+    for (const w of WORKPIECES) {
+      const text = konFigureText(konFigure(moldNumbersId(w, false, ['einguss', 'kern', 'speiser']))!)
+      for (const p of MOLD_PARTS) expect(text).not.toContain(p.name)
+    }
+    const cores = konFigureText(konFigure(coresId(['hot', 'kalt', 'cold'], true))!)
+    for (const m of CORE_METHODS) expect(cores).not.toContain(m.name)
+    for (const p of PICTURED) {
+      const text = konFigureText(konFigure(processFigureId(p.id))!)
+      for (const other of PROCESSES) expect(text, p.id).not.toContain(other.name)
+      expect(text, p.id).not.toMatch(/Kokille|Druckguss|Niederdruck|Schleuder|Stranggu|Warmkammer|Kaltkammer|Maske|Wachs|Schaum/)
+    }
+    expect(new Set(PICTURED.map((p) => p.seen)).size).toBe(PICTURED.length)
+    // was man im Bild sieht, nennt nicht den Schritt (sonst läse eine Vorlesehilfe die Lösung vor)
+    for (const s of SAND_STEPS) expect(s.seen).not.toBe(s.text)
+    expect(new Set(SAND_STEPS.map((s) => s.seen)).size).toBe(SAND_STEPS.length)
+  })
+
+  it('kennt elf Schritte in Folge, Ablauf und Baum', () => {
+    expect(SAND_STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    for (const w of WORKPIECES) {
+      expect(konFigure(sandFlowId(w))).toMatchObject({ kind: 'flow' })
+      for (const s of SAND_STEPS) expect(konFigure(sandFigureId(w, s.n))).toMatchObject({ kind: 'sand', step: s })
+    }
+    expect(konFigure(treeFigureId())).toEqual({ kind: 'tree', marked: [] })
+    expect(konFigure(treeFigureId('hand', 'kokille'))).toEqual({ kind: 'tree', marked: ['hand', 'kokille'] })
+  })
+
+  it('das Bild zu einer Antwort zeigt die Antwort: Fragen mit Prinzipbild nennen es nicht schon in der Frage', () => {
+    for (const q of questions) {
+      if (q.kind !== 'single' || !q.figure?.startsWith('kon-prinzip:')) continue
+      const p = PROCESSES.find((x) => q.figure === processFigureId(x.id))!
+      if (correctOptionsOf(q).some((c) => c.text.includes(p.name))) expect(q.prompt, q.id).not.toContain(p.name)
+    }
+  })
+})
+
+// ---------------------------------------------------------------- Geometrie der Sandform
+
+const inside = (p: Pt, polygon: readonly Pt[]) => {
+  let odd = false
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [a, b] = [polygon[i], polygon[j]]
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) odd = !odd
+  }
+  return odd
+}
+
+describe('Konstruktion: Sandform', () => {
+  it.each(WORKPIECES.map((w) => [w.name, w] as const))('%s: Modell lässt sich ziehen, Kern steckt in den Marken, alles passt in die Kästen', (_, w) => {
+    for (const steps of [w.lower, w.upper]) {
+      // jede Stufe ist höchstens so breit wie die davor am Ende (mit Schräge): keine Hinterschneidung
+      for (let i = 1; i < steps.length; i++) expect(steps[i].r).toBeLessThanOrEqual(steps[i - 1].r - TAPER)
+      expect(steps.at(-1)!.r - TAPER).toBeGreaterThan(w.core + 2)
+    }
+    // über den Kernmarken bleibt Sand
+    expect(heightOf(w.lower) + w.mark).toBeLessThanOrEqual(MOLD.drag - 5)
+    expect(heightOf(w.upper) + w.mark).toBeLessThanOrEqual(MOLD.cope - 5)
+    // beide Hälften liegen in der Teilungsebene aufeinander
+    expect(w.lower[0].r).toBe(w.upper[0].r)
+    // Umriss von links nach rechts, symmetrisch zur Achse
+    for (const side of [1, -1] as const) {
+      const points = halfOutline(w, side)
+      const mirrored = [...points].reverse().map((p) => ({ x: 2 * MOLD.axis - p.x, y: p.y }))
+      points.forEach((p, i) => {
+        expect(p.x).toBeCloseTo(mirrored[i].x)
+        expect(p.y).toBeCloseTo(mirrored[i].y)
+        expect(p.y * side).toBeGreaterThanOrEqual(0)
+      })
+    }
+    // Der Kern füllt Bohrung und Kernmarken genau aus
+    const core = coreOutline(w)
+    for (const p of halfOutline(w, 1).filter((q) => q.y > heightOf(w.lower))) expect(core.some((c) => Math.abs(c.x - p.x) < 1e-9 && Math.abs(c.y - p.y) < 1e-9)).toBe(true)
+  })
+
+  it.each(WORKPIECES.map((w) => [w.name, w] as const))('%s: Einguss, Lauf und Speiser hängen am Gussteil und berühren den Kern nicht', (_, w) => {
+    const cast = halfOutline(w, -1, false)
+    expect(runnerEnd(w)).toBeGreaterThan(GATING.sprueX + GATING.sprueTop)
+    expect(inside({ x: runnerEnd(w), y: -1 }, cast)).toBe(true)
+    expect(GATING.runner).toBeLessThanOrEqual(w.upper[0].h)
+    // Speiser: Fuß auf der Oberseite der obersten Stufe an der Teilung, seitlich neben der nächsten Stufe
+    expect(riserFoot(w)).toBe(-w.upper[0].h)
+    const [left, right] = [riserX(w) - GATING.riserHalf, riserX(w) + GATING.riserHalf]
+    expect(right).toBeLessThanOrEqual(MOLD.axis + w.upper[0].r - TAPER)
+    expect(left).toBeGreaterThan(MOLD.axis + w.core)
+    expect(right).toBeLessThan(MOLD.width - 4)
+  })
+
+  // Teil der Form an einer Stelle: Sand, wenn sonst nichts da ist
+  function partAt(w: Workpiece, p: Pt): MoldPartId | 'lager' {
+    if (p.x >= MOLD.width && p.x <= MOLD.width + MOLD.wall && p.y !== 0) return p.y < 0 ? 'oberkasten' : 'unterkasten'
+    if (p.y === 0 && (p.x >= MOLD.width || p.x <= 0)) return 'teilung'
+    const core = inside(p, coreOutline(w))
+    if (core) return 'kern'
+    if (inside(p, halfOutline(w, p.y >= 0 ? 1 : -1, false))) return 'hohlraum'
+    if (p.y < 0 && Math.abs(p.x - GATING.sprueX) <= GATING.sprueBottom) return 'einguss'
+    if (p.y < 0 && p.y > -GATING.runner && p.x > GATING.sprueX && p.x < runnerEnd(w)) return 'lauf'
+    if (p.y < riserFoot(w) && Math.abs(p.x - riserX(w)) <= GATING.riserHalf) return 'speiser'
+    return 'formsand'
+  }
+
+  it.each(WORKPIECES.map((w) => [w.name, w] as const))('%s: jede Nummer bzw. ihre Linie endet im richtigen Teil', (_, w) => {
+    const back = (p: Pt): Pt => ({ x: (p.x - MOLD_VIEW.left) / MOLD_VIEW.scale, y: (p.y - MOLD_VIEW.parting) / MOLD_VIEW.scale })
+    for (const mark of moldMarks(w, false)) {
+      const at = back(mark.to ?? mark)
+      if (mark.part === 'kernmarke') {
+        // Ende des Kerns: Grenze zwischen Kern und Sand
+        expect(at.y).toBeCloseTo(heightOf(w.lower) + w.mark)
+        expect(Math.abs(at.x - MOLD.axis)).toBeLessThan(w.core)
+      } else expect(partAt(w, at), mark.part).toBe(mark.part)
+      // Eine Nummer ohne Linie steht mitten in ihrem Teil, der ganze Kreis (Radius 6 Einheiten) liegt darin
+      if (!mark.to && mark.part === 'formsand') for (const [dx, dy] of [[6, 0], [-6, 0], [0, 6], [0, -6]]) expect(partAt(w, { x: at.x + dx, y: at.y + dy })).toBe('formsand')
+    }
+  })
+
+  it('Nummern überdecken einander nicht, liegen im Bild und wandern beim Spiegeln mit', () => {
+    for (const w of WORKPIECES) {
+      for (const mirrored of [false, true]) {
+        const marks = moldMarks(w, mirrored)
+        expect(marks.map((m) => m.part).sort()).toEqual(MOLD_PARTS.map((p) => p.id).sort())
+        for (const [i, a] of marks.entries()) {
+          expect(a.x, a.part).toBeGreaterThan(11)
+          expect(a.x, a.part).toBeLessThan(MOLD_VIEW.width - 11)
+          expect(a.y, a.part).toBeGreaterThan(11)
+          expect(a.y, a.part).toBeLessThan(MOLD_VIEW.height - 11)
+          for (const b of marks.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y), `${w.id}: ${a.part}, ${b.part}`).toBeGreaterThanOrEqual(26)
+        }
+      }
+      expect(moldPoint({ x: 10, y: 5 }, true).x).toBeCloseTo(MOLD_VIEW.width - moldPoint({ x: 10, y: 5 }, false).x)
+    }
+  })
+
+  it('Nummern in der verlangten Reihenfolge, Hervorhebung nur mit Namen', () => {
+    const w = WORKPIECES[0]
+    const numbered = konFigure(moldNumbersId(w, true, ['kern', 'einguss']))
+    expect(numbered).toMatchObject({ kind: 'mold', mirrored: true, named: false, focus: null })
+    if (numbered?.kind === 'mold') expect(numbered.marks.map((m) => m.part)).toEqual(['kern', 'einguss'])
+    expect(konFigure(moldFocusId(w, false, 'speiser'))).toMatchObject({ focus: 'speiser', named: true })
+    const all = konFigure(moldNamesId(w, false))
+    if (all?.kind === 'mold') expect(all.marks.length).toBe(MOLD_PARTS.length)
+  })
+})

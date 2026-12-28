@@ -58,6 +58,15 @@ export type AreaIcon =
   | 'grains'
   | 'furnace'
   | 'polymer'
+  // Konstruktion (M15): Fach (Bauteil mit Maßlinie), Pfanne gießt, Sandform mit Hohlraum, Umformen (Blech im Gesenk), Trennen (Fräser),
+  // Fügen (Schweißnaht), Einteilung (Baum mit sechs Gruppen)
+  | 'construct'
+  | 'casting'
+  | 'mould'
+  | 'forming'
+  | 'cutting'
+  | 'joining'
+  | 'families'
   // Physik (M10): Bewegungen, Diagramme, Würfe, Drehbewegungen, Kräfte, Impuls, Energie, starre Körper, Schwingungen
   | 'motion'
   | 'diagram'
@@ -143,6 +152,11 @@ export type Course = {
   readonly playground?: { readonly title: string; readonly description: string }
   // Thema, das noch kommt, dessen Aufgaben es aber schon anderswo gibt (M14): wo, als kurzer Text auf der blassen Kachel
   readonly meanwhile?: string
+  // Zwischenüberschrift auf der Seite des Gebiets (Konstruktion, M15 Schritt 1a: „Gießen“, „Pulvermetallurgie“); aufeinanderfolgende
+  // Themen mit derselben stehen darunter (sectionsOf)
+  readonly section?: string
+  // Fundstelle in den Unterlagen, klein auf der Kachel (Konstruktion: „Buch 2.1 und 2.5“, „Vorlesung“)
+  readonly place?: string
   // Unterthemen der Gliederung, die dem Thema noch fehlen (M14 Schritt 3), als kurzer Text: Zeile „Kommt noch: …“ auf seiner Seite
   readonly later?: string
   // Thema als Auswahl von Bausteinen einer bisherigen Tätigkeit (M14 Schritt 2, docs/PLAN-M14.md „Technik“): deren Rechenteil
@@ -351,6 +365,8 @@ export const WK_HEBEL = 'wk-hebelgesetz'
 export const WK_ZUG = 'wk-zugversuch'
 // seit Schritt 5a-1
 export const WK_EIGENSCHAFTEN = 'wk-eigenschaften'
+// Konstruktion 1 (M15): Themen mit der Vorsilbe „kon-“, Engine aus Wissensfragen und erzeugten Aufgaben (engine/kon/)
+export const KON_GIESSVERFAHREN = 'kon-giessverfahren'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -371,9 +387,11 @@ export const isChemCourse = (id: string) => id.startsWith('chem-')
 export const isPhysCourse = (id: string) => id.startsWith('phys-')
 // Werkstoffkunde-Themen: Ids mit „wk-“ (M5), Engine wie Chemie aus Wissensfragen und Rechnungen (engine/wk/)
 export const isWkCourse = (id: string) => id.startsWith('wk-')
-// Themen mit Wissensfragen und Rechnungen (engine/quiz/topicEngine.ts): Chemie, Physik und Werkstoffkunde. Frei rechnen geht
+// Konstruktion: Ids mit „kon-“ (M15), Engine wie Chemie (engine/kon/)
+export const isKonCourse = (id: string) => id.startsWith('kon-')
+// Themen mit Wissensfragen und Rechnungen (engine/quiz/topicEngine.ts): Chemie, Physik, Werkstoffkunde und Konstruktion. Frei rechnen geht
 // dort im geführten Bildschirm (Zahlen eintippen), nicht mit der Mathe-Tastatur
-export const isQuizCourse = (id: string) => isChemCourse(id) || isPhysCourse(id) || isWkCourse(id)
+export const isQuizCourse = (id: string) => isChemCourse(id) || isPhysCourse(id) || isWkCourse(id) || isKonCourse(id)
 
 // Themen mit Testseite in der Formel-Galerie (auch solche, die noch nicht spielbar sind); bei Chemie
 // die Seite „Fragen durchsehen"
@@ -1668,6 +1686,29 @@ const mathSoon = (id: string, title: string, description: string, icon: AreaIcon
   ...comingSoon(id, title, description, icon),
   ...(meanwhile ? { meanwhile } : {}),
 })
+
+// Konstruktion (M15 Schritt 1a): Thema der Gliederung, das noch kommt; place: Fundstelle, extra: Zwischenüberschrift oder Hinweis
+const konSoon = (id: string, title: string, place: string, description: string, icon: AreaIcon, extra: { section?: string; meanwhile?: string } = {}): Course => ({
+  ...comingSoon(id, title, description, icon),
+  place,
+  ...extra,
+})
+const SLIDES_MISSING = 'Kommt, sobald die Folien da sind'
+
+// „Form- und Gießverfahren“ (M15 Schritt 1a): Wissensfragen (engine/kon/bank/) und erzeugte Aufgaben zu Bildern, Ablauf und Wahl
+// (engine/kon/generators/); ohne Formeln, deshalb keine Vorschau
+const giessLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Form, Modell und Kern, Sandguss Schritt für Schritt, Gießverfahren am Bild erkennen', examples: [] },
+  { level: 2, available: true, title: 'Bilder ohne Unterschrift ordnen, Kerne herstellen, Verfahren vergleichen und auswählen', examples: [] },
+  { level: 3, available: true, title: 'Alle elf Schritte ordnen und begründen, Verfahren wählen und die anderen ausschließen', examples: [] },
+]
+const giessParts: CoursePart[] = [
+  { id: 'begriffe', title: 'Grundbegriffe, Form und Kern', levels: [1, 2, 3] },
+  { id: 'verloreneform', title: 'Verlorene Formen', levels: [1, 2, 3] },
+  { id: 'verlorenesmodell', title: 'Verlorene Modelle', levels: [1, 2, 3] },
+  { id: 'dauerform', title: 'Dauerformen', levels: [1, 2, 3] },
+  { id: 'wahl', title: 'Verfahren wählen', levels: [1, 2, 3] },
+]
 
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
 const gruppenLevels: LevelPreview[] = [
@@ -3039,7 +3080,116 @@ export const SUBJECTS: readonly Subject[] = [
       },
     ],
   },
+  {
+    // Konstruktion 1 (M15, docs/PLAN-M15.md): Gliederung wie das Buch zur Vorlesung (Kapitel 1 bis 5) mit Zwischenüberschriften, alle
+    // Themen von Anfang an sichtbar; Klausur-Karte erst mit Schritt 4
+    id: 'konstruktion',
+    title: 'Konstruktion 1',
+    description: 'Fertigungsverfahren und Gestalten: Gießen, bald auch Umformen, Trennen, Fügen und Kosten',
+    icon: 'construct',
+    tone: 'orange',
+    outline: true,
+    soon: ['Klausur-Überblick', 'Probeklausur'],
+    levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
+    mix: true,
+    areas: [
+      {
+        id: 'kon-grundlagen',
+        title: 'Einteilung und Grundlagen',
+        description: 'Fertigungsverfahren einteilen, Produktion, Kosten und Grundsätze des Gestaltens',
+        icon: 'families',
+        tone: 'violet',
+        courses: [
+          konSoon('kon-din8580', 'Einteilung nach DIN 8580', 'Buch 1', 'Hauptgruppen und Zusammenhalt, Gruppen, Prozessketten', 'families'),
+          konSoon('kon-produktion', 'Produktion und Verfahrenswahl', 'Vorlesung', 'Wert und Durchlaufzeit, Anlässe und Ablauf der Auswahl, Zeit, Kosten und Qualität', 'families'),
+          konSoon('kon-kosten', 'Kosten und Wirtschaftlichkeit', 'Vorlesung', 'Kostenvergleich und Grenzstückzahl, Abschreibung, Zins und Maschinenstundensatz, Break-even und Gewinn, Rentabilität und Amortisation', 'diagram'),
+          konSoon('kon-grundsaetze', 'Grundsätze des Gestaltens', 'Vorlesung', '„Gerechtigkeiten“, wer die Kosten festlegt, Toleranzen und Rauheit, Nachhaltigkeit', 'construct'),
+          konSoon('kon-passungen', 'Toleranzen und Passungen', 'Vorlesung', 'Nur, wenn sie in der Klausur drankommen', 'construct'),
+        ],
+      },
+      {
+        id: 'kon-urformen',
+        title: 'Urformen',
+        description: 'Gießen, Pulvermetallurgie und additive Fertigung',
+        icon: 'casting',
+        tone: 'orange',
+        courses: [
+          konSoon('kon-gusswerkstoffe', 'Gusswerkstoffe und Gießbarkeit', 'Buch 2.2 bis 2.4', 'Eisen- und Nichteisenguss, Fließen und Form füllen, Schwindung und Speisung, Warmrisse, Gase und Gussfehler', 'casting', { section: 'Gießen' }),
+          {
+            id: KON_GIESSVERFAHREN,
+            title: 'Form- und Gießverfahren',
+            description: 'Sandguss in elf Bildern, Kerne, verlorene Formen und Modelle, Dauerformen und welches Verfahren passt',
+            icon: 'mould',
+            place: 'Buch 2.1 und 2.5',
+            section: 'Gießen',
+            cards: 'kon-giessverfahren',
+            levels: giessLevels,
+            free: false,
+            focus: true,
+            parts: giessParts,
+          },
+          konSoon('kon-modell', 'Modell, Schwindmaß und Gusstoleranzen', 'Buch 2.1 und Vorlesung', 'Modellmaß, Formschräge, Toleranz und Bearbeitungszugabe, Zeichnungskette', 'mould', { section: 'Gießen' }),
+          konSoon('kon-gussteile', 'Gestaltung von Gussteilen', 'Buch 2.8', 'Gießgerecht, beanspruchungsgerecht, fertigungsgerecht', 'construct', { section: 'Gießen' }),
+          konSoon('kon-sintern', 'Urformen durch Sintern', 'Buch 2.9 und 2.10', 'Vom Pulver zum Teil, Einsatz und Grenzen, Sintertemperatur', 'grains', { section: 'Pulvermetallurgie' }),
+          konSoon('kon-additiv', 'Additive Fertigungsverfahren', 'Buch 2.11', 'Verfahren einordnen, Werkstoffe und Kosten, Schichten, Druckzeit und Toleranz', 'basics', { section: 'Additive Fertigung' }),
+          konSoon('kon-druckteile', 'Gestaltung von 3D-Druck-Teilen', 'Vorlesung', 'Überhang, Brücke und Auskragung, Lage auf dem Druckbett, Löcher, Spalte und Gewinde', 'basics', { section: 'Additive Fertigung' }),
+        ],
+      },
+      {
+        id: 'kon-umformen',
+        title: 'Umformen',
+        description: 'Walzen, Schmieden, Tiefziehen und Biegen',
+        icon: 'forming',
+        tone: 'emerald',
+        courses: [
+          konSoon('kon-umformgrundlagen', 'Grundlagen der Umformtechnik', 'Buch 3.1 und 3.2', 'Einteilung, kalt und warm, Anisotropie, Textur und Versetzungen, Umformgrad, Fließspannung und Umformarbeit', 'forming'),
+          konSoon('kon-druckumformen', 'Druckumformen', 'Buch 3.3', 'Walzen, Schmieden, Fließ- und Strangpressen', 'forming'),
+          konSoon('kon-zugdruck', 'Zug-Druck- und Zugumformen', 'Buch 3.4 und 3.5', 'Drahtziehen, Tiefziehen mit Ronde und Ziehverhältnis, Drücken, Kragenziehen und Streckziehen', 'forming'),
+          konSoon('kon-biegen', 'Biegen', 'Buch 3.6', 'Biegefehler und kleinster Biegeradius, Rückfederung, gestreckte Länge und Zuschnitt', 'forming'),
+          konSoon('kon-umformteile', 'Gestaltung von Umformteilen', 'Buch 3.9', 'Biegeteile, Tiefziehteile, Teil beurteilen', 'construct'),
+        ],
+      },
+      {
+        id: 'kon-trennen',
+        title: 'Trennen',
+        description: 'Scherschneiden, Spanen und Abtragen',
+        icon: 'cutting',
+        tone: 'rose',
+        courses: [
+          konSoon('kon-scherschneiden', 'Scherschneiden', 'Buch 4.2', 'Schneidvorgang und Spalt, Feinschneiden', 'cutting', { meanwhile: SLIDES_MISSING }),
+          konSoon('kon-spanen', 'Spanen', 'Buch 4.3 bis 4.7', 'Winkel und Schneidstoffe, Drehen, Bohren und Fräsen, Schleifen, Honen und Läppen', 'cutting', { meanwhile: SLIDES_MISSING }),
+          konSoon('kon-abtragen', 'Abtragen und Strahlschneiden', 'Buch 4.8 bis 4.10', 'Funkenerosion, Brenn-, Plasma- und Laserschneiden, Wasserstrahl', 'cutting', { meanwhile: SLIDES_MISSING }),
+          konSoon('kon-schnittteile', 'Gestaltung von Schnittteilen', 'Buch 4.11', 'Kontur und Ecken, Abwicklung, Teile im Streifen anordnen', 'construct'),
+          konSoon('kon-spanteile', 'Gestaltung spanend gefertigter Teile', 'Buch 4.12', 'Drehteile und Aufspannung, Gewindegrundloch, Zentrierbohrung, Schleifen und Freistich', 'construct'),
+        ],
+      },
+      {
+        id: 'kon-fuegen',
+        title: 'Fügen',
+        description: 'Schweißen, Löten, Kleben und Montieren',
+        icon: 'joining',
+        tone: 'blue',
+        courses: [
+          konSoon('kon-schweissen', 'Schweißverfahren', 'Buch 5.1 bis 5.4', 'Einteilung und Wahl, Wärmeeinflusszone, Schutzgas- und Widerstandsschweißen', 'joining', { meanwhile: SLIDES_MISSING }),
+          konSoon('kon-schweissteile', 'Gestaltung von Schweißverbindungen', 'Buch 5.5', 'Nähte anordnen, Nahtdicke und Kosten, Schweißverzug, Ausführungen vergleichen', 'construct'),
+          konSoon('kon-loeten', 'Löten und Kleben', 'Buch 5.6 bis 5.9', 'Löten, Lötverbindungen gestalten, Kleben', 'joining'),
+          konSoon('kon-montage', 'Montagegerecht gestalten', 'Vorlesung', 'Kosten und Bauweisen, leicht fügen, Poka Yoke', 'construct'),
+        ],
+      },
+    ],
+  },
 ]
+
+// Themen unter ihren Zwischenüberschriften (Course.section, Konstruktion seit M15 Schritt 1a), in der Reihenfolge des Katalogs
+export function sectionsOf(courses: readonly Course[]): { readonly title?: string; readonly courses: readonly Course[] }[] {
+  const sections: { title?: string; courses: Course[] }[] = []
+  for (const course of courses) {
+    const last = sections.at(-1)
+    if (last && last.title === course.section) last.courses.push(course)
+    else sections.push({ title: course.section, courses: [course] })
+  }
+  return sections
+}
 
 export const isCourseAvailable = (course: Course) => course.levels.some((l) => l.available)
 // Tätigkeit mit Bausteinen (M6): eigene Seite „Was soll drankommen? / Wie verschachtelt?" (ActivityScreen.tsx)

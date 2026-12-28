@@ -1,0 +1,322 @@
+import { useState } from 'react'
+import { type KonFigure as Figure, konFigure, konFigureText } from '../../engine/kon/figures.ts'
+import { BRANCHES, type BranchId, PROCESSES } from '../../engine/kon/processes.ts'
+import { type CoreMethod, type MoldMark, type Workpiece, GATING, MOLD, MOLD_VIEW, SAND_STEPS, coreOutline, halfOutline, heightOf, moldPart, riserFoot, riserX, runnerEnd } from '../../engine/kon/sandCasting.ts'
+import { type SpotTap, type TapShape, SpotMark, TapLayer } from '../guided/SpotTap.tsx'
+import { Arrow } from './parts.tsx'
+import { K, pathOf, useSand } from './shapes.tsx'
+import { ProcessView } from './ProcessView.tsx'
+import { ClosedMold, SandStepView } from './SandStep.tsx'
+
+// Bilder der Konstruktion (M15 Schritt 1a; Ids und Daten in engine/kon/figures.ts). Alles selbst entworfen, Farben --kon-… in
+// index.css. Ohne eigene Bewegung, darum auch bei „Bewegung reduzieren“ gleich.
+
+export function KonFigure({ id, tap }: { id: string; tap?: SpotTap }) {
+  const figure = konFigure(id)
+  if (!figure) return null
+  const caption = CAPTION(figure)
+  return (
+    <figure className="space-y-2 rounded-2xl bg-zinc-50 px-2 py-3 sm:px-3" data-testid="kon-figure" data-kind={figure.kind}>
+      {/* eigener Zustand beim Durchblättern: bei einer neuen Id von vorn */}
+      <KonDrawing key={id} figure={figure} tap={tap} />
+      {caption && <figcaption className="px-1 text-sm text-zinc-600 text-pretty">{caption}</figcaption>}
+    </figure>
+  )
+}
+
+function CAPTION(f: Figure): string | null {
+  if (f.kind === 'mold') return f.named ? 'Geschlossene Sandform im Schnitt, bereit zum Gießen' : 'Sandform im Schnitt'
+  if (f.kind === 'tree') return 'Gießverfahren nach Form und Modell'
+  return null
+}
+
+// Bild ohne Rahmen; label: Beschreibung für Vorlesehilfen (als Antwort)
+export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotTap; label?: string }) {
+  switch (figure.kind) {
+    case 'sand':
+      return (
+        <div className="mx-auto max-w-80">
+          <SandStepView w={figure.workpiece} step={figure.step} label={label} />
+        </div>
+      )
+    case 'process':
+      return (
+        <div className="mx-auto max-w-80">
+          <ProcessView process={figure.process} label={label} />
+        </div>
+      )
+    case 'flow':
+      return <SandFlow w={figure.workpiece} />
+    case 'mold':
+      return <MoldView w={figure.workpiece} mirrored={figure.mirrored} marks={figure.marks} named={figure.named} focus={figure.focus} label={konFigureText(figure)} tap={tap} />
+    case 'cores':
+      return <CoresView methods={figure.methods} named={figure.named} tap={tap} />
+    case 'tree':
+      return <TreeView marked={figure.marked} label={konFigureText(figure)} />
+  }
+}
+
+// ---------------------------------------------------------------- Ablauf zum Durchblättern
+
+function SandFlow({ w }: { w: Workpiece }) {
+  const [n, setN] = useState(1)
+  const step = SAND_STEPS[n - 1]
+  const button = 'min-h-11 flex-1 rounded-xl border border-zinc-300 bg-surface px-3 font-medium hover:border-accent-600 disabled:opacity-40'
+  return (
+    <div className="space-y-3" data-testid="sand-flow" data-step={n}>
+      <div className="mx-auto max-w-80">
+        <SandStepView w={w} step={step} />
+      </div>
+      {/* Höhe für den längsten Text, damit die Knöpfe beim Blättern stehen bleiben */}
+      <div className="min-h-32 space-y-1 px-1 sm:min-h-24" aria-live="polite">
+        <p className="text-sm text-zinc-500">
+          Bild {n} von {SAND_STEPS.length}
+        </p>
+        <p className="font-semibold text-pretty">{step.text}</p>
+        <p className="text-sm text-pretty text-zinc-600">{step.why}</p>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className={button} disabled={n === 1} onClick={() => setN(n - 1)}>
+          Zurück
+        </button>
+        <button type="button" className={button} disabled={n === SAND_STEPS.length} onClick={() => setN(n + 1)}>
+          Weiter
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- Geschlossene Form mit Nummern
+
+// Hohlraum ohne den Kern: links und rechts davon je ein Umriss (die Naht in der Teilungsebene fällt weg)
+function cavityOutline(w: Workpiece): string {
+  const side = (mirror: 1 | -1) => {
+    const inside = (p: { x: number }) => mirror * (p.x - MOLD.axis) > 0
+    // obere Hälfte von der Achse nach außen, untere von außen zur Achse
+    const [up, low] = [halfOutline(w, -1, false).filter(inside), halfOutline(w, 1, false).filter(inside)]
+    const outward = (points: typeof up) => (mirror === 1 ? points : [...points].reverse())
+    const core = { x: MOLD.axis + mirror * w.core, y: 0 }
+    return pathOf([{ ...core, y: -heightOf(w.upper) }, ...outward(up), ...outward(low).reverse(), { ...core, y: heightOf(w.lower) }])
+  }
+  return side(1) + side(-1)
+}
+
+// Fläche zum Antippen je Teil, in Koordinaten der Form
+function partPath(w: Workpiece, part: MoldMark['part']): string {
+  const { sprueX: s, sprueTop: a, sprueBottom: b, runner, riserHalf: r } = GATING
+  const x = riserX(w)
+  const wall = MOLD.wall
+  switch (part) {
+    case 'einguss':
+      return `M${s - a} ${-MOLD.cope}H${s + a}L${s + b} ${-runner}H${s - b}Z`
+    case 'lauf':
+      return `M${s - b} 0V${-runner}H${runnerEnd(w)}V0Z`
+    case 'speiser':
+      return `M${x - r - 1} ${-MOLD.cope}H${x + r + 1}L${x + r} ${riserFoot(w)}H${x - r}Z`
+    case 'oberkasten':
+      return `M${-wall} ${-MOLD.cope}H0V-1H${-wall}ZM${MOLD.width} ${-MOLD.cope}h${wall}V-1h${-wall}Z`
+    case 'unterkasten':
+      return `M${-wall} 1H0V${MOLD.drag}H${-wall}ZM${MOLD.width} 1h${wall}V${MOLD.drag}h${-wall}Z`
+    case 'teilung':
+      return `M${-wall - 2} -1.4H${MOLD.width + wall + 2}V1.4H${-wall - 2}Z`
+    case 'kern':
+      return `M${MOLD.axis - w.core} ${-heightOf(w.upper)}h${2 * w.core}V${heightOf(w.lower)}h${-2 * w.core}Z`
+    case 'kernmarke': {
+      const end = heightOf(w.lower)
+      const top = -heightOf(w.upper)
+      return `M${MOLD.axis - w.core} ${end}h${2 * w.core}v${w.mark}h${-2 * w.core}ZM${MOLD.axis - w.core} ${top}h${2 * w.core}v${-w.mark}h${-2 * w.core}Z`
+    }
+    case 'hohlraum':
+      return cavityOutline(w)
+    case 'formsand':
+      return `M0 ${-MOLD.cope}H${MOLD.width}V${MOLD.drag}H0Z`
+  }
+}
+// kleine Teile über großen: Reihenfolge der Tippflächen von unten nach oben
+const TAP_ORDER: readonly MoldMark['part'][] = ['formsand', 'hohlraum', 'kern', 'kernmarke', 'unterkasten', 'oberkasten', 'einguss', 'speiser', 'lauf', 'teilung']
+
+type MoldProps = { w: Workpiece; mirrored: boolean; marks: readonly MoldMark[]; named: boolean; focus: MoldMark['part'] | null; label: string; tap?: SpotTap }
+
+function MoldView({ w, mirrored, marks, named, focus, label, tap }: MoldProps) {
+  const sand = useSand()
+  const { width, height, scale, left, parting } = MOLD_VIEW
+  const transform = mirrored ? `translate(${width - left} ${parting}) scale(${-scale} ${scale})` : `translate(${left} ${parting}) scale(${scale})`
+  const spotOf = (m: MoldMark) => String(marks.indexOf(m) + 1)
+  const shapes: TapShape[] = [...marks].sort((a, b) => TAP_ORDER.indexOf(a.part) - TAP_ORDER.indexOf(b.part)).map((m) => ({ spot: spotOf(m), d: partPath(w, m.part) }))
+  return (
+    <div className="space-y-2">
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full max-w-[26rem]" role="img" aria-label={label}>
+        {sand.defs}
+        <g transform={transform}>
+          <ClosedMold w={w} sand={sand.fill} />
+          {focus && <path d={focus === 'kern' ? pathOf(coreOutline(w)) : partPath(w, focus)} fillRule="evenodd" fill="var(--accent-600)" fillOpacity={0.45} stroke="var(--accent-700)" strokeWidth={1.8} strokeLinejoin="round" data-focus={focus} />}
+          {tap && (
+            <g opacity={0.8}>
+              <TapLayer shapes={shapes} tap={tap} part="under" />
+            </g>
+          )}
+        </g>
+        {!focus && marks.map((m) => (
+          <g key={m.part}>
+            {m.to && (
+              <>
+                <path d={`M${m.x} ${m.y}L${m.to.x} ${m.to.y}`} stroke="var(--color-zinc-700)" strokeWidth={1.3} />
+                <circle cx={m.to.x} cy={m.to.y} r={2.4} fill="var(--color-zinc-700)" stroke="var(--surface)" strokeWidth={0.8} />
+              </>
+            )}
+          </g>
+        ))}
+        {/* hervorgehobenes Teil: ohne Nummer, sein Name steht darunter */}
+        {!focus && !tap && marks.map((m) => <SpotMark key={m.part} x={m.x} y={m.y} spot={spotOf(m)} />)}
+        {tap && <g transform={transform}><TapLayer shapes={shapes} tap={tap} part="over" /></g>}
+        {tap && marks.map((m) => <SpotMark key={m.part} x={m.x} y={m.y} spot={spotOf(m)} tap={tap} hit={13} />)}
+      </svg>
+      {named && focus && (
+        <p className="text-center font-medium" data-testid="mold-focus">
+          {moldPart(focus).name}
+        </p>
+      )}
+      {named && !focus && (
+        <ol className="grid grid-cols-2 gap-x-3 gap-y-1 px-1 text-sm sm:grid-cols-3" data-testid="mold-names">
+          {marks.map((m) => (
+            <li key={m.part} className="flex gap-1.5">
+              <span className="w-5 shrink-0 text-right font-semibold text-zinc-700">{spotOf(m)}</span>
+              <span className="min-w-0 hyphens-auto">{moldPart(m.part).name}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- Drei Kernverfahren
+
+const CORE_W = 104
+
+function CoresView({ methods, named, tap }: { methods: readonly CoreMethod[]; named: boolean; tap?: SpotTap }) {
+  const sand = useSand()
+  const shapes: TapShape[] = methods.map((_, i) => ({ spot: String(i + 1), d: `M${i * CORE_W + 8} 22h${CORE_W - 12}v118h${-(CORE_W - 12)}Z` }))
+  return (
+    <div className="space-y-1">
+      <svg viewBox="0 0 316 146" className="mx-auto block h-auto w-full max-w-[34rem]" role="img" aria-label={named ? methods.map((m) => `${m.name}: ${m.seen}`).join(' ') : methods.map((m, i) => `Bild ${i + 1}: ${m.seen}`).join(' ')}>
+        {sand.defs}
+        {tap && <TapLayer shapes={shapes} tap={tap} part="under" />}
+        {methods.map((m, i) => (
+          <g key={m.id} transform={`translate(${i * CORE_W + 6} 0)`} data-core={m.id}>
+            {CORE_DRAW[m.id](sand.fill)}
+          </g>
+        ))}
+        {[1, 2].map((i) => (
+          <path key={i} d={`M${i * CORE_W + 3} 26V138`} stroke="var(--color-zinc-300)" strokeWidth={1} />
+        ))}
+        {!named && methods.map((m, i) => <SpotMark key={m.id} x={i * CORE_W + 18} y={13} spot={String(i + 1)} tap={tap} />)}
+        {tap && <TapLayer shapes={shapes} tap={tap} part="over" />}
+      </svg>
+      {named && (
+        <ul className="mx-auto grid max-w-[34rem] grid-cols-3 gap-2 text-center text-sm font-medium">
+          {methods.map((m) => (
+            <li key={m.id} className="hyphens-auto">
+              {m.name.replace('-Verfahren', '')}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+// Kernkasten (50 breit) mit Sand; Unterschied: was den Sand hart macht
+const Box = ({ sand }: { sand: string }) => (
+  <g>
+    <path d="M22 70H34V116H64V70H76V128H22Z" fill={K.metal} stroke={K.line} strokeWidth={1} strokeLinejoin="round" />
+    <rect x={34.5} y={70} width={29} height={45.5} fill={sand} />
+  </g>
+)
+
+const CORE_DRAW: Record<CoreMethod['id'], (sand: string) => React.ReactNode> = {
+  // Haube mit Zuleitung, Nebel strömt durch den Sand nach unten
+  cold: (sand) => (
+    <>
+      <Box sand={sand} />
+      <path d="M26 66L36 50H62L72 66Z" fill={K.box} />
+      <path d="M49 50V34H80" stroke={K.box} strokeWidth={6} fill="none" strokeLinejoin="round" />
+      {[41, 49, 57].map((x) => (
+        <Arrow key={x} from={{ x, y: 74 }} to={{ x, y: 108 }} color={K.gas} width={2.4} head={6.5} />
+      ))}
+      <g fill={K.gas}>
+        {[[84, 30], [90, 35], [85, 39], [92, 28], [94, 40]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={1.8} />
+        ))}
+      </g>
+      <path d="M40 128v5M49 128v5M58 128v5" stroke={K.gas} strokeWidth={2.2} strokeLinecap="round" strokeDasharray="0.1 4" />
+    </>
+  ),
+  // Heizstäbe im Kasten, Wärme strömt in den Sand
+  hot: (sand) => (
+    <>
+      <Box sand={sand} />
+      <g fill={K.melt} stroke={K.line} strokeWidth={0.7}>
+        {[78, 92, 106].map((y) => (
+          <g key={y}>
+            <circle cx={28} cy={y} r={3.4} />
+            <circle cx={70} cy={y} r={3.4} />
+          </g>
+        ))}
+      </g>
+      {[85, 99].map((y) => (
+        <g key={y}>
+          <Arrow from={{ x: 34, y }} to={{ x: 46, y }} color={K.melt} width={2.4} head={6} />
+          <Arrow from={{ x: 64, y }} to={{ x: 52, y }} color={K.melt} width={2.4} head={6} />
+        </g>
+      ))}
+      {[37, 49, 61].map((x) => (
+        <path key={x} d={`M${x} 64q-4 -5 0 -10t0 -10`} stroke={K.melt} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+      ))}
+    </>
+  ),
+  // zwei Kannen über einem Mischer, der Kasten steht einfach da, daneben eine Uhr
+  kalt: (sand) => (
+    <>
+      <Box sand={sand} />
+      <path d="M32 26h34l-9 26H41z" fill={sand} stroke={K.box} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M36 20c-3.4 4.6 -2.6 7 0 7s3.4 -2.4 0 -7z" fill={K.gas} transform="translate(5 -10)" />
+      <path d="M36 20c-3.4 4.6 -2.6 7 0 7s3.4 -2.4 0 -7z" fill={K.wax} transform="translate(21 -10)" />
+      <path d="M49 54v11" stroke={K.grain} strokeWidth={5} strokeDasharray="1.5 2" />
+      <circle cx={88} cy={48} r={11} fill={K.air} stroke={K.line} strokeWidth={1.8} />
+      <path d="M88 41v7l5 3" stroke={K.line} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+}
+
+// ---------------------------------------------------------------- Verfahrensbaum
+
+function TreeView({ marked, label }: { marked: readonly string[]; label: string }) {
+  const branches = Object.keys(BRANCHES) as BranchId[]
+  return (
+    <div className="@container">
+    <div role="group" aria-label={label} className="grid gap-2 @xl:grid-cols-3" data-testid="kon-tree">
+      {branches.map((b) => {
+        const own = PROCESSES.filter((p) => p.branch === b)
+        const active = marked.length === 0 || own.some((p) => marked.includes(p.id))
+        return (
+          <section key={b} className={`rounded-xl border bg-surface p-2.5 ${active ? 'border-accent-600' : 'border-zinc-200'}`} data-branch={b}>
+            <p className="text-sm font-semibold text-pretty">{BRANCHES[b].name}</p>
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {own.map((p) => {
+                const on = marked.includes(p.id)
+                return (
+                  <li key={p.id} data-marked={on || undefined} className={`rounded-lg px-2 py-1 text-sm ${on ? 'bg-accent-700 font-semibold text-on-accent' : 'bg-zinc-100 text-zinc-700'}`}>
+                    {p.name.replace('Druckgießen mit ', 'Druckguss, ')}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
+    </div>
+    </div>
+  )
+}

@@ -5,7 +5,7 @@ import { type Rng, createRng } from '../engine/random/rng.ts'
 import { type Level, type TaskRef, randomSeed } from '../engine/tasks/taskNumber.ts'
 import { pickFresh } from '../engine/tasks/variety.ts'
 import type { PracticeMode } from '../state/storage.ts'
-import { type Course, DERIVATIVES, FRACTIONS, REARRANGE, activityOf, courseById, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
+import { type Course, DERIVATIVES, FRACTIONS, REARRANGE, activityOf, courseById, isChemCourse, isKonCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 import type { CourseEngine } from './courseEngines.ts'
 import { taskHref } from './routes.ts'
 
@@ -56,6 +56,12 @@ const wkFinder = (course: string) => async (): Promise<Finder> => {
   return (errorId, levels, rng) => findWkTaskWithError(course, errorId, levels, rng)
 }
 
+// Konstruktion (M15): dieselbe Suche wie in Chemie (engine/kon/focus.ts)
+const konFinder = (course: string) => async (): Promise<Finder> => {
+  const { findKonTaskWithError } = await import('../engine/kon/focus.ts')
+  return (errorId, levels, rng) => findKonTaskWithError(course, errorId, levels, rng)
+}
+
 // Physik (M10 Schritt 1a-3): dieselbe Suche wie in Chemie (engine/phys/focus.ts)
 const physFinder = (course: string) => async (): Promise<Finder> => {
   const { findPhysTaskWithError } = await import('../engine/phys/focus.ts')
@@ -64,7 +70,7 @@ const physFinder = (course: string) => async (): Promise<Finder> => {
 
 // Suche eines Fachs mit Wissensfragen und Rechnungen
 const quizFinder = (course: string) =>
-  isChemCourse(course) ? chemFinder(course) : isWkCourse(course) ? wkFinder(course) : isPhysCourse(course) ? physFinder(course) : undefined
+  isChemCourse(course) ? chemFinder(course) : isWkCourse(course) ? wkFinder(course) : isPhysCourse(course) ? physFinder(course) : isKonCourse(course) ? konFinder(course) : undefined
 
 // Adresse einer neuen Aufgabe
 export async function newTaskHref(course: string, mode: PracticeMode, level: Level, focus: string | null): Promise<string> {

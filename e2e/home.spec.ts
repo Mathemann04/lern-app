@@ -35,6 +35,8 @@ test('Startseite: ohne Kopf und Begrüßung, „Los geht’s", Klausur-Karte, nu
   await expect(page.getByRole('link', { name: /^Physik 1/ })).toHaveAttribute('href', '#/fach/physik')
   // Werkstoffkunde als Kachel seit M5 Schritt 1a; damit hat jedes Fach ein spielbares Gebiet, die Zeile „Demnächst“ fällt weg
   await expect(page.getByRole('link', { name: /^Werkstoffkunde/ })).toHaveAttribute('href', '#/fach/werkstoffkunde')
+  // Konstruktion 1 seit M15 Schritt 1a
+  await expect(page.getByRole('link', { name: /^Konstruktion 1/ })).toHaveAttribute('href', '#/fach/konstruktion')
   await expect(page.getByText(/^Demnächst/)).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Erste Aufgabe · geführt' })).toHaveAttribute('href', '#/ueben/ableiten/1')
   await expectCleanPage(page, 'Startseite')

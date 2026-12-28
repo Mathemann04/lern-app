@@ -23,10 +23,12 @@ import { nextTaskHref, taskExitHref } from '../routes.ts'
 import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
 import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar } from '../task/TaskParts.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
-import { FigureById } from '../FigureById.tsx'
+import { FigureById, FigureChoice } from '../FigureById.tsx'
 import type { SpotTap } from './SpotTap.tsx'
+import { PictureOrder } from './PictureOrder.tsx'
 import { SpotLabels } from './SpotLabels.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
+import { isKonFigureId } from '../../engine/kon/figures.ts'
 import { isWkFigureId, wkFigureById } from '../../engine/wk/figures.ts'
 import { StrengthChartView } from '../wk/StrengthChart.tsx'
 import { StructureView } from '../wk/StructureDisc.tsx'
@@ -153,7 +155,7 @@ function TaskHeader({ course, mix, review, task, stepIndex }: { course: string; 
   const established = task.steps.slice(0, stepIndex).flatMap((s) => s.established ?? [])
   return (
     <section className="space-y-3">
-      <TaskIntro course={course} mix={mix} review={review} taskRef={task.ref} functionLatex={task.functionLatex} instruction={task.instruction} note={task.note} />
+      <TaskIntro course={course} mix={mix} review={review} taskRef={task.ref} functionLatex={task.functionLatex} instruction={task.instruction} note={task.note} situation={task.situation} />
       {task.statics && <StaticsFigure figure={task.statics} />}
       {task.graph && <FunctionGraph graph={task.graph} />}
       {established.length > 0 && (
@@ -331,7 +333,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
 
   const lastWrong = step.choices.find((c) => c.id === wrongPicks.at(-1))
   // Antworten als Bilder (M7, „Bild wählen“; M11 Schritt 2a: Freikörperbilder) in zwei Spalten
-  const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch || (c.figure && isWkFigureId(c.figure)))
+  const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch || isPictureFigure(c.figure))
   // Antworten sind Pfeile im Bild (M11 Schritt 2b-1): im Bild antippen oder als kurze Knöpfe in einem Raster
   const arrows = step.statics !== undefined && step.choices.length > 0 && step.choices.every((c) => c.arrow !== undefined)
   const tap = arrows
@@ -360,6 +362,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
     : undefined
   // „Beschriften“ (seit M5 Schritt 2c-2): Zuordnen mit nummerierten Stellen im Bild; SpotLabels zeichnet das Bild selbst
   const labels = isLabelStep(step)
+  // „Bilder ordnen“ (seit M15 Schritt 1a): Ordnen, bei dem jedes Glied ein Bild hat
+  const pictureOrder = step.order !== undefined && step.order.items.every((i) => i.figure !== undefined)
 
   return (
     <section className="animate-step-in space-y-5" aria-labelledby="question">
@@ -405,7 +409,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
           }
         />
       ) : step.order ? (
-        <OrderAnswers order={step.order} checked={multiResult !== null} onCheck={checkOrder} />
+        pictureOrder ? <PictureOrder order={step.order} checked={multiResult !== null} onCheck={checkOrder} /> : <OrderAnswers order={step.order} checked={multiResult !== null} onCheck={checkOrder} />
       ) : step.match && labels ? (
         <SpotLabels figure={step.figure!} match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
       ) : step.match ? (
@@ -427,7 +431,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               type="button"
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
-              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch || (choice.figure && isWkFigureId(choice.figure)) ? choice.content.replace(/\$/g, '') : undefined}
+              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch || isPictureFigure(choice.figure) ? choice.content.replace(/\$/g, '') : undefined}
               className={`flex w-full items-center rounded-2xl border-2 ${arrows || spots ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
@@ -505,7 +509,9 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
             <p className="text-lg font-semibold text-red-800">Nicht ganz.</p>
             <p className="text-zinc-800">
               {step.order
-                ? 'Oben steht bei jedem Eintrag, an welche Stelle er gehört.'
+                ? pictureOrder
+                  ? 'Oben stehen die Bilder jetzt in der richtigen Reihenfolge.'
+                  : 'Oben steht bei jedem Eintrag, an welche Stelle er gehört.'
                 : `Oben steht bei jeder ${labels ? 'Nummer' : step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
               {/* Nur Wissensfragen kommen wieder (erzeugte Aufgaben wie Freikörperbilder oder „Beschriften“ nicht) */}
               {report && ' Die Frage kommt später noch einmal.'}
@@ -683,6 +689,9 @@ function MultiAnswers({ choices, selected, checked, detail, onToggle, onCheck }:
     </div>
   )
 }
+
+// Antwort als Bild der Werkstoffkunde oder Konstruktion (Beschreibung nur für Vorlesehilfen)
+const isPictureFigure = (id: string | undefined) => id !== undefined && (isWkFigureId(id) || isKonFigureId(id))
 
 // Zuordnen mit nummerierten Stellen im Bild des Schritts (MatchRow.spot)
 const isLabelStep = (step: GuidedStep) => step.figure !== undefined && step.match !== undefined && step.match.rows.length > 0 && step.match.rows.every((r) => r.spot !== undefined)
@@ -1126,6 +1135,13 @@ function ChoiceContent({ choice, marked = false }: { choice: Choice; marked?: bo
         <StrengthChartView figure={wkFigure} size="choice" />
       </span>
     )
+  // Bild der Konstruktion als Antwort (M15 Schritt 1a, „Welches Bild zeigt …?“)
+  if (choice.figure && isKonFigureId(choice.figure))
+    return (
+      <span className="block min-w-0 flex-1 py-1">
+        <FigureChoice id={choice.figure} label={choice.content} />
+      </span>
+    )
   const figure = choice.figure && !isWkFigureId(choice.figure) ? figureById(choice.figure) : undefined
   if (figure)
     return (
@@ -1166,8 +1182,9 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
         <p className="text-zinc-600">
           {mistakes === 0
             ? 'Alles beim ersten Versuch richtig.'
-            : task.steps.some((st) => st.forces && st.multi)
-              ? 'Nicht alles beim ersten Versuch richtig.'
+            : task.steps.some((st) => st.forces && st.multi) || (task.steps.some((st) => st.order || st.match) && task.steps.some((st) => st.choices.length > 0 && !st.multi))
+              ? // auch gemischte Aufgaben (Bilder ordnen, dann eine Frage): der Fehler kann in jedem Schritt liegen
+                'Nicht alles beim ersten Versuch richtig.'
               : task.steps.some((st) => st.multi)
               ? 'Nicht alles richtig angekreuzt.'
               : task.steps.some(isLabelStep)

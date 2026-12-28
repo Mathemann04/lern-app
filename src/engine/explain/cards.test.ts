@@ -103,6 +103,8 @@ const MECH_CARDS = cardsInTopic('mechanik')
 const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 // Werkstoffkunde (M5): Wissenskarten wie Chemie, Beispiele als Text oder aus dem Baukasten (Tests in wk/gruppen.test.ts)
 const WK_CARDS = CARDS.filter((c) => c.topic.startsWith('wk-'))
+// Konstruktion (M15): Wissenskarten mit Beispielen als Text (Tests in kon/giessverfahren.test.ts)
+const KON_CARDS = CARDS.filter((c) => c.topic.startsWith('kon-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
   if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || isDiscExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
@@ -152,7 +154,7 @@ describe('Lernkarten: Katalog', () => {
       expect(cardsInTopic(topic.id).length, topic.id).toBeGreaterThan(0)
       expect(cardById(topic.id)).toBeUndefined()
     }
-    expect(MATH_CARDS.length + CHEM_CARDS.length + MECH_CARDS.length + PHYS_CARDS.length + WK_CARDS.length).toBe(CARDS.length)
+    expect(MATH_CARDS.length + CHEM_CARDS.length + MECH_CARDS.length + PHYS_CARDS.length + WK_CARDS.length + KON_CARDS.length).toBe(CARDS.length)
   })
 
   it.each(CARDS.map((c) => [c.id, c] as const))('%s: alle Texte und Formeln lassen sich setzen', (id, card) => {
