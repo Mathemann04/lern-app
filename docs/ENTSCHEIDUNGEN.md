@@ -4513,3 +4513,11 @@ Neue Entscheidungen unten anfügen.
     dünner Speiser hilft nicht. Gefragt ist nur nach dem Gussteil; bleibt es dicht, tippt man auf den Speiser. Denn auch im Speiser entsteht ein Hohlraum. Heuvers-Kreise und Knoten kommen erst in Schritt 13.
   - **Keine Zahlen zur Schwindung oder Festigkeit abfragen:** Verglichen wird nur, was sich klar unterscheidet. Kurzzeichen liest man, die Zahlen stehen darin.
   - **Maßnahmen, die gegen zwei Gussfehler helfen,** stehen nie neben dem zweiten zur Wahl (z. B. gleiche Wanddicken gegen Warmriss und Lunker).
+- 29.12.2026: **M15 Schritt 2** („Kosten und Wirtschaftlichkeit“, Teil 1). Entschieden beim Bauen:
+  - **Freier Modus schon jetzt:** Der Kostenvergleich ist in der Klausur eine Rechnung zum Selberschreiben. Deshalb tippt man die Zahlen im freien Modus ein, wie in
+    Chemie. Kleine Rundungsfehler zählen als richtig, ein auf Cent gerundeter Betrag immer.
+  - **Sieben von zehn neuen Aufgaben sind gerechnet** (sonst jede zweite), dafür nur 12 statt 15 Wissensfragen je Stufe.
+  - **Rechenfehler getrennt von Denkfehlern:** Sie haben eine Formel statt einer falschen Aussage und kommen nur in erzeugten Aufgaben vor.
+  - **Lohn je Stück ist variabel.** Lohn kann auch fix sein (fester Monatslohn); die Aufgaben sagen deshalb immer dazu, wie bezahlt wird.
+  - **Knappe Fälle** fragen nach Zahl und Begründung. In allen anderen Aufgaben liegt die Menge mindestens ein Zehntel neben der Grenzstückzahl, damit die Empfehlung eindeutig ist.
+  - **Zahlen sind erfunden** und als Beispiel gekennzeichnet. Dieselbe Maschine hat in Tabelle, Geraden und Balken immer dieselbe Farbe.

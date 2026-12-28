@@ -3,6 +3,9 @@ import { cardsInTopic } from '../explain/cards.ts'
 import { GENERATED_MIN } from '../quiz/numbers.ts'
 import { correctOptionsOf } from '../quiz/types.ts'
 import { KON_CALCS, KON_TOPICS } from './engine.ts'
+import { AXIS_TEXT_END, MACHINE_NAMES, countLabels, ASSET_SKETCHES, ASSET_SKETCH_TEXT, COST_PARTS, COST_SKETCHES, COST_SKETCH_TEXT, COST_VIEW, type CostSketch, assetEnds, costScale, lineXY, marksClear, sketchLines, tableCell } from './costFigures.ts'
+import { crossoverNumber, randomLines } from './costs.ts'
+import { createRng } from '../random/rng.ts'
 import { coresId, isKonFigureId, konFigure, konFigureText, moldFocusId, moldNamesId, moldNumbersId } from './figures.ts'
 import { PICTURED, PROCESSES, processFigureId, treeFigureId } from './processes.ts'
 import { CORE_METHODS, GATING, MOLD, MOLD_PARTS, MOLD_VIEW, type MoldPartId, type Pt, SAND_STEPS, TAPER, WORKPIECES, type Workpiece, coreOutline, halfOutline, heightOf, moldMarks, moldPoint, riserFoot, riserX, runnerEnd, sandFigureId, sandFlowId } from './sandCasting.ts'
@@ -57,6 +60,11 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-kerne:hot,cold', 'kon-kerne:hot,cold,cold', 'kon-kerne:hot,cold,warm', 'kon-kerne:hot,cold,kalt,namen', 'kon-prinzip:hand', 'kon-prinzip:topf', 'kon-baum:strang', 'kon-baum:topf', 'kon-topf:flansch', 'kon-topf',
       'kon-wert:20', 'kon-wert:20,a3-15,l8', 'kon-wert:20,x3,l8,a2-5', 'kon-treppe:20,l8', 'kon-treppe', 'kon-auswahl:topf,0,0-1', 'kon-auswahl:halter,9,0-1', 'kon-dreieck:bb', 'kon-dreieck:xyz',
       'kon-gefuege:topf', 'kon-spirale:abc', 'kon-spirale', 'kon-guss:topf,0', 'kon-guss:platte,9', 'kon-erstarren:topf,0', 'kon-gussfehler:topf', 'kon-gussfehler', 'kon-schwinden:fluessig-fluessig-fest', 'kon-schwinden:topf',
+      // Kosten (Schritt 2): fehlende oder doppelte Zeilen, zu viele Maschinen, Geraden ohne Schnittpunkt, Nummern mit Menge oder Skizze
+      'kon-maschinen:fv,0', 'kon-maschinen:xx,0,3000-130-0', 'kon-maschinen:ff,0,3000-130-0', 'kon-maschinen:p,8,3000-130-0', 'kon-maschinen:fvc,0,3000-130-0', 'kon-maschinen:fv,0,1-1-0,2-2-0,3-3-0,4-4-0',
+      'kon-geraden:3000-130-0', 'kon-geraden:3000-130-0,9000-130-0', 'kon-geraden:3000-130-0,9000-150-0', 'kon-geraden:9000-60-0,3000-130-0', 'kon-geraden:3000-130-0,9000-60-0,n-topf',
+      'kon-geraden:3000-130-0,9000-60-0,n-grenze,q500', 'kon-geraden:3000-130-0,9000-60-0,n-grenze-grenze', 'kon-geraden:3000-130-0,9000-60-0,n-grenze,s', 'kon-geraden:3000-130-0,9000-60-0,s-topf',
+      'kon-regler:3000-130-0,9000-60-0,s', 'kon-regler:3000-130-0,9000-60-0,12000-20-0', 'kon-wertverlust:60000-1', 'kon-wertverlust:60000-8,s-topf', 'kon-wertverlust:60000', 'kon-stueck:3000-130-0,500', 'kon-stueck:3000-130-0,900-500',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })
@@ -201,5 +209,95 @@ describe('Konstruktion: Sandform', () => {
     expect(konFigure(moldFocusId(w, false, 'speiser'))).toMatchObject({ focus: 'speiser', named: true })
     const all = konFigure(moldNamesId(w, false))
     if (all?.kind === 'mold') expect(all.marks.length).toBe(MOLD_PARTS.length)
+  })
+})
+
+// ---------------------------------------------------------------- Kosten und Wirtschaftlichkeit (Schritt 2)
+
+describe('Konstruktion: Kostengeraden', () => {
+  const pairs = Array.from({ length: 400 }, (_, i) => randomLines(createRng(`geraden-${i}`))).filter((p) => p !== null)
+  const shown = usedIds('kon-kosten')
+  const figures = [...shown].map((id) => ({ id, f: konFigure(id)! }))
+
+  it('die Geraden schneiden sich im Bild an der Grenzstückzahl, der Anfang liegt bei den Fixkosten', () => {
+    expect(pairs.length).toBeGreaterThan(50)
+    for (const { a, b } of pairs) {
+      const s = costScale([a, b], null)
+      const limit = crossoverNumber(a, b)
+      const [pa, pb] = [lineXY(a, limit, s), lineXY(b, limit, s)]
+      expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeLessThan(1e-6)
+      // Mitte des Bildes, damit links und rechts Platz ist
+      const share = (pa.x - COST_VIEW.left) / (COST_VIEW.right - COST_VIEW.left)
+      expect(share).toBeGreaterThan(0.35)
+      expect(share).toBeLessThan(0.65)
+      // A beginnt tiefer und endet höher (kleineres y ist weiter oben)
+      expect(lineXY(a, 0, s).y).toBeGreaterThan(lineXY(b, 0, s).y)
+      expect(lineXY(a, s.count, s).y).toBeLessThan(lineXY(b, s.count, s).y)
+      expect(lineXY(a, s.count, s).y).toBeGreaterThanOrEqual(COST_VIEW.top - 1e-6)
+    }
+  })
+
+  it('Bilder mit Nummern: Nummern liegen frei und zeigen auf ihre Stelle, die Beschreibung verrät keine', () => {
+    const own = figures.filter(({ f }) => f.kind === 'costs' && f.marks)
+    expect(own.length).toBeGreaterThan(40)
+    for (const { id, f } of own) {
+      if (f.kind !== 'costs') continue
+      const [a, b] = f.lines
+      expect(marksClear(a, b), id).toBe(true)
+      const s = costScale(f.lines, null)
+      const limit = crossoverNumber(a, b)
+      const cross = lineXY(a, limit, s)
+      for (const m of f.marks!) {
+        const to = m.to
+        if (m.part === 'grenze') expect(to).toEqual({ x: cross.x, y: COST_VIEW.bottom })
+        if (m.part === 'gleich') expect(to).toEqual(cross)
+        if (m.part === 'fixA') expect(to).toEqual(lineXY(a, 0, s))
+        if (m.part === 'fixB') expect(to).toEqual(lineXY(b, 0, s))
+        if (m.part === 'links') expect(m.x).toBeLessThan(cross.x)
+        if (m.part === 'rechts') expect(m.x).toBeGreaterThan(cross.x)
+      }
+      for (const p of COST_PARTS) expect(konFigureText(f), id).not.toContain(p.name)
+    }
+  })
+
+  it('Skizzen: alle fünf sehen verschieden aus, die falschen widersprechen den Kosten', () => {
+    for (const { a, b } of pairs.slice(0, 60)) {
+      const s = costScale([a, b], null)
+      const seen = (v: CostSketch) => sketchLines(a, b, v).flatMap((l) => [lineXY(l, 0, s).y, lineXY(l, s.count, s).y])
+      const all = (['richtig', ...COST_SKETCHES] as const).map(seen)
+      for (const [i, p] of all.entries()) for (const q of all.slice(i + 1)) expect(Math.max(...p.map((y, k) => Math.abs(y - q[k])))).toBeGreaterThan(8)
+    }
+    expect(new Set(Object.values(COST_SKETCH_TEXT)).size).toBe(5)
+    expect(new Set(Object.values(ASSET_SKETCH_TEXT)).size).toBe(ASSET_SKETCHES.length + 1)
+    // Wertverlust: richtig ist nur von oben auf null, und nur dort ist das Mittel der halbe Kaufpreis
+    expect(assetEnds('richtig')).toEqual([1, 0])
+    for (const v of ASSET_SKETCHES) expect(assetEnds(v)).not.toEqual([1, 0])
+  })
+
+  it('geplante Menge und Kapazitäten: Texte bleiben im Bild und werden von keiner Linie durchgestrichen', () => {
+    let checked = 0
+    for (const { id, f } of figures) {
+      if (f.kind !== 'costs' || f.count === null) continue
+      const s = costScale(f.lines, f.count)
+      const marks = [{ count: f.count, text: `geplant ${f.count}` }, ...f.lines.flatMap((l, i) => (l.capacity > 0 && l.capacity < s.count ? [{ count: l.capacity, text: `${MACHINE_NAMES[i]} bis ${l.capacity}` }] : []))]
+      const labels = countLabels(marks, s)
+      for (const [i, l] of labels.entries()) {
+        expect(l.from, id).toBeGreaterThanOrEqual(2)
+        expect(l.to, id).toBeLessThanOrEqual(COST_VIEW.width - 2)
+        if (l.row === 1) expect(l.from, `${id}: liegt auf „€ im Jahr“`).toBeGreaterThanOrEqual(AXIS_TEXT_END)
+        // höhere Linien laufen an den Texten darunter vorbei
+        for (const upper of labels.slice(0, i)) expect(upper.x > l.from - 2 && upper.x < l.to + 2, `${id}: ${l.text}`).toBe(false)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(200)
+  })
+
+  it('die geplante Menge liegt im Bild, jede Tabelle hat für jede Zeile und Maschine einen Wert', () => {
+    for (const { id, f } of figures) {
+      if (f.kind === 'costs' && f.count !== null) expect(f.count, id).toBeLessThan(costScale(f.lines, f.count).count)
+      if (f.kind !== 'machines') continue
+      for (const row of f.rows) for (const c of f.columns) expect(tableCell(row, c, f.rate).value, `${id} ${row}`).toBeGreaterThan(0)
+    }
   })
 })

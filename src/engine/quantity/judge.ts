@@ -30,6 +30,9 @@ export type NumericAnswer = {
   // höchstens so weit daneben wie der größere der beiden Werte (share relativ zum Wert, absolute als Betrag), „fast“
   // höchstens viermal so weit, ein typischer Fehler höchstens so weit neben seinem Wert
   readonly tolerance?: Tolerance
+  // Beträge und Stückzahlen (Konstruktion, M15 Schritt 2): Einheit als Text, z. B. „€ im Jahr“ (KaTeX kennt kein Eurozeichen); die Zahl
+  // steht dann ohne Zehnerpotenz mit Abständen bei den Tausendern da. unit bleibt für Stellen, die nur Formeln zeigen
+  readonly plain?: string
 }
 
 export type Tolerance = { readonly share: number; readonly absolute: number }

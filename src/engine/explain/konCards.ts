@@ -1,9 +1,10 @@
 import { euroTex, numberTex } from '../kon/format.ts'
 import { type Option, selectionCase, totalCost } from '../kon/selection.ts'
 import type { Card } from './cards.ts'
+import { KON_KOSTEN_CARDS } from './konKostenCards.ts'
 
 // Lernkarten Konstruktion 1 (M15), ein Ordner je Thema; seit Schritt 1a „Form- und Gießverfahren“, seit 1b „Gusswerkstoffe und
-// Gießbarkeit“ und „Produktion und Verfahrenswahl“. Wissenskarten
+// Gießbarkeit“ und „Produktion und Verfahrenswahl“, seit 2 „Kosten und Wirtschaftlichkeit“ (konKostenCards.ts). Wissenskarten
 // mit Bild und Beispiel als Text; jeder Denkfehler des Themas steht auf einer Karte. In eigenen Worten nach
 // docs/konstruktion/konstruktion-unterlagen.md und konstruktion-teil2.md.
 
@@ -553,4 +554,5 @@ export const KON_CARD_LIST: readonly Card[] = [
     ],
     errors: ['kon-mis-pr-alles-besser', 'kon-mis-pr-wirkung', 'kon-mis-pr-qualitaet-max'],
   },
+  ...KON_KOSTEN_CARDS,
 ]

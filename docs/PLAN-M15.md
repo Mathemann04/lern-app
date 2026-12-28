@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a und 1b sind fertig (28.12.2026), als Nächstes Schritt 2.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b und 2 sind fertig (29.12.2026), als Nächstes Schritt 3a.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -229,7 +229,21 @@ Wird je Schritt ergänzt; jede Regel bekommt Katalogbeispiel, eigenen Text und L
 | `kon-zins-voll` | Zins auf den vollen statt den halben Wert | 6000 → 12 000 €/Jahr |
 | `kon-zins-dauer` | Zins durch die Nutzungsdauer geteilt | 6000 → 750 €/Jahr |
 | `kon-satz-gesamtzeit` | Maschinenstundensatz durch die Gesamtzeit statt die Nutzungszeit | 12,50 → 10,00 €/h |
+| `kon-abschreibung-halb` | Abschreibung nur vom halben Kaufpreis | 18 750 → 9375 €/Jahr |
+| `kon-abschreibung-zinssatz` | Abschreibung mit dem Zinssatz statt der Nutzungsdauer | 18 750 → 12 000 €/Jahr |
+| `kon-anschaffung-ganz` | ganzer Kaufpreis in einem Jahr | 26 750 → 158 000 €/Jahr |
+| `kon-zins-abschreibung` | Abschreibung statt Zins ausgerechnet | 6000 → 18 750 €/Jahr |
+| `kon-fix-teil`, `kon-var-teil` | einen Teil der Fixkosten bzw. der variablen Kosten vergessen | 26 750 → 20 750 €/Jahr |
+| `kon-ohne-fix`, `kon-ohne-var` | Fixkosten bzw. variable Kosten vergessen | 56 900 → 46 000 €/Jahr |
+| `kon-ohne-menge` | variable Kosten nicht mit der Stückzahl malgenommen | 56 900 → 10 902,30 €/Jahr |
+| `kon-fix-mal` | Fixkosten mit der Stückzahl malgenommen | $20\,000 \cdot (10\,900 + 2{,}30)$ |
+| `kon-stueck-kehrwert` | Stückzahl durch Kosten geteilt | 2,85 → 0,35 €/Stück |
+| `kon-stueck-alles-teilt` | bei doppelter Menge die ganzen Kosten je Stück halbiert | 1,42 €/Stück |
 | `kon-grenz-einheit` | Grenzstückzahl in € | 17 611 Stück/Jahr → € |
+| `kon-grenz-fixsumme` | Fixkosten addiert statt abgezogen | 17 611 → 41 833 |
+| `kon-grenz-eine` | nur eine Maschine eingesetzt | 17 611 → 19 107 |
+| `kon-grenz-mal` | malgenommen statt geteilt | 17 611 → 14 265 |
+| `kon-rueck-ohne` | rückwärts: Fixkosten der anderen Maschine vergessen | 18 000 statt 28 900 €/Jahr |
 | `kon-grenz-summe` | variable Kosten addiert statt abgezogen | 17 611 → 4284 |
 | `kon-grenz-vorzeichen` | Reihenfolge nur oben getauscht | 5000 → −5000 |
 | `kon-kapazitaet` | Kapazität der billigeren Maschine vergessen | Entscheidung |
@@ -293,7 +307,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 0 | Plan und Entwurf (28.12.2026, am selben Tag nach drei Prüfungen und dem Inhaltsverzeichnis des Buchs umgebaut) | fertig, freigegeben 28.12.2026 |
 | 1a | Fach mit fünf Gebieten und Zwischenüberschriften; „Form- und Gießverfahren“ mit Sandguss in elf Bildern und Kernverfahren | **fertig** (28.12.2026, siehe unten) |
 | 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | **fertig** (28.12.2026, siehe unten) |
-| 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | Extra hoch |
+| 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | **fertig** (29.12.2026, siehe unten) |
 | 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | Extra hoch |
 | 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | Extra hoch |
 | 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | Extra hoch |
@@ -341,9 +355,23 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   Gussteil und nicht der Speiser; größere Speiser für Stahlguss, weil im Stahl kein Graphit wächst, nicht wegen des Schwindmaßes; „ein Viertel der Zeit sparen“
   statt „ein Viertel schneller“). Danach mit einem Skript nach demselben Muster gesucht, acht weitere verräterische Texte behoben und die Suche als Test aufgenommen.
 
-**Einstieg für Schritt 2:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“), Muster sind `selection.ts` mit `generators/auswahl.ts` (Kosten je Fall, klare
-Sieger) und `ValueStairs.tsx` (Bild mit Reglern). Vorlage der Rechnung: „Beispiel einer geführten Rechnung“ oben, Fehler: „Katalog der typischen Fehler“, Stoff mit
-`grep -n -i 'abschreib\|grenzst' docs/konstruktion/*.md`. „Stückzahl und Werkzeugkosten“ ist in 1b schon als Vergleich ohne Grenzstückzahl da; Schritt 2 baut darauf auf.
+**Schritt 2 gebaut (29.12.2026):**
+
+- **„Kosten und Wirtschaftlichkeit“, Teil 1** in drei Stufen und drei Unterthemen (Fixe und variable Kosten; Abschreibung und Zins; Kostenvergleich und Grenzstückzahl): 36
+  Wissensfragen und 14 Arten erzeugter Aufgaben: Kostenarten zuordnen, Kosten im Jahr und je Stück, Abschreibung und Zins, Wert der Maschine, Kostengeraden beschriften, Stelle
+  antippen, passende Skizze wählen, Grenzstückzahl rechnen, rückwärts zum höchsten Kaufpreis, was die Grenzstückzahl verschiebt, Maschine wählen, knapper Fall mit
+  Begründung, ganzer Kostenvergleich in Klausurlänge, drei Maschinen. Sieben von zehn neuen Aufgaben sind gerechnet.
+- **Geführt und frei:** Frei tippt man die Zahlen selbst ein; 22 Rechenfehler erkennt die App und erklärt sie (Katalog oben).
+- **Zum Anfassen:** Kostengeraden mit Regler für die Stückzahl. Man sieht, wer billiger ist, um wie viel, und wie sich die Kosten je Stück aufteilen; „Zur Grenzstückzahl“
+  fährt an den Schnittpunkt. Steht im Ergebnis und auf der Karte.
+- **Acht Lernkarten.** Die Tests rechnen jede Aufgabe aus ihrem Text mit eigenen Formeln nach.
+- **Inhaltliche Prüfung** (29.12.2026): keine falsche Lösung, aber 16 sichere Fehler und sechs strittige Stellen in Begleittexten, Angaben und einem Bild, alles
+  behoben (z. B. bestätigte ein Hinweis eine falsche Antwort, wenn A die Menge wirklich nicht schafft; bei B und C war von A und B die Rede; ein Bild zeigte eine
+  „geplante“ Menge, die es nicht gab; „gedeckt“ klang nach Einnahmen). Die Funde, die sich messen lassen, stehen als Tests in `kostenRechnung.test.ts`.
+
+**Einstieg für Schritt 3a:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“). Thema `kon-montage` („Montagegerecht gestalten“, Gebiet Fügen) ersetzt seinen Eintrag
+`konSoon` im Katalog. Muster: `errorRulesKosten.ts` und `kostenShared.ts` für die Fügezeit (Fehler `kon-fuegezeit`), `ValueStairs.tsx` und `CostView.tsx` für ein Bild zum Anfassen; die falschen
+Lagen der Platte zählt die Engine durch Ausprobieren aller Drehungen und Spiegelungen. Stoff mit `grep -n -i 'poka\|fügezeit\|montage' docs/konstruktion/*.md`.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.

@@ -1,5 +1,6 @@
 import { type Defect, type PhaseId, SHRINK_PHASES, defectById } from './castDefects.ts'
 import { type Graphite, graphiteById } from './castMetals.ts'
+import { type CostFigure, costFigure, costFigureText } from './costFigures.ts'
 import { type FeedingScene, cavities, decodeScene } from './feeding.ts'
 import { type Process, type ProcessId, PROCESSES } from './processes.ts'
 import { type CoreMethod, type CoreMethodId, type MoldMark, type MoldPartId, type SandStep, type Workpiece, CORE_METHODS, MOLD_PARTS, SAND_STEPS, moldMarks, workpieceById } from './sandCasting.ts'
@@ -31,6 +32,7 @@ import { CHAIN_PARTS, type ChainMark, type ChainPartId, type ChainPoint, type Ch
 //   kon-erstarren:<Teil>,<Speiser>        dasselbe Teil mit Regler: So wird es fest
 //   kon-gussfehler:<Fehler>               ein Gussfehler, ohne Namen
 //   kon-schwinden[:<a>-<b>-<c>]           Platzbedarf beim Abkühlen in drei Phasen; mit Reihenfolge: Nummern statt Namen
+// „Kosten und Wirtschaftlichkeit“ (Schritt 2): kon-maschinen, kon-geraden, kon-regler, kon-wertverlust, kon-stueck in costFigures.ts
 
 export type KonFigure =
   | { readonly kind: 'sand'; readonly workpiece: Workpiece; readonly step: SandStep }
@@ -49,6 +51,7 @@ export type KonFigure =
   | { readonly kind: 'solidify'; readonly scene: FeedingScene }
   | { readonly kind: 'defect'; readonly defect: Defect }
   | { readonly kind: 'shrink'; readonly order: readonly PhaseId[] | null }
+  | CostFigure
 
 export const isKonFigureId = (id: string) => id.startsWith('kon-')
 
@@ -185,7 +188,7 @@ export function konFigure(id: string): KonFigure | null {
       return rest.length === 1 && order.length === SHRINK_PHASES.length && SHRINK_PHASES.every((p) => order.includes(p.id)) ? { kind: 'shrink', order: order as PhaseId[] } : null
     }
   }
-  return null
+  return costFigure(name, rest)
 }
 
 // Ids mit Nummern statt Namen (Beschriften, Antippen)
@@ -241,6 +244,12 @@ export function konFigureText(f: KonFigure): string {
     case 'shrink':
       if (f.order) return 'Platzbedarf des Metalls über der Temperatur mit drei nummerierten Stellen.'
       return `Platzbedarf des Metalls beim Abkühlen: ${SHRINK_PHASES.map((p) => p.name).join(', ')}.`
+    case 'machines':
+    case 'costs':
+    case 'costplay':
+    case 'asset':
+    case 'pieces':
+      return costFigureText(f)
   }
 }
 

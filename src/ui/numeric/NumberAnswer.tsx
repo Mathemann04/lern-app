@@ -12,6 +12,7 @@ import { RichText } from '../RichText.tsx'
 // Rücktaste, Enter). Beurteilt wird außerhalb (judgeNumber in engine/quantity/judge.ts bzw. die Klausur).
 // Physik (M10 Schritt 1a-3): Hat die Antwort Einheiten zum Antippen (answer.units), wählt man die Einheit über Knöpfe unter
 // dem Feld (gleichwertige und solche anderer Größen); erst mit Zahl und Einheit lässt sich prüfen. label steht vor der Zahl.
+// Konstruktion (M15 Schritt 2): Mit answer.plain stehen Beträge und Stückzahlen ohne Zehnerpotenz da, die Einheit als Text („€ im Jahr“).
 
 type Entry = { readonly mantissa: string; readonly exponent: string | null }
 const EMPTY: Entry = { mantissa: '', exponent: null }
@@ -19,9 +20,13 @@ const EMPTY: Entry = { mantissa: '', exponent: null }
 // Eingabe als Text für readNumber
 const entryText = ({ mantissa, exponent }: Entry) => (exponent === null ? mantissa : `${mantissa}e${exponent}`)
 
+// Tausender mit schmalem Abstand, erst ab fünf Ziffern vor dem Komma (Beträge und Stückzahlen, answer.plain)
+const grouped = (tex: string) => tex.replace(/^(-?)(\d{5,})/, (_, sign: string, digits: string) => sign + digits.replace(/\B(?=(\d{3})+$)/g, '\\,'))
+
 // Eingabe so, wie sie dasteht (LaTeX), z. B. „1{,}8 \cdot 10^{-5}"
-function entryLatex({ mantissa, exponent }: Entry): string {
-  const m = mantissa.replace(/,/g, '{,}') || (exponent === null ? '' : '\\square')
+function entryLatex({ mantissa, exponent }: Entry, plain: boolean): string {
+  const digits = mantissa.replace(/,/g, '{,}')
+  const m = (plain ? grouped(digits) : digits) || (exponent === null ? '' : '\\square')
   if (exponent === null) return m
   return `${m} \\cdot 10^{${exponent === '' ? '\\square' : exponent}}`
 }
@@ -58,7 +63,7 @@ function entryOf(text: string | undefined): Entry {
 
 type Props = {
   // Einheit neben dem Feld, genaue Zahl (dann kein Rundungshinweis), Hinweis unter dem Feld, Einheiten zum Antippen
-  readonly answer: Pick<NumericAnswer, 'unit' | 'exact' | 'note' | 'units'>
+  readonly answer: Pick<NumericAnswer, 'unit' | 'exact' | 'note' | 'units' | 'plain'>
   // nach der richtigen Antwort gesperrt
   readonly disabled: boolean
   // gelesene Zahl und die Eingabe als Text (zum Speichern, readNumber liest sie wieder); unit: Id der angetippten Einheit
@@ -139,7 +144,8 @@ export function NumberAnswer({ answer, disabled, onSubmit, submitLabel = 'Prüfe
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const shown = entryLatex(entry)
+  const { plain } = answer
+  const shown = entryLatex(entry, plain !== undefined)
   return (
     <div className="space-y-3" role="group" aria-label="Zahl eingeben">
       <p className="min-h-6 text-sm text-zinc-600" aria-live="polite" data-testid="read-as">
@@ -151,7 +157,14 @@ export function NumberAnswer({ answer, disabled, onSubmit, submitLabel = 'Prüfe
           )
         ) : value ? (
           <>
-            Gelesen als <Formula tex={`${formatLatex(value, { significant: 12 })}${unitTex ? `\\,${unitTex}` : ''}`} />
+            Gelesen als{' '}
+            {plain !== undefined ? (
+              <>
+                <Formula tex={grouped(formatLatex(value, { significant: 12, scientific: false }))} /> {plain}
+              </>
+            ) : (
+              <Formula tex={`${formatLatex(value, { significant: 12 })}${unitTex ? `\\,${unitTex}` : ''}`} />
+            )}
             {answer.units && !chosen && '; die Einheit fehlt noch.'}
           </>
         ) : (
@@ -168,7 +181,9 @@ export function NumberAnswer({ answer, disabled, onSubmit, submitLabel = 'Prüfe
           </span>
         )}
         <span className="min-w-0 flex-1 overflow-x-auto">{shown ? <Formula tex={shown} /> : <span className="text-zinc-500">?</span>}</span>
-        {unitTex ? (
+        {plain !== undefined ? (
+          <span className="shrink-0 text-base text-zinc-600">{plain}</span>
+        ) : unitTex ? (
           <span className="shrink-0 text-zinc-600">
             <Formula tex={unitTex} />
           </span>
@@ -221,7 +236,8 @@ export function NumberAnswer({ answer, disabled, onSubmit, submitLabel = 'Prüfe
               {submitLabel}
             </button>
           </div>
-          {!answer.exact && <p className="text-sm text-zinc-500">{answer.units && 'Jede passende Einheit zählt. '}Runde auf drei gültige Ziffern, z.{' '}B. 0,0234 oder 1,85{' '}·{' '}10⁵.</p>}
+          {plain !== undefined && !answer.exact && <p className="text-sm text-zinc-500">Kleine Rundungsfehler sind in Ordnung.</p>}
+          {plain === undefined && !answer.exact && <p className="text-sm text-zinc-500">{answer.units && 'Jede passende Einheit zählt. '}Runde auf drei gültige Ziffern, z.{' '}B. 0,0234 oder 1,85{' '}·{' '}10⁵.</p>}
         </>
       )}
     </div>

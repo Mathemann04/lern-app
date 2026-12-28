@@ -1,25 +1,30 @@
 import type { Explanation, MisconceptionName } from '../../quiz/types.ts'
+import { KON_ERROR_RULES } from '../errorRules.ts'
 import { GIESS_MISCONCEPTIONS } from './giessverfahren.ts'
 import { GIESS_WHY } from './giessverfahrenWhy.ts'
 import { GUSS_MISCONCEPTIONS } from './gusswerkstoffe.ts'
 import { GUSS_WHY } from './gusswerkstoffeWhy.ts'
+import { KOSTEN_MISCONCEPTIONS } from './kosten.ts'
+import { KOSTEN_WHY } from './kostenWhy.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './produktion.ts'
 import { PRODUKTION_WHY } from './produktionWhy.ts'
 
-// Denkfehler je Thema mit ihren Erklärungen. In Konstruktion tragen auch die erzeugten Aufgaben Denkfehler (keine eigene Liste).
+// Denkfehler je Thema mit ihren Erklärungen. In Konstruktion tragen auch die erzeugten Aufgaben Denkfehler; wo gerechnet wird (seit
+// Schritt 2), kommen die Rechenfehler aus errorRules.ts dazu.
 
 export type KonMisconceptions = { readonly names: readonly MisconceptionName[]; readonly why: Readonly<Record<string, Explanation>> }
 
 export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
   'kon-giessverfahren': { names: GIESS_MISCONCEPTIONS, why: GIESS_WHY },
   'kon-gusswerkstoffe': { names: GUSS_MISCONCEPTIONS, why: GUSS_WHY },
+  'kon-kosten': { names: KOSTEN_MISCONCEPTIONS, why: KOSTEN_WHY },
   'kon-produktion': { names: PRODUKTION_MISCONCEPTIONS, why: PRODUKTION_WHY },
 }
 
-const ALL_WHY = new Map(Object.values(KON_MISCONCEPTIONS).flatMap((m) => Object.entries(m.why)))
+const ALL_WHY = new Map<string, Explanation>([...Object.values(KON_MISCONCEPTIONS).flatMap((m) => Object.entries(m.why)), ...KON_ERROR_RULES.map((r) => [r.id, r.why] as const)])
 
 export function konWhy(id: string): Explanation {
   const why = ALL_WHY.get(id)
-  if (!why) throw new Error(`Kein Denkfehler ${id} in Konstruktion`)
+  if (!why) throw new Error(`Kein Fehler ${id} in Konstruktion`)
   return why
 }

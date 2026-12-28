@@ -6,6 +6,7 @@ import { toLatex } from '../engine/expr/print.ts'
 import { EMPTY_SOLUTION_LATEX } from '../engine/guided/rearrangePlan.ts'
 import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
+import { konCourseEngine } from '../engine/kon/engine.ts'
 import { physCourseEngine } from '../engine/phys/engine.ts'
 import { ratDiv } from '../engine/rational.ts'
 import { type Block, CURVE_BLOCKS, FRACTION_BLOCKS, CURVE_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
@@ -58,7 +59,7 @@ import {
   isCourseAvailable,
   isChemCourse,
   isFreeAt,
-  isPhysCourse,
+  isKonCourse, isPhysCourse,
   isMixAvailable,
   levelCount,
   levelName,
@@ -106,6 +107,17 @@ describe('Aufbau der App (Fächer, Gebiete, Themen)', () => {
           expect(isFreeAt(course, l.level), `${course.id} ${l.level}`).toBe(chem.hasFree(l.level))
           if (!isFreeAt(course, l.level)) continue
           const freeTask = chem.planGuidedTask({ level: l.level, seed: chem.nextSeed(l.level, undefined, undefined, true) })
+          expect(freeTask.steps.some((s) => s.numeric), `${course.id} ${l.level}`).toBe(true)
+        }
+        continue
+      }
+      // Konstruktion frei (M15 Schritt 2) wie Chemie: Zahlen eintippen, übrige Schritte zur Auswahl
+      if (isKonCourse(course.id)) {
+        const kon = konCourseEngine(course.id)
+        for (const l of course.levels.filter((x) => x.available)) {
+          expect(isFreeAt(course, l.level), `${course.id} ${l.level}`).toBe(kon.hasFree(l.level))
+          if (!isFreeAt(course, l.level)) continue
+          const freeTask = kon.planGuidedTask({ level: l.level, seed: kon.nextSeed(l.level, undefined, undefined, true) })
           expect(freeTask.steps.some((s) => s.numeric), `${course.id} ${l.level}`).toBe(true)
         }
         continue
@@ -442,11 +454,11 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
 describe('Gliederung von Konstruktion (M15 Schritt 1a und 1b)', () => {
   const kon = subjectById('konstruktion')!
 
-  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar sind die Themen aus Schritt 1', () => {
+  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar sind die Themen aus den Schritten 1 und 2', () => {
     expect(kon.outline).toBe(true)
     expect(kon.areas.map((a) => a.title)).toEqual(['Einteilung und Grundlagen', 'Urformen', 'Umformen', 'Trennen', 'Fügen'])
     expect(kon.areas.map((a) => a.courses.length)).toEqual([5, 7, 5, 5, 4])
-    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-produktion', 'kon-gusswerkstoffe', 'kon-giessverfahren'])
+    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-produktion', 'kon-kosten', 'kon-gusswerkstoffe', 'kon-giessverfahren'])
     expect(kon.areas.filter(isAreaAvailable).map((a) => a.id)).toEqual(['kon-grundlagen', 'kon-urformen'])
     // je Gebiet eine eigene Farbe
     expect(new Set(kon.areas.map((a) => a.tone)).size).toBe(5)

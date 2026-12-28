@@ -24,6 +24,9 @@ export const K = {
   move: 'var(--kon-move)',
   ferrite: 'var(--kon-ferrite)',
   graphite: 'var(--kon-graphite)',
+  a: 'var(--kon-a)',
+  b: 'var(--kon-b)',
+  c: 'var(--kon-c)',
 } as const
 
 export const pathOf = (points: readonly Pt[]) => `M${points.map((p) => `${round(p.x)} ${round(p.y)}`).join('L')}Z`
