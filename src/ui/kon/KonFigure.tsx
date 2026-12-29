@@ -8,6 +8,7 @@ import { K, pathOf, useSand } from './shapes.tsx'
 import { ProcessView } from './ProcessView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
 import { CastingView, SolidifyView } from './CastingView.tsx'
+import { AssetView, CostPlay, CostsView, MachineTable, PiecesView } from './CostView.tsx'
 import { DefectView, GraphiteView, ShrinkView, SpiralView } from './MetalView.tsx'
 import { OptionsTable, TriangleView } from './SelectionView.tsx'
 import { StairsPlay, ValueView } from './ValueStairs.tsx'
@@ -38,6 +39,11 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'spiral') return f.lengths.length > 1 ? 'Zwei Gießspiralen, gefüllt von der Mitte aus' : 'Gießspirale, gefüllt von der Mitte aus'
   if (f.kind === 'casting' || f.kind === 'solidify') return 'Gussteil in der Sandform, im Schnitt'
   if (f.kind === 'defect') return 'Ausschnitt aus einem Gussteil'
+  if (f.kind === 'machines') return `Zahlen als Beispiel${f.rows.some((r) => 'pni'.includes(r)) ? `, kalkulatorischer Zinssatz ${f.rate} %` : ''}`
+  if (f.kind === 'costs' && !f.sketch && !f.marks) return 'Kosten im Jahr je nach Stückzahl, unten steht, wer billiger ist'
+  if (f.kind === 'costplay') return 'Schieb den Regler: Ab welcher Menge lohnt sich B?'
+  if (f.kind === 'asset' && !f.sketch) return 'Wert der Maschine über die Nutzungsdauer'
+  if (f.kind === 'pieces') return 'Kosten je Stück bei verschiedenen Mengen'
   if (f.kind === 'shrink') return 'Platzbedarf des Metalls beim Abkühlen, stark übertrieben'
   return null
 }
@@ -85,6 +91,16 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <DefectView id={figure.defect.id} label={label ?? konFigureText(figure)} />
     case 'shrink':
       return <ShrinkView order={figure.order} label={konFigureText(figure)} tap={tap} />
+    case 'machines':
+      return <MachineTable figure={figure} label={konFigureText(figure)} />
+    case 'costs':
+      return <CostsView figure={figure} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'costplay':
+      return <CostPlay a={figure.a} b={figure.b} count={figure.count} label={konFigureText(figure)} />
+    case 'asset':
+      return <AssetView price={figure.price} years={figure.years} sketch={figure.sketch} label={label ?? konFigureText(figure)} />
+    case 'pieces':
+      return <PiecesView line={figure.line} counts={figure.counts} label={konFigureText(figure)} />
   }
 }
 

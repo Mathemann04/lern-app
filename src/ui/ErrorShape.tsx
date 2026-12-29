@@ -11,7 +11,7 @@ export function ErrorShape({ error }: { error: NamedError }) {
     <div className="text-zinc-700">
       <span className="text-sm text-zinc-500">So sieht der Fehler aus:</span>
       {error.wrongFormula !== undefined ? (
-        <FitWidth>
+        <FitWidth className="pt-1">
           <Formula tex={error.wrongFormula} />
         </FitWidth>
       ) : (

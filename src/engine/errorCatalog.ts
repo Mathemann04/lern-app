@@ -27,8 +27,10 @@ import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 import { KRAEFTE_MISCONCEPTIONS } from './phys/misconceptions/kraefte.ts'
 import { DIAGRAMME_MISCONCEPTIONS } from './phys/misconceptions/diagramme.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
+import { konErrorRulesOf } from './kon/errorRules.ts'
 import { GIESS_MISCONCEPTIONS } from './kon/misconceptions/giessverfahren.ts'
 import { GUSS_MISCONCEPTIONS } from './kon/misconceptions/gusswerkstoffe.ts'
+import { KOSTEN_MISCONCEPTIONS } from './kon/misconceptions/kosten.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './kon/misconceptions/produktion.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
@@ -132,6 +134,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'kon-giessverfahren': GIESS_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   'kon-gusswerkstoffe': GUSS_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   'kon-produktion': PRODUKTION_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+  // seit Schritt 2 mit Rechenfehlern „kon-“ (als Formel)
+  'kon-kosten': [
+    ...KOSTEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-kosten').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [
     ...GRUPPEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),

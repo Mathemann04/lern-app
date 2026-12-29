@@ -226,6 +226,10 @@
   --kon-move: oklch(56% 0.15 255);
   --kon-ferrite: oklch(93% 0.012 85);
   --kon-graphite: oklch(30% 0.012 280);
+  /* Kosten (M15 Schritt 2): Maschine A blau, B orange, C blaugrün, geprüft auf Farbenblindheit und Kontrast */
+  --kon-a: oklch(54.6% 0.245 262.881);
+  --kon-b: oklch(64.6% 0.222 41.116);
+  --kon-c: oklch(60% 0.118 184.704);
 }
 
 /* Dunkles Design (Klasse dark am html-Element, gesetzt in index.html und useTheme.ts). Die Leitern
@@ -263,6 +267,9 @@
   --kon-move: oklch(70% 0.14 252);
   --kon-ferrite: oklch(78% 0.014 85);
   --kon-graphite: oklch(22% 0.012 280);
+  --kon-a: oklch(66% 0.17 255);
+  --kon-b: oklch(69% 0.18 50);
+  --kon-c: oklch(68% 0.115 184);
 
   --color-zinc-50: oklch(21% 0.006 285.885);
   --color-zinc-100: oklch(27.4% 0.006 286.033);

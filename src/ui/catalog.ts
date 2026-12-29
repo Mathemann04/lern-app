@@ -370,6 +370,8 @@ export const WK_EIGENSCHAFTEN = 'wk-eigenschaften'
 export const KON_GIESSVERFAHREN = 'kon-giessverfahren'
 export const KON_GUSSWERKSTOFFE = 'kon-gusswerkstoffe'
 export const KON_PRODUKTION = 'kon-produktion'
+// seit Schritt 2, frei wie in Chemie (Zahlen tippen, engine/kon/generators/kosten*.ts)
+export const KON_KOSTEN = 'kon-kosten'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1736,6 +1738,18 @@ const produktionParts: CoursePart[] = [
   { id: 'wert', title: 'Wert und Durchlaufzeit', levels: [1, 2, 3] },
   { id: 'wahl', title: 'Anlässe und Ablauf der Auswahl', levels: [1, 2, 3] },
   { id: 'dreieck', title: 'Zeit, Kosten und Qualität', levels: [1, 2, 3] },
+]
+
+// „Kosten und Wirtschaftlichkeit“ (M15 Schritt 2): Rechnungen mit Geld und Stückzahl, Kostengeraden zum Anfassen
+const kostenLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Fix und variabel, Abschreibung und Zins, Kostengeraden lesen, Grenzstückzahl mit glatten Zahlen', examples: [] },
+  { level: 2, available: true, title: 'Kosten je Stück bei wachsender Menge, Maschine mit Kapazität wählen, was die Grenzstückzahl verschiebt', examples: [] },
+  { level: 3, available: true, title: 'Ganzer Kostenvergleich wie in der Klausur, knappe Fälle, Höchstpreis, drei Maschinen', examples: [] },
+]
+const kostenParts: CoursePart[] = [
+  { id: 'arten', title: 'Fixe und variable Kosten', levels: [1, 2, 3] },
+  { id: 'abschreibung', title: 'Abschreibung und Zins', levels: [1, 2, 3] },
+  { id: 'vergleich', title: 'Kostenvergleich und Grenzstückzahl', levels: [1, 2, 3] },
 ]
 
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
@@ -3113,7 +3127,7 @@ export const SUBJECTS: readonly Subject[] = [
     // Themen von Anfang an sichtbar; Klausur-Karte erst mit Schritt 4
     id: 'konstruktion',
     title: 'Konstruktion 1',
-    description: 'Fertigungsverfahren und Gestalten: Gießen und Verfahrenswahl, bald auch Umformen, Trennen, Fügen und Kosten',
+    description: 'Fertigungsverfahren und Gestalten: Gießen, Verfahrenswahl und Kosten, bald auch Umformen, Trennen und Fügen',
     icon: 'construct',
     tone: 'orange',
     outline: true,
@@ -3141,7 +3155,19 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: produktionParts,
           },
-          konSoon('kon-kosten', 'Kosten und Wirtschaftlichkeit', 'Vorlesung', 'Kostenvergleich und Grenzstückzahl, Abschreibung, Zins und Maschinenstundensatz, Break-even und Gewinn, Rentabilität und Amortisation', 'diagram'),
+          {
+            id: KON_KOSTEN,
+            title: 'Kosten und Wirtschaftlichkeit',
+            // Teil 2 (Maschinenstundensatz, Break-even, Gewinn, Rentabilität, Amortisation) kommt mit Schritt 12
+            description: 'Abschreibung und Zins, Kosten je Stück, Kostenvergleich mit Grenzstückzahl und Empfehlung. Maschinenstundensatz und Gewinn folgen später',
+            icon: 'diagram',
+            place: 'Vorlesung',
+            cards: 'kon-kosten',
+            levels: kostenLevels,
+            free: true,
+            focus: true,
+            parts: kostenParts,
+          },
           konSoon('kon-grundsaetze', 'Grundsätze des Gestaltens', 'Vorlesung', '„Gerechtigkeiten“, wer die Kosten festlegt, Toleranzen und Rauheit, Nachhaltigkeit', 'construct'),
           konSoon('kon-passungen', 'Toleranzen und Passungen', 'Vorlesung', 'Nur, wenn sie in der Klausur drankommen', 'construct'),
         ],

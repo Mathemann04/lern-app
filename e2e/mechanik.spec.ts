@@ -97,7 +97,9 @@ test('Fach „Technische Mechanik 1“ mit der Tätigkeit „Lagerkräfte“, ac
   await levels.nth(3).check({ force: true })
   await expect(page.getByTestId('example').locator('[data-kind="planar"] .katex').first()).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Lagerkräfte, Stufe 4')
-  // Stufe 5: Beispiel mit Buchstaben, Maßkette in a bzw. l
+  // Stufe 5: Beispiel mit Buchstaben, Maßkette in a bzw. l. Das Beispiel ist ausgelost, und „Statische Bestimmtheit“ hat keine Maße
+  // (etwa jedes zehnte Beispiel, deshalb scheiterte der Test am 28.12.2026 beim Veröffentlichen): vorher abwählen
+  await page.getByRole('checkbox', { name: 'Statische Bestimmtheit', exact: true }).uncheck({ force: true })
   await levels.nth(4).check({ force: true })
   await expect(page.getByTestId('example').locator('[data-kind="planar"] .katex').first()).toBeVisible()
   await expect(page.getByTestId('example').locator('[data-kind="planar"] tspan').first()).toHaveText(/^[al]$/)

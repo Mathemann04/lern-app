@@ -1,10 +1,10 @@
 ---
 paths:
   - "src/engine/kon/**"
-  - "src/engine/explain/konCards.ts"
+  - "src/engine/explain/kon*Cards.ts"
   - "src/ui/kon/**"
   - "src/ui/guided/PictureOrder.tsx"
-  - "e2e/konstruktion.spec.ts"
+  - "e2e/konstruktion*.spec.ts"
   - "docs/PLAN-M15.md"
   - "docs/konstruktion/**"
 ---
@@ -29,12 +29,13 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 
 ## Engine `src/engine/kon/`
 
-- `engine.ts`: Wissensfragen und erzeugte Aufgaben wie Werkstoffkunde (`quiz/topicEngine.ts`), Vorsilbe des Zufalls „kon“, `KON_CALC_SHARE` 0,5.
+- `engine.ts`: Wissensfragen und erzeugte Aufgaben wie Werkstoffkunde (`quiz/topicEngine.ts`), Vorsilbe des Zufalls „kon“, Anteil erzeugter Aufgaben `KON_CALC_SHARE` 0,5
+  (`konCalcShare(course)`: Kosten 0,7, dort wird in der Klausur gerechnet).
   Neues Thema: Sammlung in `BANKS`, Generatoren in `GENERATORS`, Denkfehler in `misconceptions/index.ts`, Karten, Eintrag im Katalog mit `parts`.
 - `bank/<thema><stufe>.ts` mit `single`, `multi`, `match`, `order` aus `bank/shared.ts` (Nummer = Stufe · 100 + n, nie neu vergeben, neue Antworten
-  hinten anhängen). Mindestens 15 Fragen je Stufe, ab Vertiefung mindestens die Hälfte Verständnisfragen (Test).
-- **Eine Liste von Fehlern:** Erzeugte Aufgaben tragen dieselben Denkfehler `kon-mis-…` wie die Fragen, keine eigenen Rechenfehler, solange nicht
-  gerechnet wird. Name und falsche Aussage in `misconceptions/<thema>.ts`, „Warum ist das falsch?“ in `<thema>Why.ts` (nennt nie die Antwort;
+  hinten anhängen). Mindestens 15 Fragen je Stufe (Kosten 12), ab Vertiefung mindestens die Hälfte Verständnisfragen (Test).
+- **Fehler:** Erzeugte Aufgaben tragen dieselben Denkfehler `kon-mis-…` wie die Fragen. Wo gerechnet wird, kommen Rechenfehler `kon-…` dazu
+  (`errorRules.ts` mit `KON_ERROR_RULES` und `konErrorRulesOf(course)`, je Thema eine Datei wie `errorRulesKosten.ts`: Name, Beispiel als Formel, Text); Wissensfragen nutzen sie nie (Test). Name und falsche Aussage in `misconceptions/<thema>.ts`, „Warum ist das falsch?“ in `<thema>Why.ts` (nennt nie die Antwort;
   passt der allgemeine Text nicht, eigenes `why` an der Antwort). Jeder Generator nennt in `errors` genau die Denkfehler, die er zeigen kann
   (Test); sonst findet „Gezielt üben“ nichts.
 - Daten statt Texte: `sandCasting.ts` (Maße der Sandform, fünf Werkstücke, elf Schritte `SAND_STEPS`, Teile `MOLD_PARTS`, drei Kernverfahren) und
@@ -53,12 +54,19 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 - **Gusswerkstoffe** (`kon-gusswerkstoffe`, 1b): `castMetals.ts` (Graphitformen, sechs Werkstoffe, `METAL_CASES` mit `needsAgainst`, Kurzzeichen), `fluidity.ts` (Modell der
   Gießspirale, nur Richtungen), `feeding.ts` (Gussteil aus Abschnitten, `cavities` = Regel, `solidField` = Abstand zum Sand für Bild und Film), `castDefects.ts` (fünf Gussfehler, drei
   Phasen der Schwindung), Generatoren `werkstoff.ts` und `giessbarkeit.ts`. Teile gibt es auch gespiegelt (Id mit „-r“).
+- **Kosten** (`kon-kosten`, Schritt 2): `costs.ts` (Maschine mit Kaufpreis, Dauer, Zinssatz, sonstigen Fixkosten, Lohn, Material, Energie, Kapazität; `CostLine` = Fixkosten,
+  variable Kosten, Kapazität; Grenzstückzahl, `choose`; alles als Bruch in Euro), `costCases.ts` (Teile, Menge, erfundene Maschinen), `EXAMPLE` = Zahlen der Karten. Generatoren
+  `kostenArten.ts` (Arten, Kosten je Stück, Abschreibung und Zins, Wert), `kostenGeraden.ts` (beschriften, antippen, Skizze), `kostenGrenze.ts` (rechnen, rückwärts, verschieben ohne Zahlen, Änderung mit neuer Zahl),
+  `kostenWahl.ts` (Maschine wählen, knapper Fall, Kostenvergleich in Klausurlänge, drei Maschinen), gemeinsame Schritte `kostenShared.ts`: `amountStep` baut aus Ergebnis und typischen
+  Fehlern den Schritt für beide Arten (geführt Antworten, frei `numeric`); null, wenn weniger als drei falsche Werte bleiben (6 % neben der Lösung, 3 % voneinander).
+- **Freier Modus** (Kosten, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
+  Zahl ohne Zehnerpotenz mit Abständen bei den Tausendern; `also` lässt den auf Cent gerundeten Betrag gelten; `AmountSpec.round` rundet falsche Antworten (krumme Cent verrieten sie).
 
 ## Festlegungen zum Inhalt (Produktion, Gusswerkstoffe)
 
 - Der Wert wächst nur beim Bearbeiten, Liegen und Transport sind waagerecht, die Linie beginnt über null (Rohstoffe). Durchlaufzeit = alles vom ersten bis zum letzten Arbeitsgang.
 - Ablauf der Auswahl (Anforderungen → sammeln → Ungeeignete streichen → Zeit, Kosten, Qualität vergleichen → entscheiden) ist eine **eigene Festlegung** (Frage im Plan).
-- Kosten: Zahlen erfunden und so gekennzeichnet; der Sieger ist mindestens ein Zehntel billiger. Grenzstückzahl erst in Schritt 2.
+- Kosten: Zahlen erfunden und so gekennzeichnet; der Sieger ist mindestens ein Zehntel billiger. Die Grenzstückzahl gehört zu „Kosten und Wirtschaftlichkeit“.
 - Lunker: dicke Stelle ohne offenen Weg (Dicke nimmt nie ab) zu einem Speiser, der dicker ist als die Stelle darunter. Frage immer nach dem **Gussteil** (auch im
   Speiser entsteht ein Hohlraum); bleibt es dicht, ist der Speiser die Antwort. Heuvers-Kreise erst in Schritt 13.
 - Gestaltung, die gegen zwei Gussfehler hilft, steht mit `also` in `DEFECTS`; beide kommen nie zusammen vor (Test). „Keine scharfen Sprünge“ gilt für das
@@ -66,6 +74,15 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 - Speiser und Schwindmaß trennen: Der Speiser gleicht das Schrumpfen beim **Erstarren** aus (bei Gusseisen hilft der wachsende Graphit), das Schwindmaß das des festen
   Teils. „Schneller“ nur für Tempo, sonst „… der Zeit sparen“.
 - Keine Zahlen zu Schwindung oder Festigkeit abfragen, nur klare Vergleiche; die Zahlen eines Kurzzeichens stehen darin.
+
+## Festlegungen zum Inhalt (Kosten)
+
+- „Fixkosten“ und „variable Kosten“ ausschreiben, $FK$ und $VK$ nur in der Formel der Karte mit Erklärung (FK heißt in der Vorlesung auch Fertigungskosten). Zins auf den halben
+  Kaufpreis, Abschreibung gleichmäßig über die Nutzungsdauer. Lohn ist variabel, wenn er je Stück bezahlt wird; die Aufgabe sagt es dazu.
+- Eindeutige Aufgaben: Menge mindestens 10 % neben der Grenzstückzahl. Knappe Fälle (`maschine-knapp`) fragen Zahl **und** Begründung (Menge wächst oder sinkt).
+- Begleittexte hängen an der Lage: Kapazität nur erwähnen, wenn sie gegeben ist; stimmt eine falsche Antwort zur Hälfte, sagt der Text, welche Hälfte; Maschinennamen aus
+  den Daten einsetzen (`limitStep` mit `names`); die Erklärung eines Schritts nimmt den nächsten nicht vorweg (`COST_CHANGES.shows` gegen `why`). Tests in `kostenRechnung.test.ts`.
+- Klausurniveau: keine Formel in der Aufgabe. Zahlen sind erfunden, nie die aus dem Skript. Nicht hier, sondern Schritt 12: Maschinenstundensatz, Break-even, Gewinn, Rentabilität, Amortisation.
 
 ## Festlegungen zum Inhalt (Form- und Gießverfahren)
 
@@ -94,12 +111,16 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 - Farben `--kon-*` in `src/index.css`, je einmal hell und dunkel: Sand, Korn, Kern, Modell, Kasten, Schmelze, Wachs, Schaum usw. Neue Stoffe dort ergänzen.
 - 1b: `ValueStairs.tsx` (Wertlinie, Treppe zum Zusammenschieben `data-testid="value-stairs"`), `SelectionView.tsx` (Tabelle, Dreieck), `MetalView.tsx` (Gefüge, Spirale, Gussfehler,
   Schwindung), `CastingView.tsx` (Gussteil im Schnitt, Film `solidify`). Wo der Text von „Stelle 1“ spricht, stehen die Nummern auch im Bild.
+- Kosten (2): Ids in `costFigures.ts` (`kon-geraden`, `kon-regler`, `kon-tabelle`, `kon-wertverlust`, `kon-stueck`; die Zahlen stehen in der Id), gezeichnet in `CostView.tsx`: Kostengeraden,
+  Maschinentabelle `machine-table`, Kostengeraden zum Anfassen `data-testid="cost-play"` (Regler `cost-count`, Satz `cost-verdict`, Knopf „Zur Grenzstückzahl“), Wert über der Zeit, Balken je Stück.
+  Maschine A, B, C immer in `--kon-a/-b/-c`. Beschriftungen weichen Linien und Rand aus: `countLabels` (oben) und `Limits` mit `avoid` (Grenzstückzahl links oder rechts der Linie).
 - `FigureChoice` in `FigureById.tsx` zeigt ein Bild ohne Rahmen (Antwort als Bild, Bilder ordnen).
 
 ## Tests
 
-- **Neues Thema:** `konTopicSuite({ course, forbidden, minCards })` aus `kon/topicSuite.ts` in einer eigenen Testdatei aufrufen (Fragen, Aufgaben, `errors` der Generatoren genau, Denkfehler
+- **Neues Thema:** `konTopicSuite({ course, forbidden, minCards, minQuestions })` aus `kon/topicSuite.ts` in einer eigenen Testdatei aufrufen (Fragen, Aufgaben, `errors` der Generatoren genau, Denkfehler
   auf Karten, „Warum falsch“ nennt nie die Antwort, Abwechslung); daneben eine Datei `…Rechnung.test.ts`, die aus dem Aufgabentext oder dem Bild nachrechnet.
 - `kon/giessverfahren.test.ts` (Fragen, Aufgaben, Wahl, Denkfehler, Abwechslung: 200 Aufgaben je Stufe mit mindestens 100 Formen, keine über 3 %),
   `kon/figures.test.ts` (Bild passt zur Aufgabe, Umrisse, Nummern überdecken sich nicht), `kon/guessing.test.ts` (Ratefallen; neue Themen laufen
-  von selbst mit), Browser-Tests `e2e/konstruktion.spec.ts` und `konstruktion-guss.spec.ts` (1b; sucht sich seine Aufgaben über `seedWith(Stufe, Schritt)` aus der Engine).
+  von selbst mit), Browser-Tests `e2e/konstruktion.spec.ts` und `konstruktion-guss.spec.ts` (1b; sucht sich seine Aufgaben über `seedWith(Stufe, Schritt)` aus der Engine),
+  `konstruktion-kosten.spec.ts` (geführt, frei, Regler). `kostenRechnung.test.ts` liest die Zahlen aus dem Aufgabentext und rechnet mit eigenen Formeln nach.

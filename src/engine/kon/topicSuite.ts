@@ -11,6 +11,7 @@ import { planQuestion } from '../quiz/plan.ts'
 import { type Explanation, type MatchQuestion, type OrderQuestion, correctOptionsOf, misconceptionsIn } from '../quiz/types.ts'
 import { createRng } from '../random/rng.ts'
 import type { Level } from '../tasks/taskNumber.ts'
+import { konErrorRulesOf } from './errorRules.ts'
 import { KON_CALCS, KON_TOPICS, konCourseEngine, konGenerators } from './engine.ts'
 import { findKonTaskWithError } from './focus.ts'
 
@@ -20,13 +21,14 @@ import { findKonTaskWithError } from './focus.ts'
 
 export const LEVELS = [1, 2, 3] as const
 export const STEP = 7919
-const MIN_PER_LEVEL = 15
 
 export type TopicOptions = {
   readonly course: string
   // Denkfehler, die nirgends als Tatsache stehen dürfen; jedes Muster passt auf eine falsche Aussage der Liste
   readonly forbidden: readonly RegExp[]
   readonly minCards: number
+  // Fragen je Stufe; Themen, in denen vor allem gerechnet wird, brauchen weniger (docs/PLAN-M15.md, „Umfang“)
+  readonly minQuestions?: number
   // Schritte mit weniger als vier Antworten (Id des Schritts → Anzahl)
   readonly fewer?: Readonly<Record<string, number>>
 }
@@ -67,10 +69,13 @@ export const byKind = (course: string, kind: string, levels: readonly Level[], c
   )
 export const correctOf = (step: GuidedStep) => step.choices.find((c) => c.correct)!
 
-export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} }: TopicOptions) {
+export function konTopicSuite({ course: COURSE, forbidden, minCards, minQuestions = 15, fewer = {} }: TopicOptions) {
   const topic = KON_TOPICS.find((t) => t.bank.course === COURSE)!
   const { bank, misconceptions } = topic
-  const known = new Set(misconceptions.map((m) => m.id))
+  // Denkfehler der Fragen; erzeugte Aufgaben und Karten kennen dazu die Rechenfehler des Themas (errorRules.ts)
+  const inBank = new Set(misconceptions.map((m) => m.id))
+  const rules = konErrorRulesOf(COURSE)
+  const known = new Set([...inBank, ...rules.map((r) => r.id)])
   const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
   const POOL = LEVELS.flatMap((level) => tasksAt(COURSE, level, 300).map((calc) => ({ level, calc })))
 
@@ -87,15 +92,16 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
         expect(Math.floor(q.no / 100), `${q.id}: Nummer passt zur Stufe`).toBe(q.level)
       }
       for (const m of misconceptions) expect(m.id).toMatch(/^kon-mis-[a-z0-9-]+$/)
-      expect(known.size).toBe(misconceptions.length)
+      for (const r of rules) expect(r.id).toMatch(/^kon-(?!mis-)[a-z0-9-]+$/)
+      expect(known.size).toBe(misconceptions.length + rules.length)
     })
 
-    it(`hat in jeder Stufe mindestens ${MIN_PER_LEVEL} Fragen`, () => {
+    it(`hat in jeder Stufe mindestens ${minQuestions} Fragen`, () => {
       const { course: entry } = courseById(COURSE)!
       expect(entry.levels.map((l) => l.level)).toEqual([...LEVELS])
       for (const level of entry.levels) {
         expect(isLevelAvailable(entry, level.level)).toBe(true)
-        expect(live.filter((q) => q.level === level.level).length, `Stufe ${level.level}`).toBeGreaterThanOrEqual(MIN_PER_LEVEL)
+        expect(live.filter((q) => q.level === level.level).length, `Stufe ${level.level}`).toBeGreaterThanOrEqual(minQuestions)
       }
     })
 
@@ -131,7 +137,7 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
       const texts = options.map((o) => normalized(o.text))
       expect(texts.filter((t, i) => texts.indexOf(t) !== i), `${id}: doppelte Antworten`).toEqual([])
       for (const option of q.wrong) {
-        expect(known.has(option.misconception), `${id}: Denkfehler ${option.misconception}`).toBe(true)
+        expect(inBank.has(option.misconception), `${id}: Denkfehler ${option.misconception}`).toBe(true)
         if (option.why) expectExplanation(option.why, `${id}/${option.id}`)
       }
       for (const text of options.map((o) => o.text)) expectRenderable(text, id)
@@ -143,7 +149,7 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
       expect(q.traps.length, id).toBeGreaterThanOrEqual(1)
       const ids = q.items.map((i) => i.id)
       for (const trap of q.traps) {
-        expect(known.has(trap.misconception), `${id}: ${trap.misconception}`).toBe(true)
+        expect(inBank.has(trap.misconception), `${id}: ${trap.misconception}`).toBe(true)
         if (trap.kind === 'swap') expect(ids.indexOf(trap.before), `${id}: ${trap.before} nach ${trap.after}`).toBeGreaterThan(ids.indexOf(trap.after))
       }
       for (const text of [q.first, q.last, ...q.items.map((i) => i.text)]) expectRenderable(text, id)
@@ -160,12 +166,17 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
         expect(pair, `${id}: ${trap.pair}`).toBeDefined()
         expect(trap.right, `${id}/${trap.pair}`).not.toBe(pair?.right)
         expect(rights.has(trap.right), `${id}/${trap.pair}: ${trap.right}`).toBe(true)
-        expect(known.has(trap.misconception), `${id}: ${trap.misconception}`).toBe(true)
+        expect(inBank.has(trap.misconception), `${id}: ${trap.misconception}`).toBe(true)
       }
       for (const pair of q.pairs) for (const text of [pair.left, pair.right]) expectRenderable(text, `${id}/${pair.id}`)
     }
 
     it('hat Denkfehler mit Namen, falscher Aussage und Erklärung', () => {
+      for (const r of rules) {
+        expectRenderable(r.name, r.id)
+        expect(latexProblem(r.wrongFormula, { checkUgly: false }), r.id).toBeNull()
+        expectExplanation(r.why, r.id)
+      }
       for (const m of misconceptions) {
         expectRenderable(m.name, m.id)
         expectRenderable(m.wrongText, m.id)
@@ -321,7 +332,7 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
 
     it('eine Adresse mit einem Denkfehler, der in der Aufgabe nicht vorkommt, gibt trotzdem eine Aufgabe', () => {
       const engine = konCourseEngine(COURSE)
-      for (const level of LEVELS) for (const [i, m] of misconceptions.entries()) for (let k = 0; k < 6; k++) expect(engine.planGuidedTask({ level, seed: GENERATED_MIN + i * 31 + k * STEP }, m.id).steps.length, m.id).toBeGreaterThan(0)
+      for (const level of LEVELS) for (const [i, id] of [...known].entries()) for (let k = 0; k < 6; k++) expect(engine.planGuidedTask({ level, seed: GENERATED_MIN + i * 31 + k * STEP }, id).steps.length, id).toBeGreaterThan(0)
     })
 
     it('jeder Generator nennt genau die Denkfehler, die in seinen Aufgaben vorkommen können', () => {
@@ -334,18 +345,23 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, fewer = {} 
       }
     })
 
+    it('im freien Modus kommen genau die Aufgabenarten, bei denen es Zahlen einzutippen gibt', () => {
+      for (const g of konGenerators(COURSE))
+        for (const { calc } of byKind(COURSE, g.kind, LEVELS, 300)) expect(calc.task.steps.some((s) => s.numeric), `${g.kind}: ${calc.form}`).toBe(Boolean(g.free))
+    })
+
     it('gezielt üben: zu jedem Denkfehler gibt es eine Aufgabe, in der er passieren kann', () => {
       const rng = createRng('kon-fokus')
-      for (const m of misconceptions) {
-        const ref = findKonTaskWithError(COURSE, m.id, [3, 2, 1], rng)
-        expect(ref, m.id).not.toBeNull()
+      for (const id of known) {
+        const ref = findKonTaskWithError(COURSE, id, [3, 2, 1], rng)
+        expect(ref, id).not.toBeNull()
         const decoded = decodeSeed(ref!.seed)
         if (decoded?.kind === 'question') {
-          expect(misconceptionsIn(bank.questions.find((q) => q.no === decoded.no)!), m.id).toContain(m.id)
+          expect(misconceptionsIn(bank.questions.find((q) => q.no === decoded.no)!), id).toContain(id)
           continue
         }
-        const task = konCourseEngine(COURSE).planGuidedTask(ref!, m.id)
-        expect(task.steps.some((s) => stepShowsError(s, m.id)), m.id).toBe(true)
+        const task = konCourseEngine(COURSE).planGuidedTask(ref!, id)
+        expect(task.steps.some((s) => stepShowsError(s, id)), id).toBe(true)
       }
     })
 
