@@ -1,6 +1,7 @@
 import { type Bracket, type Hole, LAGEN, type Mark, type Plate, type Pose, SHIFT_MAX, SHIFT_STEP, VERDICT_NAME, bracketCode, decodeBracket, decodePlate, patternById, plateCode, poseText, verdictOf } from './assembly.ts'
 import { type Design, type PlanRow, decodeDesign, decodePlanRow, designCode, planCode } from './joining.ts'
-import { type Joint, type JointSide, type JointTile, decodeTile } from './joints.ts'
+import type { SpotSide } from './designSpots.ts'
+import { type Joint, type JointTile, decodeTile } from './joints.ts'
 
 // Bilder „Montagegerecht gestalten“ (M15 Schritt 3a), gerechnet aus assembly.ts, joints.ts und joining.ts, gezeichnet in ui/kon/PlateView.tsx,
 // JointView.tsx und AssemblyView.tsx:
@@ -28,7 +29,7 @@ export type AssemblyFigure =
   | { readonly kind: 'shift'; readonly before: readonly Hole[]; readonly after: readonly Hole[] }
   | { readonly kind: 'plateplay'; readonly start: PlayStart }
   | { readonly kind: 'brackets'; readonly brackets: readonly Bracket[] }
-  | { readonly kind: 'joint'; readonly joint: Joint; readonly side: JointSide }
+  | { readonly kind: 'joint'; readonly joint: Joint; readonly side: SpotSide }
   | { readonly kind: 'joints'; readonly tiles: readonly JointTile[] }
   | { readonly kind: 'chamfers' }
   | { readonly kind: 'workplan'; readonly rows: readonly PlanRow[] }

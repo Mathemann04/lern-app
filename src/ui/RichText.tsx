@@ -96,9 +96,10 @@ function gluedPunctuation(segments: readonly Segment[], i: number): string {
   return /^(?:\u00a0€)?[.,:;!?)“]*/.exec(next.text)?.[0] ?? ''
 }
 
-// Öffnende Klammer oder Anführungszeichen direkt vor der Formel an Stelle i, die bei ihr bleiben
+// Öffnende Klammer oder Anführungszeichen direkt vor der Formel an Stelle i, die bei ihr bleiben, auch das
+// Durchmesserzeichen „Ø “ (KaTeX kennt keins, M15 Schritt 3b)
 function gluedOpening(segments: readonly Segment[], i: number): string {
   const [previous, formula] = [segments[i - 1], segments[i]]
   if (formula?.kind !== 'math' || previous?.kind !== 'text' || !gluable(formula.latex)) return ''
-  return /[(„]+$/.exec(previous.text)?.[0] ?? ''
+  return /[(„]*(?:Ø\u00a0)?$/.exec(previous.text)?.[0] ?? ''
 }

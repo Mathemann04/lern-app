@@ -72,6 +72,11 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-fuegen:fase', 'kon-fuegen:topf-gut', 'kon-fuegen:fase-mittel', 'kon-stellen:fase-gut,absatz-gut,langloch-gut', 'kon-stellen:fase-gut,fase-gut,langloch-gut,absatz-gut', 'kon-fasen:x', 'kon-bauweisen:x', 'kon-kette:x',
       'kon-arbeitsplan:greifen-4-3', 'kon-arbeitsplan:greifen-4-3,greifen-2-3', 'kon-arbeitsplan:topf-4-3,greifen-2-3', 'kon-bauvergleich:280-120-0,200-0-16000', 'kon-bauvergleich:0-120-0,200-0-16000,36',
       'kon-baugruppe:deckel=quadrat-0-pfeil', 'kon-baugruppe:deckel=quadrat-0-pfeil,deckel=quadrat-0-pfeil,blende=quadrat-0-pfeil,schild=quadrat-0-pfeil', 'kon-baugruppe:topf=quadrat-0-pfeil,deckel=quadrat-0-pfeil,blende=quadrat-0-pfeil,schild=quadrat-0-pfeil',
+      // Dreh- und Schleifteile (Schritt 3b): zu wenige Abschnitte, beide Seiten im Drehfutter, Bund dünner als die Welle, Ecke ohne Absatz, Loch dicker als die Wand, Fehler mit Nummern
+      'kon-welle', 'kon-welle:28x16', 'kon-welle:28x16-52x16,links,rechts', 'kon-welle:28x16-52x16,n,n', 'kon-welle:28x16-52x16,topf', 'kon-welle:5x16-52x16', 'kon-bund:40x20,80x180', 'kon-bund:80x20', 'kon-sitze:26x20g', 'kon-sitze:26x20q-44x20',
+      'kon-sitze:26x20-26x20,0i', 'kon-sitze:26x20-44x20,0i,0i', 'kon-sitze:26x20-44x20,1i', 'kon-dreh:fase', 'kon-dreh:topf-gut', 'kon-dreh:fase-mittel', 'kon-dreh-stellen:fase-gut,absatz-gut,konus-gut', 'kon-dreh-stellen:fase-gut,fase-gut,absatz-gut,konus-gut',
+      'kon-grundloch', 'kon-grundloch:7-20-36', 'kon-grundloch:10-20-29', 'kon-grundloch:10-20-36,topf', 'kon-grundloch:10-20-36,voll,n', 'kon-grundloch-spiel:19', 'kon-grundloch-spiel:99', 'kon-zentrier:D', 'kon-zentrier', 'kon-zentrier-formen:x', 'kon-spitzen:x',
+      'kon-absatz', 'kon-absatz:G', 'kon-absatz:E,topf', 'kon-absatz:E,mantel,beide', 'kon-absatz-formen:x', 'kon-absatz-spiel:E', 'kon-absatz-spiel:E,topf',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })

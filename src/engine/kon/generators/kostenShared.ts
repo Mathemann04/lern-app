@@ -17,8 +17,8 @@ const FROM_ANSWER = 0.06
 const FROM_OTHERS = 0.03
 const TOO_BIG = 1e9
 
-// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts)
-export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl'
+// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts); mm, n, kg, prozent, mm2: Dreh- und Schleifteile (3b, generators/span….ts)
+export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'n' | 'kg' | 'prozent'
 const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => string; readonly plain: string; readonly unit: string }>> = {
   jahr: { show: (r) => `${moneyTex(r)} im Jahr`, plain: '€ im Jahr', unit: '\\text{Euro/Jahr}' },
   stueck: { show: (r) => `${pieceTex(r)} je Stück`, plain: '€ je Stück', unit: '\\text{Euro/Stück}' },
@@ -29,6 +29,11 @@ const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => strin
   min: { show: (r) => withUnit(ratToNumber(r), 'min'), plain: 'min', unit: '\\text{min}' },
   h: { show: (r) => withUnit(ratToNumber(r), 'h'), plain: 'h', unit: '\\text{h}' },
   stueckzahl: { show: (r) => countTex(r), plain: 'Stück', unit: '\\text{Stück}' },
+  mm: { show: (r) => withUnit(ratToNumber(r), 'mm'), plain: 'mm', unit: '\\text{mm}' },
+  mm2: { show: (r) => `$${numberTex(ratToNumber(r))}\\,\\text{mm}^2$`, plain: 'mm²', unit: '\\text{mm}^2' },
+  n: { show: (r) => withUnit(ratToNumber(r), 'N', ratToNumber(r) >= 100 ? 0 : 1), plain: 'N', unit: '\\text{N}' },
+  kg: { show: (r) => withUnit(ratToNumber(r), 'kg'), plain: 'kg', unit: '\\text{kg}' },
+  prozent: { show: (r) => withUnit(ratToNumber(r), '%', 1), plain: '%', unit: '\\%' },
 }
 export const showAmount = (unit: AmountUnit, r: Rational | number) => UNITS[unit].show(typeof r === 'number' ? rat(Math.round(r * 100), 100) : r)
 
@@ -42,12 +47,14 @@ export type AmountSpec = Pick<GuidedStep, 'id' | 'title' | 'question' | 'hint' |
   readonly textOnly?: readonly KonWrong[]
   // falsche Antworten im geführten Modus auf so viele Euro gerundet (die Frage sagt es dazu), sonst verraten krumme Cent die Lösung
   readonly round?: number
+  // andere Schreibweise als die übliche der Einheit, z. B. immer mit zwei Stellen
+  readonly show?: (r: Rational) => string
 }
 
 // Schritt mit einer Zahl als Ergebnis; null, wenn weniger als drei brauchbare falsche Werte bleiben
 export function amountStep(rng: Rng, spec: AmountSpec, focus?: string): GuidedStep | null {
-  const { correct, unit, wrongs, textOnly = [], round, ...rest } = spec
-  const { show, plain, unit: latex } = UNITS[unit]
+  const { correct, unit, wrongs, textOnly = [], round, show = UNITS[spec.unit].show, ...rest } = spec
+  const { plain, unit: latex } = UNITS[unit]
   const value = ratToNumber(correct)
   const kept: Amount[] = []
   for (const w of wrongs) {

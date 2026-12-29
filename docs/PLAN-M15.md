@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2 und 3a sind fertig (29.12.2026), als Nächstes Schritt 3b.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a und 3b sind fertig (29.12.2026), als Nächstes Schritt 4.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -286,6 +286,25 @@ Wird je Schritt ergänzt; jede Regel bekommt Katalogbeispiel, eigenen Text und L
 | `kon-lagen-alle`, `kon-lagen-eine` | auch Lagen gezählt, die nicht passen, bzw. nur die gedachte | 4 → 8 bzw. 1 |
 | `kon-lagen-richtige` | richtige Lage bei den falschen mitgezählt | 3 → 4 Lagen |
 | `kon-lagen-merkmal` | falsches Merkmal geprüft | 3 → 2 Lagen |
+| `kon-span-durchmesser` | Durchmesser nicht quadriert | 67,5 % → 45 % Späne |
+| `kon-span-rest` | Fertigteil statt Späne angegeben | 67,5 % → 32,5 % |
+| `kon-span-laenge` | dicken Bund nicht mitgezählt | 67,5 % → 75 % |
+| `kon-span-basis` | durch das Fertigteil statt durch das Rohteil geteilt | 67,5 % → 207,7 % |
+| `kon-span-rohteil` | ganzes Rohteil statt der Späne | 5,33 → 7,9 kg |
+| `kon-span-kosten` | nur den Werkstoff der Späne bezahlt, das Zerspanen vergessen | Kosten der Späne |
+| `kon-loch-ohne-auslauf`, `kon-loch-abgezogen` | Auslauf vergessen bzw. abgezogen | Kernloch 27 → 20 bzw. 13 mm |
+| `kon-loch-kegel-dabei` | Bohrkegel zur Kernlochtiefe gezählt | 27 → 29,55 mm |
+| `kon-loch-kegel-vergessen` | Bohrkegel bei der Spitze vergessen | 29,55 → 27 mm |
+| `kon-loch-kegel-nenn`, `-halb`, `-ganz` | Kegel aus Nenndurchmesser, Radius oder so hoch wie der Durchmesser | 2,55 → 3 bzw. 1,28 bzw. 8,5 mm |
+| `kon-loch-wand` | verlangte Restwand vergessen | größte Gewindelänge |
+| `kon-loch-tiefe-rest` | Tiefe statt Restwand angegeben | Restwand 6,45 → 29,55 mm |
+| `kon-zentrier-gewicht` | ganzes Gewicht statt des halben | 2,79 → 3,14 mm |
+| `kon-zentrier-masse` | Masse statt Gewichtskraft eingesetzt | 640 → 64 N |
+| `kon-zentrier-faktor` | Vorfaktor 1,15 vergessen | 2,79 → 2,43 mm |
+| `kon-zentrier-schnitt` | Faktor 2,5 bei der Schnittkraft vergessen | 2,79 → 2,08 mm |
+| `kon-zentrier-nur-gewicht` | Schnittkraft weggelassen | 2,79 → 1,43 mm |
+| `kon-zentrier-wurzel`, `-quadrat` | Wurzel vergessen bzw. beim Umstellen nicht quadriert | 2,79 → 6,78 mm |
+| `kon-zentrier-abrunden`, `-gross` | kleinere bzw. übernächste Größe gewählt | 3,15 → 2,5 bzw. 4 mm |
 | `kon-umform-dehnung` | $\frac{\Delta h}{h_0}$ statt $\ln$ | −0,470 → −0,375 |
 | `kon-umform-eta` | mit dem Wirkungsgrad malgenommen | 10,2 → 4,3 kJ |
 | `kon-ronde-kehrwert` | $\frac{\pi}{4}$ statt $\frac{4}{\pi}$ unter der Wurzel | 120 → 94,2 mm |
@@ -326,7 +345,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | **fertig** (28.12.2026, siehe unten) |
 | 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | **fertig** (29.12.2026, siehe unten) |
 | 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | **fertig** (29.12.2026, siehe unten) |
-| 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | Extra hoch |
+| 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | **fertig** (29.12.2026, siehe unten) |
 | 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | Extra hoch |
 | 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | Extra hoch |
 | 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | Extra hoch |
@@ -400,9 +419,26 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   Fehler, den die Aufgabe nicht kannte); bei nur zwei Bohrungen riet die App zum Versetzen, das dort nicht hilft; ohne Schrauben blieb der Werkzeugwechsel im Arbeitsplan stehen. Der Rest waren
   wieder Texte: „Warum ist das falsch?“ verriet die Antwort, oder die Erklärung nahm den nächsten Schritt vorweg. Die messbaren Funde stehen als Tests in `montageRechnung.test.ts`.
 
-**Einstieg für Schritt 3b:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“), Muster für ein Thema mit Bildern, Antippen und Zahlen: `montageFuegen.ts`, `joints.ts` mit
-`JointView.tsx` (eine Stelle gut und ungünstig gezeichnet) und `montageShared.ts`. Das Thema „Gestaltung spanend gefertigter Teile“ (Gebiet Trennen) ersetzt seinen Eintrag `konSoon` im Katalog. Stoff mit
-`grep -n -i 'freistich\|gewindegrund\|zentrierbohr\|spanend' docs/konstruktion/*.md`; Regeln 2, 5 und 6 oben beachten (Tabellenwerte stehen in der Aufgabe, DIN 509 nur mit Namen).
+**Schritt 3b gebaut (29.12.2026):**
+
+- **„Gestaltung spanend gefertigter Teile“** (Gebiet Trennen) in drei Stufen und vier Unterthemen (Drehteile und Aufspannung; Gewindegrundloch; Zentrierbohrung; Schleifen und
+  Freistich): 48 Wissensfragen und 17 Arten erzeugter Aufgaben: Wellen vergleichen, Abschnitte finden, die der Meißel nicht erreicht, ungünstige Stellen erkennen, antippen und
+  ändern, Späne in Prozent, Kilogramm und Euro mit eingesetztem Ring als Alternative, Grundloch als Zeichnung wählen, beschriften, Kernlochtiefe, Bohrkegel und Restwand rechnen,
+  größte Gewindelänge, fehlerhafte Zeichnung prüfen, Zentrierformen, Größe der Zentrierbohrung mit Runden auf die nächste Stufe (auch mit geänderter Bedingung und rückwärts zur
+  größten Masse), Freistich Form E und F, richtige Ecke finden, Schaden auf seine Ursache zurückführen.
+- **Geführt und frei:** Tiefen, Kräfte, Durchmesser, Massen und Beträge tippt man frei selbst ein; 24 Rechenfehler erkennt die App (Katalog oben).
+- **Zum Anfassen:** Kernloch mit Regler für die Tiefe, „Gewinde schneiden“ zeigt, wie weit volles Gewinde reicht. Wellenabsatz mit vier Eckformen: erst schleifen, dann den Ring
+  aufschieben; man sieht, ob die Scheibe frei läuft, ob der Ring anliegt und wie stark die Kerbe ist. Beides steht auf der Karte und im Ergebnis.
+- **Zehn Lernkarten.** Die Tests rechnen jede Aufgabe aus Text und Bild mit eigenen Formeln nach.
+- **Allgemein nutzbar:** Stellen, die gut und ungünstig gezeichnet sind (bisher nur Montage), gibt es jetzt als Baustein für jedes weitere Gestaltungsthema (Schritte 5, 6, 10, 11).
+- **Inhaltliche Prüfung** (29.12.2026): alle nachgerechneten Zahlen stimmen (nur eine Schreibweise, 2,9 statt 2,90 mm). 25 Funde, alle behoben: Bei zwei fehlerhaften Zeichnungen
+  trafen auch falsche Antworten zu; gegen Risse hilft auch eine große Rundung, die Frage nennt jetzt beide Bedingungen; „ohne Schleifen nie ein Freistich“ widersprach der eigenen
+  Karte; Mantel, Schulter, Bund und Kerbwirkung waren nirgends erklärt. Der Rest waren wieder Texte, die die Antwort oder den nächsten Schritt verrieten. Neu als Test in
+  `spanteileRechnung.test.ts`: Keine falsche Antwort trifft auf das Bild auch zu, und kein Schritt nennt die Antwort eines späteren.
+
+**Einstieg für Schritt 4:** Vorbild ist der Klausurmodus von Mathe und Chemie: Notizen in `.claude/rules/klausur.md`, Abschnitt „Klausurmodus“ oben. Neu ist nur die offene Antwort mit
+Stichpunkten (selbst schreiben, dann abhaken, was drinstand). Die Klausuraufgabe zum Drehen (Gewindegrundloch, Zentrierbohrung) kann `spanGewinde.ts` und `spanZentrier.ts` nutzen, die zur
+Montage `montageBaugruppe.ts`.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.

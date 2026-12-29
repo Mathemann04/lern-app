@@ -1,14 +1,16 @@
 import { expect } from 'vitest'
 
 // Kleiner Rechner für gesetzte Formeln, nur für Tests (M15 Schritt 3a): Er prüft jede Gleichheit in Erklärungen und auf Karten unabhängig
-// von der Engine. Einheiten (s, min, h) zählen nicht mit.
+// von der Engine. Einheiten (s, min, h, mm, N, kg) zählen nicht mit, Prozent sind Hundertstel.
 
 export const num = (tex: string) => Number(tex.replace(/\{,\}/g, '.').replace(/\\,/g, ''))
 
-// Wert einer Formel aus Zahlen, +, −, ·, Brüchen und Klammern; null, wenn etwas anderes darin steht
+const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kg)\}(?:\^2)?/g
+
+// Wert einer Formel aus Zahlen, +, −, ·, Brüchen, Wurzeln, Hochzahlen und Klammern; null, wenn etwas anderes darin steht
 export function valueOf(tex: string): number | null {
-  const plain = tex.replace(/\\,\\text\{(?:s|min|h)\}/g, '').replace(/\{,\}/g, '.').replace(/\\,/g, '')
-  const tokens = plain.match(/\d+(?:\.\d+)?|\\cdot|\\frac|[-+(){}]|\S/g) ?? []
+  const plain = tex.replace(UNITS, '').replace(/\{,\}/g, '.').replace(/\\,/g, '')
+  const tokens = plain.match(/\d+(?:\.\d+)?|\\cdot|\\frac|\\sqrt|\\%|[-+(){}^]|\S/g) ?? []
   let at = 0
   let failed = false
   const take = (t: string) => {
@@ -21,10 +23,19 @@ export function valueOf(tex: string): number | null {
     return x
   }
   function factor(): number {
+    if (tokens[at] === '-') {
+      at++
+      return -factor()
+    }
+    let x = plainFactor()
+    while (!failed && (tokens[at] === '^' || tokens[at] === '\\%')) x = tokens[at++] === '^' ? x ** (tokens[at] === '{' ? inside('{', '}') : plainFactor()) : x / 100
+    return x
+  }
+  function plainFactor(): number {
     const t = tokens[at]
     if (t === '(') return inside('(', ')')
     at++
-    if (t === '-') return -factor()
+    if (t === '\\sqrt') return Math.sqrt(inside('{', '}'))
     if (t === '\\frac') {
       const top = inside('{', '}')
       return top / inside('{', '}')
@@ -49,7 +60,12 @@ export function valueOf(tex: string): number | null {
   return failed || at < tokens.length ? null : x
 }
 
-const decimals = (tex: string) => /\{,\}(\d+)$/.exec(tex.replace(/\\,\\text\{(?:s|min|h)\}/g, '').trim())?.[1].length ?? 0
+// Stellen nach dem Komma; bei Prozent zwei mehr
+function decimals(tex: string): number {
+  const bare = tex.replace(UNITS, '').trim()
+  const percent = /\\,\\%$/.test(bare)
+  return (/\{,\}(\d+)$/.exec(bare.replace(/\\,\\%$/, ''))?.[1].length ?? 0) + (percent ? 2 : 0)
+}
 
 // alle Ketten „a = b ≈ c“ prüfen; Anzahl der geprüften Gleichheiten
 export function checkEquations(latexes: readonly string[], context: string): number {

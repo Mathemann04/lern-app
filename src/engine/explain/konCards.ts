@@ -3,10 +3,11 @@ import { type Option, selectionCase, totalCost } from '../kon/selection.ts'
 import type { Card } from './cards.ts'
 import { KON_KOSTEN_CARDS } from './konKostenCards.ts'
 import { KON_MONTAGE_CARDS } from './konMontageCards.ts'
+import { KON_SPANTEILE_CARDS } from './konSpanteileCards.ts'
 
 // Lernkarten Konstruktion 1 (M15), ein Ordner je Thema; seit Schritt 1a „Form- und Gießverfahren“, seit 1b „Gusswerkstoffe und
 // Gießbarkeit“ und „Produktion und Verfahrenswahl“, seit 2 „Kosten und Wirtschaftlichkeit“ (konKostenCards.ts), seit 3a „Montagegerecht
-// gestalten“ (konMontageCards.ts). Wissenskarten mit Bild und Beispiel als Text; jeder Denkfehler des Themas steht auf einer Karte. In eigenen Worten nach
+// gestalten“ (konMontageCards.ts), seit 3b „Gestaltung spanend gefertigter Teile“ (konSpanteileCards.ts). Wissenskarten mit Bild und Beispiel als Text; jeder Denkfehler des Themas steht auf einer Karte. In eigenen Worten nach
 // docs/konstruktion/konstruktion-unterlagen.md und konstruktion-teil2.md.
 
 const GIESS = 'kon-giessverfahren'
@@ -557,4 +558,5 @@ export const KON_CARD_LIST: readonly Card[] = [
   },
   ...KON_KOSTEN_CARDS,
   ...KON_MONTAGE_CARDS,
+  ...KON_SPANTEILE_CARDS,
 ]
