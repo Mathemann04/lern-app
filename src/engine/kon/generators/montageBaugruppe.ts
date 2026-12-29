@@ -18,7 +18,7 @@ const HEIGHTS = [26, 34, 42, 50, 58]
 // ---------------------------------------------------------------- Halter vertauschen
 
 const pairText = (i: number, j: number) => `Halter ${i + 1} und ${j + 1}`
-const NONE = 'Bei keinem Paar'
+export const NONE = 'Bei keinem Paar'
 
 function pairWhy(a: Bracket, b: Bracket) {
   if (swappable(a, b)) return ex('Diese beiden passen zwar an denselben Platz. Aber unterscheiden sie sich überhaupt in etwas, das danach stören würde?', 'Was wäre nach dem Tauschen anders?')

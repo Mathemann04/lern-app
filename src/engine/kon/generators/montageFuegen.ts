@@ -46,7 +46,7 @@ const STELLEN = spotGenerators({
 
 // ---------------------------------------------------------------- Fügezeit
 
-const PINS = [
+export const PINS = [
   { id: 'passstift', name: 'Passstift', many: 'Passstifte' },
   { id: 'bolzen', name: 'Bolzen', many: 'Bolzen' },
   { id: 'zapfen', name: 'Zapfen', many: 'Zapfen' },
@@ -54,10 +54,10 @@ const PINS = [
   { id: 'duebel', name: 'Metalldübel', many: 'Metalldübel' },
   { id: 'kontaktstift', name: 'Kontaktstift', many: 'Kontaktstifte' },
 ] as const
-const DEVICES = ['Pumpen', 'Getriebe', 'Steuerkästen', 'Drucker', 'Kaffeemaschinen', 'Waagen'] as const
-const SHARES = 'Verglichen mit scharfkantigen Teilen ($100\\,\\%$) dauert das Fügen mit angefaster Bohrung $70\\,\\%$ und mit angefastem Stift $60\\,\\%$ der Zeit.'
+export const DEVICES = ['Pumpen', 'Getriebe', 'Steuerkästen', 'Drucker', 'Kaffeemaschinen', 'Waagen'] as const
+export const SHARES = 'Verglichen mit scharfkantigen Teilen ($100\\,\\%$) dauert das Fügen mit angefaster Bohrung $70\\,\\%$ und mit angefastem Stift $60\\,\\%$ der Zeit.'
 const share = (edge: Edge) => rat(EDGE_SHARE[edge], 100)
-const secTex = (r: Rational) => withUnit(ratToNumber(r), 's')
+export const secTex = (r: Rational) => withUnit(ratToNumber(r), 's')
 const other = (edge: Edge): Edge => (edge === 'stift' ? 'bohrung' : 'stift')
 const edgeText = (edge: Edge) => (edge === 'stift' ? 'mit angefastem Stift' : 'mit angefaster Bohrung')
 const dec = (r: Rational) => numberTex(ratToNumber(r))
@@ -110,8 +110,8 @@ const whyChamfer = (rng: Rng, focus?: string): GuidedStep => ({
   cards: ['kon-fuegezeit'],
 })
 
-const PER_YEAR = [6000, 9000, 12_000, 18_000, 24_000, 30_000, 36_000]
-const WAGES = [36, 40, 45, 48, 54]
+export const PER_YEAR = [6000, 9000, 12_000, 18_000, 24_000, 30_000, 36_000]
+export const WAGES = [36, 40, 45, 48, 54]
 
 // Ersparnis je Gerät (s) → im Jahr (h) → in Euro. single: Ersparnis je einzelner Stelle, spent: neue Zeit je Gerät (als Fehler)
 export function yearSteps(rng: Rng, spec: { readonly perDevice: Rational; readonly single: Rational; readonly spent: Rational; readonly count: number; readonly wage: number; readonly singleRule: string; readonly cards: readonly string[]; readonly figure?: string }, focus?: string): (GuidedStep | null)[] {
@@ -168,6 +168,65 @@ export function yearSteps(rng: Rng, spec: { readonly perDevice: Rational; readon
       focus,
     ),
   ]
+}
+
+// Ersparnis je Gerät durch die Fase
+export function deviceStepOf(rng: Rng, spec: { readonly many: string; readonly n: number; readonly sharp: Rational; readonly edge: Edge }, focus?: string): GuidedStep | null {
+  const { many, n, sharp, edge } = spec
+  const after = joinTime(sharp, edge)
+  const single = ratSub(sharp, after)
+  const perDevice = ratMul(single, rat(n))
+  return amountStep(
+    rng,
+    {
+      id: 'ersparnis-geraet',
+      title: 'Ersparnis je Gerät',
+      question: `In jedem Gerät stecken $${n}$ ${many}. Wie viel Zeit spart die Fase je Gerät?`,
+      correct: perDevice,
+      unit: 's',
+      wrongs: [
+        { rule: 'kon-fuege-einer', value: single },
+        { rule: 'kon-fuege-neu', value: ratMul(after, rat(n)) },
+        { rule: 'kon-fuegezeit', value: ratMul(ratSub(sharp, joinTime(sharp, other(edge))), rat(n)) },
+      ],
+      hint: 'Die Ersparnis fällt an jeder Fügestelle an.',
+      explanation: ex(`An jeder Stelle fallen $${dec(sharp)}\\,\\text{s} - ${dec(after)}\\,\\text{s} = ${dec(single)}\\,\\text{s}$ weg, an $${n}$ Stellen zusammen $${n} \\cdot ${dec(single)}\\,\\text{s} = ${dec(perDevice)}\\,\\text{s}$.`, `$${n} \\cdot ${dec(single)} = ${dec(perDevice)}\\,\\text{s}$.`),
+      cards: ['kon-fuegezeit'],
+    },
+    focus,
+  )
+}
+
+// Lohnt sich die Fase im Jahr? money: Ersparnis im Jahr (auch die eigene), cost: Preis je Fase in Cent
+export function worthStepOf(rng: Rng, spec: { readonly money: number; readonly cost: number; readonly n: number; readonly count: number }, focus?: string): GuidedStep {
+  const { money, cost, n, count } = spec
+  const costYear = (cost * n * count) / 100
+  const worth = costYear < money
+  const text = {
+    yes: 'Ja, die Montage wird um mehr billiger, als die Fasen kosten',
+    no: 'Nein, die Fasen kosten mehr, als die Montage billiger wird',
+    cheap: 'Nein, die Zeit für ein paar Stifte spielt für die Kosten nie eine Rolle',
+    always: 'Ja, eine kürzere Fügezeit lohnt sich bei jedem Preis',
+  }
+  const compare = ex(`Rechne beide Seiten für ein ganzes Jahr aus: die Ersparnis und alle Fasen zusammen. Es sind $${n}$ Fasen je Gerät.`, 'Rechne beide Seiten für ein ganzes Jahr aus.')
+  return {
+    id: 'fase-lohnt',
+    title: 'Lohnt sich die Fase?',
+    question: `Jede Fase kostet ${centTex(cost)}. Lohnt sie sich?`,
+    choices: konChoices(
+      rng,
+      { content: worth ? text.yes : text.no },
+      [
+        { content: worth ? text.no : text.yes, mis: 'kon-fuege-einer', why: compare },
+        { content: text.cheap, mis: 'kon-mis-mo-teile-egal' },
+        { content: text.always, mis: 'kon-mis-mo-ohne-preis', why: ex('Auch die Fase kostet Geld. Vergleiche ihren Preis mit dem, was sie spart.', 'Auch die Fase kostet Geld.') },
+      ],
+      focus,
+    ),
+    hint: `Wie viele Fasen sind es im Jahr, und was kosten sie zusammen?`,
+    explanation: ex(`Im Jahr sind es $${numberTex(count, 0)} \\cdot ${n} = ${numberTex(count * n, 0)}$ Fasen, zusammen ${euroTex(costYear)}. Gespart werden ${moneyTex(money)} im Jahr.`, `Fasen: ${euroTex(costYear)}, Ersparnis: ${moneyTex(money)} im Jahr.`),
+    cards: ['kon-fuegezeit'],
+  }
 }
 
 const fuegezeit: KonGenerator = {
@@ -262,25 +321,7 @@ const fuegezeit: KonGenerator = {
       },
       focus,
     )
-    const deviceStep = amountStep(
-      rng,
-      {
-        id: 'ersparnis-geraet',
-        title: 'Ersparnis je Gerät',
-        question: `In jedem Gerät stecken $${n}$ ${pin.many}. Wie viel Zeit spart die Fase je Gerät?`,
-        correct: perDevice,
-        unit: 's',
-        wrongs: [
-          { rule: 'kon-fuege-einer', value: single },
-          { rule: 'kon-fuege-neu', value: ratMul(after, rat(n)) },
-          { rule: 'kon-fuegezeit', value: ratMul(ratSub(sharp, joinTime(sharp, other(edge))), rat(n)) },
-        ],
-        hint: 'Die Ersparnis fällt an jeder Fügestelle an.',
-        explanation: ex(`An jeder Stelle fallen $${dec(sharp)}\\,\\text{s} - ${dec(after)}\\,\\text{s} = ${dec(single)}\\,\\text{s}$ weg, an $${n}$ Stellen zusammen $${n} \\cdot ${dec(single)}\\,\\text{s} = ${dec(perDevice)}\\,\\text{s}$.`, `$${n} \\cdot ${dec(single)} = ${dec(perDevice)}\\,\\text{s}$.`),
-        cards,
-      },
-      focus,
-    )
+    const deviceStep = deviceStepOf(rng, { many: pin.many, n, sharp, edge }, focus)
     if (level === 2)
       return done(
         {
@@ -304,38 +345,14 @@ const fuegezeit: KonGenerator = {
     if (Math.abs(costYear / money - 1) < 0.25 || costYear < money !== worth) return null
     const device = rng.pick(DEVICES)
     const [hoursStep, moneyStep] = yearSteps(rng, { perDevice, single, spent: ratMul(after, rat(n)), count, wage, singleRule: 'kon-fuege-einer', cards }, focus)
-    const text = {
-      yes: 'Ja, die Montage wird um mehr billiger, als die Fasen kosten',
-      no: 'Nein, die Fasen kosten mehr, als die Montage billiger wird',
-      cheap: 'Nein, die Zeit für ein paar Stifte spielt für die Kosten nie eine Rolle',
-      always: 'Ja, eine kürzere Fügezeit lohnt sich bei jedem Preis',
-    }
-    const compare = ex(`Rechne beide Seiten für ein ganzes Jahr aus: die Ersparnis und alle Fasen zusammen. Es sind $${n}$ Fasen je Gerät.`, 'Rechne beide Seiten für ein ganzes Jahr aus.')
-    const decide: GuidedStep = {
-      id: 'fase-lohnt',
-      title: 'Lohnt sich die Fase?',
-      question: `Jede Fase kostet ${centTex(cost)}. Lohnt sie sich?`,
-      choices: konChoices(
-        rng,
-        { content: worth ? text.yes : text.no },
-        [
-          { content: worth ? text.no : text.yes, mis: 'kon-fuege-einer', why: compare },
-          { content: text.cheap, mis: 'kon-mis-mo-teile-egal' },
-          { content: text.always, mis: 'kon-mis-mo-ohne-preis', why: ex('Auch die Fase kostet Geld. Vergleiche ihren Preis mit dem, was sie spart.', 'Auch die Fase kostet Geld.') },
-        ],
-        focus,
-      ),
-      hint: `Wie viele Fasen sind es im Jahr, und was kosten sie zusammen?`,
-      explanation: ex(`Im Jahr sind es $${numberTex(count, 0)} \\cdot ${n} = ${numberTex(count * n, 0)}$ Fasen, zusammen ${euroTex(costYear)}. Gespart werden ${moneyTex(money)} im Jahr.`, `Fasen: ${euroTex(costYear)}, Ersparnis: ${moneyTex(money)} im Jahr.`),
-      cards,
-    }
+    const decide = worthStepOf(rng, { money, cost, n, count }, focus)
     return done(
       {
         instruction: 'Lohnt sich die Fase?',
         situation: `In jedes Gerät (${device}) kommen $${n}$ ${pin.many}. Mit scharfen Kanten dauert jeder ${secTex(sharp)}. ${SHARES} Künftig soll ${edge === 'stift' ? 'jeder Stift' : 'jede Bohrung'} angefast sein.`,
         steps: [deviceStep, hoursStep, moneyStep, decide],
         resultQuestion: 'Im Jahr:',
-        resultText: `Ersparnis ${moneyTex(money)}, Kosten der Fasen ${euroTex(costYear)}.\n${worth ? text.yes : text.no}.`,
+        resultText: `Ersparnis ${moneyTex(money)}, Kosten der Fasen ${euroTex(costYear)}.\n${decide.choices.find((c) => c.correct)!.content}.`,
       },
       `jahr:${edge}:${pin.id}:${device}:${worth ? 'ja' : 'nein'}`,
     )

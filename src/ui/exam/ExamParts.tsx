@@ -11,7 +11,7 @@ import {
   numberAnswer,
   typedText,
 } from '../../engine/exam/grade.ts'
-import type { ExamAnswers, ExamPart, ExamTask } from '../../engine/exam/types.ts'
+import type { ExamAnswers, ExamPart, ExamTask, SequenceAnswer } from '../../engine/exam/types.ts'
 import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
@@ -26,11 +26,14 @@ import { Formula } from '../Formula.tsx'
 import { NumberAnswer } from '../numeric/NumberAnswer.tsx'
 import { RichText } from '../RichText.tsx'
 import { points, pointsOf, typedContent } from './examText.ts'
+import { isKonFigureId } from '../../engine/kon/figureId.ts'
+import { OpenPrompt, OpenResultList, SequencePicker, SequenceResult } from './OpenAnswers.tsx'
 
 // Eingabe in Kästchen (Mathe, M13) erst bei Bedarf laden: Sie bringt die Mathe-Tastatur mit
 const EntryEditor = lazy(() => import('./EntryEditor.tsx'))
 // Bilder der Werkstoffkunde auf dem Aufgabenblatt (M5 Schritt 3c) erst bei Bedarf laden
 const FigureById = lazy(() => import('../FigureById.tsx').then((m) => ({ default: m.FigureById })))
+const FigureChoice = lazy(() => import('../FigureById.tsx').then((m) => ({ default: m.FigureChoice })))
 
 // Ausgangslage einer Klausuraufgabe auf dem Aufgabenblatt: Text, Angabe als Formel, Hinweise und (M13 Schritt 5b-2a, „Graph
 // ablesen“) der Graph, nach der Abgabe mit den abgelesenen Maßen
@@ -44,7 +47,7 @@ export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean })
           <Formula tex={task.givenLatex} />
         </FitWidth>
       )}
-      <RichText text={task.note} className="text-sm text-zinc-600" />
+      {task.note && <RichText text={task.note} className="text-sm text-zinc-600" />}
       {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
       {/* nach der Abgabe die ganze Kurve (gebrochen-rationale Funktion, M13 Schritt 6b-2) */}
       {solved && task.resultSketch && <CurveSketch input={task.resultSketch} />}
@@ -119,10 +122,19 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
       {states.map(({ item, build, chosen }) => (
         <div key={item.id} className="space-y-2" data-testid="exam-item">
           <p className="font-medium">
-            <RichText text={item.question} inline />
-            <span className="ml-2 text-sm font-normal text-zinc-500">({points(item.points)})</span>
+            <RichText text={item.hideQuestion && !build ? item.title : item.question} inline />
+            <span className="ml-2 text-sm font-normal whitespace-nowrap text-zinc-500">({points(item.points)})</span>
           </p>
-          {build && free && build.entries ? (
+          {item.figure && (
+            <Suspense fallback={null}>
+              <FigureById id={item.figure} />
+            </Suspense>
+          )}
+          {build?.open ? (
+            <OpenPrompt answer={answers[item.id]} onChange={(answer) => onPick(item.id, answer)} />
+          ) : build?.sequence ? (
+            <SequencePicker sequence={build.sequence} answer={answers[item.id]} onChange={(answer) => onPick(item.id, answer)} />
+          ) : build && free && build.entries ? (
             editing === item.id ? (
               <Suspense fallback={<p className="text-sm text-zinc-500">Mathe-Tastatur lädt …</p>}>
                 <EntryEditor
@@ -168,7 +180,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
               <div className="flex flex-wrap items-center gap-3">
                 {typedText(answers[item.id]) !== null ? (
                   <p data-testid="typed-answer">
-                    Deine Zahl: <RichText text={typedContent(typedText(answers[item.id])!, build.numeric.unit)} inline />
+                    Deine Zahl: <RichText text={typedContent(typedText(answers[item.id])!, build.numeric)} inline />
                   </p>
                 ) : chosen ? (
                   <p>
@@ -197,7 +209,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
               </button>
             </div>
           ) : build ? (
-            <div className={`grid gap-2 ${build.options.every((o) => o.curveSketch) ? 'grid-cols-2' : 'sm:grid-cols-2'}`} role="group" aria-label="Antworten">
+            <div className={`grid gap-2 ${build.options.every((o) => o.curveSketch || (o.figure && isKonFigureId(o.figure))) ? 'grid-cols-2' : 'sm:grid-cols-2'}`} role="group" aria-label="Antworten">
               {build.options.map((option) => {
                 const selected = chosen?.id === option.id
                 return (
@@ -215,6 +227,13 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                       // Skizze eines Graphen (M13 Schritt 6b-3)
                       <span className="block w-full py-1">
                         <CurveChoice choice={option.curveSketch} label={sketchLabel(option.content)} />
+                      </span>
+                    ) : option.figure && isKonFigureId(option.figure) ? (
+                      // Bild der Konstruktion (M15 Schritt 4): content nennt für Vorlesehilfen, was zu sehen ist
+                      <span className="block w-full py-1">
+                        <Suspense fallback={null}>
+                          <FigureChoice id={option.figure} label={option.content} />
+                        </Suspense>
                       </span>
                     ) : option.figure && figureById(option.figure) ? (
                       <span className="block w-full py-1">
@@ -260,16 +279,17 @@ export function PartResultView({ part, result, answers, states }: PartResultProp
       <PartHeader part={part} earned={result.points} />
       {result.items.map((r) => {
         const text = typedText(answers[r.item.id])
-        const unit = states.find((s) => s.item.id === r.item.id)?.build?.numeric?.unit ?? ''
-        return <ItemResultView key={r.item.id} result={r} typed={text === null ? null : typedContent(text, unit)} />
+        const build = states.find((s) => s.item.id === r.item.id)?.build
+        return <ItemResultView key={r.item.id} result={r} typed={text === null ? null : typedContent(text, build?.numeric)} answer={answers[r.item.id]} sequence={build?.sequence} />
       })}
     </section>
   )
 }
 
 // typed: eingetippte Zahl (Text mit Formel), sonst null
-function ItemResultView({ result: r, typed }: { result: ItemResult; typed: string | null }) {
-  const status = STATUS[r.status]
+function ItemResultView({ result: r, typed, answer, sequence }: { result: ItemResult; typed: string | null; answer: string | undefined; sequence?: SequenceAnswer }) {
+  // offene Antwort: Man hat selbst abgehakt, „falsch“ wäre das falsche Wort
+  const status = r.open && r.status === 'falsch' ? { ...STATUS.falsch, label: 'Kein Stichpunkt abgehakt' } : r.open && r.status === 'teilweise' ? { ...STATUS.teilweise, label: 'Teilweise' } : STATUS[r.status]
   const info = r.status === 'falsch' && r.chosen?.errorRuleId ? examErrorInfo(r.chosen.errorRuleId) : null
   const why = r.chosen?.why ?? info?.why
   // falsche Antwort ohne typischen Fehler (weitere Antwort einer Klausurfrage): Erklärung ohne Namen
@@ -278,13 +298,20 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
     <div className="space-y-2 rounded-2xl border border-zinc-200 px-4 py-3">
       <p className="font-medium">
         <RichText text={r.item.question} inline />
-        <span className="ml-2 text-sm font-normal text-zinc-500">
+        <span className="ml-2 text-sm font-normal whitespace-nowrap text-zinc-500">
           {pointsOf(r.points, r.item.points)}
         </span>
       </p>
       <p className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${status.className}`}>{status.label}</p>
-      {r.chosen && (
-        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} sketch={typed === null ? r.chosen.curveSketch : undefined} marked={r.status === 'falsch'} />
+      {r.item.figure && (
+        <Suspense fallback={null}>
+          <FigureById id={r.item.figure} />
+        </Suspense>
+      )}
+      {r.open && <OpenResultList open={r.open} answered={r.status !== 'offen'} />}
+      {sequence && <SequenceResult sequence={sequence} answer={answer} />}
+      {!r.open && !sequence && r.chosen && (
+        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} sketch={typed === null ? r.chosen.curveSketch : undefined} figure={r.chosen.figure} marked={r.status === 'falsch'} />
       )}
       {r.close && (
         <p className="text-sm text-amber-800">
@@ -293,10 +320,14 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
             : 'Knapp daneben: Prüfe deine Rundung. Das gibt hier trotzdem die vollen Punkte.'}
         </p>
       )}
-      {r.status !== 'richtig' && (
-        <LabeledAnswer label="Richtig" text={r.correct.content} sketch={r.correct.curveSketch} />
+      {!r.open && !sequence && r.status !== 'richtig' && (
+        <LabeledAnswer label="Richtig" text={r.correct.content} sketch={r.correct.curveSketch} figure={r.correct.figure} />
       )}
-      {r.status === 'teilweise' && r.chosen?.share && <p className="text-sm text-zinc-600">Halbe Punkte: {r.chosen.share.reason}.</p>}
+      {r.status === 'teilweise' && r.chosen?.share && (
+        <p className="text-sm text-zinc-600">
+          {r.chosen.share.value === 0.5 ? 'Halbe Punkte' : 'Teilpunkte'}: {r.chosen.share.reason}.
+        </p>
+      )}
       {r.status === 'folgefehler' && <p className="text-sm text-zinc-600">Du hast mit deinem Ergebnis von vorher richtig weitergerechnet. Dafür gibt es die vollen Punkte.</p>}
       {error && (
         <div className="rounded-xl bg-red-50 px-3 py-2 text-zinc-800">
@@ -307,7 +338,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
         </div>
       )}
       <details className="text-sm text-zinc-700">
-        <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent-700">Lösungsweg</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent-700">{r.open || sequence ? 'Erklärung' : 'Lösungsweg'}</summary>
         <RichText text={r.explanation.detailed} />
         {r.ownExplanation && (
           <p className="mt-2">
@@ -321,7 +352,19 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
 }
 
 // Antwort mit Namen davor; eine einzelne Formel (Tabelle, Matrix) steht darunter und setzt sich kleiner, bis sie passt
-function LabeledAnswer({ label, text, sketch, marked = false }: { label: string; text: string; sketch?: SketchChoice | DiscSketch; marked?: boolean }) {
+function LabeledAnswer({ label, text, sketch, figure, marked = false }: { label: string; text: string; sketch?: SketchChoice | DiscSketch; figure?: string; marked?: boolean }) {
+  // Bild der Konstruktion als Antwort (M15 Schritt 4)
+  if (figure && isKonFigureId(figure))
+    return (
+      <div className="text-zinc-700">
+        <p>{label}:</p>
+        <div className="max-w-64">
+          <Suspense fallback={null}>
+            <FigureChoice id={figure} label={text} />
+          </Suspense>
+        </div>
+      </div>
+    )
   // Skizze eines Graphen (M13 Schritt 6b-3): das Bild statt der Beschreibung, falsch mit dem falschen Bereich rot
   if (sketch)
     return (

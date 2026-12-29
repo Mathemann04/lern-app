@@ -4536,3 +4536,13 @@ Neue Entscheidungen unten anfügen.
   - **Die Formel für den Zentrierdurchmesser steht in jeder Aufgabe dabei**, wie in der Prüfung; geübt wird das richtige Einsetzen: halbes Gewicht, Schnittkraft, nächste Größe darüber.
   - **Preise und Stückzahlen sind erfunden.** Beim großen Bund zählt der Vergleich: Späne bezahlen (Werkstoff und Zerspanen) oder einen Ring einsetzen.
   - **Kernloch und Wellenabsatz rechnen aus demselben Umriss, den man sieht.** Ob die Scheibe frei läuft und der Ring anliegt, steht in keiner Tabelle, sondern folgt aus dem Bild.
+- 29.12.2026: **M15 Schritt 4** (Klausurmodus für Konstruktion 1). Entschieden beim Bauen:
+  - **Offene Antworten bewertet man selbst:** erst schreiben, dann abgeben, dann Stichpunkte abhaken. Die App kann einen freien Satz nicht prüfen und tut auch nicht so; die Seite bittet
+    um Ehrlichkeit. Mehr Stichpunkte als nötig geben nie mehr Punkte als die Frage hat.
+  - **Teilpunkte beim Ordnen** zählen jede Karte am richtigen Platz. Zwei vertauschte Bilder kosten also nur diese beiden.
+  - **Klausur-Überblick zeigt alle zwölf Aufgaben**, auch die sechs, die noch kommen; so sieht man, was in der Klausur dran ist. Die Zeile „Demnächst“ auf der Seite des Fachs entfällt.
+  - **Der Bauplan heißt „geschätzt“**, weil er auf drei älteren Prüfungen beruht, zum Teil von anderen Dozenten.
+  - **Teile, die sich gegenseitig verraten, kommen nie zusammen** (z. B. Kostenfaktoren der Montage neben dem Arbeitsplan). Fragen zum Aushärten der Kerne stehen immer in derselben
+    Reihenfolge, sonst verriete sie die Namen der Bilder. Lässt es sich nicht trennen, erscheint die zweite Frage erst nach der ersten und zeigt bis dahin nur ihren Titel.
+  - **DIN 8580 fehlt noch in Aufgabe 1** und kommt mit dem Thema in Schritt 7.
+  - Nebenbei: Der Browser-Test zur Leiste am Handy maß manchmal, bevor die Schrift geladen war (auf dem PC immer rot); er wartet jetzt darauf. Die App war in Ordnung.

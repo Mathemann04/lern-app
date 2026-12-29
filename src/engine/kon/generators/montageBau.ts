@@ -4,7 +4,7 @@ import { type Rational, rat, ratAdd, ratDiv, ratSub, ratToNumber } from '../../r
 import { designsId, workplanId } from '../assemblyFigures.ts'
 import { BUILDS, BUILD_CASES, BUILD_EXAMPLES, BUILD_MEANS, BUILD_NAME, BUILD_REASON, type BuildId, type BuildState, type ReasonKey } from '../buildCases.ts'
 import { countTex, euroTex, moneyNumber, moneyTex, numberTex, pieceTex, withUnit } from '../format.ts'
-import { type Design, OPERATIONS, type OperationId, type PlanRow, assemblyCents, operationById, planSeconds } from '../joining.ts'
+import { type Design, OPERATIONS, type OperationId, type PlanRow, assemblyCents, pieceCents, operationById, planSeconds } from '../joining.ts'
 import { amountStep, complete, showsFocus } from './kostenShared.ts'
 import { yearSteps } from './montageFuegen.ts'
 import { type KonGenerator, type KonWrong, ex, konChoices, rowTrap } from './shared.ts'
@@ -169,12 +169,12 @@ const wahl: KonGenerator = {
 
 // ---------------------------------------------------------------- Montagezeit aus dem Arbeitsplan
 
-const DEVICES = ['Pumpe', 'Kaffeemaschine', 'Waage', 'Lampe', 'Bohrmaschine', 'Fahrradbremse', 'Steuerkasten', 'Türschloss'] as const
-const PER_YEAR = [6000, 9000, 12_000, 18_000, 24_000, 30_000]
-const WAGES = [36, 40, 45, 48, 54]
+export const DEVICES = ['Pumpe', 'Kaffeemaschine', 'Waage', 'Lampe', 'Bohrmaschine', 'Fahrradbremse', 'Steuerkasten', 'Türschloss'] as const
+export const PER_YEAR = [6000, 9000, 12_000, 18_000, 24_000, 30_000]
+export const WAGES = [36, 40, 45, 48, 54]
 
 // geänderte Konstruktion: Ein Vorgang entfällt ganz
-const REMOVED: Partial<Readonly<Record<OperationId, string>>> = {
+export const REMOVED: Partial<Readonly<Record<OperationId, string>>> = {
   schluessel: 'Alle Schrauben bekommen dieselbe Größe, das Wechseln des Werkzeugs entfällt.',
   messen: 'Die Teile sitzen künftig von selbst am richtigen Platz, das Messen entfällt.',
   anreissen: 'Zwei Anschläge am Gehäuse legen die Lage fest, das Anreißen entfällt.',
@@ -182,13 +182,72 @@ const REMOVED: Partial<Readonly<Record<OperationId, string>>> = {
   schrauben: 'Die Teile rasten künftig ineinander ein, das Schrauben entfällt.',
 }
 
-function pickPlan(rng: Rng, size: number, needed: readonly OperationId[]): PlanRow[] {
+export function pickPlan(rng: Rng, size: number, needed: readonly OperationId[]): PlanRow[] {
   const must = needed.map((id) => operationById(id)!)
   const others = rng.shuffle(OPERATIONS.filter((o) => !must.includes(o) && !(o.side && must.filter((m) => m.side).length >= 2))).slice(0, size - must.length)
   const chosen = OPERATIONS.filter((o) => must.includes(o) || others.includes(o))
   return chosen.map((operation) => ({ operation, count: rng.pick(operation.counts), seconds: rng.pick(operation.seconds) }))
 }
-const rowTotal = (r: PlanRow) => r.count * r.seconds
+export const rowTotal = (r: PlanRow) => r.count * r.seconds
+
+// Montagezeit aus dem Arbeitsplan
+export function planTimeOf(rng: Rng, rows: readonly PlanRow[], focus?: string): GuidedStep | null {
+  const total = planSeconds(rows)
+  const terms = rows.map((r) => `${r.count} \\cdot ${r.seconds}`).join(' + ')
+  const once = rows.reduce((s, r) => s + r.seconds, 0)
+  const main = planSeconds(rows.filter((r) => !r.operation.side))
+  const top = [...rows].sort((a, b) => rowTotal(b) - rowTotal(a))[0]
+  const partial = total - rowTotal(top) + top.seconds
+  return amountStep(
+    rng,
+    {
+      id: 'montagezeit',
+      title: 'Montagezeit',
+      question: 'Wie lange dauert die Montage eines Geräts?',
+      correct: rat(total),
+      unit: 's',
+      wrongs: [
+        { rule: 'kon-montage-anzahl', value: rat(once) },
+        { rule: 'kon-montage-neben', value: rat(main) },
+        { rule: 'kon-montage-anzahl', value: rat(partial), why: ex(`Fast: Eine Zeile hast du nur einmal gezählt. Vergleiche die Anzahl in jeder Zeile.`, 'Eine Zeile hast du nur einmal gezählt.') },
+      ],
+      hint: 'Jede Zeile: Anzahl mal Zeit. Danach alle Zeilen zusammenzählen.',
+      explanation: ex(`$${terms} = ${total}\\,\\text{s}$. Auch Vorgänge, bei denen kein Teil dazukommt, zählen mit.`, `$${terms} = ${total}\\,\\text{s}$.`),
+      cards: ['kon-montagekosten'],
+      figure: workplanId(rows),
+    },
+    focus,
+  )
+}
+
+// Zeit je Gerät, die eine geänderte Konstruktion spart
+export function planSavingOf(rng: Rng, rows: readonly PlanRow[], change: OperationId, focus?: string): GuidedStep | null {
+  const total = planSeconds(rows)
+  const changed = rows.find((r) => r.operation.id === change)!
+  const saved = rowTotal(changed)
+  const none = 'Gar keine, denn dadurch fällt kein Teil weg'
+  return amountStep(
+    rng,
+    {
+      id: 'ersparnis',
+      title: 'Geänderte Konstruktion',
+      question: `${REMOVED[change]} Wie viel Zeit spart das je Gerät?`,
+      correct: rat(saved),
+      unit: 's',
+      wrongs: [
+        { rule: 'kon-montage-anzahl', value: rat(changed.seconds) },
+        { rule: 'kon-fuege-neu', value: rat(total - saved) },
+        { rule: 'kon-fuege-neu', value: rat(total), why: ex('Das ist die ganze Montagezeit von vorher. Gefragt ist nur, was wegfällt.', 'Gefragt ist nur, was wegfällt.') },
+      ],
+      textOnly: changed.operation.side && (focus === 'kon-mis-mo-messen' || rng.chance(0.6)) ? [{ content: none, mis: 'kon-mis-mo-messen' }] : [],
+      hint: 'Such die Zeile, die wegfällt, und achte auf ihre Anzahl.',
+      explanation: ex(`Die Zeile „${changed.operation.name}“ fällt weg: $${changed.count} \\cdot ${changed.seconds} = ${saved}\\,\\text{s}$. Neu dauert die Montage $${total} - ${saved} = ${total - saved}\\,\\text{s}$.`, `$${changed.count} \\cdot ${changed.seconds} = ${saved}\\,\\text{s}$ fallen weg.`),
+      cards: ['kon-montagekosten'],
+      figure: workplanId(rows),
+    },
+    focus,
+  )
+}
 
 const montagezeit: KonGenerator = {
   kind: 'montagezeit',
@@ -208,32 +267,10 @@ const montagezeit: KonGenerator = {
     const total = planSeconds(rows)
     const figure = workplanId(rows)
     const biggest = [...rows].sort((a, b) => rowTotal(b) - rowTotal(a))
-    const terms = rows.map((r) => `${r.count} \\cdot ${r.seconds}`).join(' + ')
     const once = rows.reduce((s, r) => s + r.seconds, 0)
     const main = planSeconds(rows.filter((r) => !r.operation.side))
-    const top = biggest[0]
-    const partial = total - rowTotal(top) + top.seconds
     const cards = ['kon-montagekosten']
-    const sum = amountStep(
-      rng,
-      {
-        id: 'montagezeit',
-        title: 'Montagezeit',
-        question: 'Wie lange dauert die Montage eines Geräts?',
-        correct: rat(total),
-        unit: 's',
-        wrongs: [
-          { rule: 'kon-montage-anzahl', value: rat(once) },
-          { rule: 'kon-montage-neben', value: rat(main) },
-          { rule: 'kon-montage-anzahl', value: rat(partial), why: ex(`Fast: Eine Zeile hast du nur einmal gezählt. Vergleiche die Anzahl in jeder Zeile.`, 'Eine Zeile hast du nur einmal gezählt.') },
-        ],
-        hint: 'Jede Zeile: Anzahl mal Zeit. Danach alle Zeilen zusammenzählen.',
-        explanation: ex(`$${terms} = ${total}\\,\\text{s}$. Auch Vorgänge, bei denen kein Teil dazukommt, zählen mit.`, `$${terms} = ${total}\\,\\text{s}$.`),
-        cards,
-        figure,
-      },
-      focus,
-    )
+    const sum = planTimeOf(rng, rows, focus)
     const device = rng.pick(DEVICES)
     const situation = `Der Arbeitsplan zeigt die Montage eines Geräts (${device}).`
     const base = { ref, instruction: `Arbeitsplan: ${device}`, cards, resultFigure: figure }
@@ -268,28 +305,7 @@ const montagezeit: KonGenerator = {
     }
     const changed = rows.find((r) => r.operation.id === change)!
     const saved = rowTotal(changed)
-    const none = 'Gar keine, denn dadurch fällt kein Teil weg'
-    const saving = amountStep(
-      rng,
-      {
-        id: 'ersparnis',
-        title: 'Geänderte Konstruktion',
-        question: `${REMOVED[change]} Wie viel Zeit spart das je Gerät?`,
-        correct: rat(saved),
-        unit: 's',
-        wrongs: [
-          { rule: 'kon-montage-anzahl', value: rat(changed.seconds) },
-          { rule: 'kon-fuege-neu', value: rat(total - saved) },
-          { rule: 'kon-fuege-neu', value: rat(total), why: ex('Das ist die ganze Montagezeit von vorher. Gefragt ist nur, was wegfällt.', 'Gefragt ist nur, was wegfällt.') },
-        ],
-        textOnly: changed.operation.side && (focus === 'kon-mis-mo-messen' || rng.chance(0.6)) ? [{ content: none, mis: 'kon-mis-mo-messen' }] : [],
-        hint: 'Such die Zeile, die wegfällt, und achte auf ihre Anzahl.',
-        explanation: ex(`Die Zeile „${changed.operation.name}“ fällt weg: $${changed.count} \\cdot ${changed.seconds} = ${saved}\\,\\text{s}$. Neu dauert die Montage $${total} - ${saved} = ${total - saved}\\,\\text{s}$.`, `$${changed.count} \\cdot ${changed.seconds} = ${saved}\\,\\text{s}$ fallen weg.`),
-        cards,
-        figure,
-      },
-      focus,
-    )
+    const saving = planSavingOf(rng, rows, change, focus)
     if (level === 2) {
       const about = (total * 100) % 60 === 0 ? '=' : '\\approx'
       const minutes = amountStep(
@@ -331,7 +347,7 @@ const montagezeit: KonGenerator = {
 
 // ---------------------------------------------------------------- Ein Teil statt mehrerer: ab welcher Stückzahl?
 
-const HOUSINGS = [
+export const HOUSINGS = [
   { id: 'gehaeuse', name: 'Gehäuse', split: 'aus vier Blechteilen verschraubt', whole: 'als ein Spritzgussteil' },
   { id: 'traeger', name: 'Träger', split: 'aus fünf Blechen geschweißt', whole: 'als ein Gussteil' },
   { id: 'rahmen', name: 'Rahmen', split: 'aus sechs Profilen verschraubt', whole: 'als ein Gussteil' },
@@ -341,6 +357,122 @@ const HOUSINGS = [
 ] as const
 const centsTex = (c: Rational) => pieceTex(ratDiv(c, rat(100)))
 const centsNumber = (c: Rational) => moneyNumber(ratDiv(c, rat(100)), 2)
+
+// Beide Bauweisen mit Lohn und Bild; whole mit dem Preis des Werkzeugs
+export type BuildPlan = { readonly split: Design; readonly whole: Design; readonly wage: number; readonly figure: string }
+
+// Kosten der Montage je Stück
+export function mountStepOf(rng: Rng, { split, wage, figure }: BuildPlan, focus?: string): GuidedStep | null {
+  const { seconds } = split
+  const mountA = assemblyCents(split, wage)
+  return amountStep(
+    rng,
+    {
+      id: 'montagekosten',
+      title: 'Montagekosten',
+      question: 'Was kostet die Montage je Stück, wenn das Bauteil aus mehreren Teilen besteht?',
+      correct: ratDiv(mountA, rat(100)),
+      unit: 'stueck',
+      wrongs: [
+        { rule: 'kon-zeit-stunden', value: rat(seconds * wage, 60) },
+        { rule: 'kon-zeit-minuten', value: rat(seconds * wage, 6000), why: ex('Beim Umrechnen hat eine Einheit bei dir $100$ Teile. Eine Minute hat $60$ Sekunden, eine Stunde $60$ Minuten.', 'Eine Stunde hat $60$ Minuten, nicht $100$.') },
+        { rule: 'kon-fuege-mal', value: rat(wage, seconds), why: ex('Zeit und Preis der Stunde gehören malgenommen: Doppelte Zeit kostet doppelt so viel.', 'Doppelte Zeit kostet doppelt so viel.') },
+        { rule: 'kon-bau-ohne-montage', value: rat(split.parts, 100), why: ex('Das sind die Kosten der Teile. Gefragt ist, was das Zusammensetzen kostet.', 'Das sind die Kosten der Teile.') },
+      ],
+      hint: 'Erst die Sekunden in Stunden umrechnen: Eine Stunde hat $3600$ Sekunden.',
+      explanation: ex(`$\\frac{${seconds}}{3600}\\,\\text{h}$ zu je ${euroTex(wage)}: $\\frac{${seconds} \\cdot ${wage}}{3600} = ${centsNumber(mountA)}$\u00a0€ je Stück.`, `$\\frac{${seconds} \\cdot ${wage}}{3600} = ${centsNumber(mountA)}$\u00a0€.`),
+      cards: ['kon-montagekosten'],
+      figure,
+    },
+    focus,
+  )
+}
+
+// Ersparnis je Stück ohne das Werkzeug; mountA in Cent darf das eigene Ergebnis sein
+export function buildSavingOf(rng: Rng, { split, whole, wage, figure }: BuildPlan, mountA: Rational, focus?: string): GuidedStep | null {
+  const mountB = assemblyCents(whole, wage)
+  const [a, b] = [ratAdd(rat(split.parts), mountA), ratAdd(rat(whole.parts), mountB)]
+  const saved = ratSub(a, b)
+  const parts = rat(split.parts - whole.parts)
+  const mountText = whole.seconds > 0 ? ` Auch das eine Teil muss kurz montiert werden: ${centsTex(mountB)}.` : ''
+  return amountStep(
+    rng,
+    {
+      id: 'bau-ersparnis',
+      title: 'Ersparnis je Stück',
+      question: 'Wie viel weniger kostet jedes Stück, wenn es aus einem einzigen Teil besteht? Rechne ohne das Werkzeug.',
+      correct: ratDiv(saved, rat(100)),
+      unit: 'stueck',
+      wrongs: [
+        { rule: 'kon-bau-ohne-montage', value: ratDiv(parts, rat(100)) },
+        { rule: 'kon-bau-summe', value: ratDiv(ratAdd(a, b), rat(100)) },
+        { rule: 'kon-bau-eine', value: ratDiv(b, rat(100)) },
+        { rule: 'kon-bau-eine', value: ratDiv(a, rat(100)) },
+      ],
+      hint: 'Rechne für beide Bauweisen Teile und Montage zusammen und vergleiche.',
+      explanation: ex(`Mehrere Teile: $${centsNumber(rat(split.parts))} + ${centsNumber(mountA)} = ${centsNumber(a)}$\u00a0€. Ein Teil: ${centsTex(b)}.${mountText} Unterschied: $${centsNumber(a)} - ${centsNumber(b)} = ${centsNumber(saved)}$\u00a0€.`, `$${centsNumber(a)} - ${centsNumber(b)} = ${centsNumber(saved)}$\u00a0€.`),
+      cards: ['kon-bauweisen-rechnen'],
+      figure,
+    },
+    focus,
+  )
+}
+
+// Stückzahl, ab der das Werkzeug bezahlt ist; saved in Cent darf das eigene Ergebnis sein
+export function buildLimitOf(rng: Rng, { split, whole, wage, figure }: BuildPlan, saved: Rational, focus?: string): GuidedStep | null {
+  const [a, b] = [pieceCents(split, wage), pieceCents(whole, wage)]
+  const parts = rat(split.parts - whole.parts)
+  const { tool } = whole
+  const limit = Math.ceil(ratToNumber(ratDiv(rat(100 * tool), saved)))
+  return amountStep(
+    rng,
+    {
+      id: 'bau-grenze',
+      title: 'Ab welcher Stückzahl?',
+      question: 'Bei welcher Stückzahl ist das Werkzeug durch die Ersparnis bezahlt?',
+      correct: rat(limit),
+      unit: 'stueckzahl',
+      wrongs: [
+        { rule: 'kon-bau-ohne-montage', value: ratDiv(rat(100 * tool), parts) },
+        { rule: 'kon-bau-summe', value: ratDiv(rat(100 * tool), ratAdd(a, b)) },
+        { rule: 'kon-bau-eine', value: ratDiv(rat(100 * tool), b) },
+        { rule: 'kon-bau-eine', value: ratDiv(rat(100 * tool), a) },
+      ],
+      round: 1,
+      hint: 'Wie oft muss die Ersparnis je Stück anfallen, bis sie so groß ist wie der Preis des Werkzeugs?',
+      explanation: ex(`Das Werkzeug kostet ${euroTex(tool)}, jedes Stück spart ${centsTex(saved)}: $\\frac{${numberTex(tool)}}{${centsNumber(saved)}} = ${numberTex(limit, 0)}$ Stück.`, `$\\frac{${numberTex(tool)}}{${centsNumber(saved)}} = ${numberTex(limit, 0)}$ Stück.`),
+      cards: ['kon-bauweisen-rechnen'],
+      figure,
+    },
+    focus,
+  )
+}
+
+// Ein Teil oder mehrere bei count Stück? limit: Stückzahl, ab der das Werkzeug bezahlt ist (auch die eigene), cents: Ersparnis je Stück
+export function buildAdviceOf(rng: Rng, spec: { readonly limit: number; readonly count: number; readonly cents: number; readonly tool: number }, focus?: string): GuidedStep {
+  const { limit, count, cents, tool } = spec
+  const yes = count > limit
+  const side = ex(`Vergleiche: Bezahlt ist das Werkzeug bei ${countTex(limit)}, geplant sind ${countTex(count)}.`, `Vergleiche ${countTex(count)} mit ${countTex(limit)}.`)
+  const [one, several] = ['Ein Teil: Die Menge bezahlt das Werkzeug', 'Mehrere Teile: Für das Werkzeug ist die Menge zu klein']
+  return {
+    id: 'bau-entscheidung',
+    title: 'Empfehlung',
+    question: `Geplant sind insgesamt ${countTex(count)}. Was empfiehlst du?`,
+    choices: konChoices(
+      rng,
+      { content: yes ? one : several },
+      [
+        { content: yes ? several : one, mis: 'kon-bau-seite', why: side },
+        { content: 'Ein Teil: Das ist bei jeder Menge billiger', mis: 'kon-mis-mo-integral-immer' },
+        { content: 'Mehrere Teile: Ihre Montage kostet so gut wie nichts', mis: 'kon-mis-mo-teile-egal', why: ex('Sieh in der Tabelle nach, was die Montage je Stück kostet.', 'Sieh in der Tabelle nach, was die Montage kostet.') },
+      ],
+      focus,
+    ),
+    hint: 'Liegt die geplante Menge über oder unter der Stückzahl, bei der das Werkzeug bezahlt ist?',
+    explanation: ex(`${countTex(count)} sparen zusammen ${euroTex((count * cents) / 100)}. Das Werkzeug kostet ${euroTex(tool)}. ${yes ? 'Ein Teil ist also günstiger.' : 'Mehrere Teile bleiben also günstiger.'}`, `Ersparnis ${euroTex((count * cents) / 100)}, Werkzeug ${euroTex(tool)}.`),
+    cards: ['kon-bauweisen-rechnen', 'kon-bauweisen'],
+  }
+}
 
 const rechnen: KonGenerator = {
   kind: 'bau-rechnen',
@@ -369,95 +501,14 @@ const rechnen: KonGenerator = {
     const count = Math.round((limit * (rng.chance(0.5) ? rng.pick([1.5, 2, 3]) : rng.pick([0.25, 0.4, 0.6]))) / 500) * 500
     if (Math.abs(count / limit - 1) < 0.2 || count < 500) return null
     const yes = count > limit
-    const parts = rat(split.parts - whole.parts)
+    const plan: BuildPlan = { split, whole: priced, wage, figure }
     const mount =
       level === 3
-        ? amountStep(
-            rng,
-            {
-              id: 'montagekosten',
-              title: 'Montagekosten',
-              question: 'Was kostet die Montage je Stück, wenn das Bauteil aus mehreren Teilen besteht?',
-              correct: ratDiv(mountA, rat(100)),
-              unit: 'stueck',
-              wrongs: [
-                { rule: 'kon-zeit-stunden', value: rat(seconds * wage, 60) },
-                { rule: 'kon-zeit-minuten', value: rat(seconds * wage, 6000), why: ex('Beim Umrechnen hat eine Einheit bei dir $100$ Teile. Eine Minute hat $60$ Sekunden, eine Stunde $60$ Minuten.', 'Eine Stunde hat $60$ Minuten, nicht $100$.') },
-                { rule: 'kon-fuege-mal', value: rat(wage, seconds), why: ex('Zeit und Preis der Stunde gehören malgenommen: Doppelte Zeit kostet doppelt so viel.', 'Doppelte Zeit kostet doppelt so viel.') },
-                { rule: 'kon-bau-ohne-montage', value: rat(split.parts, 100), why: ex('Das sind die Kosten der Teile. Gefragt ist, was das Zusammensetzen kostet.', 'Das sind die Kosten der Teile.') },
-              ],
-              hint: 'Erst die Sekunden in Stunden umrechnen: Eine Stunde hat $3600$ Sekunden.',
-              explanation: ex(`$\\frac{${seconds}}{3600}\\,\\text{h}$ zu je ${euroTex(wage)}: $\\frac{${seconds} \\cdot ${wage}}{3600} = ${centsNumber(mountA)}$\u00a0€ je Stück.`, `$\\frac{${seconds} \\cdot ${wage}}{3600} = ${centsNumber(mountA)}$\u00a0€.`),
-              cards: ['kon-montagekosten'],
-              figure,
-            },
-            focus,
-          )
+        ? mountStepOf(rng, plan, focus)
         : null
-    const mountText = level === 3 && whole.seconds > 0 ? ` Auch das eine Teil muss kurz montiert werden: ${centsTex(mountB)}.` : ''
-    const saving = amountStep(
-      rng,
-      {
-        id: 'bau-ersparnis',
-        title: 'Ersparnis je Stück',
-        question: 'Wie viel weniger kostet jedes Stück, wenn es aus einem einzigen Teil besteht? Rechne ohne das Werkzeug.',
-        correct: ratDiv(saved, rat(100)),
-        unit: 'stueck',
-        wrongs: [
-          { rule: 'kon-bau-ohne-montage', value: ratDiv(parts, rat(100)) },
-          { rule: 'kon-bau-summe', value: ratDiv(ratAdd(a, b), rat(100)) },
-          { rule: 'kon-bau-eine', value: ratDiv(b, rat(100)) },
-          { rule: 'kon-bau-eine', value: ratDiv(a, rat(100)) },
-        ],
-        hint: 'Rechne für beide Bauweisen Teile und Montage zusammen und vergleiche.',
-        explanation: ex(`Mehrere Teile: $${centsNumber(rat(split.parts))} + ${centsNumber(mountA)} = ${centsNumber(a)}$\u00a0€. Ein Teil: ${centsTex(b)}.${mountText} Unterschied: $${centsNumber(a)} - ${centsNumber(b)} = ${centsNumber(saved)}$\u00a0€.`, `$${centsNumber(a)} - ${centsNumber(b)} = ${centsNumber(saved)}$\u00a0€.`),
-        cards: ['kon-bauweisen-rechnen'],
-        figure,
-      },
-      focus,
-    )
-    const limitStep = amountStep(
-      rng,
-      {
-        id: 'bau-grenze',
-        title: 'Ab welcher Stückzahl?',
-        question: 'Bei welcher Stückzahl ist das Werkzeug durch die Ersparnis bezahlt?',
-        correct: rat(limit),
-        unit: 'stueckzahl',
-        wrongs: [
-          { rule: 'kon-bau-ohne-montage', value: ratDiv(rat(100 * tool), parts) },
-          { rule: 'kon-bau-summe', value: ratDiv(rat(100 * tool), ratAdd(a, b)) },
-          { rule: 'kon-bau-eine', value: ratDiv(rat(100 * tool), b) },
-          { rule: 'kon-bau-eine', value: ratDiv(rat(100 * tool), a) },
-        ],
-        round: 1,
-        hint: 'Wie oft muss die Ersparnis je Stück anfallen, bis sie so groß ist wie der Preis des Werkzeugs?',
-        explanation: ex(`Das Werkzeug kostet ${euroTex(tool)}, jedes Stück spart ${centsTex(saved)}: $\\frac{${numberTex(tool)}}{${centsNumber(saved)}} = ${numberTex(limit, 0)}$ Stück.`, `$\\frac{${numberTex(tool)}}{${centsNumber(saved)}} = ${numberTex(limit, 0)}$ Stück.`),
-        cards: ['kon-bauweisen-rechnen'],
-        figure,
-      },
-      focus,
-    )
-    const side = ex(`Vergleiche: Bezahlt ist das Werkzeug bei ${countTex(limit)}, geplant sind ${countTex(count)}.`, `Vergleiche ${countTex(count)} mit ${countTex(limit)}.`)
-    const [one, several] = ['Ein Teil: Die Menge bezahlt das Werkzeug', 'Mehrere Teile: Für das Werkzeug ist die Menge zu klein']
-    const decide: GuidedStep = {
-      id: 'bau-entscheidung',
-      title: 'Empfehlung',
-      question: `Geplant sind insgesamt ${countTex(count)}. Was empfiehlst du?`,
-      choices: konChoices(
-        rng,
-        { content: yes ? one : several },
-        [
-          { content: yes ? several : one, mis: 'kon-bau-seite', why: side },
-          { content: 'Ein Teil: Das ist bei jeder Menge billiger', mis: 'kon-mis-mo-integral-immer' },
-          { content: 'Mehrere Teile: Ihre Montage kostet so gut wie nichts', mis: 'kon-mis-mo-teile-egal', why: ex('Sieh in der Tabelle nach, was die Montage je Stück kostet.', 'Sieh in der Tabelle nach, was die Montage kostet.') },
-        ],
-        focus,
-      ),
-      hint: 'Liegt die geplante Menge über oder unter der Stückzahl, bei der das Werkzeug bezahlt ist?',
-      explanation: ex(`${countTex(count)} sparen zusammen ${euroTex((count * cents) / 100)}. Das Werkzeug kostet ${euroTex(tool)}. ${yes ? 'Ein Teil ist also günstiger.' : 'Mehrere Teile bleiben also günstiger.'}`, `Ersparnis ${euroTex((count * cents) / 100)}, Werkzeug ${euroTex(tool)}.`),
-      cards: ['kon-bauweisen-rechnen', 'kon-bauweisen'],
-    }
+    const saving = buildSavingOf(rng, plan, mountA, focus)
+    const limitStep = buildLimitOf(rng, plan, saved, focus)
+    const decide = buildAdviceOf(rng, { limit, count, cents, tool }, focus)
     const steps = [...(level === 3 ? [mount] : []), saving, limitStep, decide]
     if (!complete(steps, focus)) return null
     return {

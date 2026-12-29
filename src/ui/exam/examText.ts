@@ -1,14 +1,15 @@
 import type { ExamResult } from '../../engine/exam/grade.ts'
-import { formatLatex, readNumber } from '../../engine/quantity/numberDe.ts'
+import { type NumericAnswer, typedNumberTex } from '../../engine/quantity/judge.ts'
+import { readNumber } from '../../engine/quantity/numberDe.ts'
 import { recordError } from '../../state/progress.ts'
 import { recordReview } from '../../state/reviews.ts'
 
 // Texte und Hilfen der Klausurseiten (ExamTaskPage.tsx, MockExamPage.tsx, ExamParts.tsx)
 
-// eingetippte Zahl mit Einheit als Text mit Formel, z. B. „$1{,}85\,\mathrm{g}$"
-export function typedContent(text: string, unit: string): string {
+// eingetippte Zahl mit Einheit als Text mit Formel, z. B. „$1{,}85\,\mathrm{g}$" oder „$17\,600$ € im Jahr"
+export function typedContent(text: string, answer: Pick<NumericAnswer, 'unit' | 'plain'> | undefined): string {
   const value = readNumber(text)
-  return value ? `$${formatLatex(value, { significant: 12 })}${unit ? `\\,${unit}` : ''}$` : text
+  return value ? typedNumberTex(value, answer ?? { unit: '' }) : text
 }
 
 export const decimal = (n: number) => String(n).replace('.', ',')

@@ -27,10 +27,10 @@ export function chainMixup(asked: ChainPartId, chosen: ChainPartId): { mis: stri
 const isFocused = (steps: readonly GuidedStep[], focus?: string) =>
   !focus || steps.some((s) => s.choices.some((c) => c.errorRuleId === focus) || s.match?.rows.some((r) => r.traps.some((t) => t.errorRuleId === focus)))
 
-const product = (rng: Rng): Product => rng.pick(PRODUCTS)
+export const product = (rng: Rng): Product => rng.pick(PRODUCTS)
 // Muster der Kette (Arbeitsgänge und Pausen) für die Form der Aufgabe
-const pattern = (c: ValueChain) => c.stations.map((s) => s.kind[0]).join('')
-const listed = (c: ValueChain) => c.stations.map((s) => `${s.name} ${hoursTex(s.hours)}`).join(', ')
+export const pattern = (c: ValueChain) => c.stations.map((s) => s.kind[0]).join('')
+export const listed = (c: ValueChain) => c.stations.map((s) => `${s.name} ${hoursTex(s.hours)}`).join(', ')
 
 const MIXUP_ERRORS = ['kon-mis-pr-liegen-waechst', 'kon-mis-pr-durchlauf-arbeit', 'kon-mis-pr-durchlauf-teil', 'kon-mis-pr-start-null', 'kon-mis-pr-achsen']
 
@@ -142,7 +142,7 @@ const SKETCH_WHY: Readonly<Record<SketchVariant, Explanation>> = {
   null: ex('In diesem Bild ist das Teil vor dem ersten Arbeitsgang nichts wert. Überlege, was der Betrieb schon eingekauft hat.', 'Hier ist das Teil anfangs nichts wert. Und das Material?'),
 }
 
-function sketchStep(rng: Rng, p: Product, chain: ValueChain, focus?: string): GuidedStep {
+export function sketchStep(rng: Rng, p: Product, chain: ValueChain, focus?: string): GuidedStep {
   const variants = rng.shuffle(['faellt', 'immer', 'vertauscht', 'null'] as const)
   const wrong = variants.map((v): KonWrong => ({ content: SKETCH_SEEN[v], mis: SKETCH_MIS[v], why: SKETCH_WHY[v], figure: chainSketchId(chain, v, scaleOf(chain)) }))
   return {
@@ -151,7 +151,7 @@ function sketchStep(rng: Rng, p: Product, chain: ValueChain, focus?: string): Gu
     question: `Welche Linie zeigt, wie sich der Wert über der Zeit ändert? Nach rechts läuft die Zeit, nach oben steht der Wert.`,
     choices: konChoices(rng, { content: 'Treppe mit waagerechten Stücken, die über null beginnt', figure: chainSketchId(chain, undefined, scaleOf(chain)) }, wrong, focus),
     hint: 'Geh die Stationen einzeln durch: Ändert sich dabei etwas am Teil?',
-    explanation: ex(`Der Wert wächst nur beim Bearbeiten (${chain.stations.filter((s) => s.kind === 'arbeit').map((s) => s.name).join(', ')}). Beim Liegen und beim Transport bleibt die Linie waagerecht. Sie beginnt nicht bei null, weil ${p.material} schon Geld gekostet hat.`, 'Beim Bearbeiten steigt die Linie, sonst bleibt sie waagerecht. Sie beginnt beim Wert des Materials.'),
+    explanation: ex(`Der Wert wächst nur beim Bearbeiten (${chain.stations.filter((s) => s.kind === 'arbeit').map((s) => s.name).join(', ')}). Beim Liegen und beim Transport bleibt die Linie waagerecht. Sie beginnt nicht bei null, weil das Material (${p.material}) schon Geld gekostet hat.`, 'Beim Bearbeiten steigt die Linie, sonst bleibt sie waagerecht. Sie beginnt beim Wert des Materials.'),
     cards: CARDS,
   }
 }
@@ -192,7 +192,7 @@ function numberStep(rng: Rng, correct: number, wrong: readonly Value[], show: (x
   return konChoices(rng, { content: show(correct) }, usable.map((w): KonWrong => ({ content: show(w.value), mis: w.mis, ...(w.why ? { why: w.why } : {}) })), focus)
 }
 
-function leadStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
+export function leadStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
   const [work, lying, transport] = [hoursOf(chain, 'arbeit'), hoursOf(chain, 'liegen'), hoursOf(chain, 'transport')]
   const lead = leadTime(chain)
   const wrong: Value[] = [
@@ -212,7 +212,7 @@ function leadStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
   }
 }
 
-function shareStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
+export function shareStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
   const [work, lead] = [hoursOf(chain, 'arbeit'), leadTime(chain)]
   const idle = lead - work
   const share = 100 * workShare(chain)
@@ -232,7 +232,7 @@ function shareStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
   }
 }
 
-function cutStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
+export function cutStep(rng: Rng, chain: ValueChain, focus?: string): GuidedStep {
   const lead = leadTime(chain)
   const [work, lying] = [hoursOf(chain, 'arbeit'), hoursOf(chain, 'liegen')]
   const next = lead - lying / 2

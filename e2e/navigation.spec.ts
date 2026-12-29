@@ -41,6 +41,9 @@ test('Hauptmenü: Start, Lernkarten, Fortschritt, Einstellungen, der aktuelle Be
 
 test('Die Leiste verdeckt nichts und ist in Aufgaben ausgeblendet', async ({ page }) => {
   await page.goto('./')
+  // Erst mit der richtigen Schrift messen: Bis sie geladen ist, brechen Texte anders um, und die Seite wächst danach noch
+  await expect(page.getByTestId('offline-status')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
   // Ganz nach unten: Das Ende der Seite steht über der Leiste
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   const footer = (await page.getByTestId('offline-status').boundingBox())!

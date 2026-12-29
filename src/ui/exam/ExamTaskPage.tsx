@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { examTaskFor } from '../../engine/exam/bySubject.ts'
-import { type ExamResult, examState, gradeExam, totalPoints, truthOf, withAnswer } from '../../engine/exam/grade.ts'
+import { type ExamResult, examState, gradeExam, tickedIds, totalPoints, truthOf, withAnswer } from '../../engine/exam/grade.ts'
 import type { ExamAnswers } from '../../engine/exam/types.ts'
 import { pickFresh } from '../../engine/tasks/variety.ts'
 import { addExamPractice } from '../../state/examPractice.ts'
@@ -11,13 +11,15 @@ import { recentForms, rememberForm } from '../recentForms.ts'
 import { areaHref, examOverviewHref, examTaskHref } from '../routes.ts'
 import { PracticeBlocksLink, PracticeTopicsLink } from './ExamOverviewPage.tsx'
 import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
+import { KeyPointCheck } from './OpenAnswers.tsx'
 import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 
 // „Klausuraufgabe N üben" (Plan M4, S4c; Mathe seit M13): alle Teile einer Klausuraufgabe am Stück, ohne Zeit. Bis zur
 // Abgabe zeigt die App nicht, was stimmt; danach Punkte je Teil und Frage, Folgefehler, Lösungsweg und
 // „Warum ist das falsch?". Erkannte Fehler zählen in die Fehlerstatistik. Frei (S8c, Schalter „Eintippen", dieselbe
 // Einstellung wie „Geführt"/„Frei"): Zahlen über den Ziffernblock, in Mathe Ergebnisse in Kästchen mit der Mathe-Tastatur,
-// ohne Rückmeldung bis zur Abgabe. In Mathe meidet eine neue Aufgabe die Formen der letzten (wie beim Üben).
+// ohne Rückmeldung bis zur Abgabe. Offene Antworten (M15 Schritt 4) stehen auf Papier: Nach „Abgeben“ hakt man auf einer Zwischenseite
+// ab, welche Stichpunkte dastehen, erst dann zählen die Punkte (OpenAnswers.tsx). In Mathe meidet eine neue Aufgabe die Formen der letzten (wie beim Üben).
 
 // Formen der letzten Klausuraufgaben je Fach und Nummer (ui/recentForms.ts, Stufe 0)
 const formKey = (subject: string, task: number) => `klausur-${subject}-${task}`
@@ -44,6 +46,8 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
   const [answers, setAnswers] = useState<ExamAnswers>({})
   const [result, setResult] = useState<ExamResult | null>(null)
   const [confirming, setConfirming] = useState(false)
+  // Zwischenseite „Stichpunkte abhaken“ nach der Abgabe
+  const [comparing, setComparing] = useState(false)
   const states = useMemo(() => examState(task, answers), [task, answers])
   const open = states.filter((s) => !s.chosen).length
   const max = totalPoints(task)
@@ -58,7 +62,16 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
     if (task.form) rememberForm(formKey(subject, taskNo), 0, task.form)
   }, [task, subject, taskNo])
 
+  // offene Fragen, die auf Papier beantwortet sind
+  const written = states.filter((s) => s.build?.open && tickedIds(answers[s.item.id]) !== null)
+  const hasOpen = useMemo(() => [...truthOf(task).values()].some((t) => t.build.open), [task])
+
   const submit = () => {
+    if (written.length > 0 && !comparing) {
+      setComparing(true)
+      window.scrollTo(0, 0)
+      return
+    }
     const graded = gradeExam(task, answers)
     recordExamResult(graded)
     // für „wie sicher" im Klausur-Überblick (S11), mit den Punkten der Auswertung
@@ -84,21 +97,29 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
           </p>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight hyphens-auto">{task.title}</h1>
-        {!result && (
+        {comparing && !result && (
+          <p className="text-pretty text-zinc-600">
+            Abgegeben. Vergleiche jetzt dein Blatt mit der Musterlösung und hake ab, was sinngemäß dasteht. Sei ehrlich zu dir: Was fehlt, übst du danach.
+          </p>
+        )}
+        {!result && !comparing && (
           <p className="text-pretty text-zinc-600">
             Wie in der Klausur, nur ohne Zeit:{' '}
             {free ? (math ? 'Tippe Ergebnisse selbst ein, wo es geht; sonst wähle eine Antwort.' : 'Tippe Zahlen selbst ein, sonst wähle eine Antwort.') : 'Wähle zu jeder Frage eine Antwort.'}
+            {hasOpen ? ' Wo du selbst formulieren sollst, schreibst du auf Papier.' : ''}
             {math ? ' Rechne zuerst auf Papier.' : ''} Was stimmt, zeigt die Auswertung nach der Abgabe; Folgefehler zählen nicht doppelt.
           </p>
         )}
-        {!result && hasTyping && <ModeSwitch mode={free ? 'free' : 'guided'} />}
+        {!result && !comparing && hasTyping && <ModeSwitch mode={free ? 'free' : 'guided'} />}
       </div>
 
       {result && <Summary result={result} subject={subject} taskNo={taskNo} entry={entry} />}
 
       <TaskGiven task={task} solved={result !== null} />
 
-      {task.parts.map((part) =>
+      {comparing && !result && <KeyPointCheck states={written} answers={answers} onTick={(itemId, answer) => setAnswers((a) => withAnswer(task, a, itemId, answer))} />}
+
+      {(!comparing || result) && task.parts.map((part) =>
         result ? (
           <PartResultView key={part.id} part={part} result={result.parts.find((p) => p.part.id === part.id)!} answers={answers} states={states} />
         ) : (
@@ -118,17 +139,17 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
 
       {!result && (
         <div className="space-y-3">
-          {confirming && open > 0 && (
+          {confirming && !comparing && open > 0 && (
             <p className="rounded-2xl bg-amber-50 px-4 py-3 text-zinc-800">
               Noch {open === 1 ? 'eine Frage' : `${open} Fragen`} offen. Offene Fragen geben keine Punkte. Trotzdem abgeben?
             </p>
           )}
           <button
             type="button"
-            onClick={() => (open > 0 && !confirming ? setConfirming(true) : submit())}
+            onClick={() => (open > 0 && !confirming && !comparing ? setConfirming(true) : submit())}
             className="min-h-11 w-full rounded-2xl bg-accent-700 px-4 py-3 font-semibold text-on-accent hover:bg-accent-800"
           >
-            {confirming && open > 0 ? 'Ja, abgeben' : 'Abgeben'}
+            {comparing ? 'Auswertung zeigen' : confirming && open > 0 ? 'Ja, abgeben' : 'Abgeben'}
           </button>
         </div>
       )}

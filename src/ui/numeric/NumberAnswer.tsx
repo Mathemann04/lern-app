@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import type { NumericAnswer } from '../../engine/quantity/judge.ts'
+import { type NumericAnswer, groupedTex } from '../../engine/quantity/judge.ts'
 import { formatLatex, readNumber } from '../../engine/quantity/numberDe.ts'
 import type { Rational } from '../../engine/rational.ts'
 import { Formula } from '../Formula.tsx'
@@ -20,13 +20,10 @@ const EMPTY: Entry = { mantissa: '', exponent: null }
 // Eingabe als Text für readNumber
 const entryText = ({ mantissa, exponent }: Entry) => (exponent === null ? mantissa : `${mantissa}e${exponent}`)
 
-// Tausender mit schmalem Abstand, erst ab fünf Ziffern vor dem Komma (Beträge und Stückzahlen, answer.plain)
-const grouped = (tex: string) => tex.replace(/^(-?)(\d{5,})/, (_, sign: string, digits: string) => sign + digits.replace(/\B(?=(\d{3})+$)/g, '\\,'))
-
 // Eingabe so, wie sie dasteht (LaTeX), z. B. „1{,}8 \cdot 10^{-5}"
 function entryLatex({ mantissa, exponent }: Entry, plain: boolean): string {
   const digits = mantissa.replace(/,/g, '{,}')
-  const m = (plain ? grouped(digits) : digits) || (exponent === null ? '' : '\\square')
+  const m = (plain ? groupedTex(digits) : digits) || (exponent === null ? '' : '\\square')
   if (exponent === null) return m
   return `${m} \\cdot 10^{${exponent === '' ? '\\square' : exponent}}`
 }
@@ -160,7 +157,7 @@ export function NumberAnswer({ answer, disabled, onSubmit, submitLabel = 'Prüfe
             Gelesen als{' '}
             {plain !== undefined ? (
               <>
-                <Formula tex={grouped(formatLatex(value, { significant: 12, scientific: false }))} /> {plain}
+                <Formula tex={groupedTex(formatLatex(value, { significant: 12, scientific: false }))} /> {plain}
               </>
             ) : (
               <Formula tex={`${formatLatex(value, { significant: 12 })}${unitTex ? `\\,${unitTex}` : ''}`} />

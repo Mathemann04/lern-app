@@ -1,4 +1,5 @@
 import type { Explanation } from '../explain/texts.ts'
+import { formatLatex } from './numberDe.ts'
 import { type Rational, ratAbs, ratDiv, ratEq, ratMul, ratSign, ratSub, ratToNumber } from '../rational.ts'
 
 // Urteil über eine eingegebene Zahl im freien Modus (docs/CHEMIE.md §7), allgemein (Chemie, später
@@ -34,6 +35,12 @@ export type NumericAnswer = {
   // steht dann ohne Zehnerpotenz mit Abständen bei den Tausendern da. unit bleibt für Stellen, die nur Formeln zeigen
   readonly plain?: string
 }
+
+// Tausender mit schmalem Abstand, erst ab fünf Ziffern vor dem Komma (Beträge und Stückzahlen, plain)
+export const groupedTex = (tex: string) => tex.replace(/^(-?)(\d{5,})/, (_, sign: string, digits: string) => sign + digits.replace(/\B(?=(\d{3})+$)/g, '\\,'))
+// eingetippte Zahl mit ihrer Einheit als Text mit Formel, z. B. „$1{,}85\,\mathrm{g}$“ oder „$17\,600$ € im Jahr“
+export const typedNumberTex = (value: Rational, { unit, plain }: Pick<NumericAnswer, 'unit' | 'plain'>) =>
+  plain !== undefined ? `$${groupedTex(formatLatex(value, { significant: 12, scientific: false }))}$\u00a0${plain}` : `$${formatLatex(value, { significant: 12 })}${unit ? `\\,${unit}` : ''}$`
 
 export type Tolerance = { readonly share: number; readonly absolute: number }
 

@@ -67,7 +67,7 @@ const needStep = (rng: Rng, c: (typeof CASES)[number], cards: readonly string[],
     choices: konChoices(
       rng,
       { content: NEEDS[c.need].text },
-      [...(['schutz', 'einfach', 'keine'] as const).filter((x) => x !== c.need).map(wrong), { content: 'Form R, denn ihre Senkung hält Schläge besonders gut ab', mis: 'kon-mis-sp-zentr-form', why: ex('Der Buchstabe R steht für Radius, also für eine gewölbte Fläche. Eine Senkung davor hat diese Form nicht.', 'Diese Form hat gar keine Senkung.') }],
+      [...(['schutz', 'einfach', 'keine'] as const).filter((x) => x !== c.need).map(wrong), { content: 'Form R, denn sie hat die größte Senkung von allen', mis: 'kon-mis-sp-zentr-form', why: ex('Der Buchstabe R steht für Radius, also für eine gewölbte Fläche. Eine Senkung davor hat diese Form nicht.', 'Diese Form hat gar keine Senkung.') }],
       focus,
     ),
     hint: 'Zwei Fragen: Kommt das Teil zwischen Spitzen, und braucht man die Bohrung später noch einmal?',
@@ -142,19 +142,19 @@ const form: KonGenerator = {
 
 // ---------------------------------------------------------------- Rechnen
 
-const PIECES = ['Welle', 'Spindel', 'Walze', 'Achse', 'Kolbenstange', 'Rotor eines Motors'] as const
-const G = 9.81
+export const PIECES = ['Welle', 'Spindel', 'Walze', 'Achse', 'Kolbenstange', 'Rotor eines Motors'] as const
+export const G = 9.81
 const cutTex = ({ a, f, rm }: Cut) => `2{,}5 \\cdot ${n(a)} \\cdot ${n(f)} \\cdot ${rm}`
 const rootOf = (force: Rational, cut: Cut) => `\\sqrt{(${n(force)} + ${n(cutForce(cut))}) \\cdot \\frac{2{,}9}{${cut.rm}}}`
-const cutOf = (rng: Rng): Cut => ({ a: rng.pick([rat(1), rat(3, 2), rat(2), rat(5, 2), rat(3)]), f: rng.pick([rat(1, 10), rat(1, 5), rat(3, 10), rat(2, 5)]), rm: rng.pick([400, 500, 600, 700, 800]) })
-const cutText = ({ a, f, rm }: Cut) => `Schnitttiefe $a = ${n(a)}\\,\\text{mm}$, Vorschub $f = ${n(f)}\\,\\text{mm}$ je Umdrehung, Zugfestigkeit $R_m = ${rm}\\,\\text{N/mm}^2$.`
-const sizeList = (from: number) => SIZES.slice(Math.max(0, from - 2), from + 4)
-const sizesText = (list: readonly number[]) => `Vorrätig sind Zentrierbohrer mit $d_1 =$ ${list.map((s) => `$${n(s)}$`).join(', ')} mm.`
+export const cutOf = (rng: Rng): Cut => ({ a: rng.pick([rat(1), rat(3, 2), rat(2), rat(5, 2), rat(3)]), f: rng.pick([rat(1, 10), rat(1, 5), rat(3, 10), rat(2, 5)]), rm: rng.pick([400, 500, 600, 700, 800]) })
+export const cutText = ({ a, f, rm }: Cut) => `Schnitttiefe $a = ${n(a)}\\,\\text{mm}$, Vorschub $f = ${n(f)}\\,\\text{mm}$ je Umdrehung, Zugfestigkeit $R_m = ${rm}\\,\\text{N/mm}^2$.`
+export const sizeList = (from: number) => SIZES.slice(Math.max(0, from - 2), from + 4)
+export const sizesText = (list: readonly number[]) => `Vorrätig sind Zentrierbohrer mit $d_1 =$ ${list.map((s) => `$${n(s)}$`).join(', ')} mm.`
 
 // d₁ immer mit zwei Stellen, wie in der Frage verlangt: 2,90 statt 2,9
 const two = (r: Rational) => `$${moneyNumber(r, 2)}\\,\\text{mm}$`
 
-function d1Step(rng: Rng, force: Rational, cut: Cut, spec: { readonly id: string; readonly title?: string; readonly question?: string; readonly hint?: string }, focus?: string): GuidedStep | null {
+export function d1Step(rng: Rng, force: Rational, cut: Cut, spec: { readonly id: string; readonly title?: string; readonly question?: string; readonly hint?: string }, focus?: string): GuidedStep | null {
   const value = centreD1(force, cut)
   const whole = ratMul(force, rat(2))
   const root = Math.sqrt(ratToNumber(radicand(force, cut)))
@@ -185,7 +185,7 @@ function d1Step(rng: Rng, force: Rational, cut: Cut, spec: { readonly id: string
     focus,
   )
 }
-function sizeStep(rng: Rng, value: Rational, focus?: string): GuidedStep | null {
+export function sizeStep(rng: Rng, value: Rational, focus?: string): GuidedStep | null {
   const at = SIZES.indexOf(nextSize(ratToNumber(value)) ?? 0)
   if (at < 1 || at > SIZES.length - 2) return null
   const wrong: KonWrong[] = [
@@ -203,8 +203,126 @@ function sizeStep(rng: Rng, value: Rational, focus?: string): GuidedStep | null 
     cards: [CALC],
   }
 }
+
 // weit genug von jeder Größe weg, damit Runden nichts ändert
-const clear = (d1: number) => SIZES.every((s) => Math.abs(d1 / s - 1) > 0.03)
+export const clear = (d1: number) => SIZES.every((s) => Math.abs(d1 / s - 1) > 0.03)
+
+// Gewichtskraft an einer Spitze aus der Masse
+export function loadStepOf(rng: Rng, mass: number, focus?: string): GuidedStep | null {
+  const force = roundTo((mass * G) / 2, 0)
+  return amountStep(
+    rng,
+    {
+      id: 'zentrier-kraft',
+      title: 'Last an einer Spitze',
+      question: 'Wie groß ist die Gewichtskraft $F_{G1}$ an einer Spitze? Runde auf ganze Newton.',
+      correct: force,
+      unit: 'n',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-zentrier-gewicht', value: roundTo(mass * G, 0) },
+        { rule: 'kon-zentrier-masse', value: rat(mass / 2) },
+        { rule: 'kon-zentrier-masse', value: rat(mass), why: ex('Das ist die Masse in Kilogramm. Zwei Schritte fehlen noch: zur Kraft und zu einer einzelnen Spitze.', 'Das ist die Masse, keine Kraft.') },
+        { rule: 'kon-zentrier-gewicht', value: roundTo(mass * G * 2, 0), why: ex('Du hast verdoppelt. Wird die Last an einer Spitze größer oder kleiner, wenn eine zweite mithilft?', 'Eine zweite Spitze hilft tragen.') },
+      ]),
+      hint: 'Erst aus der Masse eine Kraft machen, dann auf die Spitzen verteilen.',
+      explanation: ex(`$\\frac{${mass} \\cdot 9{,}81}{2} \\approx ${n(force)}\\,\\text{N}$. Zwei Spitzen teilen sich das Gewicht.`, `$\\frac{${mass} \\cdot 9{,}81}{2} \\approx ${n(force)}\\,\\text{N}$.`),
+      cards: [CALC],
+      figure: centreLoadOpenId,
+    },
+    focus,
+  )
+}
+
+// rückwärts: Gewichtskraft an einer Spitze, die eine Bohrung der Größe size trägt
+export function backStepOf(rng: Rng, size: number, cut: Cut, focus?: string): GuidedStep | null {
+  const side = roundTo(maxForce(size, cut), 0)
+  const force = ratToNumber(side)
+  const square = (size / 1.15) ** 2
+  const cutN = ratToNumber(cutForce(cut))
+  return amountStep(
+    rng,
+    {
+      id: 'zentrier-rueckwaerts',
+      title: 'Formel umstellen',
+      question: `Die Zentrierbohrung hat $d_1 = ${n(size)}\\,\\text{mm}$. Welche Gewichtskraft $F_{G1}$ trägt sie an einer Spitze höchstens? Runde auf ganze Newton.`,
+      correct: side,
+      unit: 'n',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-zentrier-quadrat', value: roundTo(((size / 1.15) * cut.rm) / 2.9 - cutN, 0) },
+        { rule: 'kon-zentrier-faktor', value: roundTo((size * size * cut.rm) / 2.9 - cutN, 0) },
+        { rule: 'kon-zentrier-nur-gewicht', value: roundTo((square * cut.rm) / 2.9, 0), why: ex('Bis hierher steht noch die ganze Klammer da. Ein Teil davon ist die Schnittkraft.', 'Ein Teil davon ist noch die Schnittkraft.') },
+        { rule: 'kon-zentrier-schnitt', value: roundTo((square * cut.rm) / 2.9 - cutN / 2.5, 0) },
+      ]),
+      hint: 'Löse von außen nach innen auf: erst den Vorfaktor, dann die Wurzel, dann den Bruch.',
+      explanation: ex(
+        `Durch $1{,}15$ teilen und quadrieren, dann mit $\\frac{R_m}{2{,}9}$ malnehmen. Davon geht die Schnittkraft $${cutTex(cut)} = ${n(cutN)}\\,\\text{N}$ ab: $\\frac{${n(size)}^2}{1{,}15^2} \\cdot \\frac{${cut.rm}}{2{,}9} - ${n(cutN)} \\approx ${n(force)}\\,\\text{N}$.`,
+        `$\\frac{${n(size)}^2}{1{,}15^2} \\cdot \\frac{${cut.rm}}{2{,}9} - ${n(cutN)} \\approx ${n(force)}\\,\\text{N}$.`,
+      ),
+      cards: [CALC],
+    },
+    focus,
+  )
+}
+
+// größte Masse aus der Kraft an einer Spitze (auch der eigenen)
+export function massStepOf(rng: Rng, force: number, focus?: string): GuidedStep | null {
+  const total = 2 * force
+  const kg = total / G
+  return amountStep(
+    rng,
+    {
+      id: 'zentrier-masse',
+      title: 'Größte Masse',
+      question: 'Wie viel Kilogramm darf das Teil also höchstens wiegen? Runde auf ganze Kilogramm.',
+      correct: roundTo(kg, 0),
+      unit: 'kg',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-zentrier-gewicht', value: roundTo(kg / 2, 0), why: ex('So viel trägt eine Spitze allein. Das Teil liegt aber auf zweien.', 'So viel trägt eine Spitze allein.') },
+        { rule: 'kon-zentrier-masse', value: rat(total), why: ex('Das ist noch die Gewichtskraft in Newton. Gefragt ist die Masse.', 'Das ist noch die Kraft in Newton.') },
+        { rule: 'kon-zentrier-masse', value: roundTo(total * G, 0), why: ex('Aus der Masse wird die Kraft durch Malnehmen mit $g$. Hier geht es umgekehrt.', 'Hier geht es von der Kraft zur Masse.') },
+        { rule: 'kon-zentrier-masse', value: rat(force), why: ex('Das ist die Kraft an einer Spitze in Newton. Gefragt ist die Masse des ganzen Teils.', 'Das ist die Kraft an einer Spitze.') },
+      ]),
+      hint: 'Beide Spitzen zusammen tragen das ganze Teil. Aus der Kraft wird mit $g$ eine Masse.',
+      explanation: ex(`Zwei Spitzen tragen $2 \\cdot ${n(force)} = ${n(total)}\\,\\text{N}$. Das entspricht $\\frac{${n(total)}}{9{,}81} \\approx ${n(kg, 0)}\\,\\text{kg}$.`, `$\\frac{2 \\cdot ${n(force)}}{9{,}81} \\approx ${n(kg, 0)}\\,\\text{kg}$.`),
+      cards: [CALC],
+      figure: centreLoadOpenId,
+    },
+    focus,
+  )
+}
+
+const OK = 'Ja, die Bohrung trägt dieses Gewicht'
+const NO = 'Nein, dafür braucht man eine größere Bohrung'
+// Trägt die Bohrung ein Teil mit actual Kilogramm? kg: größte Masse (auch die eigene)
+export function carriesStepOf(rng: Rng, actual: number, kg: number, focus?: string): GuidedStep {
+  const carries = actual <= kg
+  const look = ex('Vergleiche die Masse des Teils mit der größten Masse, die du berechnet hast.', 'Vergleiche mit der größten Masse.')
+  return {
+    id: 'zentrier-traegt',
+    title: 'Trägt sie das Teil?',
+    question: `Das Teil wiegt ${withUnit(actual, 'kg')}. Reicht die vorhandene Bohrung?`,
+    choices: konChoices(
+      rng,
+      { content: carries ? OK : NO },
+      [
+        { content: carries ? NO : OK, mis: carries ? 'kon-zentrier-gewicht' : 'kon-zentrier-abrunden', why: look },
+        { content: 'Ja, die Größe der Bohrung spielt für das Gewicht keine Rolle', mis: 'kon-mis-sp-zentr-klein' },
+        { content: 'Nein, denn fester Stahl braucht immer größere Bohrungen', mis: 'kon-mis-sp-zentr-last' },
+      ],
+      focus,
+    ),
+    hint: 'Du kennst jetzt die größte zulässige Masse.',
+    explanation: ex(`Erlaubt sind rund ${withUnit(kg, 'kg', 0)}, das Teil wiegt ${withUnit(actual, 'kg')}. ${carries ? 'Das passt.' : 'Das ist zu viel.'}`, `Erlaubt rund ${withUnit(kg, 'kg', 0)}, vorhanden ${withUnit(actual, 'kg')}.`),
+    cards: [CALC],
+  }
+}
+
+// schneller drehen: eine der drei Änderungen
+export const changesOf = (cut: Cut) => [
+  { id: 'vorschub', text: 'Der Vorschub wird verdoppelt.', cut: { ...cut, f: ratMul(cut.f, rat(2)) } },
+  { id: 'tiefe', text: 'Die Schnitttiefe wird verdoppelt.', cut: { ...cut, a: ratMul(cut.a, rat(2)) } },
+  { id: 'anderthalb', text: 'Der Vorschub wird auf das Anderthalbfache erhöht.', cut: { ...cut, f: ratMul(cut.f, rat(3, 2)) } },
+]
 
 const rechnen: KonGenerator = {
   kind: 'zentrier-rechnen',
@@ -260,27 +378,7 @@ const rechnen: KonGenerator = {
       const force = roundTo((mass * G) / 2, 0)
       const d1 = centreD1(force, cut)
       if (!clear(ratToNumber(d1))) return null
-      const massStep = amountStep(
-        rng,
-        {
-          id: 'zentrier-kraft',
-          title: 'Last an einer Spitze',
-          question: 'Wie groß ist die Gewichtskraft $F_{G1}$ an einer Spitze? Runde auf ganze Newton.',
-          correct: force,
-          unit: 'n',
-          wrongs: rng.shuffle<Amount>([
-            { rule: 'kon-zentrier-gewicht', value: roundTo(mass * G, 0) },
-            { rule: 'kon-zentrier-masse', value: rat(mass / 2) },
-            { rule: 'kon-zentrier-masse', value: rat(mass), why: ex('Das ist die Masse in Kilogramm. Zwei Schritte fehlen noch: zur Kraft und zu einer einzelnen Spitze.', 'Das ist die Masse, keine Kraft.') },
-            { rule: 'kon-zentrier-gewicht', value: roundTo(mass * G * 2, 0), why: ex('Du hast verdoppelt. Wird die Last an einer Spitze größer oder kleiner, wenn eine zweite mithilft?', 'Eine zweite Spitze hilft tragen.') },
-          ]),
-          hint: 'Erst aus der Masse eine Kraft machen, dann auf die Spitzen verteilen.',
-          explanation: ex(`$\\frac{${mass} \\cdot 9{,}81}{2} \\approx ${n(force)}\\,\\text{N}$. Zwei Spitzen teilen sich das Gewicht.`, `$\\frac{${mass} \\cdot 9{,}81}{2} \\approx ${n(force)}\\,\\text{N}$.`),
-          cards: [CALC],
-          figure: centreLoadOpenId,
-        },
-        focus,
-      )
+      const massStep = loadStepOf(rng, mass, focus)
       const size = nextSize(ratToNumber(d1))
       const pickSize = sizeStep(rng, d1, focus)
       if (!size || !pickSize) return null
@@ -295,11 +393,7 @@ const rechnen: KonGenerator = {
         }
       }
       // Klausurniveau: Es soll schneller gedreht werden. Reicht die gewählte Größe noch?
-      const change = rng.pick([
-        { id: 'vorschub', text: 'Der Vorschub wird verdoppelt.', cut: { ...cut, f: ratMul(cut.f, rat(2)) } },
-        { id: 'tiefe', text: 'Die Schnitttiefe wird verdoppelt.', cut: { ...cut, a: ratMul(cut.a, rat(2)) } },
-        { id: 'anderthalb', text: 'Der Vorschub wird auf das Anderthalbfache erhöht.', cut: { ...cut, f: ratMul(cut.f, rat(3, 2)) } },
-      ])
+      const change = rng.pick(changesOf(cut))
       const after = centreD1(force, change.cut)
       if (!clear(ratToNumber(after))) return null
       const ok = ratToNumber(after) <= size
@@ -343,73 +437,9 @@ const rechnen: KonGenerator = {
     const carries = rng.chance(0.5)
     const actual = Math.round((kg * (carries ? rng.pick([0.6, 0.75, 0.85]) : rng.pick([1.2, 1.4, 1.7]))) / 5) * 5
     if (actual < 10 || Math.abs(actual / kg - 1) < 0.1) return null
-    const square = (size / 1.15) ** 2
-    const cutN = ratToNumber(cutForce(cut))
-    const forceStep = amountStep(
-      rng,
-      {
-        id: 'zentrier-rueckwaerts',
-        title: 'Formel umstellen',
-        question: `Die Zentrierbohrung hat $d_1 = ${n(size)}\\,\\text{mm}$. Welche Gewichtskraft $F_{G1}$ trägt sie an einer Spitze höchstens? Runde auf ganze Newton.`,
-        correct: side,
-        unit: 'n',
-        wrongs: rng.shuffle<Amount>([
-          { rule: 'kon-zentrier-quadrat', value: roundTo(((size / 1.15) * cut.rm) / 2.9 - cutN, 0) },
-          { rule: 'kon-zentrier-faktor', value: roundTo((size * size * cut.rm) / 2.9 - cutN, 0) },
-          { rule: 'kon-zentrier-nur-gewicht', value: roundTo((square * cut.rm) / 2.9, 0), why: ex('Bis hierher steht noch die ganze Klammer da. Ein Teil davon ist die Schnittkraft.', 'Ein Teil davon ist noch die Schnittkraft.') },
-          { rule: 'kon-zentrier-schnitt', value: roundTo((square * cut.rm) / 2.9 - cutN / 2.5, 0) },
-        ]),
-        hint: 'Löse von außen nach innen auf: erst den Vorfaktor, dann die Wurzel, dann den Bruch.',
-        explanation: ex(
-          `Durch $1{,}15$ teilen und quadrieren, dann mit $\\frac{R_m}{2{,}9}$ malnehmen. Davon geht die Schnittkraft $${cutTex(cut)} = ${n(cutN)}\\,\\text{N}$ ab: $\\frac{${n(size)}^2}{1{,}15^2} \\cdot \\frac{${cut.rm}}{2{,}9} - ${n(cutN)} \\approx ${n(force)}\\,\\text{N}$.`,
-          `$\\frac{${n(size)}^2}{1{,}15^2} \\cdot \\frac{${cut.rm}}{2{,}9} - ${n(cutN)} \\approx ${n(force)}\\,\\text{N}$.`,
-        ),
-        cards: [CALC],
-      },
-      focus,
-    )
-    const kgStep = amountStep(
-      rng,
-      {
-        id: 'zentrier-masse',
-        title: 'Größte Masse',
-        question: 'Wie viel Kilogramm darf das Teil also höchstens wiegen? Runde auf ganze Kilogramm.',
-        correct: roundTo(kg, 0),
-        unit: 'kg',
-        wrongs: rng.shuffle<Amount>([
-          { rule: 'kon-zentrier-gewicht', value: roundTo(kg / 2, 0), why: ex('So viel trägt eine Spitze allein. Das Teil liegt aber auf zweien.', 'So viel trägt eine Spitze allein.') },
-          { rule: 'kon-zentrier-masse', value: rat(total), why: ex('Das ist noch die Gewichtskraft in Newton. Gefragt ist die Masse.', 'Das ist noch die Kraft in Newton.') },
-          { rule: 'kon-zentrier-masse', value: roundTo(total * G, 0), why: ex('Aus der Masse wird die Kraft durch Malnehmen mit $g$. Hier geht es umgekehrt.', 'Hier geht es von der Kraft zur Masse.') },
-          { rule: 'kon-zentrier-masse', value: rat(force), why: ex('Das ist die Kraft an einer Spitze in Newton. Gefragt ist die Masse des ganzen Teils.', 'Das ist die Kraft an einer Spitze.') },
-        ]),
-        hint: 'Beide Spitzen zusammen tragen das ganze Teil. Aus der Kraft wird mit $g$ eine Masse.',
-        explanation: ex(`Zwei Spitzen tragen $2 \\cdot ${n(force)} = ${n(total)}\\,\\text{N}$. Das entspricht $\\frac{${n(total)}}{9{,}81} \\approx ${n(kg, 0)}\\,\\text{kg}$.`, `$\\frac{2 \\cdot ${n(force)}}{9{,}81} \\approx ${n(kg, 0)}\\,\\text{kg}$.`),
-        cards: [CALC],
-        figure: centreLoadOpenId,
-      },
-      focus,
-    )
-    const OK = 'Ja, die Bohrung trägt dieses Gewicht'
-    const NO = 'Nein, dafür braucht man eine größere Bohrung'
-    const look = ex('Vergleiche die Masse des Teils mit der größten Masse, die du berechnet hast.', 'Vergleiche mit der größten Masse.')
-    const decide: GuidedStep = {
-      id: 'zentrier-traegt',
-      title: 'Trägt sie das Teil?',
-      question: `Das Teil wiegt ${withUnit(actual, 'kg')}. Reicht die vorhandene Bohrung?`,
-      choices: konChoices(
-        rng,
-        { content: carries ? OK : NO },
-        [
-          { content: carries ? NO : OK, mis: carries ? 'kon-zentrier-gewicht' : 'kon-zentrier-abrunden', why: look },
-          { content: 'Ja, die Größe der Bohrung spielt für das Gewicht keine Rolle', mis: 'kon-mis-sp-zentr-klein' },
-          { content: 'Nein, denn fester Stahl braucht immer größere Bohrungen', mis: 'kon-mis-sp-zentr-last' },
-        ],
-        focus,
-      ),
-      hint: 'Du kennst jetzt die größte zulässige Masse.',
-      explanation: ex(`Erlaubt sind rund ${withUnit(kg, 'kg', 0)}, das Teil wiegt ${withUnit(actual, 'kg')}. ${carries ? 'Das passt.' : 'Das ist zu viel.'}`, `Erlaubt rund ${withUnit(kg, 'kg', 0)}, vorhanden ${withUnit(actual, 'kg')}.`),
-      cards: [CALC],
-    }
+    const forceStep = backStepOf(rng, size, cut, focus)
+    const kgStep = massStepOf(rng, force, focus)
+    const decide = carriesStepOf(rng, actual, kg, focus)
     const steps = [forceStep, kgStep, decide]
     if (!complete(steps, focus)) return null
     return {

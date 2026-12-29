@@ -1,0 +1,178 @@
+import { type Locator, type Page, expect, test } from '@playwright/test'
+import { examState, gradeExam, itemsOf, openAnswer, sequenceAnswer, totalPoints, withAnswer } from '../src/engine/exam/grade.ts'
+import type { ExamAnswers, ExamItem, ExamItemBuild, ExamTask } from '../src/engine/exam/types.ts'
+import { KON_EXAM_TASKS } from '../src/engine/kon/exam/index.ts'
+
+// Klausurmodus in Konstruktion 1 (M15 Schritt 4): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
+// Abgabe Stichpunkte abhaken), Bildern zum Ordnen, eingetippten Beträgen und Folgefehlern
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+async function expectCleanPage(page: Page, context: string) {
+  await expect(page.locator('code.text-red-700'), context).toHaveCount(0)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
+}
+
+// erste Nummer, deren Aufgabe passt
+function seedWhere(no: number, fits: (items: readonly ExamItem[], task: ExamTask) => boolean): number {
+  for (let seed = 1; seed < 400; seed++) {
+    const task = KON_EXAM_TASKS[no](seed)
+    if (fits(itemsOf(task), task)) return seed
+  }
+  throw new Error(`Keine passende Aufgabe ${no}`)
+}
+
+const buildOf = (task: ExamTask, answers: ExamAnswers, id: string) => examState(task, answers).find((s) => s.item.id === id)!.build!
+
+// eine Frage auf der Seite beantworten; option: Id der Antwort, order: eigene Reihenfolge
+async function answerItem(box: Locator, build: ExamItemBuild, { option = build.expected, order = build.sequence?.order }: { option?: string; order?: readonly string[] } = {}): Promise<string> {
+  if (build.open) {
+    await box.getByRole('button', { name: 'Auf Papier beantwortet' }).click()
+    return openAnswer([])
+  }
+  if (build.sequence) {
+    for (const id of order!) await box.locator(`[data-item="${id}"]`).click()
+    return sequenceAnswer(order!)
+  }
+  const reveal = box.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+  if (await reveal.isVisible()) await reveal.click()
+  await box.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option)).click()
+  return option
+}
+
+async function openTask(page: Page, no: number, seed: number): Promise<ExamTask> {
+  const task = KON_EXAM_TASKS[no](seed)
+  await page.goto(`./#/klausur/konstruktion/aufgabe/${no}/${seed}`)
+  await expect(page.getByRole('heading', { name: task.title, level: 1 })).toBeVisible()
+  await expectCleanPage(page, `Aufgabe ${no}/${seed}`)
+  return task
+}
+
+test('Klausur-Karte, Klausur-Überblick und Klausuraufgaben im Gebiet', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/konstruktion')
+  const card = page.getByRole('region', { name: 'Klausur' })
+  await expect(card.getByText('nichts fällig')).toBeVisible()
+  await expect(page.getByText(/^Demnächst/)).toHaveCount(0)
+  await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
+  await expect(page).toHaveURL(/#\/klausur\/konstruktion$/)
+  await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Die Prüfung kann anders aussehen.')
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(6)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).toContainText('kommt noch')
+  await expectCleanPage(page, 'Überblick')
+  await page.getByRole('listitem', { name: 'Klausuraufgabe 12', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
+  await expect(page).toHaveURL(/#\/mischen\/konstruktion$/)
+  await expect(page.getByRole('checkbox', { name: 'Montagegerecht gestalten', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Kosten und Wirtschaftlichkeit', exact: true })).not.toBeChecked()
+
+  await page.goto('./#/gebiet/kon-urformen')
+  const tasks = page.getByRole('region', { name: 'Klausuraufgaben aus diesem Gebiet' })
+  await expect(tasks.getByRole('listitem')).toHaveCount(4)
+  await expect(tasks.getByRole('link', { name: /Klausuraufgabe 4 üben/ })).toHaveAttribute('href', '#/klausur/konstruktion/aufgabe/4')
+  await expectCleanPage(page, 'Gebiet')
+  expect(errors).toEqual([])
+})
+
+test('Offene Antwort: auf Papier, nach der Abgabe Stichpunkte abhaken, Punkte in der Auswertung', async ({ page }) => {
+  const errors = collectErrors(page)
+  // eine Skizze zum Selbstzeichnen, die Musterlösung ist ein Bild
+  const seed = seedWhere(1, (items) => items[0].points === 3)
+  const task = await openTask(page, 1, seed)
+  const boxes = page.getByTestId('exam-item')
+  let answers: ExamAnswers = {}
+  for (const [i, item] of itemsOf(task).entries()) answers = withAnswer(task, answers, item.id, await answerItem(boxes.nth(i), buildOf(task, answers, item.id)))
+  // vor der Abgabe steht nichts von der Musterlösung da
+  await expect(page.getByTestId('key-points')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+
+  const open = itemsOf(task).filter((x) => buildOf(task, answers, x.id).open)
+  const checks = page.getByTestId('key-points')
+  await expect(checks).toHaveCount(open.length)
+  await expect(page.getByTestId('exam-score')).toHaveCount(0)
+  await expectCleanPage(page, 'Stichpunkte')
+  // bei der Skizze fehlt der letzte Stichpunkt, sonst steht alles da
+  for (const [i, item] of open.entries()) {
+    const { keys } = buildOf(task, answers, item.id).open!
+    const ticked = i === 0 ? keys.slice(0, -1) : keys
+    for (const k of ticked) await checks.nth(i).getByRole('checkbox').nth(keys.indexOf(k)).check()
+    answers = withAnswer(task, answers, item.id, openAnswer(ticked.map((k) => k.id)))
+  }
+  await expect(checks.first()).toContainText('2 von 3 Punkten')
+  await page.getByRole('button', { name: 'Auswertung zeigen' }).click()
+  expect(gradeExam(task, answers).points).toBe(totalPoints(task) - 1)
+  await expect(page.getByTestId('exam-score')).toHaveText(`${totalPoints(task) - 1} von ${totalPoints(task)} Punkten`)
+  await expect(page.getByTestId('open-result')).toHaveCount(open.length)
+  await expect(page.getByTestId('open-result').first()).toContainText('verläuft sie waagerecht')
+  await expectCleanPage(page, 'Auswertung')
+  expect(errors).toEqual([])
+})
+
+test('Elf Bilder ordnen: zwei vertauscht kosten Teilpunkte', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = seedWhere(4, (items, task) => (buildOf(task, {}, items[0].id).sequence?.order.length ?? 0) === 11)
+  const task = await openTask(page, 4, seed)
+  const [first] = itemsOf(task)
+  const box = page.getByTestId('exam-item').first()
+  const build = buildOf(task, {}, first.id)
+  await expect(box.locator('[data-item] svg').nth(10)).toBeVisible()
+  const order = [...build.sequence!.order]
+  ;[order[3], order[4]] = [order[4], order[3]]
+  const answers = withAnswer(task, {}, first.id, await answerItem(box, build, { order }))
+  await expect(box.getByTestId('order-number')).toHaveCount(11)
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  // der Rest ist offen: Die App fragt nach
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  await expect(page.getByTestId('exam-score')).toHaveText(`${String(gradeExam(task, answers).points).replace('.', ',')} von 10 Punkten`)
+  await expect(page.getByText('9 von 11 stehen am richtigen Platz')).toBeVisible()
+  await expect(page.getByTestId('sequence-result')).toContainText('Deine Reihenfolge')
+  await expectCleanPage(page, 'Reihenfolge')
+  expect(errors).toEqual([])
+})
+
+test('Kostenvergleich: falsche Fixkosten kosten nur einen Punkt, der Rest zählt als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = seedWhere(2, (items) => items[0].id === 'a-fix-a' && items.some((x) => x.id === 'b-grenze'))
+  const task = await openTask(page, 2, seed)
+  const boxes = page.getByTestId('exam-item')
+  let answers: ExamAnswers = {}
+  for (const [i, item] of itemsOf(task).entries()) {
+    const build = buildOf(task, answers, item.id)
+    const option = i === 0 ? build.options.find((o) => o.id !== build.correct)!.id : build.expected
+    answers = withAnswer(task, answers, item.id, await answerItem(boxes.nth(i), build, { option }))
+  }
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  expect(gradeExam(task, answers).points).toBe(6)
+  await expect(page.getByTestId('exam-score')).toHaveText('6 von 7 Punkten')
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expect(page.getByTestId('result-figures')).toBeVisible()
+  await expectCleanPage(page, 'Folgefehler')
+  // die falsch beantwortete Frage zählt im Überblick
+  await page.goto('./#/klausur/konstruktion')
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 2', exact: true }).getByTestId('confidence')).not.toHaveText('noch nicht geübt')
+  expect(errors).toEqual([])
+})
+
+test('Eine Frage, deren Text die Antwort davor verriete, zeigt bis dahin nur ihren Titel', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = seedWhere(3, (items) => items.some((x) => x.id === 'b-speisung'))
+  const task = await openTask(page, 3, seed)
+  const at = itemsOf(task).findIndex((x) => x.id === 'b-speisung')
+  const next = itemsOf(task)[at + 1]
+  const boxes = page.getByTestId('exam-item')
+  await expect(boxes.nth(at + 1)).toContainText('Zwei Maßnahmen')
+  await expect(boxes.nth(at + 1)).toContainText('Kommt, sobald die Fragen davor beantwortet sind.')
+  await expect(page.getByText(next.question)).toHaveCount(0)
+  await boxes.nth(at).getByRole('button', { name: 'Auf Papier beantwortet' }).click()
+  await expect(boxes.nth(at + 1).getByText(next.question)).toBeVisible()
+  await expect(boxes.nth(at + 1).getByRole('button', { name: 'Auf Papier beantwortet' })).toBeVisible()
+  await expectCleanPage(page, 'Folgefrage')
+  expect(errors).toEqual([])
+})

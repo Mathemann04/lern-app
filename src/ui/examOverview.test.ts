@@ -74,6 +74,22 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(zug[0].skip).toContain('maschine')
   })
 
+  it('Konstruktion 1 (M15 Schritt 4): 12 Klausuraufgaben, sechs fertig, „Themen üben“ mischt nur das passende Thema', () => {
+    const kon = subjectById('konstruktion')!
+    const rows = examTasksOf(kon)
+    expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 10, 12])
+    expect(rows.every((t) => t.count === undefined)).toBe(true)
+    expect(rows[0].pointsText).toBe('11 Punkte')
+    // Kostenvergleich: Abschreibung über der Zeit ist nicht dabei, das Thema Produktion auch nicht
+    const costs = topicsSelection(kon, rows[1].topics!)!
+    expect(costs.level).toBe(3)
+    expect(costs.skipParts).toEqual([{ course: 'kon-kosten', skip: ['abschreibung'] }])
+    expect(costs.skipCourses).toContain('kon-produktion')
+    expect(costs.skipCourses).not.toContain('kon-kosten')
+    expect(topicsSelection(kon, rows[11].topics!)!.skipParts).toEqual([{ course: 'kon-montage', skip: [] }])
+  })
+
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
     const mathe = subjectById('mathe')!
     // Klausuraufgabe 8 (Inverse einer 3×3-Matrix): im Thema Matrizen (seit M14 Schritt 2) nur „Inverse Matrix“

@@ -17,7 +17,7 @@ import { type KonGenerator, type KonWrong, ex, konChoices } from './shared.ts'
 const LIMIT_ERRORS = ['kon-grenz-summe', 'kon-grenz-eine', 'kon-grenz-fixsumme', 'kon-grenz-vorzeichen', 'kon-grenz-mal', 'kon-grenz-einheit']
 const CHOICE_ERRORS = ['kon-mis-ko-seite', 'kon-kapazitaet', 'kon-mis-ko-kaufpreis', 'kon-mis-ko-automat']
 const CARDS = ['kon-grenzstueckzahl', 'kon-maschinenwahl']
-const SCENES: readonly SceneKind[] = ['A', 'B', 'eng']
+export const SCENES: readonly SceneKind[] = ['A', 'B', 'eng']
 
 const keyOf = (a: CostLine, b: CostLine, count: number) => {
   const right = choose(a, b, count)
@@ -26,7 +26,7 @@ const keyOf = (a: CostLine, b: CostLine, count: number) => {
 export const withCapacity = (l: CostLine, capacity: number): CostLine => ({ ...l, capacity })
 
 // Menge des nächsten Jahres mit anderer Empfehlung oder anderem Grund, deutlich neben Grenzstückzahl und Kapazitäten
-function otherCount(rng: Rng, a: CostLine, b: CostLine, count: number): number | null {
+export function otherCount(rng: Rng, a: CostLine, b: CostLine, count: number): number | null {
   const limit = crossoverNumber(a, b)
   const far = (n: number, x: number) => Math.abs(n / x - 1) >= 0.1
   const options = [0.4, 0.55, 0.7, 0.85, 1.2, 1.4, 1.6].map((f) => roundCount(limit * f)).filter((n) => far(n, limit) && far(n, a.capacity) && n <= 0.9 * b.capacity && keyOf(a, b, n) !== null && keyOf(a, b, n) !== keyOf(a, b, count))
@@ -184,7 +184,7 @@ export const limitExtras = (a: Machine, b: Machine, rate: number): LimitExtra[] 
   { rule: 'kon-var-teil', a: faulty(a, rate, 'ohne-energie'), b: faulty(b, rate, 'ohne-energie') },
 ]
 
-function fixedStep(rng: Rng, name: 'A' | 'B', m: Machine, rate: number, given: boolean, figure: string, focus?: string): GuidedStep | null {
+export function fixedStep(rng: Rng, name: 'A' | 'B', m: Machine, rate: number, given: boolean, figure: string, focus?: string): GuidedStep | null {
   const [d, z, s] = [depreciation(m), interest(m, rate), m.other]
   return amountStep(
     rng,
@@ -206,7 +206,7 @@ function fixedStep(rng: Rng, name: 'A' | 'B', m: Machine, rate: number, given: b
   )
 }
 
-function pieceStep(rng: Rng, name: 'A' | 'B', m: Machine, line: CostLine, count: number, figure: string, focus?: string): GuidedStep | null {
+export function pieceStep(rng: Rng, name: 'A' | 'B', m: Machine, line: CostLine, count: number, figure: string, focus?: string): GuidedStep | null {
   return amountStep(
     rng,
     {

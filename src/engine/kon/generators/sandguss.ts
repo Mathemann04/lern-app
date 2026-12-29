@@ -13,7 +13,7 @@ import { type KonGenerator, type KonWrong, ex, konChoices, subset, swapTrap } fr
 // Aufgabe, sobald sein Bild dabei ist.
 
 const KARTE = ['kon-sandguss']
-const KERN_NOTE = 'Der Kern wird hier gleich nach dem Bereitlegen gebaut, noch vor dem Formen.'
+export const KERN_NOTE = 'Der Kern wird hier gleich nach dem Bereitlegen gebaut, noch vor dem Formen.'
 
 // typische Vertauschungen; before steht im Ablauf nach after
 const SWAPS: readonly (readonly [before: number, after: number, mis: string])[] = [

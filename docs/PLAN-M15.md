@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a und 3b sind fertig (29.12.2026), als Nächstes Schritt 4.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b und 4 sind fertig (29.12.2026), als Nächstes Schritt 5.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -171,7 +171,7 @@ Klausuraufgabe mehrere Varianten.
 
 | Nr. | Klausuraufgabe | Teil | Punkte | Teile (Beispiele) | ab Schritt |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Produktion und Verfahrenswahl | FV | 11 | Wert über der Zeit und Durchlaufzeit, Anlässe, Zeit, Kosten und Qualität, DIN 8580 | 4 |
+| 1 | Produktion und Verfahrenswahl | FV | 11 | Wert über der Zeit und Durchlaufzeit, Anlässe, Zeit, Kosten und Qualität; DIN 8580 ab Schritt 7 | 4 |
 | 2 | Kostenvergleich | FV | 7 | Fixkosten und Gesamtkosten je Stück, Grenzstückzahl, Empfehlung mit Grund | 4 |
 | 3 | Gusswerkstoffe und Gießbarkeit | FV | 7 | zwei Gruppen von Eigenschaften, Speisung, Folgen und Maßnahmen | 4 |
 | 4 | Gießverfahren: Ablauf, Form und Kerne | FV | 10 | Schritte ordnen, Kernverfahren mit Aushärtung, Verfahren wählen | 4 |
@@ -346,7 +346,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | **fertig** (29.12.2026, siehe unten) |
 | 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | **fertig** (29.12.2026, siehe unten) |
 | 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | **fertig** (29.12.2026, siehe unten) |
-| 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | Extra hoch |
+| 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | **fertig** (29.12.2026, siehe unten) |
 | 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | Extra hoch |
 | 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | Extra hoch |
 | 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | Hoch |
@@ -436,9 +436,22 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   Karte; Mantel, Schulter, Bund und Kerbwirkung waren nirgends erklärt. Der Rest waren wieder Texte, die die Antwort oder den nächsten Schritt verrieten. Neu als Test in
   `spanteileRechnung.test.ts`: Keine falsche Antwort trifft auf das Bild auch zu, und kein Schritt nennt die Antwort eines späteren.
 
-**Einstieg für Schritt 4:** Vorbild ist der Klausurmodus von Mathe und Chemie: Notizen in `.claude/rules/klausur.md`, Abschnitt „Klausurmodus“ oben. Neu ist nur die offene Antwort mit
-Stichpunkten (selbst schreiben, dann abhaken, was drinstand). Die Klausuraufgabe zum Drehen (Gewindegrundloch, Zentrierbohrung) kann `spanGewinde.ts` und `spanZentrier.ts` nutzen, die zur
-Montage `montageBaugruppe.ts`.
+**Schritt 4 gebaut (29.12.2026):**
+
+- **Klausur-Karte und Klausur-Überblick:** alle zwölf Klausuraufgaben mit Punkten, sechs davon zum Üben (1, 2, 3, 4, 10, 12: 51 von 90 Punkten), die übrigen grau. „Themen üben“ mischt
+  genau die passenden Themen. Auf der Seite jedes Gebiets stehen seine Klausuraufgaben. Der Überblick sagt, dass der Bauplan geschätzt ist und worauf er beruht.
+- **Offene Antworten:** Skizzen, Erklärungen und „Nenne drei …“ schreibt man auf Papier. Nach der Abgabe steht die Musterlösung in Stichpunkten da (bei Skizzen mit Bild), man hakt ab,
+  was dasteht, und die App rechnet die Punkte. Vorher verrät sie nichts.
+- **Bilder und Schritte ordnen** jetzt auch in der Klausur, mit Teilpunkten für jeden richtigen Platz (Sandguss mit bis zu elf Bildern, Fehlerkette in der Montage).
+- **Sechs Klausuraufgaben**, jede Nummer neu zusammengesetzt (148 bis 199 verschiedene Formen unter 200 Nummern). Zahlen tippt man auf Wunsch ein, Folgefehler zählen nicht doppelt.
+- **Nicht dabei:** Eine Frage zur Einteilung nach DIN 8580 kommt mit Schritt 7 in Aufgabe 1, weil es das Thema dazu noch nicht gibt.
+- **Tests** rechnen alle Zahlen aus dem gezeigten Text nach, auch mit falschen Zwischenergebnissen, und prüfen, dass keine Frage die Lösung einer anderen zeigt.
+- **Inhaltliche Prüfung** (72 Aufgaben, dazu Stichproben): keine Rechenfehler, 19 Funde, alle behoben. Der häufigste: Eine Frage oder ihre Antwortliste zeigte die Lösung der Frage daneben.
+  Dazu fehlten bei offenen Antworten gleich gute andere Lösungen (Kernloch tiefer bohren statt Gewinde kürzen, andere Schraubengröße, Kühleisen). Die messbaren Funde sind jetzt Tests;
+  Aufgaben, bei denen sich zwei Antwortlisten verraten, würfelt die App neu.
+
+**Einstieg für Schritt 5:** Biegen bringt Rechnungen mit Folgefehlern (Rückfederung, gestreckte Länge); jeden Rechenschritt gleich als eigene Funktion schreiben, die eigene Werte annimmt
+(Muster `depthStepOf` in `spanGewinde.ts`), dann ist Klausuraufgabe 9 schnell gebaut (`.claude/rules/konstruktion-klausur.md`). Stellen gut und ungünstig gezeichnet: Baustein `designSpots.ts`.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.

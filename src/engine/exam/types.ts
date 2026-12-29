@@ -32,6 +32,42 @@ export type ExamOption = {
   readonly why?: Explanation
 }
 
+// Offene Antwort (M15 Schritt 4, Konstruktion: „Nenne …“, „Begründe …“, „Skizziere …“): Man schreibt auf Papier und hakt nach der Abgabe
+// ab, welche Stichpunkte der Musterlösung dastehen. Mehr Stichpunkte, als die Frage Punkte hat, sind erlaubt („Nenne drei von …“):
+// Gezählt wird höchstens bis zur Punktzahl der Frage.
+export type KeyPoint = {
+  // kurz, eindeutig in der Frage (Kleinbuchstaben, Ziffern, Bindestrich)
+  readonly id: string
+  // Text mit Formeln, sinngemäß genügt
+  readonly text: string
+  readonly points: number
+}
+export type OpenAnswer = {
+  readonly keys: readonly KeyPoint[]
+  // Musterlösung als Bild (Id wie bei figure), z. B. die gesuchte Skizze; erst beim Abhaken zu sehen
+  readonly figure?: string
+  // was beim Abhaken zu beachten ist, z. B. „Andere sinnvolle Beispiele zählen auch.“
+  readonly note?: string
+}
+
+// Reihenfolge (M15 Schritt 4: Bilder ordnen): Kacheln mit Buchstaben der Reihe nach antippen. Jede Kachel am richtigen Platz gibt ihren
+// Anteil der Punkte.
+export type SequenceItem = {
+  readonly id: string
+  // Buchstabe der Kachel, so steht sie in der Antwort („C, A, B“)
+  readonly label: string
+  // was der Schritt ist; bei einem Bild erst nach der Abgabe zu sehen, davor nennt seen für Vorlesehilfen nur, was zu sehen ist
+  readonly content: string
+  readonly figure?: string
+  readonly seen?: string
+}
+export type SequenceAnswer = {
+  // in der Reihenfolge, in der sie auf dem Blatt stehen
+  readonly items: readonly SequenceItem[]
+  // Ids in der richtigen Reihenfolge
+  readonly order: readonly string[]
+}
+
 export type ExamItemBuild = {
   readonly options: readonly ExamOption[]
   // richtig mit den bisherigen Antworten (Folgefehler)
@@ -48,6 +84,9 @@ export type ExamItemBuild = {
   // bisherigen Antworten (zur erwarteten Antwort); correctEntries prüft gegen die ganz richtige, wenn sie abweicht
   readonly entries?: ExamEntries
   readonly correctEntries?: ExamEntries
+  // offene Antwort bzw. Reihenfolge: options enthält dann nur die Musterlösung als eine Antwort (expected = correct)
+  readonly open?: OpenAnswer
+  readonly sequence?: SequenceAnswer
 }
 
 // Eingabe in Kästchen (wie im freien Modus der Vektoren): Kästchen, Tastatur, Prüfung und der Wert einer Eingabe für
@@ -74,6 +113,8 @@ export type ExamItem = {
   readonly points: number
   // Fragen, deren Antworten hier gebraucht werden (stehen in der Aufgabe weiter vorn)
   readonly dependsOn: readonly string[]
+  // Der Text dieser Frage verriete die Antwort einer Frage aus dependsOn: Bis sie beantwortet sind, steht nur der Titel da (M15 Schritt 4)
+  readonly hideQuestion?: true
   // Ergebnis des Teils: richtig (auch als Folgefehler) gibt die vollen Punkte des Teils. Nur dort, wo das Ergebnis aus
   // den Fragen davor folgt (z. B. Masse aus Stoffmenge und Molmasse); unabhängige Fragen zählen jede für sich
   readonly final?: boolean
@@ -81,6 +122,8 @@ export type ExamItem = {
   // erscheinen erst, wenn man die Frage auf Papier gelöst hat und sie aufdeckt (ui/exam/ExamParts.tsx)
   readonly paperFirst?: boolean
   readonly cards: readonly string[]
+  // Bild zu dieser Frage auf dem Aufgabenblatt (Id, ui/FigureById.tsx), z. B. eine Zeichnung mit Nummern (M15 Schritt 4)
+  readonly figure?: string
   // Wissensfrage aus einem Thema (Nummer wie beim Üben): falsch beantwortet kommt sie in die Wiederholung (S9b)
   readonly review?: { readonly course: string; readonly seed: number }
   // chosen: Antworten auf diesem Weg; truth: die richtigen Antworten
@@ -118,5 +161,6 @@ export type ExamTask = {
 }
 
 // Antworten: Frage → gewählte Antwort (Id einer Antwort), eingetippte Zahl „zahl:<Eingabe>" (grade.ts, NUMBER_PREFIX)
-// oder Eingabe in Kästchen „eingabe:<JSON>" (ENTRY_PREFIX, M13)
+// oder Eingabe in Kästchen „eingabe:<JSON>" (ENTRY_PREFIX, M13), abgehakte Stichpunkte „stichpunkte:<Ids>" (OPEN_PREFIX) oder eine
+// Reihenfolge „folge:<Ids>" (SEQUENCE_PREFIX, beide M15 Schritt 4)
 export type ExamAnswers = Readonly<Record<string, string>>
