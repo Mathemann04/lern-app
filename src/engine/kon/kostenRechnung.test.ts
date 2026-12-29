@@ -8,10 +8,11 @@ import { COST_CASES, COST_CHANGES, COST_ITEMS } from './costCases.ts'
 import { type CostLine, EXAMPLE, EXAMPLE_LINES, choose, crossover, crossoverNumber, fixedCosts, interest, lineOf, perPiece, randomAsset, randomComparison, randomLines, randomScene, yearly } from './costs.ts'
 import { konErrorRulesOf } from './errorRules.ts'
 import { applyChange } from './generators/kostenGrenze.ts'
+import { checkEquations, formulasIn, num, valueOf } from './texCheck.ts'
 import { LEVELS, byKind, correctOf as correctChoice } from './topicSuite.ts'
 
 // „Kosten und Wirtschaftlichkeit“ (M15 Schritt 2), nachgerechnet: jede Zahl aus der Tabelle im Bild und dem Aufgabentext mit eigenen
-// Formeln, jede gesetzte Rechnung („… = …“) mit einem eigenen kleinen Rechner, die Grenzstückzahl durch Gleichsetzen der Kosten.
+// Formeln, jede gesetzte Rechnung („… = …“) mit einem eigenen kleinen Rechner (texCheck.ts), die Grenzstückzahl durch Gleichsetzen der Kosten.
 
 const COURSE = 'kon-kosten'
 const correctOf = (step: GuidedStep) => correctChoice(step).content
@@ -19,74 +20,6 @@ const KINDS = [
   'kosten-stueck', 'kosten-abschreibung', 'kosten-wert', 'grenze-rechnen', 'grenze-rueckwaerts', 'grenze-verschieben', 'grenze-aenderung', 'maschine-waehlen', 'maschine-knapp', 'kostenvergleich', 'drei-maschinen',
 ]
 const tasks = KINDS.flatMap((kind) => byKind(COURSE, kind, LEVELS, 700).map(({ calc }) => ({ kind, task: calc.task, form: calc.form })))
-
-// ---------------------------------------------------------------- Rechner für gesetzte Formeln
-
-const num = (tex: string) => Number(tex.replace(/\{,\}/g, '.').replace(/\\,/g, ''))
-
-// Wert einer Formel aus Zahlen, +, −, ·, Brüchen und Klammern; null, wenn etwas anderes darin steht
-function valueOf(tex: string): number | null {
-  const tokens = tex.replace(/\{,\}/g, '.').replace(/\\,/g, '').match(/\d+(?:\.\d+)?|\\cdot|\\frac|[-+(){}]|\S/g) ?? []
-  let i = 0
-  let failed = false
-  const eat = (t: string) => {
-    if (tokens[i] !== t) failed = true
-    i++
-  }
-  const inside = (open: string, close: string) => {
-    eat(open)
-    const x = sum()
-    eat(close)
-    return x
-  }
-  const factor = (): number => {
-    const t = tokens[i]
-    if (t === '-') return (i++, -factor())
-    if (t === '(') return inside('(', ')')
-    if (t === '\\frac') {
-      i++
-      const top = inside('{', '}')
-      return top / inside('{', '}')
-    }
-    if (t === undefined || !/^\d/.test(t)) return (failed = true, i++, 0)
-    i++
-    return Number(t)
-  }
-  const product = () => {
-    let x = factor()
-    while (!failed && tokens[i] === '\\cdot') {
-      i++
-      x *= factor()
-    }
-    return x
-  }
-  const sum = (): number => {
-    let x = product()
-    while (!failed && (tokens[i] === '+' || tokens[i] === '-')) x += tokens[i++] === '+' ? product() : -product()
-    return x
-  }
-  const x = sum()
-  return failed || i < tokens.length ? null : x
-}
-
-const decimals = (tex: string) => /\{,\}(\d+)$/.exec(tex.trim())?.[1].length ?? 0
-
-// alle Ketten „a = b ≈ c“ in den Formeln eines Textes prüfen; Anzahl der geprüften Gleichheiten
-function checkEquations(latexes: readonly string[], context: string): number {
-  let checked = 0
-  for (const latex of latexes) {
-    const parts = latex.split(/(=|\\approx)/)
-    for (let i = 0; i + 2 < parts.length; i += 2) {
-      const [a, b] = [valueOf(parts[i]), valueOf(parts[i + 2])]
-      if (a === null || b === null) continue
-      const slack = parts[i + 1] === '=' ? 1e-9 * Math.max(1, Math.abs(a)) : 0.5 * 10 ** -decimals(parts[i + 2]) + 1e-6
-      expect(Math.abs(a - b), `${context}: ${parts.slice(i, i + 3).join('')}`).toBeLessThanOrEqual(slack)
-      checked++
-    }
-  }
-  return checked
-}
-const formulasIn = (text: string) => [...text.matchAll(/\$([^$]+)\$/g)].map((m) => m[1])
 
 // ---------------------------------------------------------------- Tabelle und Text lesen
 

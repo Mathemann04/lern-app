@@ -1,3 +1,4 @@
+import { type AssemblyFigure, assemblyFigure, assemblyFigureText } from './assemblyFigures.ts'
 import { type Defect, type PhaseId, SHRINK_PHASES, defectById } from './castDefects.ts'
 import { type Graphite, graphiteById } from './castMetals.ts'
 import { type CostFigure, costFigure, costFigureText } from './costFigures.ts'
@@ -33,6 +34,8 @@ import { CHAIN_PARTS, type ChainMark, type ChainPartId, type ChainPoint, type Ch
 //   kon-gussfehler:<Fehler>               ein Gussfehler, ohne Namen
 //   kon-schwinden[:<a>-<b>-<c>]           Platzbedarf beim Abkühlen in drei Phasen; mit Reihenfolge: Nummern statt Namen
 // „Kosten und Wirtschaftlichkeit“ (Schritt 2): kon-maschinen, kon-geraden, kon-regler, kon-wertverlust, kon-stueck in costFigures.ts
+// „Montagegerecht gestalten“ (Schritt 3a): kon-platte, kon-lagen, kon-versatz, kon-platte-spiel, kon-halter, kon-fuegen, kon-stellen, kon-fasen,
+// kon-arbeitsplan, kon-bauvergleich, kon-bauweisen, kon-baugruppe, kon-kette in assemblyFigures.ts
 
 export type KonFigure =
   | { readonly kind: 'sand'; readonly workpiece: Workpiece; readonly step: SandStep }
@@ -52,6 +55,7 @@ export type KonFigure =
   | { readonly kind: 'defect'; readonly defect: Defect }
   | { readonly kind: 'shrink'; readonly order: readonly PhaseId[] | null }
   | CostFigure
+  | AssemblyFigure
 
 export const isKonFigureId = (id: string) => id.startsWith('kon-')
 
@@ -122,7 +126,7 @@ export function konFigure(id: string): KonFigure | null {
   if (id === 'kon-dreieck') return { kind: 'triangle', effects: null }
   if (id === 'kon-schwinden') return { kind: 'shrink', order: null }
   const at = id.indexOf(':')
-  if (at < 0) return null
+  if (at < 0) return assemblyFigure(id, [])
   const [name, rest] = [id.slice(0, at), id.slice(at + 1).split(',')]
   const process = (text: string) => PROCESSES.find((p) => p.id === text)
   switch (name) {
@@ -188,7 +192,7 @@ export function konFigure(id: string): KonFigure | null {
       return rest.length === 1 && order.length === SHRINK_PHASES.length && SHRINK_PHASES.every((p) => order.includes(p.id)) ? { kind: 'shrink', order: order as PhaseId[] } : null
     }
   }
-  return costFigure(name, rest)
+  return costFigure(name, rest) ?? assemblyFigure(name, rest)
 }
 
 // Ids mit Nummern statt Namen (Beschriften, Antippen)
@@ -250,6 +254,8 @@ export function konFigureText(f: KonFigure): string {
     case 'asset':
     case 'pieces':
       return costFigureText(f)
+    default:
+      return assemblyFigureText(f)
   }
 }
 

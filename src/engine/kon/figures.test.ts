@@ -6,6 +6,7 @@ import { KON_CALCS, KON_TOPICS } from './engine.ts'
 import { AXIS_TEXT_END, MACHINE_NAMES, countLabels, ASSET_SKETCHES, ASSET_SKETCH_TEXT, COST_PARTS, COST_SKETCHES, COST_SKETCH_TEXT, COST_VIEW, type CostSketch, assetEnds, costScale, lineXY, marksClear, sketchLines, tableCell } from './costFigures.ts'
 import { crossoverNumber, randomLines } from './costs.ts'
 import { createRng } from '../random/rng.ts'
+import { JOINTS, jointId } from './joints.ts'
 import { coresId, isKonFigureId, konFigure, konFigureText, moldFocusId, moldNamesId, moldNumbersId } from './figures.ts'
 import { PICTURED, PROCESSES, processFigureId, treeFigureId } from './processes.ts'
 import { CORE_METHODS, GATING, MOLD, MOLD_PARTS, MOLD_VIEW, type MoldPartId, type Pt, SAND_STEPS, TAPER, WORKPIECES, type Workpiece, coreOutline, halfOutline, heightOf, moldMarks, moldPoint, riserFoot, riserX, runnerEnd, sandFigureId, sandFlowId } from './sandCasting.ts'
@@ -65,8 +66,22 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-geraden:3000-130-0', 'kon-geraden:3000-130-0,9000-130-0', 'kon-geraden:3000-130-0,9000-150-0', 'kon-geraden:9000-60-0,3000-130-0', 'kon-geraden:3000-130-0,9000-60-0,n-topf',
       'kon-geraden:3000-130-0,9000-60-0,n-grenze,q500', 'kon-geraden:3000-130-0,9000-60-0,n-grenze-grenze', 'kon-geraden:3000-130-0,9000-60-0,n-grenze,s', 'kon-geraden:3000-130-0,9000-60-0,s-topf',
       'kon-regler:3000-130-0,9000-60-0,s', 'kon-regler:3000-130-0,9000-60-0,12000-20-0', 'kon-wertverlust:60000-1', 'kon-wertverlust:60000-8,s-topf', 'kon-wertverlust:60000', 'kon-stueck:3000-130-0,500', 'kon-stueck:3000-130-0,900-500',
+      // Montage (Schritt 3a): unbekannte Platte oder Lage, doppelte Lagen, runde Platte versetzt, zu wenige Teile, doppelte Zeilen
+      'kon-platte', 'kon-platte:topf-0-pfeil', 'kon-platte:quadrat-8-pfeil', 'kon-platte:quadrat-0-topf', 'kon-platte:quadrat-0-pfeil,8', 'kon-platte:quadrat-0-pfeil,1,2', 'kon-lagen:quadrat-0-pfeil,0-1', 'kon-lagen:quadrat-0-pfeil,0-1-1',
+      'kon-lagen:quadrat-0-pfeil,0-1-2,x', 'kon-versatz:kreis4,12-0', 'kon-versatz:quadrat,12', 'kon-versatz:quadrat,12-0,topf', 'kon-platte-spiel:trapez', 'kon-platte-spiel:quadrat,3-0', 'kon-platte-spiel:quadrat,28-0', 'kon-platte-spiel:schraeg,4-0', 'kon-platte-spiel:quadrat,4', 'kon-halter:36-6-50', 'kon-halter:36-6-50,99-6-50',
+      'kon-fuegen:fase', 'kon-fuegen:topf-gut', 'kon-fuegen:fase-mittel', 'kon-stellen:fase-gut,absatz-gut,langloch-gut', 'kon-stellen:fase-gut,fase-gut,langloch-gut,absatz-gut', 'kon-fasen:x', 'kon-bauweisen:x', 'kon-kette:x',
+      'kon-arbeitsplan:greifen-4-3', 'kon-arbeitsplan:greifen-4-3,greifen-2-3', 'kon-arbeitsplan:topf-4-3,greifen-2-3', 'kon-bauvergleich:280-120-0,200-0-16000', 'kon-bauvergleich:0-120-0,200-0-16000,36',
+      'kon-baugruppe:deckel=quadrat-0-pfeil', 'kon-baugruppe:deckel=quadrat-0-pfeil,deckel=quadrat-0-pfeil,blende=quadrat-0-pfeil,schild=quadrat-0-pfeil', 'kon-baugruppe:topf=quadrat-0-pfeil,deckel=quadrat-0-pfeil,blende=quadrat-0-pfeil,schild=quadrat-0-pfeil',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
+  })
+
+  it('Bilder zur Montage: Die Beschreibung nummeriert, was im Bild eine Nummer trägt, und wertet nur, wenn das Bild es auch tut', () => {
+    const text = (id: string) => konFigureText(konFigure(id)!)
+    expect(text('kon-lagen:rechteck-0-pfeil,0-2-1')).not.toMatch(/richtig|falsch|passt/)
+    expect(text('kon-lagen:rechteck-0-pfeil,0-2-1,u')).toMatch(/Lage 1: [^.]*richtig\. Lage 2: [^.]*passt falsch\. Lage 3: [^.]*passt nicht\./)
+    expect(text('kon-stellen:fase-schlecht,absatz-gut,langloch-gut,einpressen-schlecht')).toMatch(/Stelle 1: .*Stelle 4: /)
+    for (const j of JOINTS) for (const side of ['gut', 'schlecht'] as const) expect(text(jointId(j.id, side)), j.id).not.toMatch(/gut|schlecht|falsch|richtig|besser|günstig/i)
   })
 
   it('Bilder mit Nummern verraten in der Beschreibung keinen Namen, Prinzipbilder nicht ihr Verfahren', () => {

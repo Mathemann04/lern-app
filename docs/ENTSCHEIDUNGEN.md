@@ -4521,3 +4521,11 @@ Neue Entscheidungen unten anfügen.
   - **Lohn je Stück ist variabel.** Lohn kann auch fix sein (fester Monatslohn); die Aufgaben sagen deshalb immer dazu, wie bezahlt wird.
   - **Knappe Fälle** fragen nach Zahl und Begründung. In allen anderen Aufgaben liegt die Menge mindestens ein Zehntel neben der Grenzstückzahl, damit die Empfehlung eindeutig ist.
   - **Zahlen sind erfunden** und als Beispiel gekennzeichnet. Dieselbe Maschine hat in Tabelle, Geraden und Balken immer dieselbe Farbe.
+- 29.12.2026: **M15 Schritt 3a** („Montagegerecht gestalten“). Entschieden beim Bauen:
+  - **Alle Lagen ausprobieren statt Regeln auswendig:** Die App sucht jede Lage, in der alle Schrauben greifen, auch gewendet. Falsch ist eine Lage erst durch ein Merkmal (Pfeil, beschichtete Seite,
+    Aussparung oben). Ist jede Lage richtig, ist volle Symmetrie die beste Lösung; so übt man auch den Denkfehler „symmetrisch ist immer schlecht“.
+  - **Schräg versetzen ist eine Falle:** Rückt eine Bohrung genau auf der Diagonale zur Mitte, passt die gewendete Platte noch. Beim Bauen gefunden, jetzt eigene Aufgabe und Knopf an der Platte.
+  - **Zu jeder Abhilfe fragt die App nach dem Preis**, wie in der Klausur (weniger Gleichteile, Gehäuse mit ändern).
+  - **Nur die drei Anteile der Fügezeit aus der Vorlesung** (100, 70, 60 %), sie stehen in jeder Aufgabe. Zwei Fasen zugleich fragt die App nicht, dazu sagt die Vorlesung nichts.
+  - **Zeiten, Löhne und Stückzahlen sind erfunden.** Sechs von zehn neuen Aufgaben sind erzeugt; frei tippt man Lagen, Zeiten und Beträge selbst ein.
+  - **Gleich aussehende Lagen zählen einzeln**, die Aufgabe sagt das dazu; ein Bild zeigt nie zweimal dieselbe Ansicht.

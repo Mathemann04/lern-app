@@ -48,6 +48,24 @@ export function useSand() {
   return { fill: `url(#${id})`, defs }
 }
 
+// Platte (Schritt 3a): halbe Breite des Gehäuses, das hinter der Platte hervorschaut, und Halbmesser einer gezeichneten Bohrung
+export const CASE = 60
+export const holeR = (d: number) => round(d * 0.66)
+
+// Streifen der beschichteten Seite
+export function useCoat() {
+  const id = `coat-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const defs = (
+    <defs>
+      <pattern id={id} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="9" height="9" fill={K.model} />
+        <rect width="4.5" height="9" fill={K.wax} />
+      </pattern>
+    </defs>
+  )
+  return { fill: `url(#${id})`, defs }
+}
+
 // Umriss des Eingusses mit Lauf (im Oberkasten); rechnerisch wie in der Engine
 export const spruePath = (): string => {
   const { sprueX: x, sprueTop: a, sprueBottom: b } = GATING

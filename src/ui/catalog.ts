@@ -372,6 +372,7 @@ export const KON_GUSSWERKSTOFFE = 'kon-gusswerkstoffe'
 export const KON_PRODUKTION = 'kon-produktion'
 // seit Schritt 2, frei wie in Chemie (Zahlen tippen, engine/kon/generators/kosten*.ts)
 export const KON_KOSTEN = 'kon-kosten'
+export const KON_MONTAGE = 'kon-montage'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1750,6 +1751,18 @@ const kostenParts: CoursePart[] = [
   { id: 'arten', title: 'Fixe und variable Kosten', levels: [1, 2, 3] },
   { id: 'abschreibung', title: 'Abschreibung und Zins', levels: [1, 2, 3] },
   { id: 'vergleich', title: 'Kostenvergleich und Grenzstückzahl', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Montagegerecht gestalten“ (M15 Schritt 3a)
+const montageLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Falsche Lagen einer Platte zählen, Fase und Fügezeit, drei Bauweisen, Arbeitsplan ausrechnen', examples: [] },
+  { level: 2, available: true, title: 'Baugruppe auf Fehler prüfen, Bohrung versetzen, ungünstige Stelle finden und ändern, ab wann sich ein Teil lohnt', examples: [] },
+  { level: 3, available: true, title: 'Fehler, Abhilfe und ihr Preis wie in der Klausur, Ersparnis im Jahr, Bauweise nach geänderter Bedingung', examples: [] },
+]
+const montageParts: CoursePart[] = [
+  { id: 'bauweisen', title: 'Kosten und Bauweisen', levels: [1, 2, 3] },
+  { id: 'fuegen', title: 'Leicht fügen', levels: [1, 2, 3] },
+  { id: 'pokayoke', title: 'Poka Yoke', levels: [1, 2, 3] },
 ]
 
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
@@ -3250,7 +3263,18 @@ export const SUBJECTS: readonly Subject[] = [
           konSoon('kon-schweissen', 'Schweißverfahren', 'Buch 5.1 bis 5.4', 'Einteilung und Wahl, Wärmeeinflusszone, Schutzgas- und Widerstandsschweißen', 'joining', { meanwhile: SLIDES_MISSING }),
           konSoon('kon-schweissteile', 'Gestaltung von Schweißverbindungen', 'Buch 5.5', 'Nähte anordnen, Nahtdicke und Kosten, Schweißverzug, Ausführungen vergleichen', 'construct'),
           konSoon('kon-loeten', 'Löten und Kleben', 'Buch 5.6 bis 5.9', 'Löten, Lötverbindungen gestalten, Kleben', 'joining'),
-          konSoon('kon-montage', 'Montagegerecht gestalten', 'Vorlesung', 'Kosten und Bauweisen, leicht fügen, Poka Yoke', 'construct'),
+          {
+            id: KON_MONTAGE,
+            title: 'Montagegerecht gestalten',
+            description: 'Montagekosten und Bauweisen, leicht fügen mit Fase und kurzen Wegen, Poka Yoke: Teile, die nur richtig passen',
+            icon: 'construct',
+            place: 'Vorlesung',
+            cards: 'kon-montage',
+            levels: montageLevels,
+            free: true,
+            focus: true,
+            parts: montageParts,
+          },
         ],
       },
     ],
