@@ -44,7 +44,6 @@ test('Konstruktion: Start → Fach → Gebiet mit Zwischenüberschriften → The
   await expect(page.getByRole('link', { name: /^Trennen/ })).toHaveAttribute('href', '#/gebiet/kon-trennen')
   await expect(page.getByRole('link', { name: /^Fügen/ })).toHaveAttribute('href', '#/gebiet/kon-fuegen')
   await expect(page.getByRole('link', { name: /^Themen mischen/ })).toHaveAttribute('href', '#/mischen/konstruktion')
-  await expect(page.getByText('Demnächst: Klausur-Überblick, Probeklausur')).toBeVisible()
   await expectCleanPage(page, 'Fach')
 
   await page.getByRole('link', { name: /^Urformen/ }).click()

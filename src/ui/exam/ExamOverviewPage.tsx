@@ -56,13 +56,20 @@ export default function ExamOverviewPage({ subject: subjectId }: { subject: stri
           ) : (
             <div className="space-y-2 text-pretty text-zinc-600">
               <p className="font-medium text-zinc-700" data-testid="plan-estimated">
-                Bauplan geschätzt: Es liegen keine Altklausuren vor.
+                {blocks.basis?.title ?? 'Bauplan geschätzt: Es liegen keine Altklausuren vor.'}
               </p>
-              <p>
-                {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. Aufgaben und Punkte hat die App aus der Vorlesung geschätzt; Aufgaben zu
-                Kapiteln, die noch fehlen, stehen grau da. Wie sicher du bist, zählt aus deinen letzten drei Versuchen. Taschenrechner und Formelsammlung sind
-                erlaubt.
-              </p>
+              {blocks.basis ? (
+                <p>
+                  {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. {blocks.basis.text} Aufgaben, die noch fehlen, stehen grau da. Wie sicher
+                  du bist, zählt aus deinen letzten drei Versuchen.
+                </p>
+              ) : (
+                <p>
+                  {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. Aufgaben und Punkte hat die App aus der Vorlesung geschätzt; Aufgaben zu
+                  Kapiteln, die noch fehlen, stehen grau da. Wie sicher du bist, zählt aus deinen letzten drei Versuchen. Taschenrechner und Formelsammlung sind
+                  erlaubt.
+                </p>
+              )}
             </div>
           ))
         )}

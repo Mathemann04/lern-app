@@ -383,7 +383,7 @@ const EFFECT_NAMES = [
   { id: 'schlechter', effect: -1, name: 'schlechter' },
 ] as const
 
-function effectStep(rng: Rng, t: Trade): GuidedStep {
+export function effectStep(rng: Rng, t: Trade): GuidedStep {
   const rows: MatchRow[] = rng.shuffle([...GOALS]).map((g) => {
     const right = EFFECT_NAMES.find((e) => e.effect === t.effects[g])!
     return {

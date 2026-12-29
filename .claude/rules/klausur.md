@@ -10,7 +10,8 @@ paths:
 
 # Notizen: Klausurmodus (allgemein, Mathe M13, Werkstoffkunde M5)
 
-Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklausur, Klausur-Start) in `.claude/rules/chemie.md`.
+Plan: docs/PLAN-M13.md. Konstruktion mit offenen Antworten und Reihenfolgen in
+`konstruktion-klausur.md`. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklausur, Klausur-Start) in `.claude/rules/chemie.md`.
 
 - Allgemein (`src/engine/exam/`): Typen `types.ts` (Aufgabe aus Teilen, Fragen mit `build(chosen, truth)`, `final`,
   `paperFirst`, `form` für die Abwechslung), Bewertung `grade.ts` (Folgefehler, `share`, `final`), `fromStep.ts` (Schritt einer

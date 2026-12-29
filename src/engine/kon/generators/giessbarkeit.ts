@@ -601,10 +601,12 @@ function causeStep(rng: Rng, d: Defect, focus?: string): GuidedStep {
     cards: ['kon-gussfehler'],
   }
 }
-function helpStep(rng: Rng, d: Defect, where: 'make' | 'design', focus?: string): GuidedStep {
+// both: beide Abhilfen stehen nebeneinander auf einem Blatt (Klausur). Dann steht die andere hier nicht zur Wahl: Sie wäre die einzige
+// Antwort in beiden Listen und damit verraten
+export function helpStep(rng: Rng, d: Defect, where: 'make' | 'design', focus?: string, both = false): GuidedStep {
   const [good, other] = where === 'make' ? [d.make, d.design] : [d.design, d.make]
   const wrong: KonWrong[] = [
-    { content: other, mis: 'kon-mis-gw-massnahme', why: ex(where === 'make' ? 'Das hilft auch, ändert aber die Gestalt des Teils auf der Zeichnung. Gefragt ist, was die Gießerei tun kann.' : 'Das hilft auch, ist aber Arbeit der Gießerei. Gefragt ist, was sich an der Gestalt des Teils ändern lässt.', where === 'make' ? 'Das ändert die Zeichnung. Was tut die Gießerei?' : 'Das ist Arbeit der Gießerei. Was ändert die Gestalt?') },
+    ...(both ? [] : [{ content: other, mis: 'kon-mis-gw-massnahme', why: ex(where === 'make' ? 'Das hilft auch, ändert aber die Gestalt des Teils auf der Zeichnung. Gefragt ist, was die Gießerei tun kann.' : 'Das hilft auch, ist aber Arbeit der Gießerei. Gefragt ist, was sich an der Gestalt des Teils ändern lässt.', where === 'make' ? 'Das ändert die Zeichnung. Was tut die Gießerei?' : 'Das ist Arbeit der Gießerei. Was ändert die Gestalt?') }]),
     ...rng.shuffle(DEFECTS.filter((x) => x !== d && !(where === 'design' && x.also?.includes(d.id)))).map((x): KonWrong => ({ content: x[where], mis: 'kon-mis-gw-abhilfe', why: ex(`Das hilft gegen einen anderen Fehler: ${x.name}. ${where === 'make' ? x.makeWhy : x.designWhy}`, `Das hilft gegen: ${x.name}.`) })),
   ]
   return {

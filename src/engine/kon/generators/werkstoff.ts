@@ -13,7 +13,7 @@ import { type KonGenerator, type KonWrong, ex, konChoices, rowTrap } from './sha
 const hasFocus = (steps: readonly GuidedStep[], focus?: string) =>
   !focus || steps.some((s) => s.choices.some((c) => c.errorRuleId === focus) || s.match?.rows.some((r) => r.traps.some((t) => t.errorRuleId === focus)))
 
-const KIND_WHY: Readonly<Record<PropertyKind, Explanation>> = {
+export const KIND_WHY: Readonly<Record<PropertyKind, Explanation>> = {
   gebrauch: ex('Eine Gebrauchseigenschaft zählt, wenn das fertige Teil benutzt wird. Ist das hier so?', 'Zählt es beim Benutzen des fertigen Teils?'),
   giessen: ex('Eine Gießeigenschaft zählt, solange das Metall in die Form läuft und erstarrt. Ist das hier so?', 'Zählt es beim Gießen und Erstarren?'),
   keins: ex('Hier geht es sehr wohl um den Werkstoff selbst. Frag dich, ob es beim Gießen zählt oder beim Benutzen.', 'Es geht um den Werkstoff selbst.'),
@@ -301,7 +301,7 @@ function whyNot(rng: Rng, c: MetalCase, m: CastMetal, focus?: string): GuidedSte
   return {
     id: `warum-nicht-${m.id}`,
     title: 'Warum nicht?',
-    question: `Warum scheidet hier ${m.name} aus?`,
+    question: `Warum scheidet der Werkstoff ${m.name} hier aus?`,
     choices: konChoices(rng, { content: right.fail }, wrong, focus),
     hint: 'Vergleiche den Werkstoff mit dem, was das Teil können muss.',
     explanation: ex(`${right.fail}. ${right.why}`, `${right.fail}.`),

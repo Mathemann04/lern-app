@@ -61,7 +61,7 @@ export type KonFigure =
   | AssemblyFigure
   | TurnFigure
 
-export const isKonFigureId = (id: string) => id.startsWith('kon-')
+export { isKonFigureId } from './figureId.ts'
 
 const isPart = (text: string): text is MoldPartId => MOLD_PARTS.some((p) => p.id === text)
 

@@ -324,6 +324,40 @@ describe('Klausuraufgaben im Katalog (S4c)', () => {
     expect(examTaskOf('werkstoffkunde', 3)?.title).toBe('Zugversuch')
     expect(examTaskOf('werkstoffkunde', 4)).toBeUndefined()
   })
+
+  it('Konstruktion 1 (M15 Schritt 4): Bauplan mit 90 Punkten, je Teil 45, fertige Klausuraufgaben wie in der Engine, jede in einem Gebiet', async () => {
+    const { KON_EXAM_TASKS, konExamTask } = await import('../engine/kon/exam/index.ts')
+    const { totalPoints } = await import('../engine/exam/grade.ts')
+    const kon = subjectById('konstruktion')!
+    const { blocks, points, minutes, of, basis } = kon.examBlocks!
+    expect(of).toBeUndefined()
+    expect(basis?.title).toMatch(/^Bauplan geschätzt/)
+    expect(minutes).toBe(90)
+    expect(blocks.map((b) => b.task)).toEqual(blocks.map((_, i) => i + 1))
+    const sum = (list: typeof blocks) => list.reduce((s, b) => s + b.points[1], 0)
+    expect([sum(blocks), sum(blocks.slice(0, 6)), sum(blocks.slice(6))]).toEqual([points, 45, 45])
+    expect(blocks.filter((b) => b.ready).map((b) => b.task)).toEqual(Object.keys(KON_EXAM_TASKS).map(Number))
+    for (const block of blocks) {
+      expect(block.points[0]).toBe(block.points[1])
+      if (block.ready) for (let seed = 1; seed <= 20; seed++) expect(totalPoints(konExamTask(block.task, seed)!)).toBe(block.points[1])
+    }
+    const courses = kon.areas.flatMap((a) => a.courses)
+    for (const block of blocks) {
+      // fertige Aufgaben führen zu ihren Themen
+      if (block.ready) expect(block.topics?.length, block.title).toBeGreaterThan(0)
+      for (const topic of block.topics ?? []) {
+        const course = courses.find((c) => c.id === topic.course)
+        expect(course && isCourseAvailable(course), `${block.title}: ${topic.course}`).toBe(true)
+        for (const part of topic.parts) expect(course!.parts?.map((x) => x.id), `${block.title}: ${part}`).toContain(part)
+      }
+    }
+    const listed = kon.areas.flatMap((a) => a.examTasks ?? [])
+    expect([...listed].sort((a, b) => a - b)).toEqual(blocks.map((b) => b.task))
+    for (const area of kon.areas) for (const block of areaExamBlocks(kon, area)) expect(block.tone, block.title).toBe(area.tone)
+    expect(examSubjectOf('konstruktion')).toBe(kon)
+    expect(examTaskOf('konstruktion', 12)?.title).toBe('Montage')
+    expect(examTaskOf('konstruktion', 5)).toBeUndefined()
+  })
 })
 
 

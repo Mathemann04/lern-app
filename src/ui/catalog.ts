@@ -253,6 +253,8 @@ export type ExamBlocks = {
   readonly points: number
   // Zahl der ausgewerteten Klausuren; ohne: Bauplan geschätzt, es liegen keine Altklausuren vor (Werkstoffkunde)
   readonly of?: number
+  // geschätzter Bauplan mit eigener Begründung im Klausur-Überblick (Konstruktion 1, M15 Schritt 4: drei Prüfungen lagen vor)
+  readonly basis?: { readonly title: string; readonly text: string }
   readonly blocks: readonly ExamBlock[]
   // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“, Schritt 8b-5: „Nur Analysis“, Schritt 9: „Ganze Klausur“, steht
   // zuerst); ein Test vergleicht mit der Engine
@@ -3151,16 +3153,47 @@ export const SUBJECTS: readonly Subject[] = [
   },
   {
     // Konstruktion 1 (M15, docs/PLAN-M15.md): Gliederung wie das Buch zur Vorlesung (Kapitel 1 bis 5) mit Zwischenüberschriften, alle
-    // Themen von Anfang an sichtbar; Klausur-Karte erst mit Schritt 4
+    // Themen von Anfang an sichtbar
     id: 'konstruktion',
     title: 'Konstruktion 1',
     description: 'Fertigungsverfahren und Gestalten: Gießen, Verfahrenswahl und Kosten, bald auch Umformen, Trennen und Fügen',
     icon: 'construct',
     tone: 'orange',
     outline: true,
-    soon: ['Klausur-Überblick', 'Probeklausur'],
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
     mix: true,
+    // kommende Gebiete stehen blass in der Liste, die Probeklausur auf der Klausur-Karte
+    soon: [],
+    // Klausur-Karte und Klausur-Überblick seit Schritt 4: Bauplan aus docs/PLAN-M15.md („Klausurmodus“), Nr. 1 bis 6 Teil
+    // Fertigungsverfahren, 7 bis 12 Teil Fertigungsgerechte Konstruktion, je 45 Punkte
+    examBlocks: {
+      minutes: 90,
+      points: 90,
+      reviewQuestions: true,
+      basis: {
+        title: 'Bauplan geschätzt: Die Prüfung kann anders aussehen.',
+        text: 'Er beruht auf drei älteren Prüfungen, zum Teil von anderen Dozenten. Die Hälfte der Punkte bringen die Fertigungsverfahren (Aufgabe 1 bis 6), die andere Hälfte das fertigungsgerechte Gestalten (Aufgabe 7 bis 12). Manche Antworten schreibst du auf Papier und vergleichst sie danach mit Stichpunkten. Der Taschenrechner ist erlaubt.',
+      },
+      mockNote: 'Eine Probeklausur kommt, sobald die Aufgaben 1 bis 6 da sind (45 Minuten, 45 Punkte), danach die ganze (90 Minuten, 90 Punkte).',
+      blocks: [
+        {
+          task: 1, title: 'Produktion und Verfahrenswahl', points: [11, 11], tone: 'violet', icon: 'stairs', practice: null,
+          topics: [{ course: KON_PRODUKTION, parts: [] }],
+          where: 'Produktion und Verfahrenswahl', ready: true,
+        },
+        { task: 2, title: 'Kostenvergleich', points: [7, 7], tone: 'violet', icon: 'diagram', practice: null, topics: [{ course: KON_KOSTEN, parts: ['arten', 'vergleich'] }], where: 'Kosten und Wirtschaftlichkeit', ready: true },
+        { task: 3, title: 'Gusswerkstoffe und Gießbarkeit', points: [7, 7], tone: 'orange', icon: 'casting', practice: null, topics: [{ course: KON_GUSSWERKSTOFFE, parts: [] }], where: 'Gusswerkstoffe und Gießbarkeit', ready: true },
+        { task: 4, title: 'Gießverfahren: Ablauf, Form und Kerne', points: [10, 10], tone: 'orange', icon: 'mould', practice: null, topics: [{ course: KON_GIESSVERFAHREN, parts: [] }], where: 'Form- und Gießverfahren', ready: true },
+        { task: 5, title: 'Additive Fertigung oder Sintern', points: [5, 5], tone: 'orange', icon: 'grains', practice: null, where: 'Additive Fertigungsverfahren und Sintern, sobald sie da sind', ready: false },
+        { task: 6, title: 'Umformen', points: [5, 5], tone: 'emerald', icon: 'forming', practice: null, where: 'Gebiet Umformen, sobald es da ist', ready: false },
+        { task: 7, title: 'Grundsätze und Nachhaltigkeit', points: [8, 8], tone: 'violet', icon: 'construct', practice: null, where: 'Grundsätze des Gestaltens, sobald sie da sind', ready: false },
+        { task: 8, title: 'Guss- und Druckteil gestalten', points: [5, 5], tone: 'orange', icon: 'construct', practice: null, where: 'Gestaltung von Gussteilen und 3D-Druck-Teilen, sobald sie da ist', ready: false },
+        { task: 9, title: 'Blechteil: Biegen, Zuschnitt und Stanzen', points: [8, 8], tone: 'emerald', icon: 'forming', practice: null, where: 'Biegen und Gestaltung von Umformteilen, sobald sie da sind', ready: false },
+        { task: 10, title: 'Drehen und Schleifen', points: [8, 8], tone: 'rose', icon: 'cutting', practice: null, topics: [{ course: KON_SPANTEILE, parts: [] }], where: 'Gestaltung spanend gefertigter Teile', ready: true },
+        { task: 11, title: 'Schweißen und Löten', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, where: 'Gestaltung von Schweißverbindungen, sobald sie da ist', ready: false },
+        { task: 12, title: 'Montage', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, topics: [{ course: KON_MONTAGE, parts: [] }], where: 'Montagegerecht gestalten', ready: true },
+      ],
+    },
     areas: [
       {
         id: 'kon-grundlagen',
@@ -3168,6 +3201,7 @@ export const SUBJECTS: readonly Subject[] = [
         description: 'Fertigungsverfahren einteilen, Produktion, Kosten und Grundsätze des Gestaltens',
         icon: 'families',
         tone: 'violet',
+        examTasks: [1, 2, 7],
         courses: [
           konSoon('kon-din8580', 'Einteilung nach DIN 8580', 'Buch 1', 'Hauptgruppen und Zusammenhalt, Gruppen, Prozessketten', 'families'),
           {
@@ -3205,6 +3239,7 @@ export const SUBJECTS: readonly Subject[] = [
         description: 'Gießen, Pulvermetallurgie und additive Fertigung',
         icon: 'casting',
         tone: 'orange',
+        examTasks: [3, 4, 5, 8],
         courses: [
           {
             id: KON_GUSSWERKSTOFFE,
@@ -3245,6 +3280,7 @@ export const SUBJECTS: readonly Subject[] = [
         description: 'Walzen, Schmieden, Tiefziehen und Biegen',
         icon: 'forming',
         tone: 'emerald',
+        examTasks: [6, 9],
         courses: [
           konSoon('kon-umformgrundlagen', 'Grundlagen der Umformtechnik', 'Buch 3.1 und 3.2', 'Einteilung, kalt und warm, Anisotropie, Textur und Versetzungen, Umformgrad, Fließspannung und Umformarbeit', 'forming'),
           konSoon('kon-druckumformen', 'Druckumformen', 'Buch 3.3', 'Walzen, Schmieden, Fließ- und Strangpressen', 'forming'),
@@ -3259,6 +3295,7 @@ export const SUBJECTS: readonly Subject[] = [
         description: 'Scherschneiden, Spanen und Abtragen',
         icon: 'cutting',
         tone: 'rose',
+        examTasks: [10],
         courses: [
           konSoon('kon-scherschneiden', 'Scherschneiden', 'Buch 4.2', 'Schneidvorgang und Spalt, Feinschneiden', 'cutting', { meanwhile: SLIDES_MISSING }),
           konSoon('kon-spanen', 'Spanen', 'Buch 4.3 bis 4.7', 'Winkel und Schneidstoffe, Drehen, Bohren und Fräsen, Schleifen, Honen und Läppen', 'cutting', { meanwhile: SLIDES_MISSING }),
@@ -3284,6 +3321,7 @@ export const SUBJECTS: readonly Subject[] = [
         description: 'Schweißen, Löten, Kleben und Montieren',
         icon: 'joining',
         tone: 'blue',
+        examTasks: [11, 12],
         courses: [
           konSoon('kon-schweissen', 'Schweißverfahren', 'Buch 5.1 bis 5.4', 'Einteilung und Wahl, Wärmeeinflusszone, Schutzgas- und Widerstandsschweißen', 'joining', { meanwhile: SLIDES_MISSING }),
           konSoon('kon-schweissteile', 'Gestaltung von Schweißverbindungen', 'Buch 5.5', 'Nähte anordnen, Nahtdicke und Kosten, Schweißverzug, Ausführungen vergleichen', 'construct'),

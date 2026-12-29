@@ -59,7 +59,7 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   `kostenArten.ts` (Arten, Kosten je Stück, Abschreibung und Zins, Wert), `kostenGeraden.ts` (beschriften, antippen, Skizze), `kostenGrenze.ts` (rechnen, rückwärts, verschieben ohne Zahlen, Änderung mit neuer Zahl),
   `kostenWahl.ts` (Maschine wählen, knapper Fall, Kostenvergleich in Klausurlänge, drei Maschinen), gemeinsame Schritte `kostenShared.ts`: `amountStep` baut aus Ergebnis und typischen
   Fehlern den Schritt für beide Arten (geführt Antworten, frei `numeric`); null, wenn weniger als drei falsche Werte bleiben (6 % neben der Lösung, 3 % voneinander).
-- **Montage** (`kon-montage`, Schritt 3a): eigene Notizen in `konstruktion-montage.md`. **Spanteile** (`kon-spanteile`, 3b): `konstruktion-spanteile.md`.
+- **Montage** (`kon-montage`, Schritt 3a): eigene Notizen in `konstruktion-montage.md`. **Spanteile** (`kon-spanteile`, 3b): `konstruktion-spanteile.md`. **Klausurmodus** (Schritt 4): `konstruktion-klausur.md`.
 - **Stellen gut und ungünstig gezeichnet** (`designSpots.ts`, `generators/spots.ts`, `ui/kon/SpotTiles.tsx`): allgemein, für jedes Gestaltungsthema wiederverwenden (Muster `turnSpots.ts` mit `TurnSpotView.tsx`).
 - **Freier Modus** (Kosten, Montage, Spanteile, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
   Zahl ohne Zehnerpotenz mit Abständen bei den Tausendern; `also` lässt den auf Cent gerundeten Betrag gelten; `AmountSpec.round` rundet falsche Antworten (krumme Cent verrieten sie).

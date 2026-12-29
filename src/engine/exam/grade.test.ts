@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rat } from '../rational.ts'
-import { entriesContent, entryAnswer, entryInputOf, gradeExam, numberAnswer } from './grade.ts'
+import { entriesContent, entryAnswer, entryInputOf, gradeExam, numberAnswer, openAnswer, sequenceAnswer, withAnswer } from './grade.ts'
 import { gradeMock, MOCK_CLOSE_SHARE } from './mock.ts'
 import type { ExamItem, ExamTask } from './types.ts'
 
@@ -107,5 +107,65 @@ describe('Eingabe in Kästchen (M13)', () => {
     expect(entryInputOf('richtig')).toBeNull()
     expect(entriesContent([{ shape: 'solutions', label: 'a', count: 2 }], [['-2', '']])).toBe(String.raw`$a_1 = -2,\; a_2 = \square$`)
     expect(entriesContent([{ shape: 'matrix', label: 'A^{-1} =', count: 4, cols: 2 }], [['1', '2', '3', '4']])).toBe('$A^{-1} = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$')
+  })
+})
+
+describe('Offene Antworten und Reihenfolgen (M15 Schritt 4)', () => {
+  const open: ExamItem = {
+    ...choice('nenne', 2),
+    build: () => ({
+      options: [{ id: 'muster', content: 'a; b; c' }],
+      expected: 'muster',
+      correct: 'muster',
+      explanation,
+      open: { keys: [{ id: 'a', text: 'A', points: 1 }, { id: 'b', text: 'B', points: 1 }, { id: 'c', text: 'C', points: 0.5 }] },
+    }),
+  }
+  const sequence: ExamItem = {
+    ...choice('ordne', 3),
+    build: () => ({
+      options: [{ id: 'muster', content: 'B, A, C' }],
+      expected: 'muster',
+      correct: 'muster',
+      explanation,
+      sequence: { items: ['x', 'y', 'z'].map((id, i) => ({ id, label: 'ABC'[i], content: id })), order: ['y', 'x', 'z'] },
+    }),
+  }
+  const graded = (item: ExamItem, answer?: string) => gradeExam(task([item], item.points), answer === undefined ? {} : { [item.id]: answer }).parts[0].items[0]
+
+  it('offene Antwort: abgehakte Stichpunkte zählen, höchstens bis zur Punktzahl der Frage', () => {
+    expect(graded(open)).toMatchObject({ status: 'offen', points: 0, open: { ticked: [] } })
+    expect(graded(open, openAnswer([]))).toMatchObject({ status: 'falsch', points: 0 })
+    expect(graded(open, openAnswer(['c', 'a']))).toMatchObject({ status: 'teilweise', points: 1.5, chosen: { content: 'A; C' } })
+    expect(graded(open, openAnswer(['a', 'b', 'c']))).toMatchObject({ status: 'richtig', points: 2 })
+    // unbekannte Ids und Antworten anderer Art zählen nicht
+    expect(graded(open, openAnswer(['x']))).toMatchObject({ status: 'falsch', points: 0 })
+    expect(graded(open, 'muster')).toMatchObject({ status: 'offen', points: 0 })
+    expect(graded(open, '')).toMatchObject({ status: 'offen' })
+  })
+
+  it('Reihenfolge: jede Kachel am richtigen Platz zählt, unvollständig heißt offen', () => {
+    expect(graded(sequence, sequenceAnswer(['y', 'x', 'z']))).toMatchObject({ status: 'richtig', points: 3 })
+    expect(graded(sequence, sequenceAnswer(['x', 'y', 'z']))).toMatchObject({ status: 'teilweise', points: 1, chosen: { content: 'A, B, C' } })
+    expect(graded(sequence, sequenceAnswer(['x', 'z', 'y']))).toMatchObject({ status: 'falsch', points: 0 })
+    expect(graded(sequence, sequenceAnswer(['y', 'x']))).toMatchObject({ status: 'offen', points: 0 })
+    expect(graded(sequence, sequenceAnswer(['y', 'x', 'x']))).toMatchObject({ status: 'offen', points: 0 })
+  })
+
+  it('Stichpunkte abhaken lässt spätere Antworten stehen, die Antwort zurücknehmen löscht sie', () => {
+    const later: ExamItem = { ...choice('danach', 1), dependsOn: ['nenne'] }
+    const t = task([open, later], 3)
+    const id = later.build(() => ({ id: 'x', content: 'x' }), () => ({ id: 'x', content: 'x' })).options[0].id
+    const answers = withAnswer(t, withAnswer(t, {}, 'nenne', openAnswer([])), 'danach', id)
+    expect(withAnswer(t, answers, 'nenne', openAnswer(['a']))).toEqual({ nenne: openAnswer(['a']), danach: id })
+    expect(withAnswer(t, answers, 'nenne', '')).toEqual({ nenne: '' })
+  })
+
+  it('eingetippte Beträge stehen mit ihrer Einheit als Text da', () => {
+    const amount: ExamItem = {
+      ...choice('betrag', 1),
+      build: () => ({ options: [{ id: 'r', content: 'r', value: rat(26000) }], expected: 'r', correct: 'r', explanation, numeric: { value: rat(26000), unit: String.raw`\text{Euro/Jahr}`, plain: '€ im Jahr', wrongs: [] } }),
+    }
+    expect(graded(amount, numberAnswer('17600')).chosen?.content).toBe('$17\\,600$\u00a0€ im Jahr')
   })
 })

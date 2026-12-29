@@ -1,8 +1,8 @@
 import type { EntryGroup } from '../check/freeTask.ts'
-import { judgeNumber } from '../quantity/judge.ts'
-import { formatLatex, readNumber } from '../quantity/numberDe.ts'
+import { judgeNumber, typedNumberTex } from '../quantity/judge.ts'
+import { readNumber } from '../quantity/numberDe.ts'
 import { ratSign } from '../rational.ts'
-import type { ExamAnswers, ExamItem, ExamItemBuild, ExamOption, ExamPart, ExamTask } from './types.ts'
+import type { ExamAnswers, ExamItem, ExamItemBuild, ExamOption, ExamPart, ExamTask, KeyPoint, OpenAnswer, SequenceAnswer } from './types.ts'
 
 // Ablauf und Bewertung einer Klausuraufgabe (Plan M4, „Bewertung"):
 // - Eine Frage ist dran, sobald alle Fragen beantwortet sind, von denen sie abhängt.
@@ -14,6 +14,8 @@ import type { ExamAnswers, ExamItem, ExamItemBuild, ExamOption, ExamPart, ExamTa
 //   Fehler im selben Teil kostet die Punkte seines Zwischenschritts. Teile ohne final zählen jede Frage für sich.
 // - Eine eingetippte Zahl knapp daneben (1 bis 4 %, „fast") gibt beim Üben die vollen Punkte, in der Probeklausur nur
 //   den Anteil closeShare (GradeOptions).
+// - Offene Antworten zählen die abgehakten Stichpunkte, höchstens bis zur Punktzahl der Frage; bei einer Reihenfolge zählt jede Kachel
+//   am richtigen Platz (M15 Schritt 4).
 
 export const itemsOf = (task: ExamTask): ExamItem[] => task.parts.flatMap((p) => p.items)
 export const totalPoints = (task: ExamTask) => task.parts.reduce((sum, p) => sum + p.points, 0)
@@ -48,7 +50,7 @@ export function typedOption(build: ExamItemBuild, answer: string | undefined): {
     return { option: byId(build.correct), close: false }
   const verdict = judgeNumber(value, numeric)
   if (verdict.kind === 'correct' || verdict.kind === 'close') return { option: byId(build.expected), close: verdict.kind === 'close' }
-  const content = `$${formatLatex(value, { significant: 12 })}${numeric.unit ? `\\,${numeric.unit}` : ''}$`
+  const content = typedNumberTex(value, numeric)
   const error = verdict.kind === 'error' ? numeric.wrongs.find((w) => w.rule === verdict.rule) : undefined
   // mit einer Null ließe sich nicht weiterrechnen (z. B. durch die Molmasse teilen): spätere Fragen rechnen dann mit
   // der erwarteten Zahl weiter
@@ -152,8 +154,49 @@ export function enteredOption(build: ExamItemBuild, answer: string | undefined):
   return { option, close: false }
 }
 
-// Antwort einer Frage mit diesen Antworten: gewählt oder eingetippt
+// --- Offene Antworten und Reihenfolgen (M15 Schritt 4) ---
+
+const listOf = (prefix: string, answer: string | undefined): string[] | null => (answer?.startsWith(prefix) ? answer.slice(prefix.length).split(',').filter((x) => x !== '') : null)
+
+// „stichpunkte:“ ohne Ids heißt: auf Papier beantwortet, noch nichts abgehakt
+export const OPEN_PREFIX = 'stichpunkte:'
+export const openAnswer = (ids: readonly string[]) => `${OPEN_PREFIX}${ids.join(',')}`
+export const tickedIds = (answer: string | undefined) => listOf(OPEN_PREFIX, answer)
+// abgehakte Stichpunkte in der Reihenfolge der Musterlösung
+const tickedKeys = (open: OpenAnswer, answer: string | undefined): KeyPoint[] => {
+  const ids = new Set(tickedIds(answer) ?? [])
+  return open.keys.filter((k) => ids.has(k.id))
+}
+export const openPoints = (open: OpenAnswer, ids: readonly string[], max: number) =>
+  Math.min(max, open.keys.filter((k) => ids.includes(k.id)).reduce((sum, k) => sum + k.points, 0))
+
+export const SEQUENCE_PREFIX = 'folge:'
+export const sequenceAnswer = (ids: readonly string[]) => `${SEQUENCE_PREFIX}${ids.join(',')}`
+// angetippte Kacheln; erst eine vollständige Reihe ist eine Antwort
+export const sequenceIds = (answer: string | undefined) => listOf(SEQUENCE_PREFIX, answer)
+export const sequenceText = (sequence: SequenceAnswer, ids: readonly string[]) => ids.map((id) => sequence.items.find((x) => x.id === id)?.label ?? '?').join(', ')
+
+function openOption(build: ExamItemBuild, answer: string | undefined): ExamOption | null {
+  if (!build.open || tickedIds(answer) === null) return null
+  const keys = tickedKeys(build.open, answer)
+  return { id: answer!, content: keys.length === 0 ? 'kein Stichpunkt' : keys.map((k) => k.text).join('; ') }
+}
+
+function sequenceOption(build: ExamItemBuild, answer: string | undefined): ExamOption | null {
+  const ids = sequenceIds(answer)
+  if (!build.sequence || !ids) return null
+  const { order } = build.sequence
+  if (ids.length !== order.length || new Set(ids).size !== order.length || ids.some((id) => !order.includes(id))) return null
+  const hits = ids.filter((id, i) => id === order[i]).length
+  if (hits === order.length) return build.options.find((o) => o.id === build.correct)!
+  const reason = `${hits} von ${order.length} stehen am richtigen Platz`
+  return { id: answer!, content: sequenceText(build.sequence, ids), ...(hits > 0 ? { share: { value: hits / order.length, reason } } : {}) }
+}
+
+// Antwort einer Frage mit diesen Antworten: gewählt, eingetippt, abgehakt oder geordnet
 function chosenOption(build: ExamItemBuild, answer: string | undefined): { option: ExamOption | null; close: boolean } {
+  if (build.open) return { option: openOption(build, answer), close: false }
+  if (build.sequence) return { option: sequenceOption(build, answer), close: false }
   const entered = enteredOption(build, answer)
   if (entered) return entered
   const typed = typedOption(build, answer)
@@ -201,6 +244,8 @@ export function examState(task: ExamTask, answers: ExamAnswers): ItemState[] {
 // Auswahl ändern kann
 export function withAnswer(task: ExamTask, answers: ExamAnswers, itemId: string, optionId: string): ExamAnswers {
   if (answers[itemId] === optionId) return answers
+  // Stichpunkte abhaken ändert an den Fragen danach nichts
+  if (tickedIds(answers[itemId]) && tickedIds(optionId)) return { ...answers, [itemId]: optionId }
   const cleared = new Set([itemId])
   for (const item of itemsOf(task)) if (item.dependsOn.some((id) => cleared.has(id))) cleared.add(item.id)
   const next: Record<string, string> = {}
@@ -223,6 +268,8 @@ export type ItemResult = {
   readonly ownExplanation: ExamItemBuild['explanation'] | null
   // eingetippte Zahl knapp daneben (1 bis 4 %): volle Punkte, Hinweis auf die Rundung
   readonly close?: boolean
+  // offene Antwort: Stichpunkte der Musterlösung und welche davon abgehakt sind
+  readonly open?: { readonly answer: OpenAnswer; readonly ticked: readonly string[] }
 }
 
 export type PartResult = { readonly part: ExamPart; readonly points: number; readonly items: readonly ItemResult[] }
@@ -242,13 +289,19 @@ export function gradeExam(task: ExamTask, answers: ExamAnswers, options: GradeOp
     const graded = part.items.map((item): { r: ItemResult; hit: 'richtig' | 'folgefehler' | null; cut: boolean } => {
       const { build, chosen, close } = states.get(item.id)!
       const truth = truthMap.get(item.id)!
-      const base = { item, chosen, correct: truth.option, explanation: truth.build.explanation, ...(close ? { close } : {}) }
+      const shown = build?.open ?? truth.build.open
+      const base = { item, chosen, correct: truth.option, explanation: truth.build.explanation, ...(close ? { close } : {}), ...(shown ? { open: { answer: shown, ticked: tickedIds(answers[item.id]) ?? [] } } : {}) }
       if (!build || !chosen) return { r: { ...base, status: 'offen', points: 0, ownExplanation: null }, hit: null, cut: false }
+      if (build.open) {
+        const earned = openPoints(build.open, tickedIds(answers[item.id]) ?? [], item.points)
+        const status: ItemStatus = earned >= item.points ? 'richtig' : earned > 0 ? 'teilweise' : 'falsch'
+        return { r: { ...base, status, points: earned, ownExplanation: null }, hit: status === 'richtig' ? 'richtig' : null, cut: false }
+      }
       const hit = chosen.id === build.correct ? 'richtig' : chosen.id === build.expected ? 'folgefehler' : null
       const ownExplanation = hit === 'folgefehler' ? build.explanation : null
       if (hit && close && closeShare < 1) return { r: { ...base, status: 'teilweise', points: item.points * closeShare, ownExplanation }, hit, cut: true }
       if (hit) return { r: { ...base, status: hit, points: item.points, ownExplanation }, hit, cut: false }
-      if (chosen.share) return { r: { ...base, status: 'teilweise', points: item.points * chosen.share.value, ownExplanation: null }, hit: null, cut: false }
+      if (chosen.share) return { r: { ...base, status: 'teilweise', points: Math.round(item.points * chosen.share.value * 100) / 100, ownExplanation: null }, hit: null, cut: false }
       return { r: { ...base, status: 'falsch', points: 0, ownExplanation: build.expected === build.correct ? null : build.explanation }, hit: null, cut: false }
     })
     const items = graded.map((g) => g.r)

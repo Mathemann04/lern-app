@@ -200,9 +200,9 @@ const teile: KonGenerator = {
 
 // ---------------------------------------------------------------- Rechnen
 
-const PLACES = ['Gehäuse', 'Getriebedeckel', 'Grundplatte', 'Lagerbock', 'Motorplatte', 'Maschinenbett', 'Pumpenflansch', 'Spannplatte'] as const
-const CONE_RULE = 'Der Kegel des Bohrers ist rund $0{,}3 \\cdot d$ hoch.'
-const given = (x: Metric) => `Gewinde M${x.m}: Kernloch $d = ${n(x.core)}\\,\\text{mm}$, Auslauf ${mm(x.runout)}.`
+export const PLACES = ['Gehäuse', 'Getriebedeckel', 'Grundplatte', 'Lagerbock', 'Motorplatte', 'Maschinenbett', 'Pumpenflansch', 'Spannplatte'] as const
+export const CONE_RULE = 'Der Kegel des Bohrers ist rund $0{,}3 \\cdot d$ hoch.'
+export const given = (x: Metric) => `Gewinde M${x.m}: Kernloch $d = ${n(x.core)}\\,\\text{mm}$, Auslauf ${mm(x.runout)}.`
 
 const FOLLOW: readonly { readonly id: string; readonly question: string; readonly correct: string; readonly wrongs: readonly KonWrong[]; readonly hint: string; readonly explanation: ReturnType<typeof ex> }[] = [
   {
@@ -231,6 +231,138 @@ const FOLLOW: readonly { readonly id: string; readonly question: string; readonl
   },
 ]
 
+const DEPTH_CARDS = [DEPTH, HOLE]
+// Kernlochtiefe für length Millimeter nutzbares Gewinde
+export function depthStepOf(rng: Rng, { core, runout }: Metric, length: number, spec: { readonly id: string; readonly question: string; readonly figure?: string }, focus?: string): GuidedStep | null {
+  const { id, question, figure } = spec
+  const cone = coneHeight(core)
+  return amountStep(
+    rng,
+    {
+      id,
+      title: 'Kernlochtiefe',
+      question,
+      correct: coreDepth(rat(length), runout),
+      unit: 'mm',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-loch-ohne-auslauf', value: rat(length) },
+        { rule: 'kon-loch-abgezogen', value: rat(length - runout) },
+        { rule: 'kon-loch-kegel-dabei', value: ratAdd(coreDepth(rat(length), runout), cone) },
+        { rule: 'kon-loch-kegel-ganz', value: ratAdd(coreDepth(rat(length), runout), core), why: ex('Du hast den Durchmesser zur Tiefe gezählt. Die Tiefe hängt nur an der Länge des Gewindes und dem Platz darunter.', 'Der Durchmesser zählt nicht zur Tiefe.') },
+      ]),
+      hint: 'Unter dem nutzbaren Gewinde braucht der Gewindebohrer noch Platz.',
+      explanation: ex(`Gewinde und Auslauf zusammen: $${n(length)} + ${runout} = ${n(length + runout)}\\,\\text{mm}$. So tief hat das Loch seinen vollen Durchmesser.`, `$${n(length)} + ${runout} = ${n(length + runout)}\\,\\text{mm}$.`),
+      cards: DEPTH_CARDS,
+      ...(figure ? { figure } : {}),
+    },
+    focus,
+  )
+}
+
+// Höhe des Bohrkegels unter dem Kernloch
+export function coneStepOf(rng: Rng, { m, core, runout }: Metric, focus?: string): GuidedStep | null {
+  const cone = coneHeight(core)
+  return amountStep(
+    rng,
+    {
+      id: 'tiefe-kegel',
+      title: 'Bohrkegel',
+      question: 'Wie hoch ist der Kegel unter dem Kernloch?',
+      correct: cone,
+      unit: 'mm',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-loch-kegel-nenn', value: rat(3 * m, 10) },
+        { rule: 'kon-loch-kegel-halb', value: rat(cone.n, cone.d * 2n) },
+        { rule: 'kon-loch-kegel-ganz', value: core, why: ex('Das ist der ganze Durchmesser. Die Spitze eines Bohrers ist aber stumpf. Lies nach, welcher Teil davon zählt.', 'Das ist der ganze Durchmesser.') },
+        { rule: 'kon-loch-tiefe-rest', value: rat(runout), why: ex('Das ist der Auslauf des Gewindes. Er liegt über dem Kegel, im gleich weiten Teil des Lochs.', 'Das ist der Auslauf des Gewindes.') },
+      ]),
+      hint: 'Welcher Bohrer war zuletzt am Grund? Mit seinem Durchmesser wird gerechnet.',
+      explanation: ex(`Den Kegel hinterlässt der Bohrer für das Kernloch: $0{,}3 \\cdot ${n(core)} = ${n(cone)}\\,\\text{mm}$.`, `$0{,}3 \\cdot ${n(core)} = ${n(cone)}\\,\\text{mm}$.`),
+      cards: DEPTH_CARDS,
+    },
+    focus,
+  )
+}
+
+// Restwand unter der Bohrspitze; depth und cone dürfen eigene Zwischenergebnisse sein (Klausuraufgabe 10)
+export function restStepOf(rng: Rng, { m }: Metric, at: { readonly wall: number; readonly thread: number; readonly depth: Rational; readonly cone: Rational }, focus?: string): GuidedStep | null {
+  const { wall, thread, depth, cone } = at
+  const full = ratAdd(depth, cone)
+  const rest = ratSub(rat(wall), full)
+  return amountStep(
+    rng,
+    {
+      id: 'tiefe-rest',
+      title: 'Restwand',
+      question: `Die Wand ist ${mm(wall)} dick. Wie viel bleibt unter der Bohrspitze stehen?`,
+      correct: rest,
+      unit: 'mm',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-loch-kegel-vergessen', value: ratSub(rat(wall), depth) },
+        { rule: 'kon-loch-tiefe-rest', value: full },
+        { rule: 'kon-loch-ohne-auslauf', value: ratSub(ratSub(rat(wall), rat(thread)), cone), why: ex('Du hast vom Gewinde aus gerechnet. Das Kernloch reicht aber noch ein Stück tiefer.', 'Das Kernloch reicht tiefer als das Gewinde.') },
+        { rule: 'kon-loch-kegel-nenn', value: ratSub(ratSub(rat(wall), depth), rat(3 * m, 10)) },
+      ]),
+      hint: 'Zieh von der Wand alles ab, was das Loch wegnimmt, bis zur Spitze.',
+      explanation: ex(`Bis zur Spitze sind es $${n(depth)} + ${n(cone)} = ${n(full)}\\,\\text{mm}$. Es bleiben $${wall} - ${n(full)} = ${n(rest)}\\,\\text{mm}$.`, `$${wall} - ${n(depth)} - ${n(cone)} = ${n(rest)}\\,\\text{mm}$.`),
+      cards: DEPTH_CARDS,
+    },
+    focus,
+  )
+}
+
+// größte Gewindelänge bei verlangter Restwand; cone darf ein eigenes Zwischenergebnis sein
+export function maxStepOf(rng: Rng, { core, runout }: Metric, at: { readonly wall: number; readonly rest: number; readonly cone: Rational }, focus?: string): GuidedStep | null {
+  const { wall, rest, cone } = at
+  const most = ratSub(rat(wall - rest - runout), cone)
+  return amountStep(
+    rng,
+    {
+      id: 'tiefe-groesste',
+      title: 'Größte Gewindelänge',
+      question: `Unter der Bohrspitze sollen ${mm(rest)} Wand stehen bleiben. Wie lang kann das nutzbare Gewinde höchstens werden?`,
+      correct: most,
+      unit: 'mm',
+      wrongs: rng.shuffle<Amount>([
+        { rule: 'kon-loch-wand', value: ratAdd(most, rat(rest)) },
+        { rule: 'kon-loch-kegel-vergessen', value: ratAdd(most, cone) },
+        { rule: 'kon-loch-ohne-auslauf', value: ratAdd(most, rat(runout)), why: ex('So lang wäre das ganze Kernloch. Ein Teil davon taugt nicht als nutzbares Gewinde.', 'So lang wäre das ganze Kernloch.') },
+        { rule: 'kon-loch-kegel-ganz', value: ratSub(ratAdd(most, cone), core), why: ex('Du hast den ganzen Durchmesser als Höhe des Kegels abgezogen. Lies nach, welcher Teil davon zählt.', 'Die Spitze eines Bohrers ist stumpf.') },
+      ]),
+      hint: 'Zieh von der Wand der Reihe nach ab, was nicht nutzbares Gewinde ist.',
+      explanation: ex(`Von der Wand gehen Restwand, Kegel und Auslauf ab: $${wall} - ${rest} - ${n(cone)} - ${runout} = ${n(most)}\\,\\text{mm}$.`, `$${wall} - ${rest} - ${n(cone)} - ${runout} = ${n(most)}\\,\\text{mm}$.`),
+      cards: DEPTH_CARDS,
+    },
+    focus,
+  )
+}
+
+const YES = 'Ja, das Gewinde passt samt Auslauf und Kegel in die Wand'
+const NO = 'Nein, mit Auslauf und Kegel wird die Wand zu dünn'
+// Reicht die Wand für need Millimeter Gewinde? most: größte Gewindelänge (auch die eigene)
+export function fitsStepOf(rng: Rng, need: number, most: Rational, focus?: string): GuidedStep {
+  const fits = need <= ratToNumber(most)
+  const compare = ex('Vergleiche die verlangte Länge mit der größten Gewindelänge, die du gerade berechnet hast.', 'Vergleiche mit der größten Gewindelänge.')
+  return {
+    id: 'tiefe-reicht',
+    title: 'Reicht die Wand?',
+    question: `Die Schraube braucht ${mm(need)} nutzbares Gewinde. Geht das als Grundloch?`,
+    choices: konChoices(
+      rng,
+      { content: fits ? YES : NO },
+      [
+        { content: fits ? NO : YES, mis: fits ? 'kon-loch-kegel-vergessen' : 'kon-loch-ohne-auslauf', why: compare },
+        { content: 'Ja, zur Not schneidet man das Gewinde einfach bis in den Kegel', mis: 'kon-mis-sp-grund', why: ex('Im Kegel wird das Loch immer enger, dort lässt sich kein Gewinde schneiden. Rechne mit dem gleich weiten Teil.', 'Im Kegel lässt sich kein Gewinde schneiden.') },
+        { content: 'Nein, in einem Grundloch hält eine Schraube nie sicher', mis: 'kon-mis-sp-durchgang', why: ex('Auch im Grundloch halten Schrauben gut, wenn genug Gewinde da ist. Hier kommt es auf den Platz an.', 'Hier kommt es auf den Platz an.') },
+      ],
+      focus,
+    ),
+    hint: 'Du hast die größte mögliche Länge schon ausgerechnet.',
+    explanation: ex(`Möglich sind ${mm(most)}, gebraucht werden ${mm(need)}. ${fits ? 'Das passt.' : 'Das passt nicht.'}`, `Möglich sind ${mm(most)}, gebraucht werden ${mm(need)}.`),
+    cards: DEPTH_CARDS,
+  }
+}
+
 const tiefe: KonGenerator = {
   kind: 'grundloch-tiefe',
   part: PART,
@@ -249,27 +381,7 @@ const tiefe: KonGenerator = {
     const figureOf = (t: number, w: number) => (t + runout + ratToNumber(cone) < w ? holeId(m, t, w, 'gut', 'masse') : undefined)
 
     const depthStep = (length: number, id: string, figure?: string) =>
-      amountStep(
-        rng,
-        {
-          id,
-          title: 'Kernlochtiefe',
-          question: level === 3 ? `Wie tief muss das Kernloch für ${mm(length)} Gewinde gebohrt werden?` : 'Wie tief muss das Kernloch mindestens gebohrt werden?',
-          correct: coreDepth(rat(length), runout),
-          unit: 'mm',
-          wrongs: rng.shuffle<Amount>([
-            { rule: 'kon-loch-ohne-auslauf', value: rat(length) },
-            { rule: 'kon-loch-abgezogen', value: rat(length - runout) },
-            { rule: 'kon-loch-kegel-dabei', value: ratAdd(coreDepth(rat(length), runout), cone) },
-            { rule: 'kon-loch-kegel-ganz', value: ratAdd(coreDepth(rat(length), runout), core), why: ex('Du hast den Durchmesser zur Tiefe gezählt. Die Tiefe hängt nur an der Länge des Gewindes und dem Platz darunter.', 'Der Durchmesser zählt nicht zur Tiefe.') },
-          ]),
-          hint: 'Unter dem nutzbaren Gewinde braucht der Gewindebohrer noch Platz.',
-          explanation: ex(`Gewinde und Auslauf zusammen: $${n(length)} + ${runout} = ${n(length + runout)}\\,\\text{mm}$. So tief hat das Loch seinen vollen Durchmesser.`, `$${n(length)} + ${runout} = ${n(length + runout)}\\,\\text{mm}$.`),
-          cards,
-          ...(figure ? { figure } : {}),
-        },
-        focus,
-      )
+      depthStepOf(rng, x, length, { id, question: level === 3 ? `Wie tief muss das Kernloch für ${mm(length)} Gewinde gebohrt werden?` : 'Wie tief muss das Kernloch mindestens gebohrt werden?', ...(figure ? { figure } : {}) }, focus)
 
     if (level === 1) {
       const wall = Math.ceil(ratToNumber(full)) + rng.pick([5, 8, 12])
@@ -283,49 +395,11 @@ const tiefe: KonGenerator = {
         substance: `grundloch-tiefe-${follow.id}`,
       }
     }
-    const coneStep = amountStep(
-      rng,
-      {
-        id: 'tiefe-kegel',
-        title: 'Bohrkegel',
-        question: 'Wie hoch ist der Kegel unter dem Kernloch?',
-        correct: cone,
-        unit: 'mm',
-        wrongs: rng.shuffle<Amount>([
-          { rule: 'kon-loch-kegel-nenn', value: rat(3 * m, 10) },
-          { rule: 'kon-loch-kegel-halb', value: rat(cone.n, cone.d * 2n) },
-          { rule: 'kon-loch-kegel-ganz', value: core, why: ex('Das ist der ganze Durchmesser. Die Spitze eines Bohrers ist aber stumpf. Lies nach, welcher Teil davon zählt.', 'Das ist der ganze Durchmesser.') },
-          { rule: 'kon-loch-tiefe-rest', value: rat(runout), why: ex('Das ist der Auslauf des Gewindes. Er liegt über dem Kegel, im gleich weiten Teil des Lochs.', 'Das ist der Auslauf des Gewindes.') },
-        ]),
-        hint: 'Welcher Bohrer war zuletzt am Grund? Mit seinem Durchmesser wird gerechnet.',
-        explanation: ex(`Den Kegel hinterlässt der Bohrer für das Kernloch: $0{,}3 \\cdot ${n(core)} = ${n(cone)}\\,\\text{mm}$.`, `$0{,}3 \\cdot ${n(core)} = ${n(cone)}\\,\\text{mm}$.`),
-        cards,
-      },
-      focus,
-    )
+    const coneStep = coneStepOf(rng, x, focus)
     if (level === 2) {
       const wall = Math.ceil(ratToNumber(full)) + rng.pick([4, 5, 6, 8])
       const rest = ratSub(rat(wall), full)
-      const restStep = amountStep(
-        rng,
-        {
-          id: 'tiefe-rest',
-          title: 'Restwand',
-          question: `Die Wand ist ${mm(wall)} dick. Wie viel bleibt unter der Bohrspitze stehen?`,
-          correct: rest,
-          unit: 'mm',
-          wrongs: rng.shuffle<Amount>([
-            { rule: 'kon-loch-kegel-vergessen', value: ratSub(rat(wall), depth) },
-            { rule: 'kon-loch-tiefe-rest', value: full },
-            { rule: 'kon-loch-ohne-auslauf', value: ratSub(ratSub(rat(wall), rat(thread)), cone), why: ex('Du hast vom Gewinde aus gerechnet. Das Kernloch reicht aber noch ein Stück tiefer.', 'Das Kernloch reicht tiefer als das Gewinde.') },
-            { rule: 'kon-loch-kegel-nenn', value: ratSub(ratSub(rat(wall), depth), rat(3 * m, 10)) },
-          ]),
-          hint: 'Zieh von der Wand alles ab, was das Loch wegnimmt, bis zur Spitze.',
-          explanation: ex(`Bis zur Spitze sind es $${n(depth)} + ${n(cone)} = ${n(full)}\\,\\text{mm}$. Es bleiben $${wall} - ${n(full)} = ${n(rest)}\\,\\text{mm}$.`, `$${wall} - ${n(depth)} - ${n(cone)} = ${n(rest)}\\,\\text{mm}$.`),
-          cards,
-        },
-        focus,
-      )
+      const restStep = restStepOf(rng, x, { wall, thread, depth, cone }, focus)
       const steps = [depthStep(thread, 'tiefe-kernloch'), coneStep, restStep]
       if (!complete(steps, focus)) return null
       const fine = ratToNumber(rest) >= 5 ? 'viel' : 'knapp'
@@ -343,47 +417,8 @@ const tiefe: KonGenerator = {
     const fits = rng.chance(0.5)
     const need = Math.round(max * (fits ? rng.pick([0.75, 0.85]) : rng.pick([1.15, 1.3])))
     if (max < 1.2 * m || need < m || Math.abs(need / max - 1) < 0.08) return null
-    const maxStep = amountStep(
-      rng,
-      {
-        id: 'tiefe-groesste',
-        title: 'Größte Gewindelänge',
-        question: `Unter der Bohrspitze sollen ${mm(rest)} Wand stehen bleiben. Wie lang kann das nutzbare Gewinde höchstens werden?`,
-        correct: most,
-        unit: 'mm',
-        wrongs: rng.shuffle<Amount>([
-          { rule: 'kon-loch-wand', value: ratAdd(most, rat(rest)) },
-          { rule: 'kon-loch-kegel-vergessen', value: ratAdd(most, cone) },
-          { rule: 'kon-loch-ohne-auslauf', value: ratAdd(most, rat(runout)), why: ex('So lang wäre das ganze Kernloch. Ein Teil davon taugt nicht als nutzbares Gewinde.', 'So lang wäre das ganze Kernloch.') },
-          { rule: 'kon-loch-kegel-ganz', value: ratSub(ratAdd(most, cone), core), why: ex('Du hast den ganzen Durchmesser als Höhe des Kegels abgezogen. Lies nach, welcher Teil davon zählt.', 'Die Spitze eines Bohrers ist stumpf.') },
-        ]),
-        hint: 'Zieh von der Wand der Reihe nach ab, was nicht nutzbares Gewinde ist.',
-        explanation: ex(`Von der Wand gehen Restwand, Kegel und Auslauf ab: $${wall} - ${rest} - ${n(cone)} - ${runout} = ${n(most)}\\,\\text{mm}$.`, `$${wall} - ${rest} - ${n(cone)} - ${runout} = ${n(most)}\\,\\text{mm}$.`),
-        cards,
-      },
-      focus,
-    )
-    const YES = 'Ja, das Gewinde passt samt Auslauf und Kegel in die Wand'
-    const NO = 'Nein, mit Auslauf und Kegel wird die Wand zu dünn'
-    const compare = ex('Vergleiche die verlangte Länge mit der größten Gewindelänge, die du gerade berechnet hast.', 'Vergleiche mit der größten Gewindelänge.')
-    const decide: GuidedStep = {
-      id: 'tiefe-reicht',
-      title: 'Reicht die Wand?',
-      question: `Die Schraube braucht ${mm(need)} nutzbares Gewinde. Geht das als Grundloch?`,
-      choices: konChoices(
-        rng,
-        { content: fits ? YES : NO },
-        [
-          { content: fits ? NO : YES, mis: fits ? 'kon-loch-kegel-vergessen' : 'kon-loch-ohne-auslauf', why: compare },
-          { content: 'Ja, zur Not schneidet man das Gewinde einfach bis in den Kegel', mis: 'kon-mis-sp-grund', why: ex('Im Kegel wird das Loch immer enger, dort lässt sich kein Gewinde schneiden. Rechne mit dem gleich weiten Teil.', 'Im Kegel lässt sich kein Gewinde schneiden.') },
-          { content: 'Nein, in einem Grundloch hält eine Schraube nie sicher', mis: 'kon-mis-sp-durchgang', why: ex('Auch im Grundloch halten Schrauben gut, wenn genug Gewinde da ist. Hier kommt es auf den Platz an.', 'Hier kommt es auf den Platz an.') },
-        ],
-        focus,
-      ),
-      hint: 'Du hast die größte mögliche Länge schon ausgerechnet.',
-      explanation: ex(`Möglich sind ${mm(most)}, gebraucht werden ${mm(need)}. ${fits ? 'Das passt.' : 'Das passt nicht.'}`, `Möglich sind ${mm(most)}, gebraucht werden ${mm(need)}.`),
-      cards,
-    }
+    const maxStep = maxStepOf(rng, x, { wall, rest, cone }, focus)
+    const decide = fitsStepOf(rng, need, most, focus)
     const last: GuidedStep | null = fits
       ? depthStep(need, 'tiefe-bohren')
       : {
@@ -418,7 +453,7 @@ const tiefe: KonGenerator = {
 
 // ---------------------------------------------------------------- Zeichnung prüfen
 
-const NOTHING = 'Nichts, so lässt sich das Loch fertigen'
+export const NOTHING = 'Nichts, so lässt sich das Loch fertigen'
 // Diese Fehler treffen auf das Bild zum Teil ebenfalls zu und stehen deshalb dort nicht zur Wahl (inhaltliche Prüfung, 29.12.2026)
 const ALSO_TRUE: Readonly<Record<Bad, readonly Bad[]>> = { voll: [], flach: [], tiefer: ['voll', 'kegel'], kegel: ['voll', 'tiefer'] }
 // Aussagen, die auf kein Bild zutreffen; sie füllen auf, wenn sonst zu wenige falsche Antworten blieben
