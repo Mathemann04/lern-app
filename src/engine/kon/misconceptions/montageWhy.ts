@@ -32,8 +32,8 @@ export const MONTAGE_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Ein Stück aus einem Guss ist überall aus demselben Stoff.',
   },
   'kon-mis-mo-fase': {
-    detailed: 'Probier es mit einem Schlüssel im Schloss: Was hilft dir, wenn du die Öffnung nicht ganz genau triffst?',
-    short: 'Was hilft, wenn man die Öffnung nicht ganz genau trifft?',
+    detailed: 'Beobachte den Augenblick, in dem der Stift auf die Bohrung trifft. Was geschieht dort mit einer Fase und was ohne?',
+    short: 'Was geschieht beim Einführen mit und ohne Fase?',
   },
   'kon-mis-mo-fase-seite': {
     detailed: 'Vergleiche die Zahlen: Die eine Fase senkt die Fügezeit auf $70\\,\\%$, die andere auf $60\\,\\%$. Kleiner heißt schneller.',

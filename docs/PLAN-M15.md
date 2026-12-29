@@ -396,7 +396,9 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 - **Zum Anfassen:** Platte zum Drehen und Wenden auf Knopfdruck, alle acht Lagen daneben, vier Bohrbilder und zwei Regler für die Bohrung oben rechts. Man sieht sofort, wie viele falsche Lagen
   noch passen. Steht auf der Karte und im Ergebnis, dort mit der eigenen Änderung.
 - **Elf Lernkarten.** Die Tests probieren jede Platte Grad für Grad aus und rechnen jede Aufgabe aus Text und Bild mit eigenen Formeln nach.
-@@PRUEFUNG@@
+- **Inhaltliche Prüfung** (29.12.2026): alle Zahlen, Lagen und Karten stimmen. 28 Funde, alle behoben: In etwa jeder siebten Baugruppe hatten zwei Teile dasselbe Bohrbild (ein zweiter
+  Fehler, den die Aufgabe nicht kannte); bei nur zwei Bohrungen riet die App zum Versetzen, das dort nicht hilft; ohne Schrauben blieb der Werkzeugwechsel im Arbeitsplan stehen. Der Rest waren
+  wieder Texte: „Warum ist das falsch?“ verriet die Antwort, oder die Erklärung nahm den nächsten Schritt vorweg. Die messbaren Funde stehen als Tests in `montageRechnung.test.ts`.
 
 **Einstieg für Schritt 3b:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“), Muster für ein Thema mit Bildern, Antippen und Zahlen: `montageFuegen.ts`, `joints.ts` mit
 `JointView.tsx` (eine Stelle gut und ungünstig gezeichnet) und `montageShared.ts`. Das Thema „Gestaltung spanend gefertigter Teile“ (Gebiet Trennen) ersetzt seinen Eintrag `konSoon` im Katalog. Stoff mit

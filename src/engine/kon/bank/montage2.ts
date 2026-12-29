@@ -75,7 +75,7 @@ export const MONTAGE_LEVEL2: readonly Question[] = [
     traps: [
       { pair: 'werkzeug', right: 'Differentialbauweise', misconception: 'kon-mis-mo-bauweise' },
       { pair: 'kaufteil', right: 'Integralbauweise', misconception: 'kon-mis-mo-bauweise', why: ex('Kann man ein gekauftes Teil einbauen, wenn alles aus einem einzigen Stück besteht?', 'Geht das, wenn alles aus einem Stück besteht?') },
-      { pair: 'varianten', right: 'Integralbauweise', misconception: 'kon-mis-mo-baukasten' },
+      { pair: 'varianten', right: 'Integralbauweise', misconception: 'kon-mis-mo-baukasten', why: ex('Ein einziges Teil gibt es nur in einer Ausführung. Wie entstehen viele?', 'Ein einziges Teil gibt es nur in einer Ausführung.') },
       { pair: 'wenig', right: 'Differentialbauweise', misconception: 'kon-mis-mo-teile-egal' },
     ],
     hint: 'Ein Teil, mehrere Teile oder viele Zusammenstellungen?',
@@ -108,7 +108,7 @@ export const MONTAGE_LEVEL2: readonly Question[] = [
     prompt: 'Es ist nur Geld für eine Fase da. Verglichen mit scharfen Kanten bleiben mit angefaster Bohrung $70\\,\\%$ der Fügezeit, mit angefastem Stift $60\\,\\%$. Was wählst du, wenn nur die Fügezeit zählt?',
     correct: 'Den Stift anfasen, das spart $40\\,\\%$ der Zeit',
     wrong: [
-      ['Den Stift anfasen, das spart $60\\,\\%$ der Zeit', 'kon-mis-mo-fase-seite', ex('Das richtige Teil hast du. Die Zahl sagt aber, was bleibt, nicht, was wegfällt.', 'Die Zahl sagt, was bleibt.')],
+      ['Den Stift anfasen, das spart $60\\,\\%$ der Zeit', 'kon-mis-mo-fase-seite', ex('Die Zahl sagt, wie viel Zeit bleibt, nicht, wie viel wegfällt.', 'Die Zahl sagt, was bleibt.')],
       ['Die Bohrung anfasen, das spart $70\\,\\%$ der Zeit', 'kon-mis-mo-fase-seite', ex('Die Zahl sagt, wie viel Zeit bleibt. Bei welchem Teil bleibt weniger?', 'Bei welchem Teil bleibt weniger Zeit?')],
       ['Keines von beiden, eine Fase ist nur Verzierung', 'kon-mis-mo-fase'],
       ['Egal welches, beide sparen gleich viel', 'kon-mis-mo-fase-seite'],
@@ -262,7 +262,7 @@ export const MONTAGE_LEVEL2: readonly Question[] = [
     correct: 'Sie wirkt auch dann, wenn niemand hinschaut',
     wrong: [
       ['Sie ist billiger, denn ein Aufkleber kostet mehr als eine Bohrung', 'kon-mis-mo-ohne-preis', ex('Am Preis liegt es nicht, ein Aufkleber ist billig. Was passiert mit beiden Lösungen, wenn jemand müde ist?', 'Was passiert, wenn jemand müde ist?')],
-      ['Gar nicht, beide verhindern den Fehler gleich sicher', 'kon-mis-mo-beschriften'],
+      ['Gar nicht, beide verhindern den Fehler gleich sicher', 'kon-mis-mo-beschriften', ex('Jemand legt den Deckel im Halbdunkel falsch auf. Was geschieht bei beiden Lösungen?', 'Jemand legt den Deckel falsch auf. Was geschieht jeweils?')],
       ['Man kann dann am Ende leichter prüfen, ob der Deckel richtig sitzt', 'kon-mis-mo-endpruefung', ex('Muss man das dann überhaupt noch prüfen? Denk an den Augenblick, in dem jemand den Deckel falsch auflegt.', 'Denk an den Augenblick, in dem jemand den Deckel falsch auflegt.')],
       ['Gar nicht, wer aufpasst, braucht weder das eine noch das andere', 'kon-mis-mo-sorgfalt'],
     ],
@@ -284,7 +284,7 @@ export const MONTAGE_LEVEL2: readonly Question[] = [
       ['Bei der Handlung, indem man alle zum Aufpassen ermahnt', 'kon-mis-mo-sorgfalt'],
       ['Bei der Handlung, indem man ein Schild daneben hängt', 'kon-mis-mo-beschriften'],
     ],
-    hint: 'Je weiter vorn man die Kette unterbricht, desto weniger kann noch passieren.',
+    hint: 'Überleg bei jedem Glied, was dann schon geschehen ist.',
     explanation: ex('Lässt schon die Gestalt den falschen Einbau nicht zu, kommt es gar nicht zu Handlung, Fehler und Folge. Später eingreifen heißt: Der Fehler ist schon da oder droht noch.', 'Ohne Quelle keine Kette.'),
     cards: ['kon-fehlerkette'],
     resultFigure: errorChainId,

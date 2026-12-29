@@ -26,13 +26,14 @@ function pairWhy(a: Bracket, b: Bracket) {
   return ex('Der Abstand der Bohrungen stimmt. Vergleiche auch die Schrauben.', 'Vergleiche auch die Schrauben.')
 }
 
-const swapFix = (rng: Rng, focus?: string): GuidedStep => ({
+// last: Es folgt kein eigener Schritt zum Preis, dann nennt ihn die Erklärung
+const swapFix = (rng: Rng, last: boolean, focus?: string): GuidedStep => ({
   id: 'halter-abhilfe',
   title: 'Abhilfe',
   question: 'Wie verhinderst du dieses Vertauschen am sichersten?',
   choices: konChoices(
     rng,
-    { content: rng.pick(['Einem der beiden einen anderen Lochabstand geben', 'Einen der beiden mit dickeren Schrauben befestigen']) },
+    { content: rng.pick(['Einem der beiden einen anderen Lochabstand geben', 'Die Bohrungen an einem der beiden weiter auseinander setzen']) },
     rng.shuffle<KonWrong>([
       { content: 'Beide Halter in verschiedenen Farben lackieren', mis: 'kon-mis-mo-beschriften', why: ex('Eine Farbe muss jemand sehen und beachten. Lassen sich die Halter trotzdem vertauschen?', 'Lassen sich bunte Halter trotzdem vertauschen?') },
       { content: 'Nach der Montage bei jedem Gerät die Höhen nachmessen', mis: 'kon-mis-mo-endpruefung' },
@@ -42,7 +43,7 @@ const swapFix = (rng: Rng, focus?: string): GuidedStep => ({
     focus,
   ),
   hint: 'Der Fehler soll gar nicht mehr möglich sein, auch wenn jemand nicht hinschaut.',
-  explanation: ex('Halter und Gehäuse ändern sich dabei gemeinsam. Passen die Bohrungen nicht mehr auf die Gewinde am anderen Platz, lässt sich der falsche Halter nicht anschrauben. Der Preis: ein Bohrbild mehr in Fertigung und Lager.', 'Der falsche Halter darf nicht auf die Gewinde passen.'),
+  explanation: ex(`Halter und Gehäuse ändern sich dabei gemeinsam. Passen die Bohrungen nicht mehr auf die Gewinde am anderen Platz, lässt sich der falsche Halter nicht anschrauben.${last ? ' Der Preis: ein Bohrbild mehr in Fertigung und Lager.' : ''}`, 'Der falsche Halter darf nicht auf die Gewinde passen.'),
   cards: ['kon-baugruppe', 'kon-poka-yoke'],
 })
 
@@ -88,7 +89,7 @@ const tauschen: KonGenerator = {
       cards: ['kon-baugruppe'],
       figure: id,
     }
-    const steps = level === 2 && !none ? [find, swapFix(rng, focus)] : [find]
+    const steps = level === 2 && !none ? [find, swapFix(rng, true, focus)] : [find]
     if (!showsFocus(steps, focus)) return null
     return {
       task: {
@@ -126,6 +127,8 @@ const TROUBLE_TEXT: Readonly<Record<Trouble, string>> = {
 const PLATE_PARTS: readonly PartName[] = ['deckel', 'flansch', 'blende', 'sensor', 'schild', 'fuss']
 const isRound = (name: PartName) => name === 'flansch'
 const REGULAR: readonly PatternId[] = ['quadrat', 'rechteck', 'zwei']
+// unsichere Platten: ohne „zwei“, denn bei nur zwei Bohrungen hilft kein Versetzen (gedreht und gewendet passen sie immer)
+const REGULAR_BAD: readonly PatternId[] = ['quadrat', 'rechteck']
 const ROUND_REGULAR: readonly PatternId[] = ['kreis3', 'kreis4', 'kreis5', 'kreis6']
 
 function safeStation(rng: Rng, name: PartName): Station {
@@ -149,15 +152,16 @@ function badStation(rng: Rng, name: PartName, level: number): Station {
   }
   const marks: readonly Mark[] = ['pfeil', 'seite', 'oben']
   if (isRound(name)) return { name, plate: plateOf(rng.pick(level === 2 ? ROUND_REGULAR : [...ROUND_REGULAR, 'kreis6-fehlt']), rng.pick(marks), 0, rng.chance(0.2)) }
-  return { name, plate: plateOf(rng.pick(level === 2 ? REGULAR : [...REGULAR, 'schraeg', 'gross', 'trapez']), rng.pick(marks), rng.int(0, 7), rng.chance(0.2)) }
+  return { name, plate: plateOf(rng.pick(level === 2 ? REGULAR_BAD : [...REGULAR_BAD, 'schraeg', 'gross', 'trapez']), rng.pick(marks), rng.int(0, 7), rng.chance(0.2)) }
 }
 
+const severalFit = (plate: Plate) => countPoses(plate).fit > 1
 const safeWhy = (s: Station, n: number) => {
   if ('pair' in s) return swappable(...s.pair) ? ex(`Die beiden Halter an Stelle ${n} sind ganz gleich. Was wäre nach dem Tauschen anders?`, 'Was wäre nach dem Tauschen anders?') : ex(`Vergleiche die Bohrungen der beiden Halter an Stelle ${n}. Passt einer an den Platz des anderen?`, 'Passt ein Halter an den Platz des anderen?')
-  if (s.plate.mark === 'egal') return ex('Dieses Teil passt in mehreren Lagen. Lies, welche davon richtig sind.', 'Lies, welche Lagen hier richtig sind.')
+  if (severalFit(s.plate)) return ex('Dieses Teil passt in mehreren Lagen. Lies, welche davon richtig sind.', 'Lies, welche Lagen hier richtig sind.')
   return ex('Dreh und wende dieses Teil in Gedanken. Liegen in einer anderen Lage wieder alle Bohrungen richtig?', 'Liegen in einer anderen Lage wieder alle Bohrungen richtig?')
 }
-const safeMis = (s: Station) => ('pair' in s ? 'kon-mis-mo-vertauschen' : s.plate.mark === 'egal' ? 'kon-mis-mo-symmetrie-schlecht' : 'kon-mis-mo-versetzt')
+const safeMis = (s: Station) => ('pair' in s ? 'kon-mis-mo-vertauschen' : severalFit(s.plate) ? 'kon-mis-mo-symmetrie-schlecht' : 'kon-mis-mo-versetzt')
 
 const baugruppe: KonGenerator = {
   kind: 'baugruppe',
@@ -171,6 +175,9 @@ const baugruppe: KonGenerator = {
     const names = rng.shuffle<PartName>(['halter', 'flansch', ...rng.shuffle(PLATE_PARTS.filter((n) => !isRound(n))).slice(0, 2)])
     const target = rng.pick(names)
     const stations = names.map((name) => (name === target ? badStation(rng, name, level) : safeStation(rng, name)))
+    // zwei Platten mit demselben Bohrbild ließen sich gegeneinander vertauschen: ein zweiter Fehler
+    const patterns = stations.flatMap((s) => ('plate' in s ? [s.plate.pattern.id] : []))
+    if (new Set(patterns).size < patterns.length) return null
     const at = names.indexOf(target)
     const trouble = troubleOf(stations[at])
     if (!trouble || stations.some((s, i) => i !== at && troubleOf(s) !== null)) return null
@@ -186,13 +193,13 @@ const baugruppe: KonGenerator = {
         return i === at ? base : { ...base, errorRuleId: safeMis(s), whyWrong: safeWhy(s, i + 1) }
       }),
       hint: 'Nimm jedes Teil einzeln: Dreh es, wende es und tausche es gegen ein ähnliches. Passt es dann noch?',
-      explanation: ex(`${the}: ${TROUBLE_TEXT[trouble]}. Bei den anderen Teilen passt entweder nur die richtige Lage, oder jede passende Lage ist richtig.`, `${the}: ${TROUBLE_TEXT[trouble]}.`),
+      explanation: ex(`${the} lässt sich auch dann anschrauben, wenn etwas falsch ist. Bei den anderen Teilen passt entweder nur das Richtige, oder alles, was passt, ist auch richtig.`, `${the} lässt sich auch falsch anschrauben.`),
       cards: ['kon-baugruppe', 'kon-lagen'],
       figure: id,
     }
     const wrongTrouble = (t: Trouble): KonWrong => {
       if (t === 'vertauscht') return { content: 'Es lässt sich mit einem anderen Teil der Baugruppe vertauschen', mis: 'kon-mis-mo-vertauschen', why: ex('Vergleiche sein Bohrbild mit den anderen drei Teilen. Ist eines gleich?', 'Hat ein anderes Teil dasselbe Bohrbild?') }
-      if (t === 'beides') return { content: TROUBLE_TEXT[t], mis: trouble === 'gewendet' ? 'kon-mis-mo-versetzt' : 'kon-mis-mo-wenden', why: ex('Das ist zu viel: Prüfe beides einzeln. In einem der beiden Fälle geht es nicht.', 'Prüfe Drehen und Wenden einzeln.') }
+      if (t === 'beides') return { content: TROUBLE_TEXT[t], mis: trouble === 'gewendet' ? 'kon-mis-mo-versetzt' : 'kon-mis-mo-wenden', why: ex('Prüfe Drehen und Wenden einzeln. Sitzt danach beide Male etwas falsch?', 'Sitzt beide Male etwas falsch?') }
       return { content: TROUBLE_TEXT[t], mis: t === 'verdreht' ? 'kon-mis-mo-wenden' : 'kon-mis-mo-versetzt', why: ex('Prüfe beides: Dreh das Teil, und leg es danach mit der Rückseite nach vorn auf.', 'Prüfe beides, Drehen und Wenden.') }
     }
     const what: GuidedStep = {
@@ -217,7 +224,7 @@ const baugruppe: KonGenerator = {
       figure: id,
     }
     const fix: GuidedStep = isPair
-      ? swapFix(rng, focus)
+      ? swapFix(rng, level === 2, focus)
       : {
           id: 'baugruppe-abhilfe',
           title: 'Abhilfe',
@@ -245,14 +252,14 @@ const baugruppe: KonGenerator = {
         rng,
         { content: rng.pick(isPair ? ['Die beiden Halter lassen sich nicht mehr gleich bohren', 'Fertigung und Lager haben ein Bohrbild mehr, das kostet Aufwand'] : ['Das Teil passt nicht mehr an andere Geräte', 'Für ältere Geräte braucht man weiterhin ein anderes, eigenes Teil']) },
         rng.shuffle<KonWrong>([
-          { content: 'Keinen, eine Lösung nach Poka Yoke kostet nie etwas', mis: 'kon-mis-mo-ohne-preis' },
+          { content: 'Keinen, eine Lösung nach Poka Yoke kostet nie etwas', mis: 'kon-mis-mo-ohne-preis', why: ex('Irgendwer hat jetzt mehr Mühe als vorher. Geh den Weg des Teils durch, von der Zeichnung bis zum Einbau.', 'Wer hat jetzt mehr Mühe als vorher?') },
           { content: 'Jedes Gerät muss am Ende doch noch einmal geprüft werden', mis: 'kon-mis-mo-endpruefung', why: ex('Welchen Fehler soll man da noch finden? Die Form lässt ihn nicht mehr zu.', 'Welchen Fehler soll man da noch finden?') },
           { content: 'Die Montage braucht jetzt besonders geübte Leute', mis: 'kon-mis-mo-sorgfalt', why: ex('Ist die Arbeit mit der neuen Form schwieriger oder leichter geworden?', 'Ist die Arbeit schwieriger oder leichter geworden?') },
           { content: 'Das Teil braucht zusätzlich einen gut lesbaren Aufkleber', mis: 'kon-mis-mo-beschriften', why: ex('Wozu? Die Bohrungen zeigen schon von selbst, was passt.', 'Die Bohrungen zeigen schon, was passt.') },
         ]),
         focus,
       ),
-      hint: 'Denk an Fertigung und Lager: Was ist nicht mehr gleich?',
+      hint: 'Wer hat jetzt mehr Aufwand, obwohl die Montage sicherer ist?',
       explanation: ex('Zu jeder Lösung gehört ihr Preis: weniger Gleichteile, mehr Sorten im Lager oder ein teureres Teil. In der Prüfung gibt es dafür eigene Punkte.', 'Weniger Gleichteile und mehr Sorten: Das ist der Preis.'),
       cards: ['kon-poka-yoke', 'kon-baugruppe'],
     }
@@ -330,7 +337,7 @@ const kette: KonGenerator = {
         focus,
       ),
       hint: 'Geh in der Kette so weit nach vorn wie möglich.',
-      explanation: ex('Diese Maßnahme beseitigt die Quelle. Der falsche Griff führt dann zu nichts mehr, weil das Teil falsch gar nicht passt.', 'Sie wirkt an der Quelle, vor dem falschen Griff.'),
+      explanation: ex('Diese Maßnahme beseitigt die Quelle. Der falsche Griff ist dann nicht mehr möglich oder schadet nicht mehr.', 'Sie wirkt an der Quelle, vor dem falschen Griff.'),
       cards: ['kon-fehlerkette', 'kon-poka-yoke'],
       figure: errorChainId,
     }

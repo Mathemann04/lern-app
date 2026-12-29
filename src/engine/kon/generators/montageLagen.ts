@@ -69,7 +69,7 @@ const lageText = (plate: Plate, lage: number, n: number) => {
 const VERDICTS: readonly Verdict[] = ['richtig', 'falsch', 'nicht']
 const urteilTrap = (plate: Plate, lage: number, is: Verdict, said: Verdict) => {
   const { back, turn } = LAGEN[lage]
-  if (is === 'nicht') return said === 'falsch' ? rowTrap(said, 'kon-mis-mo-passt-nicht') : rowTrap(said, 'kon-lagen-alle')
+  if (is === 'nicht') return said === 'falsch' ? rowTrap(said, 'kon-mis-mo-passt-nicht', ex('Geh die Bohrungen einzeln durch: Liegt wirklich jede über einem Gewinde, auch in der Größe?', 'Liegt wirklich jede Bohrung über einem Gewinde?')) : rowTrap(said, 'kon-lagen-alle')
   if (said === 'nicht') return rowTrap(said, is === 'falsch' && plate.pattern.base !== plate.pattern.id ? 'kon-mis-mo-versetzt' : 'kon-lagen-eine', ex('Vergleiche Bohrung für Bohrung mit den Gewinden. Liegt wirklich eine daneben?', 'Liegt wirklich eine Bohrung neben ihrem Gewinde?'))
   if (is === 'richtig') return rowTrap(said, 'kon-lagen-merkmal')
   return rowTrap(said, back && turn === 0 ? 'kon-mis-mo-wenden' : 'kon-mis-mo-passt-richtig')
@@ -320,6 +320,8 @@ const zaehlen: KonGenerator = {
           : pickPlate(rng, PATTERNS.map((p) => p.id), ['pfeil', 'seite', 'oben', 'egal'], 0.25)
     // runde Flansche: Drehung um eine Bohrung weiter; die Ansicht dreht das Bild sonst auf krumme Winkel
     const shown: Plate = plate.pattern.round ? { ...plate, view: plate.pattern.id === 'kreis6-fehlt' ? 0 : plate.view % 4 } : plate
+    // Bei nur zwei Bohrungen hilft kein Versetzen, der Rat wäre falsch
+    if (level === 3 && shown.pattern.id === 'zwei' && !isSafe(shown)) return null
     const use = rng.pick(USES[shown.mark])
     const steps = [fitStep(rng, shown, focus), wrongStep(rng, shown, focus), ...(level === 3 ? [adviceStep(rng, shown, focus)] : [])]
     if (steps.some((s) => s === null) || !showsFocus(steps as GuidedStep[], focus)) return null
@@ -432,7 +434,7 @@ export function priceStep(rng: Rng, focus?: string): GuidedStep {
       ]),
       focus,
     ),
-    hint: 'Denk an andere Gehäuse, an denen dieselbe Platte bisher auch passte.',
+    hint: 'Wer hat jetzt mehr Aufwand, obwohl die Montage sicherer ist?',
     explanation: ex('Ein eigenes Bohrbild heißt: weniger gleiche Teile, eigene Bohrpläne, mehr Sorten im Lager. Diesen Preis nennt man bei einer Lösung immer mit.', 'Weniger gleiche Teile: Diesen Preis nennt man mit.'),
     cards: ['kon-poka-yoke'],
   }
@@ -486,7 +488,7 @@ const versetzen: KonGenerator = {
       question: 'Welche Änderung an Platte und Gehäuse lässt nur noch die richtige Lage zu?',
       choices: konChoices(rng, { content: right.text }, wrong.map((w): KonWrong => ({ content: w.text, mis: w.mis!, ...(w.why ? { why: w.why } : {}) })), focus),
       hint: 'Probier jede Änderung in Gedanken aus: Platte drehen, Platte wenden, wenden und drehen. Greifen dann noch alle Schrauben?',
-      explanation: ex(`Vorher gab es $${before}$ falsche Lagen, in denen alle Schrauben greifen. Nach der Änderung liegt in jeder falschen Lage mindestens eine Bohrung daneben.${base === 'quadrat' ? ' Nur auf der Diagonale verschoben, würde sie nicht reichen: Dann passt die Platte noch gewendet.' : ''}`, `Aus $${before}$ falschen Lagen werden $0$.`),
+      explanation: ex(`Vorher gab es $${before}$ falsche Lagen, in denen alle Schrauben greifen. Nach der Änderung liegt in jeder falschen Lage mindestens eine Bohrung daneben.${base === 'quadrat' ? ' Eine Verschiebung genau auf der Diagonale würde nicht reichen: Dann passt die Platte noch gewendet.' : ''}`, `Aus $${before}$ falschen Lagen werden $0$.`),
       cards: ['kon-lagen', 'kon-symmetrie'],
       figure: plateId(plate),
     }

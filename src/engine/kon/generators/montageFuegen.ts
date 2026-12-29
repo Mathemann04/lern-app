@@ -56,7 +56,7 @@ const bild: KonGenerator = {
         focus,
       ),
       hint: 'Such bei jedem Bild, was beim Zusammenbauen stört.',
-      explanation: ex(`${good.reason}. Bei den anderen Bildern stört etwas: ${bad.map((j) => `${j.name}: ${j.flaw}`).join('. ')}.`, `${good.reason}.`),
+      explanation: ex(`Hier stört beim Zusammenbauen nichts. Bei den anderen Bildern stört etwas: ${bad.map((j) => `${j.name}: ${j.flaw}`).join('. ')}.`, 'Bei den anderen drei Bildern stört etwas beim Zusammenbauen.'),
       cards: ['kon-montageregeln', 'kon-fuegen'],
     }
     const steps = [pick, reasonStep(rng, good, 'fuege-warum', jointId(good.id, 'gut'), focus)]
@@ -79,7 +79,7 @@ const bild: KonGenerator = {
 
 // ---------------------------------------------------------------- Stelle antippen, Abhilfe
 
-const goodWhy = (j: Joint): Explanation => ex(`An dieser Stelle ist schon gut gestaltet: ${j.reason}. Such weiter.`, 'Diese Stelle ist schon gut gestaltet.')
+const goodWhy = (j: Joint): Explanation => ex(`Diese Stelle ist schon gut gestaltet: ${j.reason}. Such weiter.`, 'Diese Stelle ist schon gut gestaltet.')
 
 const stelle: KonGenerator = {
   kind: 'fuege-stelle',
@@ -109,7 +109,7 @@ const stelle: KonGenerator = {
           return right ? base : { ...base, errorRuleId: j.mis, whyWrong: goodWhy(j) }
         }),
         hint: 'Geh jede Stelle durch: Wo muss man genau zielen, umständlich greifen, suchen oder heben?',
-        explanation: ex(`${bad[0].name}: ${bad[0].flaw}. ${bad[0].why.detailed}`, `${bad[0].flaw}.`),
+        explanation: ex(`${bad[0].name}: ${bad[0].flaw}. An den anderen Stellen stört nichts.`, `${bad[0].flaw}.`),
         cards,
         figure,
       })
@@ -162,8 +162,8 @@ function assignStep(rng: Rng, chosen: readonly Joint[], badIds: ReadonlySet<stri
       .filter((t) => t.id !== answerOf(j))
       .map((t) =>
         t.id === 'keine'
-          ? rowTrap(t.id, j.mis, j.why)
-          : rowTrap(t.id, j.mis, badIds.has(j.id) ? ex(`Diese Abhilfe gehört zu einer anderen Stelle. Hier stört etwas anderes: ${j.flaw}.`, `Hier stört etwas anderes: ${j.flaw}.`) : goodWhy(j)),
+          ? rowTrap(t.id, j.mis, ex(`Schau genauer hin: ${j.flaw}.`, `${j.flaw}.`))
+          : rowTrap(t.id, j.mis, badIds.has(j.id) ? ex(`Diese Abhilfe gehört zu einer anderen Stelle. Hier stört etwas anderes: ${j.flaw}.`, `Hier stört etwas anderes: ${j.flaw}.`) : ex('Was genau würde diese Abhilfe hier verbessern?', 'Was würde diese Abhilfe hier verbessern?')),
       ),
   }))
   return {
@@ -291,7 +291,7 @@ export function yearSteps(rng: Rng, spec: { readonly perDevice: Rational; readon
         wrongs: rng.shuffle<Amount>([
           { rule: singleRule, value: ratMul(toHours(single), rat(wage)) },
           { rule: 'kon-zeit-stunden', value: ratMul(money, rat(60)) },
-          { rule: 'kon-fuege-neu', value: ratMul(toHours(spent), rat(wage)) },
+          { rule: 'kon-fuege-neu', value: ratMul(toHours(spent), rat(wage)), why: ex('So viel kostet die Zeit, die noch gebraucht wird. Gefragt ist, was gegenüber vorher wegfällt.', 'Gefragt ist, was gegenüber vorher wegfällt.') },
           { rule: 'kon-zeit-minuten', value: ratMul(money, rat(60, 100)), why: ex('Beim Umrechnen hat eine Einheit bei dir $100$ Teile. Eine Minute hat $60$ Sekunden, eine Stunde $60$ Minuten.', 'Eine Stunde hat $60$ Minuten, nicht $100$.') },
         ]),
         hint: 'Stunden im Jahr mal Kosten einer Stunde.',

@@ -40,6 +40,22 @@ function lagenOf(plate: Plate) {
   return { fit: fit.length, wrong: fit.filter(bad).length, turned: fit.filter((p) => bad(p) && !p.back).length, verdict: (p: { turn: number; back: boolean }) => (!fit.some((f) => f.turn === p.turn && f.back === p.back) ? 'nicht' : bad(p) ? 'falsch' : 'richtig') }
 }
 
+// Wirkt „eine Bohrung versetzen“ wirklich? Eine beliebige Bohrung rückt 16 mm zur Seite, auf dem Lochkreis 20° weiter
+function shiftHelps(plate: Plate, round: boolean) {
+  const { holes } = plate.pattern
+  return holes.some((_, k) => {
+    const moved = holes.map((h, i) => {
+      if (i !== k) return h
+      const [c, s] = [Math.cos(Math.PI / 9), Math.sin(Math.PI / 9)]
+      return round ? { ...h, x: c * h.x - s * h.y, y: s * h.x + c * h.y } : { ...h, x: h.x - 16 }
+    })
+    return lagenOf({ ...plate, view: 0, pattern: { ...plate.pattern, holes: moved } }).wrong === 0
+  })
+}
+// Abstände und Größen der Bohrungen: gleich bei allen, die sich gegeneinander tauschen lassen
+const fingerprint = (holes: readonly Hole[]) =>
+  holes.flatMap((a, i) => holes.slice(i + 1).map((b) => `${Math.min(a.d, b.d)}/${Math.max(a.d, b.d)}/${Math.round(Math.hypot(a.x - b.x, a.y - b.y))}`)).sort().join(' ')
+
 describe('Montage: jede Art kommt vor', () => {
   it('von jeder Art gibt es genug Aufgaben zum Nachrechnen', () => {
     for (const kind of KINDS) expect(of(kind).length, kind).toBeGreaterThan(40)
@@ -93,6 +109,7 @@ describe('Montage: Lagen der Platte', () => {
       if (!advice) continue
       const said = correctOf(advice)
       expect(/zur Seite versetzen/.test(said), `${form}: ${said}`).toBe(truth.wrong > 0)
+      if (/versetzen/.test(said)) expect(shiftHelps(plate, /Lochkreis/.test(said)), `${form}: ${said}`).toBe(true)
       if (/regelmäßig/.test(said)) expect(lagenOf({ ...plate, pattern: plateOf(plate.pattern.base, plate.mark).pattern }).wrong, form).toBe(0)
     }
   })
@@ -160,6 +177,18 @@ describe('Montage: Halter und Baugruppe', () => {
     }
   })
 
+  it('Baugruppe: kein Teil passt an die Stelle eines anderen (außer dem genannten Paar), und das Versetzen einer Bohrung hilft wirklich', () => {
+    for (const { task, form } of of('baugruppe')) {
+      const { stations } = figureOf(task.steps[0].figure, 'stations')
+      const prints = stations.map((s) => ('pair' in s ? `${s.pair[0].screw}/${s.pair[0].screw}/${s.pair[0].distance}` : fingerprint(holesOf(s.plate))))
+      expect(new Set(prints).size, `${form}: ${prints.join(' | ')}`).toBe(prints.length)
+      const fix = step(task.steps, 'baugruppe-abhilfe')
+      const bad = stations[Number(correctChoice(task.steps[0]).spot) - 1]
+      if (fix && 'plate' in bad) expect(shiftHelps(bad.plate, /Lochkreis/.test(correctOf(fix))), form).toBe(true)
+    }
+    expect(shiftHelps(plateOf('zwei', 'pfeil'), false)).toBe(false)
+  })
+
   it('Fehlerketten: vier Glieder, eine Maßnahme an der Quelle, alle Fälle verschieden', () => {
     expect(new Set(ERROR_CHAINS.map((c) => c.id)).size).toBe(ERROR_CHAINS.length)
     for (const c of ERROR_CHAINS) expect(new Set([...CHAIN_LINKS.map((l) => c.steps[l]), c.prevents]).size, c.id).toBe(5)
@@ -223,6 +252,8 @@ describe('Montage: Zeiten und Kosten', () => {
       if (!saving) continue
       const gone = rows.find((r) => ({ schluessel: /Wechseln/, messen: /Messen/, anreissen: /Anreißen/, wenden: /Wenden/, schrauben: /Schrauben entfällt/ })[r.operation.id as 'wenden']?.test(saving.question))!
       close(first(saving), gone.count * gone.seconds, form)
+      // ohne Schrauben auch kein Wechsel des Schraubers
+      if (gone.operation.id === 'schrauben') expect(rows.some((r) => r.operation.id === 'schluessel'), form).toBe(false)
       const hours = step(task.steps, 'ersparnis-stunden')
       if (!hours) continue
       const count = num(/bei \$([\d\\,]+)\$ Stück/.exec(hours.question)![1])

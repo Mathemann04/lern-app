@@ -80,7 +80,7 @@ export const BUILD_CASES: readonly BuildCase[] = [
   {
     id: 'dose', name: 'Vorratsdose mit Deckel',
     first: { text: 'Dose und Deckel dürfen aus demselben Kunststoff sein. Geplant sind zwei Millionen gleiche Stück im Jahr.', right: 'integral-menge', why: many('Dose und Deckel hängen an einem dünnen Steg und entstehen zusammen. Bei zwei Millionen Stück fällt das Werkzeug kaum auf.') },
-    twist: { text: 'Die Dose soll aus Glas sein, der Deckel weiter aus Kunststoff.', right: 'diff-stoff', why: metal('Glas und Kunststoff lassen sich nicht als ein Teil fertigen. Jedes Teil bekommt seinen Werkstoff, danach wird gefügt.') },
+    twist: { text: 'Die Dose soll aus Glas sein, der Deckel weiter aus Kunststoff. Es bleibt bei zwei Millionen Stück im Jahr.', right: 'diff-stoff', why: metal('Glas und Kunststoff lassen sich nicht als ein Teil fertigen. Jedes Teil bekommt seinen Werkstoff, danach wird gefügt.') },
   },
   {
     id: 'schrank', name: 'Werkstattschrank',

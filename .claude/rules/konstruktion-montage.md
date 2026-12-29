@@ -44,8 +44,11 @@ Anteil erzeugter Aufgaben 0,6, geführt und frei.
 - **Fügezeit:** Bohrung angefast 70 %, Stift angefast 60 % der Zeit mit scharfen Kanten. Die Anteile stehen in jeder Aufgabe, beide Fasen zusammen kommen nie vor (dazu sagt die Vorlesung nichts).
 - **Gefährlich** ist die Lage, die passt und falsch ist. Was nicht passt, fällt sofort auf.
 - **Schräg versetzen reicht beim Quadrat nicht:** Wird die Bohrung genau auf der Diagonale verschoben, passt die gewendete Platte noch. Dasselbe gilt für eine dickere Bohrung in der Ecke; beim Rechteck reicht beides.
+- **Nur zwei Bohrungen** (`zwei`) macht kein Versetzen sicher, gedreht passen sie immer: Mit dem Rat „versetzen“ kommt dieses Bohrbild nie vor. In einer Baugruppe hat jede Platte ein eigenes
+  Bohrbild, sonst gäbe es einen zweiten Fehler. Fällt im Arbeitsplan das Schrauben weg, steht kein „Werkzeug wechseln“ darin. Alles in `montageRechnung.test.ts` geprüft.
 - **Symmetrisch ist nicht schlecht:** Wo jede Lage richtig ist, ist volle Symmetrie die beste Lösung. Zu jeder Abhilfe gehört ihr Preis (weniger Gleichteile, das Gehäuse muss mit geändert werden).
 - **Bauweisen:** Die Fälle liegen deutlich auf einer Seite; bei „ein Teil oder mehrere“ liegt die geplante Stückzahl mindestens ein Fünftel neben der Grenze. Alle Zahlen sind erfunden.
+- Folgt ein eigener Schritt (Grund, Abhilfe, Preis), nennt die Erklärung davor nur den Mangel. „Warum falsch“ zu einer guten oder schlechten Stelle nennt nie die Abhilfe.
 - Gerundete Stunden nie mit „=“ weiterrechnen: Der Betrag wird mit dem Bruch $\frac{\dots}{3600}$ geschrieben (Test `checkEquations`).
 
 ## Bilder `src/ui/kon/`

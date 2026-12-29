@@ -76,7 +76,7 @@ export const JOINTS: readonly Joint[] = [
     why: { detailed: 'Der Abstand der Stifte und der Abstand der Bohrungen stimmen nie ganz genau überein. Ein Langloch lässt dafür Platz, ohne dass sich die Platte verdreht.', short: 'Das Langloch lässt Platz für kleine Abweichungen.' },
     wrongReasons: [
       ['Die Platte lässt sich danach in jede Richtung schieben', 'kon-mis-mo-gleichzeitig', { detailed: 'Die runde Bohrung hält die Platte weiter fest. Wozu ist die längliche dann da?', short: 'Die runde Bohrung hält die Platte weiter fest.' }],
-      ['Beide Stifte greifen dadurch im selben Augenblick', 'kon-mis-mo-gleichzeitig'],
+      ['Beide Stifte greifen dadurch im selben Augenblick', 'kon-mis-mo-gleichzeitig', { detailed: 'Wann die Stifte greifen, ändert das Langloch nicht. Was ist, wenn ihr Abstand nicht ganz stimmt?', short: 'Was ist, wenn der Abstand der Stifte nicht ganz stimmt?' }],
       ['Einer der beiden Stifte ist damit überflüssig', 'kon-mis-mo-teile-egal', { detailed: 'Ohne den zweiten Stift könnte sich die Platte um den ersten drehen. Er bleibt also nötig.', short: 'Ohne den zweiten Stift könnte sich die Platte drehen.' }],
     ],
     wrongFixes: [
@@ -141,7 +141,7 @@ export const JOINTS: readonly Joint[] = [
     ],
     wrongFixes: [
       ['Jede Größe mit einer eigenen Farbe kennzeichnen', 'kon-mis-mo-beschriften'],
-      ['Für jede Größe ein eigenes Werkzeug bereitlegen', 'kon-mis-mo-schrauben'],
+      ['Für jede Größe ein eigenes Werkzeug bereitlegen', 'kon-mis-mo-schrauben', { detailed: 'Dann wechselt man weiter ständig. Wie fällt das Wechseln ganz weg?', short: 'Wie fällt das Wechseln ganz weg?' }],
       ['Die richtige Reihenfolge auswendig lernen lassen', 'kon-mis-mo-sorgfalt'],
     ],
     seen: { schlecht: 'Ein Deckel mit drei Schrauben in drei verschiedenen Größen.', gut: 'Ein Deckel mit drei gleichen Schrauben.' },
@@ -177,7 +177,7 @@ export const JOINTS: readonly Joint[] = [
     wrongReasons: [
       ['Das Gehäuse wird durch die Ösen deutlich steifer', 'kon-mis-mo-anschlagpunkt', { detailed: 'Die Ösen sitzen nur oben auf. Wofür sind sie da?', short: 'Wofür sind die Ösen da?' }],
       ['Die Ösen ersetzen vier der Schrauben am Deckel', 'kon-mis-mo-anschlagpunkt', { detailed: 'Die Ösen halten keine Teile zusammen. Wofür sind sie da?', short: 'Wofür sind die Ösen da?' }],
-      ['Das Gehäuse lässt sich danach von Hand tragen', 'kon-mis-mo-anschlagpunkt'],
+      ['Das Gehäuse lässt sich danach von Hand tragen', 'kon-mis-mo-anschlagpunkt', { detailed: 'Leichter wird das Gehäuse durch Ösen nicht. Wofür sind sie da?', short: 'Leichter wird das Gehäuse durch Ösen nicht.' }],
     ],
     wrongFixes: [
       ['Einen längeren Gurt um das Gehäuse legen', 'kon-mis-mo-anschlagpunkt', { detailed: 'Auch ein langer Gurt kann abrutschen. Was fehlt am Gehäuse selbst?', short: 'Was fehlt am Gehäuse selbst?' }],
@@ -188,8 +188,8 @@ export const JOINTS: readonly Joint[] = [
   },
   {
     id: 'einpressen',
-    name: 'Lagerbuchse im Gehäuse',
-    flaw: 'Die kaum belastete Buchse ist mit vier Schrauben befestigt',
+    name: 'Kaum belastete Lagerbuchse',
+    flaw: 'Die Buchse ist trotz kleiner Kräfte mit vier Schrauben befestigt',
     fix: 'Die Buchse einpressen und die Schrauben weglassen',
     reason: 'Ein Hub der Presse ersetzt viermal Ansetzen und Anziehen',
     mis: 'kon-mis-mo-einpressen',

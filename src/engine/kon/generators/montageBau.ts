@@ -203,6 +203,8 @@ const montagezeit: KonGenerator = {
     const rows = pickPlan(rng, level === 1 ? rng.pick([3, 4]) : rng.pick([4, 5]), needed)
     // ein Wechsel, eine Messung allein gäbe keinen Fehler „Anzahl vergessen“
     if (level > 1 && rows.find((r) => r.operation.id === change)!.count < 2) return null
+    // Fallen Schrauben weg, fiele vernünftig gedacht auch das Wechseln des Werkzeugs weg
+    if (level > 1 && change === 'schrauben' && rows.some((r) => r.operation.id === 'schluessel')) return null
     const total = planSeconds(rows)
     const figure = workplanId(rows)
     const biggest = [...rows].sort((a, b) => rowTotal(b) - rowTotal(a))
