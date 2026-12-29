@@ -25,6 +25,10 @@ describe('RichText: Formeln mit Satzzeichen und Klammern', () => {
     expect(layout('$7$\u00a0€ je Stück')).toBe('[<i>7</i>\u00a0€]| je Stück|')
   })
 
+  it('hält das Durchmesserzeichen bei seiner Zahl, auch in einer Klammer', () => {
+    expect(layout('Bund mit Ø\u00a0$80$ und Rohr (Ø\u00a0$90$)')).toBe('|Bund mit |[Ø\u00a0<i>80</i>]| und Rohr |[(Ø\u00a0<i>90</i>)]||')
+  })
+
   it('hält eine öffnende Klammer oder ein Anführungszeichen direkt davor mit der Formel zusammen', () => {
     expect(layout(String.raw`Ein Elektron ($m = 9{,}1 \cdot 10^{-31}\,\mathrm{kg}$) fliegt.`)).toBe(
       String.raw`|Ein Elektron |[(<i>m = 9{,}1 \cdot 10^{-31}\,\mathrm{kg}</i>)]| fliegt.|`,

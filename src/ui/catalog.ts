@@ -373,6 +373,7 @@ export const KON_PRODUKTION = 'kon-produktion'
 // seit Schritt 2, frei wie in Chemie (Zahlen tippen, engine/kon/generators/kosten*.ts)
 export const KON_KOSTEN = 'kon-kosten'
 export const KON_MONTAGE = 'kon-montage'
+export const KON_SPANTEILE = 'kon-spanteile'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1763,6 +1764,19 @@ const montageParts: CoursePart[] = [
   { id: 'bauweisen', title: 'Kosten und Bauweisen', levels: [1, 2, 3] },
   { id: 'fuegen', title: 'Leicht fügen', levels: [1, 2, 3] },
   { id: 'pokayoke', title: 'Poka Yoke', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Gestaltung spanend gefertigter Teile“ (M15 Schritt 3b)
+const spanteileLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Welle in einer Aufspannung, Tiefe eines Gewindelochs, Zentrierbohrung berechnen, Freistich Form E und F', examples: [] },
+  { level: 2, available: true, title: 'Ungünstige Stelle finden und ändern, Späne in Prozent, passt das Loch in die Wand, Ecke zum Schleifen wählen', examples: [] },
+  { level: 3, available: true, title: 'Lohnt sich ein eigener Ring, größte Gewindelänge, geänderte Bedingung, alle Freistiche einer Welle', examples: [] },
+]
+const spanteileParts: CoursePart[] = [
+  { id: 'drehteile', title: 'Drehteile und Aufspannung', levels: [1, 2, 3] },
+  { id: 'gewinde', title: 'Gewindegrundloch', levels: [1, 2, 3] },
+  { id: 'zentrieren', title: 'Zentrierbohrung', levels: [1, 2, 3] },
+  { id: 'freistich', title: 'Schleifen und Freistich', levels: [1, 2, 3] },
 ]
 
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
@@ -3250,7 +3264,18 @@ export const SUBJECTS: readonly Subject[] = [
           konSoon('kon-spanen', 'Spanen', 'Buch 4.3 bis 4.7', 'Winkel und Schneidstoffe, Drehen, Bohren und Fräsen, Schleifen, Honen und Läppen', 'cutting', { meanwhile: SLIDES_MISSING }),
           konSoon('kon-abtragen', 'Abtragen und Strahlschneiden', 'Buch 4.8 bis 4.10', 'Funkenerosion, Brenn-, Plasma- und Laserschneiden, Wasserstrahl', 'cutting', { meanwhile: SLIDES_MISSING }),
           konSoon('kon-schnittteile', 'Gestaltung von Schnittteilen', 'Buch 4.11', 'Kontur und Ecken, Abwicklung, Teile im Streifen anordnen', 'construct'),
-          konSoon('kon-spanteile', 'Gestaltung spanend gefertigter Teile', 'Buch 4.12', 'Drehteile und Aufspannung, Gewindegrundloch, Zentrierbohrung, Schleifen und Freistich', 'construct'),
+          {
+            id: KON_SPANTEILE,
+            title: 'Gestaltung spanend gefertigter Teile',
+            description: 'Drehteile und Aufspannung, Gewindegrundloch, Zentrierbohrung, Schleifen und Freistich',
+            icon: 'construct',
+            place: 'Buch 4.12',
+            cards: 'kon-spanteile',
+            levels: spanteileLevels,
+            free: true,
+            focus: true,
+            parts: spanteileParts,
+          },
         ],
       },
       {

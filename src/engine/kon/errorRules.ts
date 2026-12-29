@@ -1,6 +1,7 @@
 import type { Explanation } from '../quiz/types.ts'
 import { KOSTEN_ERROR_RULES } from './errorRulesKosten.ts'
 import { MONTAGE_ERROR_RULES } from './errorRulesMontage.ts'
+import { SPANTEILE_ERROR_RULES } from './errorRulesSpanteile.ts'
 
 // Typische Rechenfehler in Konstruktion (M15 ab Schritt 2, Katalog in docs/PLAN-M15.md, „Katalog der typischen Fehler“). Vorsilbe „kon-“,
 // Denkfehler der Wissensfragen und Bilder „kon-mis-“ (misconceptions/). Der Text nennt den Fehler und die Regel, nie das Ergebnis des
@@ -16,5 +17,5 @@ export type KonErrorRule = {
   readonly why: Explanation
 }
 
-export const KON_ERROR_RULES: readonly KonErrorRule[] = [...KOSTEN_ERROR_RULES, ...MONTAGE_ERROR_RULES]
+export const KON_ERROR_RULES: readonly KonErrorRule[] = [...KOSTEN_ERROR_RULES, ...MONTAGE_ERROR_RULES, ...SPANTEILE_ERROR_RULES]
 export const konErrorRulesOf = (course: string) => KON_ERROR_RULES.filter((r) => r.course === course)

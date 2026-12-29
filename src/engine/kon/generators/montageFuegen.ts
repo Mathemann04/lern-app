@@ -1,186 +1,48 @@
-import type { GuidedStep, MatchRow } from '../../guided/types.ts'
-import type { Explanation } from '../../quiz/types.ts'
+import type { GuidedStep } from '../../guided/types.ts'
 import type { Rng } from '../../random/rng.ts'
 import { type Rational, rat, ratAdd, ratDiv, ratMul, ratSub, ratToNumber } from '../../rational.ts'
 import { chamferFigureId } from '../assemblyFigures.ts'
 import { centTex, countTex, euroTex, moneyNumber, moneyTex, numberTex, withUnit } from '../format.ts'
 import { type Edge, EDGE_NAME, EDGE_SHARE, joinTime } from '../joining.ts'
-import { JOINTS, type Joint, type JointSide, jointId, tilesId } from '../joints.ts'
-import { type Amount, amountStep, complete, showsFocus } from './kostenShared.ts'
-import { wrongsOf } from './montageShared.ts'
-import { type KonGenerator, type KonWrong, ex, konChoices, rowTrap } from './shared.ts'
+import { JOINTS, jointId, tilesId } from '../joints.ts'
+import { type Amount, amountStep, complete } from './kostenShared.ts'
+import { type KonGenerator, type KonWrong, ex, konChoices } from './shared.ts'
+import { spotGenerators } from './spots.ts'
 
 // Leicht fügen (M15 Schritt 3a), Unterthema „Leicht fügen“:
-// - fuege-bild: unter vier Bildern das montagegerechte finden und begründen
-// - fuege-stelle: im Bild mit vier Stellen die ungünstige antippen, dann die Abhilfe; Klausurniveau zwei ungünstige zuordnen
+// - fuege-bild, fuege-stelle: Bild wählen, ungünstige Stelle finden (spots.ts)
 // - fuegezeit: Zeit mit Fase, umrechnen, Ersparnis je Gerät und im Jahr (auch frei)
 
-const jointMis = (texts: Joint['wrongReasons']) => texts.map((w) => w[1])
-const ALL_JOINT_MIS = [...new Set(JOINTS.map((j) => j.mis))]
-const REASON_MIS = [...new Set(JOINTS.flatMap((j) => jointMis(j.wrongReasons)))]
-const FIX_MIS = [...new Set(JOINTS.flatMap((j) => jointMis(j.wrongFixes)))]
-const union = (...lists: (readonly string[])[]) => [...new Set(lists.flat())]
+// ---------------------------------------------------------------- Bild wählen, Stelle antippen, Abhilfe
 
-const cardOf = (j: Joint) => (j.id === 'fase' ? 'kon-fuegezeit' : ['absatz', 'langloch', 'fuegeweg'].includes(j.id) ? 'kon-fuegen' : 'kon-montageregeln')
-
-const reasonStep = (rng: Rng, joint: Joint, id: string, figure: string, focus?: string): GuidedStep => ({
-  id,
-  title: 'Warum?',
-  question: `${joint.name}: Warum ist diese Ausführung besser für die Montage?`,
-  choices: konChoices(rng, { content: joint.reason }, wrongsOf(joint.wrongReasons), focus),
-  hint: 'Stell dir vor, du baust es selbst zusammen. Welcher Griff wird leichter?',
-  explanation: joint.why,
-  cards: [cardOf(joint)],
-  figure,
+const STELLEN = spotGenerators({
+  key: 'fuege',
+  part: 'fuegen',
+  spots: JOINTS,
+  cardOf: (j) => (j.id === 'fase' ? 'kon-fuegezeit' : ['absatz', 'langloch', 'fuegeweg'].includes(j.id) ? 'kon-fuegen' : 'kon-montageregeln'),
+  baseCard: 'kon-montageregeln',
+  pickCards: ['kon-montageregeln', 'kon-fuegen'],
+  oneId: jointId,
+  manyId: tilesId,
+  weights: { pick: { 1: 4, 2: 2 }, find: { 2: 4, 3: 5 } },
+  text: {
+    pickTitle: 'Montagegerecht?',
+    pickQuestion: 'Nur eine dieser vier Stellen ist montagegerecht gestaltet. Welche?',
+    pickHint: 'Such bei jedem Bild, was beim Zusammenbauen stört.',
+    pickInstruction: 'Welche Stelle ist montagegerecht?',
+    imagine: 'Stell dir vor, du baust das zusammen',
+    pickExplanation: 'Hier stört beim Zusammenbauen nichts. Bei den anderen Bildern stört etwas',
+    pickShort: 'Bei den anderen drei Bildern stört etwas beim Zusammenbauen.',
+    whyQuestion: 'Warum ist diese Ausführung besser für die Montage?',
+    whyHint: 'Stell dir vor, du baust es selbst zusammen. Welcher Griff wird leichter?',
+    findQuestion: 'Welche Stelle ist ungünstig für die Montage?',
+    findHint: 'Geh jede Stelle durch: Wo muss man genau zielen, umständlich greifen, suchen oder heben?',
+    findExplanation: 'An den anderen Stellen stört nichts.',
+    fixQuestion: 'Wie machst du diese Stelle montagegerecht?',
+    fixHint: 'Ändere die Gestalt so, dass der mühsame Griff wegfällt.',
+    result: 'So wird es montagegerecht:',
+  },
 })
-
-// ---------------------------------------------------------------- Bild wählen
-
-const bild: KonGenerator = {
-  kind: 'fuege-bild',
-  part: 'fuegen',
-  weights: { 1: 4, 2: 2 },
-  errors: union(ALL_JOINT_MIS, REASON_MIS),
-  generate(level, rng, ref, focus) {
-    const [good, ...others] = rng.shuffle(JOINTS)
-    // zwei Stellen mit derselben Regel nebeneinander verwirren nur
-    const bad = others.filter((j) => j.mis !== good.mis).slice(0, 3)
-    const pick: GuidedStep = {
-      id: 'fuege-bild',
-      title: 'Montagegerecht?',
-      question: 'Nur eine dieser vier Stellen ist montagegerecht gestaltet. Welche?',
-      choices: konChoices(
-        rng,
-        { content: good.seen.gut, figure: jointId(good.id, 'gut') },
-        bad.map((j) => ({ content: j.seen.schlecht, figure: jointId(j.id, 'schlecht'), mis: j.mis, why: ex(`Stell dir vor, du baust das zusammen: ${j.flaw}.`, `${j.flaw}.`) })),
-        focus,
-      ),
-      hint: 'Such bei jedem Bild, was beim Zusammenbauen stört.',
-      explanation: ex(`Hier stört beim Zusammenbauen nichts. Bei den anderen Bildern stört etwas: ${bad.map((j) => `${j.name}: ${j.flaw}`).join('. ')}.`, 'Bei den anderen drei Bildern stört etwas beim Zusammenbauen.'),
-      cards: ['kon-montageregeln', 'kon-fuegen'],
-    }
-    const steps = [pick, reasonStep(rng, good, 'fuege-warum', jointId(good.id, 'gut'), focus)]
-    if (!showsFocus(steps, focus)) return null
-    return {
-      task: {
-        ref,
-        instruction: 'Welche Stelle ist montagegerecht?',
-        steps,
-        cards: ['kon-montageregeln', 'kon-fuegen'],
-        resultQuestion: `${good.name}:`,
-        resultText: `${good.reason}.`,
-        resultFigure: jointId(good.id, 'gut'),
-      },
-      form: `fuege-bild:${level}:${good.id}:${bad.map((j) => j.id).sort().join('+')}`,
-      substance: `fuege-${good.id}`,
-    }
-  },
-}
-
-// ---------------------------------------------------------------- Stelle antippen, Abhilfe
-
-const goodWhy = (j: Joint): Explanation => ex(`Diese Stelle ist schon gut gestaltet: ${j.reason}. Such weiter.`, 'Diese Stelle ist schon gut gestaltet.')
-
-const stelle: KonGenerator = {
-  kind: 'fuege-stelle',
-  part: 'fuegen',
-  weights: { 2: 4, 3: 5 },
-  errors: union(ALL_JOINT_MIS, REASON_MIS, FIX_MIS),
-  generate(level, rng, ref, focus) {
-    const pool = rng.shuffle(JOINTS)
-    const chosen: Joint[] = []
-    for (const j of pool) if (chosen.length < 4 && !chosen.some((c) => c.mis === j.mis)) chosen.push(j)
-    const badCount = level === 2 ? 1 : 2
-    const badIds = new Set(rng.shuffle(chosen).slice(0, badCount).map((j) => j.id))
-    const side = (j: Joint): JointSide => (badIds.has(j.id) ? 'schlecht' : 'gut')
-    const figure = tilesId(chosen.map((j) => ({ id: j.id, side: side(j) })))
-    const bad = chosen.filter((j) => badIds.has(j.id))
-    const number = (j: Joint) => chosen.indexOf(j) + 1
-    const cards = [...new Set(['kon-montageregeln', ...chosen.map(cardOf)])]
-    const steps: GuidedStep[] = []
-    if (level === 2) {
-      steps.push({
-        id: 'fuege-stelle',
-        title: 'Schwachstelle finden',
-        question: 'Welche Stelle ist ungünstig für die Montage?',
-        choices: chosen.map((j) => {
-          const right = j === bad[0]
-          const base = { id: right ? 'richtig' : `stelle-${number(j)}`, content: `Stelle ${number(j)}`, spot: String(number(j)), correct: right }
-          return right ? base : { ...base, errorRuleId: j.mis, whyWrong: goodWhy(j) }
-        }),
-        hint: 'Geh jede Stelle durch: Wo muss man genau zielen, umständlich greifen, suchen oder heben?',
-        explanation: ex(`${bad[0].name}: ${bad[0].flaw}. An den anderen Stellen stört nichts.`, `${bad[0].flaw}.`),
-        cards,
-        figure,
-      })
-      steps.push(fixStep(rng, bad[0], jointId(bad[0].id, 'schlecht'), focus))
-    } else {
-      steps.push(assignStep(rng, chosen, badIds, number, figure, cards))
-      steps.push(reasonStep(rng, bad[0], 'fuege-warum', jointId(bad[0].id, 'gut'), focus))
-    }
-    if (!showsFocus(steps, focus)) return null
-    return {
-      task: {
-        ref,
-        instruction: level === 2 ? 'Eine Stelle ist ungünstig' : 'Zwei Stellen sind ungünstig',
-        steps,
-        cards,
-        resultQuestion: 'So wird es montagegerecht:',
-        resultText: bad.map((j) => `Stelle ${number(j)}: ${j.fix}.`).join('\n'),
-        resultFigure: jointId(bad[0].id, 'gut'),
-      },
-      form: `fuege-stelle:${level}:${chosen.map((j) => `${j.id}${side(j)[0]}`).sort().join('+')}`,
-      substance: `fuege-${bad[0].id}`,
-    }
-  },
-}
-
-function fixStep(rng: Rng, joint: Joint, figure: string, focus?: string): GuidedStep {
-  return {
-    id: 'fuege-abhilfe',
-    title: 'Abhilfe',
-    question: `${joint.name}: Wie machst du diese Stelle montagegerecht?`,
-    choices: konChoices(rng, { content: joint.fix }, wrongsOf(joint.wrongFixes), focus),
-    hint: 'Ändere die Gestalt so, dass der mühsame Griff wegfällt.',
-    explanation: ex(`${joint.fix}. ${joint.reason}.`, `${joint.reason}.`),
-    cards: [cardOf(joint)],
-    figure,
-  }
-}
-
-// jeder Stelle die Abhilfe zuordnen; gute Stellen brauchen keine
-function assignStep(rng: Rng, chosen: readonly Joint[], badIds: ReadonlySet<string>, number: (j: Joint) => number, figure: string, cards: readonly string[]): GuidedStep {
-  const bad = chosen.filter((j) => badIds.has(j.id))
-  const answerOf = (j: Joint) => (badIds.has(j.id) ? j.id : 'keine')
-  const targets = [...rng.shuffle(bad.map((j) => ({ id: j.id as string, content: j.fix }))), { id: 'keine', content: 'Hier ist nichts zu ändern' }]
-  const rows: MatchRow[] = chosen.map((j) => ({
-    id: `stelle-${number(j)}`,
-    content: `Stelle ${number(j)}`,
-    spot: String(number(j)),
-    answer: answerOf(j),
-    traps: targets
-      .filter((t) => t.id !== answerOf(j))
-      .map((t) =>
-        t.id === 'keine'
-          ? rowTrap(t.id, j.mis, ex(`Schau genauer hin: ${j.flaw}.`, `${j.flaw}.`))
-          : rowTrap(t.id, j.mis, badIds.has(j.id) ? ex(`Diese Abhilfe gehört zu einer anderen Stelle. Hier stört etwas anderes: ${j.flaw}.`, `Hier stört etwas anderes: ${j.flaw}.`) : ex('Was genau würde diese Abhilfe hier verbessern?', 'Was würde diese Abhilfe hier verbessern?')),
-      ),
-  }))
-  return {
-    id: 'fuege-abhilfen',
-    title: 'Abhilfen zuordnen',
-    question: 'Welche Abhilfe gehört an welche Stelle? Zwei Stellen sind schon gut.',
-    choices: [],
-    match: { rows, targets },
-    hint: 'Such zuerst die beiden Stellen, die schon gut gestaltet sind.',
-    explanation: {
-      detailed: chosen.map((j) => `Stelle ${number(j)}, ${j.name}: ${badIds.has(j.id) ? `${j.flaw}. Abhilfe: ${j.fix}` : `schon gut. ${j.reason}`}.`).join('\n'),
-      short: chosen.map((j) => `Stelle ${number(j)}: ${badIds.has(j.id) ? j.fix : 'schon gut'}.`).join('\n'),
-    },
-    cards,
-    figure,
-  }
-}
 
 // ---------------------------------------------------------------- Fügezeit
 
@@ -499,4 +361,4 @@ const fastest = (rng: Rng, focus?: string): GuidedStep => ({
   cards: ['kon-fuegezeit'],
 })
 
-export const MONTAGE_FUEGEN_GENERATORS: readonly KonGenerator[] = [bild, stelle, fuegezeit]
+export const MONTAGE_FUEGEN_GENERATORS: readonly KonGenerator[] = [...STELLEN, fuegezeit]

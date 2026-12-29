@@ -66,6 +66,19 @@ export function useCoat() {
   return { fill: `url(#${id})`, defs }
 }
 
+// Streifen für das, was als Späne abfällt (Schritt 3b)
+export function useChips() {
+  const id = `chips-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const defs = (
+    <defs>
+      <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="2.2" height="6" fill={K.wait} opacity="0.75" />
+      </pattern>
+    </defs>
+  )
+  return { fill: `url(#${id})`, defs }
+}
+
 // Umriss des Eingusses mit Lauf (im Oberkasten); rechnerisch wie in der Engine
 export const spruePath = (): string => {
   const { sprueX: x, sprueTop: a, sprueBottom: b } = GATING

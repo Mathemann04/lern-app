@@ -4529,3 +4529,10 @@ Neue Entscheidungen unten anfügen.
   - **Nur die drei Anteile der Fügezeit aus der Vorlesung** (100, 70, 60 %), sie stehen in jeder Aufgabe. Zwei Fasen zugleich fragt die App nicht, dazu sagt die Vorlesung nichts.
   - **Zeiten, Löhne und Stückzahlen sind erfunden.** Sechs von zehn neuen Aufgaben sind erzeugt; frei tippt man Lagen, Zeiten und Beträge selbst ein.
   - **Gleich aussehende Lagen zählen einzeln**, die Aufgabe sagt das dazu; ein Bild zeigt nie zweimal dieselbe Ansicht.
+- 29.12.2026: **M15 Schritt 3b** („Gestaltung spanend gefertigter Teile“). Entschieden beim Bauen:
+  - **Tabellenwerte stehen in der Aufgabe** (Kernloch, Auslauf, vorrätige Zentrierbohrer), auswendig lernt man nur den Weg. Der Auslauf ist auf ganze Millimeter gerundet.
+  - **Freistich Form F wäre auch bei nur geschliffenem Mantel möglich**, schneidet aber unnötig in die Schulter. Die Aufgaben fragen deshalb „ohne mehr Rille als nötig“.
+  - **Zentrierform B gegen C fragt die App nicht**, dazu gab es keine eindeutige freie Quelle; gefragt wird nur nach „mit Schutzsenkung“.
+  - **Die Formel für den Zentrierdurchmesser steht in jeder Aufgabe dabei**, wie in der Prüfung; geübt wird das richtige Einsetzen: halbes Gewicht, Schnittkraft, nächste Größe darüber.
+  - **Preise und Stückzahlen sind erfunden.** Beim großen Bund zählt der Vergleich: Späne bezahlen (Werkstoff und Zerspanen) oder einen Ring einsetzen.
+  - **Kernloch und Wellenabsatz rechnen aus demselben Umriss, den man sieht.** Ob die Scheibe frei läuft und der Ring anliegt, steht in keiner Tabelle, sondern folgt aus dem Bild.

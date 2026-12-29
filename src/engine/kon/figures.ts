@@ -6,6 +6,7 @@ import { type FeedingScene, cavities, decodeScene } from './feeding.ts'
 import { type Process, type ProcessId, PROCESSES } from './processes.ts'
 import { type CoreMethod, type CoreMethodId, type MoldMark, type MoldPartId, type SandStep, type Workpiece, CORE_METHODS, MOLD_PARTS, SAND_STEPS, moldMarks, workpieceById } from './sandCasting.ts'
 import { COST_FACTORS, EFFECT_OF, type Effect, GOALS, GOAL_NAME, type Goal, type Option, optionsOf, selectionCase } from './selection.ts'
+import { type TurnFigure, isTurnFigure, turnFigure, turnFigureText } from './turnFigures.ts'
 import { CHAIN_PARTS, type ChainMark, type ChainPartId, type ChainPoint, type ChainScale, SKETCH_VARIANTS, type SketchVariant, type ValueChain, chainMarks, chainPoints, decodeChain, leadTime, scaleOf, variantPoints } from './valueChain.ts'
 
 // Bilder in Konstruktion (M15): Ids und ihre Bedeutung; gezeichnet in ui/kon/. Ungültige Ids ergeben null (Tests prüfen jede Id,
@@ -36,6 +37,8 @@ import { CHAIN_PARTS, type ChainMark, type ChainPartId, type ChainPoint, type Ch
 // „Kosten und Wirtschaftlichkeit“ (Schritt 2): kon-maschinen, kon-geraden, kon-regler, kon-wertverlust, kon-stueck in costFigures.ts
 // „Montagegerecht gestalten“ (Schritt 3a): kon-platte, kon-lagen, kon-versatz, kon-platte-spiel, kon-halter, kon-fuegen, kon-stellen, kon-fasen,
 // kon-arbeitsplan, kon-bauvergleich, kon-bauweisen, kon-baugruppe, kon-kette in assemblyFigures.ts
+// „Gestaltung spanend gefertigter Teile“ (Schritt 3b): kon-welle, kon-bund, kon-sitze, kon-dreh, kon-grundloch, kon-zentrier, kon-spitzen,
+// kon-absatz (je mit Unterarten) in turnFigures.ts
 
 export type KonFigure =
   | { readonly kind: 'sand'; readonly workpiece: Workpiece; readonly step: SandStep }
@@ -56,6 +59,7 @@ export type KonFigure =
   | { readonly kind: 'shrink'; readonly order: readonly PhaseId[] | null }
   | CostFigure
   | AssemblyFigure
+  | TurnFigure
 
 export const isKonFigureId = (id: string) => id.startsWith('kon-')
 
@@ -126,7 +130,7 @@ export function konFigure(id: string): KonFigure | null {
   if (id === 'kon-dreieck') return { kind: 'triangle', effects: null }
   if (id === 'kon-schwinden') return { kind: 'shrink', order: null }
   const at = id.indexOf(':')
-  if (at < 0) return assemblyFigure(id, [])
+  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, [])
   const [name, rest] = [id.slice(0, at), id.slice(at + 1).split(',')]
   const process = (text: string) => PROCESSES.find((p) => p.id === text)
   switch (name) {
@@ -192,7 +196,7 @@ export function konFigure(id: string): KonFigure | null {
       return rest.length === 1 && order.length === SHRINK_PHASES.length && SHRINK_PHASES.every((p) => order.includes(p.id)) ? { kind: 'shrink', order: order as PhaseId[] } : null
     }
   }
-  return costFigure(name, rest) ?? assemblyFigure(name, rest)
+  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest)
 }
 
 // Ids mit Nummern statt Namen (Beschriften, Antippen)
@@ -255,7 +259,7 @@ export function konFigureText(f: KonFigure): string {
     case 'pieces':
       return costFigureText(f)
     default:
-      return assemblyFigureText(f)
+      return isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
   }
 }
 

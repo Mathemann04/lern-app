@@ -1,29 +1,10 @@
-import type { Explanation } from '../quiz/types.ts'
+import type { DesignSpot, SpotSide } from './designSpots.ts'
 
 // Fügestellen (M15 Schritt 3a, Vorlesung FGK-V 294–299): je Stelle eine ungünstige und eine montagegerechte Ausführung mit Regel, Grund und
-// Abhilfe. Bilder, Aufgaben und Erklärungen lesen dieselben Daten; gezeichnet in ui/kon/JointView.tsx.
+// Abhilfe (Form der Daten in designSpots.ts). Bilder, Aufgaben und Erklärungen lesen dieselben Daten; gezeichnet in ui/kon/JointView.tsx.
 
 export type JointId = 'fase' | 'absatz' | 'langloch' | 'fuegeweg' | 'schluessel' | 'schrauben' | 'dichtring' | 'anschlag' | 'einpressen'
-export type JointSide = 'gut' | 'schlecht'
-export type JointWrong = readonly [text: string, misconception: string, why?: Explanation]
-export type Joint = {
-  readonly id: JointId
-  // Was gefügt wird, ohne den Mangel zu nennen
-  readonly name: string
-  // Mangel im Bild (Antwort auf „Was stört hier?“) und Abhilfe, beide ohne Punkt
-  readonly flaw: string
-  readonly fix: string
-  // Warum die gute Ausführung schneller geht (Antwort auf „Warum?“), ohne Punkt
-  readonly reason: string
-  // Denkfehler, wenn man diese Stelle übersieht oder falsch begründet
-  readonly mis: string
-  readonly why: Explanation
-  // falsche Gründe und falsche Abhilfen mit ihrem Denkfehler; ohne eigenen Text gilt der allgemeine
-  readonly wrongReasons: readonly JointWrong[]
-  readonly wrongFixes: readonly JointWrong[]
-  // Was man sieht (Vorlesehilfen), ohne zu werten
-  readonly seen: Readonly<Record<JointSide, string>>
-}
+export type Joint = DesignSpot & { readonly id: JointId }
 
 export const JOINTS: readonly Joint[] = [
   {
@@ -209,12 +190,12 @@ export const JOINTS: readonly Joint[] = [
 ]
 export const jointById = (id: string) => JOINTS.find((j) => j.id === id)
 
-export const jointId = (id: JointId, side: JointSide) => `kon-fuegen:${id}-${side}`
+export const jointId = (id: string, side: SpotSide) => `kon-fuegen:${id}-${side}`
 // mehrere Stellen als nummerierte Kacheln, schlechte zum Antippen
-export type JointTile = { readonly joint: Joint; readonly side: JointSide }
-export const tilesId = (tiles: readonly { readonly id: JointId; readonly side: JointSide }[]) => `kon-stellen:${tiles.map((t) => `${t.id}-${t.side}`).join(',')}`
+export type JointTile = { readonly joint: Joint; readonly side: SpotSide }
+export const tilesId = (tiles: readonly { readonly id: string; readonly side: SpotSide }[]) => `kon-stellen:${tiles.map((t) => `${t.id}-${t.side}`).join(',')}`
 export function decodeTile(text: string): JointTile | null {
   const m = /^([a-z]+)-(gut|schlecht)$/.exec(text)
   const joint = m && jointById(m[1])
-  return joint ? { joint, side: m[2] as JointSide } : null
+  return joint ? { joint, side: m[2] as SpotSide } : null
 }

@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
-import type { JointId, JointSide, JointTile } from '../../engine/kon/joints.ts'
+import type { SpotSide } from '../../engine/kon/designSpots.ts'
+import type { JointId, JointTile } from '../../engine/kon/joints.ts'
 import { EDGES, EDGE_SHARE, type Edge } from '../../engine/kon/joining.ts'
-import { type SpotTap, type TapShape, SpotMark, TapLayer } from '../guided/SpotTap.tsx'
+import type { SpotTap } from '../guided/SpotTap.tsx'
 import { Arrow } from './parts.tsx'
 import { K, round } from './shapes.tsx'
+import { SpotTile, SpotTiles } from './SpotTiles.tsx'
 
 // Fügestellen (M15 Schritt 3a), je eine ungünstige und eine montagegerechte Ausführung, dazu Stift und Bohrung mit und ohne Fase. Zu jeder
 // Stelle in engine/kon/joints.ts gehört ein Bild; das Bild wertet nicht. Zeichenfläche 120 × 96.
 
-const [W, H] = [120, 96]
 const EDGE = { stroke: K.line, strokeWidth: 1.4, strokeLinejoin: 'round' as const }
 const HOUSE = { fill: K.table, ...EDGE }
 const PIN = { fill: K.metal, ...EDGE }
@@ -48,7 +49,7 @@ function PinAndBore({ pin, bore }: { pin: boolean; bore: boolean }) {
   )
 }
 
-const DRAWN: Readonly<Record<JointId, Readonly<Record<JointSide, ReactNode>>>> = {
+const DRAWN: Readonly<Record<JointId, Readonly<Record<SpotSide, ReactNode>>>> = {
   fase: { schlecht: <PinAndBore pin={false} bore={false} />, gut: <PinAndBore pin bore /> },
   absatz: {
     schlecht: (
@@ -193,37 +194,14 @@ function Hook() {
   return <path d="M60 0V6A6 6 0 1 1 53.5 13" stroke={K.line} strokeWidth={3.4} strokeLinecap="round" fill="none" />
 }
 
-export function JointView({ tile, label }: { tile: JointTile; label: string }) {
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-auto w-full max-w-52" role="img" aria-label={label} data-testid="kon-joint">
-      {DRAWN[tile.joint.id][tile.side]}
-    </svg>
-  )
-}
-
-export function JointsView({ tiles, label, tap }: { tiles: readonly JointTile[]; label: string; tap?: SpotTap }) {
-  const [gapX, gapY] = [W + 26, H + 26]
-  const at = (i: number) => ({ x: 13 + gapX * (i % 2), y: 15 + gapY * Math.floor(i / 2) })
-  const shapes = tiles.map((_, i): TapShape => {
-    const { x, y } = at(i)
-    return { spot: String(i + 1), d: `M${x - 10} ${y - 11}H${x + W + 10}V${y + H + 10}H${x - 10}Z` }
-  })
-  return (
-    <svg viewBox={`0 0 ${2 * gapX} ${2 * gapY}`} className="mx-auto block h-auto w-full max-w-md" role="img" aria-label={label} data-testid="kon-joints">
-      <path d={`M${gapX} 6V${2 * gapY - 6}M6 ${gapY}H${2 * gapX - 6}`} stroke="var(--color-zinc-300)" strokeWidth={1} />
-      {tap && <TapLayer shapes={shapes} tap={tap} part="under" />}
-      {tiles.map((t, i) => (
-        <g key={i} transform={`translate(${at(i).x} ${at(i).y})`} data-joint={t.joint.id}>
-          {DRAWN[t.joint.id][t.side]}
-        </g>
-      ))}
-      {tap && <TapLayer shapes={shapes} tap={tap} part="over" />}
-      {tiles.map((_, i) => (
-        <SpotMark key={i} x={at(i).x + 1} y={at(i).y + 1} spot={String(i + 1)} tap={tap} />
-      ))}
-    </svg>
-  )
-}
+export const JointView = ({ tile, label }: { tile: JointTile; label: string }) => (
+  <SpotTile label={label} testId="kon-joint">
+    {DRAWN[tile.joint.id][tile.side]}
+  </SpotTile>
+)
+export const JointsView = ({ tiles, label, tap }: { tiles: readonly JointTile[]; label: string; tap?: SpotTap }) => (
+  <SpotTiles tiles={tiles.map((t) => ({ id: t.joint.id, drawing: DRAWN[t.joint.id][t.side] }))} label={label} tap={tap} testId="kon-joints" />
+)
 
 // Fügezeit im Vergleich: Stift und Bohrung, darunter der Anteil als Balken
 const EDGE_TITLE: Readonly<Record<Edge, string>> = { scharf: 'Scharfe Kanten', bohrung: 'Fase an der Bohrung', stift: 'Fase am Stift' }

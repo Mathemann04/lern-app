@@ -15,6 +15,11 @@ import { DefectView, GraphiteView, ShrinkView, SpiralView } from './MetalView.ts
 import { PlatePlay, PlateView, PosesView, ShiftView } from './PlateView.tsx'
 import { OptionsTable, TriangleView } from './SelectionView.tsx'
 import { StairsPlay, ValueView } from './ValueStairs.tsx'
+import { CentreLoadView, CentreView, CentresView } from './CentreView.tsx'
+import { CollarView, SeatsView, ShaftView } from './ShaftView.tsx'
+import { BlindHoleView, HolePlay } from './ThreadView.tsx'
+import { TurnSpotView, TurnSpotsView } from './TurnSpotView.tsx'
+import { ShoulderPlay, ShoulderView, ShouldersView } from './UndercutView.tsx'
 
 // Bilder der Konstruktion (M15 Schritt 1a; Ids und Daten in engine/kon/figures.ts). Alles selbst entworfen, Farben --kon-… in
 // index.css. Bewegung nur in der Treppe (ValueStairs.tsx) und beim Erstarren (CastingView.tsx), jeweils auf Knopfdruck.
@@ -57,7 +62,22 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'designs') return `Zahlen als Beispiel${f.euros ? '' : `, eine Stunde Montage kostet ${f.wage} €`}`
   if (f.kind === 'stations') return f.stations.some((s) => 'plate' in s && s.plate.collar) ? 'Teile von vorn, gestrichelter Kreis: Bund an der Rückseite' : 'Teile von vorn, in der richtigen Lage'
   if (f.kind === 'shrink') return 'Platzbedarf des Metalls beim Abkühlen, stark übertrieben'
+  if (f.kind === 'shaft') return f.stock ? 'Gestrichelt: Rundstahl als Rohteil, gestreift: Späne' : f.clamp ? 'Welle im Drehfutter, orange der Meißel' : 'Welle von der Seite'
+  if (f.kind === 'collar') return 'Gestrichelt: Rundstahl als Rohteil, gestreift: Späne'
+  if (f.kind === 'seats') return `Orange Linien: Diese Flächen werden geschliffen.${f.seats.some((s) => s.thread) ? ' Schräge Striche: Gewinde.' : ''}`
+  if (f.kind === 'turnspot' || f.kind === 'turnspots') return `Vereinfacht gezeichnet.${turnNote(f.kind === 'turnspot' ? [f.spot.id] : f.tiles.map((t) => t.spot.id))}`
+  if (f.kind === 'blindhole') return `Gewindegrundloch M${f.metric.m} im Schnitt`
+  if (f.kind === 'holeplay') return 'Schnitt durch die Wand, orange gestrichelt: So weit soll das Gewinde reichen'
+  if (f.kind === 'centre' || f.kind === 'centres') return 'Zentrierbohrung im Schnitt, orange: Hier sitzt die Spitze'
+  if (f.kind === 'shoulder') return `Wellenabsatz im Schnitt, stark vergrößert${f.faces ? '. Orange: geschliffene Flächen' : ''}`
+  if (f.kind === 'shoulders' || f.kind === 'shoulderplay') return 'Wellenabsatz im Schnitt, stark vergrößert. Orange: geschliffene Flächen'
   return null
+}
+
+// Zeichen in den Bildern der Dreh- und Schleifteile erklären, soweit sie vorkommen
+function turnNote(ids: readonly string[]): string {
+  const stock = ids.includes('absatz') ? ' Gestrichelt: Rundstahl, gestreift: Späne.' : ''
+  return `${ids.some((id) => ['vorstehen', 'zugang', 'freistich'].includes(id)) ? ' Orange Linien: Diese Flächen werden geschliffen.' : ''}${stock}`
 }
 
 // Zeichen einer Platte erklären: Gewinde, Rückseite, Bund
@@ -147,6 +167,32 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <StationsView stations={figure.stations} label={konFigureText(figure)} tap={tap} />
     case 'errorchain':
       return <ChainView label={konFigureText(figure)} />
+    case 'shaft':
+      return <ShaftView shaft={figure.shaft} clamp={figure.clamp} numbers={figure.numbers} stock={figure.stock} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'collar':
+      return <CollarView collar={figure.collar} rod={figure.rod} label={konFigureText(figure)} />
+    case 'seats':
+      return <SeatsView seats={figure.seats} corners={figure.corners} label={konFigureText(figure)} tap={tap} />
+    case 'turnspot':
+      return <TurnSpotView tile={figure} label={label ?? konFigureText(figure)} />
+    case 'turnspots':
+      return <TurnSpotsView tiles={figure.tiles} label={konFigureText(figure)} tap={tap} />
+    case 'blindhole':
+      return <BlindHoleView metric={figure.metric} thread={figure.thread} wall={figure.wall} variant={figure.variant} mode={figure.mode} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'holeplay':
+      return <HolePlay start={figure.core} label={konFigureText(figure)} />
+    case 'centre':
+      return <CentreView form={figure.form} label={label ?? konFigureText(figure)} />
+    case 'centres':
+      return <CentresView numbers={figure.numbers} label={konFigureText(figure)} tap={tap} />
+    case 'centreload':
+      return <CentreLoadView open={figure.open} label={konFigureText(figure)} />
+    case 'shoulder':
+      return <ShoulderView form={figure.form} faces={figure.faces} ring={figure.ring} label={label ?? konFigureText(figure)} />
+    case 'shoulders':
+      return <ShouldersView label={konFigureText(figure)} />
+    case 'shoulderplay':
+      return <ShoulderPlay start={figure} label={konFigureText(figure)} />
   }
 }
 
