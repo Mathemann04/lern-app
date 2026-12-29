@@ -345,6 +345,11 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, minQuestion
       }
     })
 
+    it('im freien Modus kommen genau die Aufgabenarten, bei denen es Zahlen einzutippen gibt', () => {
+      for (const g of konGenerators(COURSE))
+        for (const { calc } of byKind(COURSE, g.kind, LEVELS, 300)) expect(calc.task.steps.some((s) => s.numeric), `${g.kind}: ${calc.form}`).toBe(Boolean(g.free))
+    })
+
     it('gezielt üben: zu jedem Denkfehler gibt es eine Aufgabe, in der er passieren kann', () => {
       const rng = createRng('kon-fokus')
       for (const id of known) {

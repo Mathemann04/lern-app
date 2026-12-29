@@ -16,7 +16,7 @@ import { LEVELS, byKind, correctOf as correctChoice } from './topicSuite.ts'
 const COURSE = 'kon-kosten'
 const correctOf = (step: GuidedStep) => correctChoice(step).content
 const KINDS = [
-  'kosten-stueck', 'kosten-abschreibung', 'kosten-wert', 'grenze-rechnen', 'grenze-rueckwaerts', 'grenze-aenderung', 'maschine-waehlen', 'maschine-knapp', 'kostenvergleich', 'drei-maschinen',
+  'kosten-stueck', 'kosten-abschreibung', 'kosten-wert', 'grenze-rechnen', 'grenze-rueckwaerts', 'grenze-verschieben', 'grenze-aenderung', 'maschine-waehlen', 'maschine-knapp', 'kostenvergleich', 'drei-maschinen',
 ]
 const tasks = KINDS.flatMap((kind) => byKind(COURSE, kind, LEVELS, 700).map(({ calc }) => ({ kind, task: calc.task, form: calc.form })))
 

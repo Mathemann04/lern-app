@@ -358,8 +358,8 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 **Schritt 2 gebaut (29.12.2026):**
 
 - **„Kosten und Wirtschaftlichkeit“, Teil 1** in drei Stufen und drei Unterthemen (Fixe und variable Kosten; Abschreibung und Zins; Kostenvergleich und Grenzstückzahl): 36
-  Wissensfragen und 14 Arten erzeugter Aufgaben: Kostenarten zuordnen, Kosten im Jahr und je Stück, Abschreibung und Zins, Wert der Maschine, Kostengeraden beschriften, Stelle
-  antippen, passende Skizze wählen, Grenzstückzahl rechnen, rückwärts zum höchsten Kaufpreis, was die Grenzstückzahl verschiebt, Maschine wählen, knapper Fall mit
+  Wissensfragen und 15 Arten erzeugter Aufgaben: Kostenarten zuordnen, Kosten im Jahr und je Stück, Abschreibung und Zins, Wert der Maschine, Kostengeraden beschriften, Stelle
+  antippen, passende Skizze wählen, Grenzstückzahl rechnen, rückwärts zum höchsten Kaufpreis, was die Grenzstückzahl verschiebt, neue Grenzstückzahl rechnen, Maschine wählen, knapper Fall mit
   Begründung, ganzer Kostenvergleich in Klausurlänge, drei Maschinen. Sieben von zehn neuen Aufgaben sind gerechnet.
 - **Geführt und frei:** Frei tippt man die Zahlen selbst ein; 22 Rechenfehler erkennt die App und erklärt sie (Katalog oben).
 - **Zum Anfassen:** Kostengeraden mit Regler für die Stückzahl. Man sieht, wer billiger ist, um wie viel, und wie sich die Kosten je Stück aufteilen; „Zur Grenzstückzahl“

@@ -56,10 +56,10 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   Phasen der Schwindung), Generatoren `werkstoff.ts` und `giessbarkeit.ts`. Teile gibt es auch gespiegelt (Id mit „-r“).
 - **Kosten** (`kon-kosten`, Schritt 2): `costs.ts` (Maschine mit Kaufpreis, Dauer, Zinssatz, sonstigen Fixkosten, Lohn, Material, Energie, Kapazität; `CostLine` = Fixkosten,
   variable Kosten, Kapazität; Grenzstückzahl, `choose`; alles als Bruch in Euro), `costCases.ts` (Teile, Menge, erfundene Maschinen), `EXAMPLE` = Zahlen der Karten. Generatoren
-  `kostenArten.ts` (Arten, Kosten je Stück, Abschreibung und Zins, Wert), `kostenGeraden.ts` (beschriften, antippen, Skizze), `kostenGrenze.ts` (rechnen, rückwärts, Änderung),
+  `kostenArten.ts` (Arten, Kosten je Stück, Abschreibung und Zins, Wert), `kostenGeraden.ts` (beschriften, antippen, Skizze), `kostenGrenze.ts` (rechnen, rückwärts, verschieben ohne Zahlen, Änderung mit neuer Zahl),
   `kostenWahl.ts` (Maschine wählen, knapper Fall, Kostenvergleich in Klausurlänge, drei Maschinen), gemeinsame Schritte `kostenShared.ts`: `amountStep` baut aus Ergebnis und typischen
   Fehlern den Schritt für beide Arten (geführt Antworten, frei `numeric`); null, wenn weniger als drei falsche Werte bleiben (6 % neben der Lösung, 3 % voneinander).
-- **Freier Modus** (Kosten, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
+- **Freier Modus** (Kosten, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
   Zahl ohne Zehnerpotenz mit Abständen bei den Tausendern; `also` lässt den auf Cent gerundeten Betrag gelten; `AmountSpec.round` rundet falsche Antworten (krumme Cent verrieten sie).
 
 ## Festlegungen zum Inhalt (Produktion, Gusswerkstoffe)

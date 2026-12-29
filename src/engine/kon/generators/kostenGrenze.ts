@@ -11,7 +11,8 @@ import { type KonGenerator, type KonWrong, ex, konChoices } from './shared.ts'
 // Grenzstückzahl (M15 Schritt 2):
 // - grenze-rechnen: Grundlagen mit glatten Zahlen, Vertiefung über Mehrkosten im Jahr und Ersparnis je Stück
 // - grenze-rueckwaerts: aus der Grenzstückzahl zurück zu Fixkosten, variablen Kosten oder Höchstpreis
-// - grenze-aenderung: Was verschiebt die Grenzstückzahl? Klausurniveau: Wie groß ist sie danach?
+// - grenze-verschieben: Was ändert sich am Bild, und wohin wandert die Grenzstückzahl?
+// - grenze-aenderung: dazu ausrechnen, wie groß sie danach ist
 
 const CARDS = ['kon-grenzstueckzahl']
 const SIDE = (rng: Rng) => rng.pick(['A', 'B'] as const)
@@ -337,32 +338,42 @@ export function applyChange(id: CostChange['id'], pair: Comparison): Comparison 
 // Zahlen nach der Änderung: nur solche, bei denen sich etwas verschiebt
 const NUMBERED: readonly CostChange['id'][] = ['lohn', 'energie', 'zins', 'dauer', 'rabatt']
 
+// Vertiefung ohne Zahlen: Änderung im Bild und Richtung (nichts zum Eintippen, darum nicht im freien Modus)
+const verschieben: KonGenerator = {
+  kind: 'grenze-verschieben',
+  part: 'vergleich',
+  weights: { 2: 1.3 },
+  errors: ['kon-mis-ko-verschieben', 'kon-mis-ko-gemeinsam', 'kon-mis-ko-steigung'],
+  generate(_level, rng, ref, focus) {
+    const c = costCase(rng)
+    const change = rng.pick(COST_CHANGES)
+    const steps = [pictureStep(rng, change, focus), directionStep(rng, change, undefined, focus)]
+    if (!showsFocus(steps, focus)) return null
+    return {
+      task: {
+        ref,
+        instruction: 'Was verschiebt die Grenzstückzahl?',
+        situation: `${twoMachines(c)} B ist teurer in der Anschaffung und braucht etwas mehr Energie, dafür viel weniger Lohn. Material brauchen beide gleich viel.\nJetzt ändert sich etwas: ${change.text}`,
+        steps,
+        cards: ['kon-grenze-verschieben'],
+        resultQuestion: 'Die Wirkung:',
+        resultText: `${change.picture}.\n${SHIFT_TEXT[change.shift].replace(/^Sie/, 'Die Grenzstückzahl')}.`,
+      },
+      form: `grenze-verschieben:2:${change.id}:${c.id}`,
+      substance: `aenderung-${change.id}`,
+    }
+  },
+}
+
+// Klausurniveau: Richtung, dann die neue Grenzstückzahl ausrechnen
 const aenderung: KonGenerator = {
   kind: 'grenze-aenderung',
   part: 'vergleich',
-  weights: { 2: 1.3, 3: 1.2 },
-  errors: ['kon-mis-ko-verschieben', 'kon-mis-ko-gemeinsam', 'kon-mis-ko-steigung', 'kon-grenz-summe', 'kon-grenz-eine', 'kon-grenz-fixsumme', 'kon-grenz-vorzeichen', 'kon-grenz-mal'],
+  weights: { 3: 1.2 },
+  errors: ['kon-mis-ko-verschieben', 'kon-mis-ko-gemeinsam', 'kon-grenz-summe', 'kon-grenz-eine', 'kon-grenz-fixsumme', 'kon-grenz-vorzeichen', 'kon-grenz-mal'],
   free: true,
-  generate(level, rng, ref, focus) {
+  generate(_level, rng, ref, focus) {
     const c = costCase(rng)
-    if (level === 2) {
-      const change = rng.pick(COST_CHANGES)
-      const steps = [pictureStep(rng, change, focus), directionStep(rng, change, undefined, focus)]
-      if (!showsFocus(steps, focus)) return null
-      return {
-        task: {
-          ref,
-          instruction: 'Was verschiebt die Grenzstückzahl?',
-          situation: `${twoMachines(c)} B ist teurer in der Anschaffung und braucht etwas mehr Energie, dafür viel weniger Lohn. Material brauchen beide gleich viel.\nJetzt ändert sich etwas: ${change.text}`,
-          steps,
-          cards: ['kon-grenze-verschieben'],
-          resultQuestion: 'Die Wirkung:',
-          resultText: `${change.picture}.\n${SHIFT_TEXT[change.shift].replace(/^Sie/, 'Die Grenzstückzahl')}.`,
-        },
-        form: `grenze-aenderung:2:${change.id}:${c.id}`,
-        substance: `aenderung-${change.id}`,
-      }
-    }
     const pair = randomComparison(rng)
     const change = rng.pick(COST_CHANGES.filter((x) => NUMBERED.includes(x.id)))
     const next = pair && applyChange(change.id, pair)
@@ -425,4 +436,4 @@ function newLimitStep(rng: Rng, old: Pair, now: Pair, before: Rational, figure: 
   )
 }
 
-export const KOSTEN_GRENZE_GENERATORS: readonly KonGenerator[] = [rechnen, rueckwaerts, aenderung]
+export const KOSTEN_GRENZE_GENERATORS: readonly KonGenerator[] = [rechnen, rueckwaerts, verschieben, aenderung]
