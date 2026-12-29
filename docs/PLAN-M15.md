@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b und 2 sind fertig (29.12.2026), als Nächstes Schritt 3a.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2 und 3a sind fertig (29.12.2026), als Nächstes Schritt 3b.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -269,6 +269,23 @@ Wird je Schritt ergänzt; jede Regel bekommt Katalogbeispiel, eigenen Text und L
 | `kon-zentrier-abrunden` | kleinere statt nächstgrößere Bohrung gewählt | 3,15 → 2,5 mm |
 | `kon-naht-volumen` | Volumen aus $a \cdot L$ statt $a^2 L$: „gleich viel Schweißgut“ | 6000 gegen 12 000 mm³ → gleich |
 | `kon-fuegezeit` | Fase am Stift und an der Bohrung vertauscht | 60 % → 70 % |
+| `kon-fuege-abgezogen` | Anteil als Ersparnis gelesen | 3 → 2 s |
+| `kon-fuege-mal` | mit dem Anteil geteilt statt malgenommen (oder umgekehrt) | 3 → 8,33 s |
+| `kon-fuege-basis` | Anteil auf eine Zeit angewendet, die schon mit Fase gilt | 3 → 2,1 s |
+| `kon-fuege-neu` | neue Zeit statt der Ersparnis angegeben | 2 → 3 s |
+| `kon-fuege-einer` | nur eine Fügestelle gerechnet | 8 → 2 s |
+| `kon-montage-anzahl` | jeden Vorgang nur einmal gezählt | 80 → 31 s |
+| `kon-montage-neben` | Nebenarbeit (Messen, Werkzeug wechseln) vergessen | 80 → 60 s |
+| `kon-zeit-minuten` | 100 statt 60 Sekunden je Minute | 2,5 → 1,5 min |
+| `kon-zeit-stunden` | durch 60 statt durch 3600 geteilt | 2 → 120 h |
+| `kon-bau-ohne-montage` | Montagekosten vergessen | 3,30 → 1,80 €/Stück |
+| `kon-bau-summe` | Kosten je Stück addiert statt abgezogen | 10 000 → 5789 Stück |
+| `kon-bau-eine` | Werkzeug nur durch die Kosten der einen Bauweise geteilt | 10 000 → 27 500 Stück |
+| `kon-bau-seite` | Seite der Grenze vertauscht | Entscheidung |
+| `kon-lagen-wenden`, `kon-lagen-drehen` | gewendete bzw. gedrehte Lagen vergessen | 4 → 2 Lagen |
+| `kon-lagen-alle`, `kon-lagen-eine` | auch Lagen gezählt, die nicht passen, bzw. nur die gedachte | 4 → 8 bzw. 1 |
+| `kon-lagen-richtige` | richtige Lage bei den falschen mitgezählt | 3 → 4 Lagen |
+| `kon-lagen-merkmal` | falsches Merkmal geprüft | 3 → 2 Lagen |
 | `kon-umform-dehnung` | $\frac{\Delta h}{h_0}$ statt $\ln$ | −0,470 → −0,375 |
 | `kon-umform-eta` | mit dem Wirkungsgrad malgenommen | 10,2 → 4,3 kJ |
 | `kon-ronde-kehrwert` | $\frac{\pi}{4}$ statt $\frac{4}{\pi}$ unter der Wurzel | 120 → 94,2 mm |
@@ -308,7 +325,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 1a | Fach mit fünf Gebieten und Zwischenüberschriften; „Form- und Gießverfahren“ mit Sandguss in elf Bildern und Kernverfahren | **fertig** (28.12.2026, siehe unten) |
 | 1b | „Gusswerkstoffe und Gießbarkeit“; „Produktion und Verfahrenswahl“ mit der Treppe zum Anfassen | **fertig** (28.12.2026, siehe unten) |
 | 2 | „Kosten und Wirtschaftlichkeit“, Teil 1: Abschreibung, Zins, Kosten je Stück, Grenzstückzahl mit Empfehlung; Kostengeraden zum Anfassen | **fertig** (29.12.2026, siehe unten) |
-| 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | Extra hoch |
+| 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | **fertig** (29.12.2026, siehe unten) |
 | 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | Extra hoch |
 | 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | Extra hoch |
 | 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | Extra hoch |
@@ -369,9 +386,23 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   behoben (z. B. bestätigte ein Hinweis eine falsche Antwort, wenn A die Menge wirklich nicht schafft; bei B und C war von A und B die Rede; ein Bild zeigte eine
   „geplante“ Menge, die es nicht gab; „gedeckt“ klang nach Einnahmen). Die Funde, die sich messen lassen, stehen als Tests in `kostenRechnung.test.ts`.
 
-**Einstieg für Schritt 3a:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“). Thema `kon-montage` („Montagegerecht gestalten“, Gebiet Fügen) ersetzt seinen Eintrag
-`konSoon` im Katalog. Muster: `errorRulesKosten.ts` und `kostenShared.ts` für die Fügezeit (Fehler `kon-fuegezeit`), `ValueStairs.tsx` und `CostView.tsx` für ein Bild zum Anfassen; die falschen
-Lagen der Platte zählt die Engine durch Ausprobieren aller Drehungen und Spiegelungen. Stoff mit `grep -n -i 'poka\|fügezeit\|montage' docs/konstruktion/*.md`.
+**Schritt 3a gebaut (29.12.2026):**
+
+- **„Montagegerecht gestalten“** (Gebiet Fügen) in drei Stufen und drei Unterthemen (Kosten und Bauweisen; Leicht fügen; Poka Yoke): 48 Wissensfragen und 15 Arten erzeugter
+  Aufgaben: Lagen einer Platte beurteilen, die gefährliche antippen, falsche Lagen zählen, das passende Bohrbild wählen, eine Bohrung versetzen (mit Preis), vertauschbare Halter finden,
+  Baugruppe mit vier Teilen prüfen wie in der Klausur (Fehler, Abhilfe, Preis), Fehlerkette ordnen, montagegerechte Stelle erkennen, ungünstige Stelle antippen und ändern, Fügezeit
+  mit Fase bis zur Ersparnis im Jahr, Bauweise zuordnen und wählen (auch nach geänderter Bedingung), Arbeitsplan ausrechnen, ab wann sich ein Teil statt mehrerer lohnt.
+- **Geführt und frei:** Lagen, Zeiten und Beträge tippt man frei selbst ein; 20 Rechenfehler erkennt die App (Katalog oben).
+- **Zum Anfassen:** Platte zum Drehen und Wenden auf Knopfdruck, alle acht Lagen daneben, vier Bohrbilder und zwei Regler für die Bohrung oben rechts. Man sieht sofort, wie viele falsche Lagen
+  noch passen. Steht auf der Karte und im Ergebnis, dort mit der eigenen Änderung.
+- **Elf Lernkarten.** Die Tests probieren jede Platte Grad für Grad aus und rechnen jede Aufgabe aus Text und Bild mit eigenen Formeln nach.
+- **Inhaltliche Prüfung** (29.12.2026): alle Zahlen, Lagen und Karten stimmen. 28 Funde, alle behoben: In etwa jeder siebten Baugruppe hatten zwei Teile dasselbe Bohrbild (ein zweiter
+  Fehler, den die Aufgabe nicht kannte); bei nur zwei Bohrungen riet die App zum Versetzen, das dort nicht hilft; ohne Schrauben blieb der Werkzeugwechsel im Arbeitsplan stehen. Der Rest waren
+  wieder Texte: „Warum ist das falsch?“ verriet die Antwort, oder die Erklärung nahm den nächsten Schritt vorweg. Die messbaren Funde stehen als Tests in `montageRechnung.test.ts`.
+
+**Einstieg für Schritt 3b:** Notizen in `.claude/rules/konstruktion.md` (Abschnitt „Neues Thema“), Muster für ein Thema mit Bildern, Antippen und Zahlen: `montageFuegen.ts`, `joints.ts` mit
+`JointView.tsx` (eine Stelle gut und ungünstig gezeichnet) und `montageShared.ts`. Das Thema „Gestaltung spanend gefertigter Teile“ (Gebiet Trennen) ersetzt seinen Eintrag `konSoon` im Katalog. Stoff mit
+`grep -n -i 'freistich\|gewindegrund\|zentrierbohr\|spanend' docs/konstruktion/*.md`; Regeln 2, 5 und 6 oben beachten (Tabellenwerte stehen in der Aufgabe, DIN 509 nur mit Namen).
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.

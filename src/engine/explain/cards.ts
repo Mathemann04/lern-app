@@ -126,6 +126,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'kon-kosten', title: 'Konstruktion: Kosten', description: 'Fixkosten und variable Kosten, Abschreibung, kalkulatorischer Zins, Kosten je Stück, Kostengeraden, Grenzstückzahl, Maschine empfehlen' },
   { id: 'kon-gusswerkstoffe', title: 'Konstruktion: Gusswerkstoffe und Gießbarkeit', description: 'Gebrauchs- und Gießeigenschaften, Graphit im Gusseisen, Kurzzeichen, Fließen, Schwindung, Speisen und Lunker, Gussfehler' },
   { id: 'kon-giessverfahren', title: 'Konstruktion: Form- und Gießverfahren', description: 'Form, Modell und Kern, Einguss und Speiser, Sandguss in elf Schritten, Kerne, Maskenformen, Feingießen, Kokille, Druckguss, Schleuder- und Stranggießen, Verfahren wählen' },
+  { id: 'kon-montage', title: 'Konstruktion: Montagegerecht gestalten', description: 'Montagekosten, Integral-, Differentialbauweise und Baukasten, Fase und Fügezeit, Regeln zum Fügen, Poka Yoke, falsche Lagen, Baugruppe prüfen, Fehlerkette' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },
   { id: 'chem-pse', title: 'Aufbau des Periodensystems', description: 'Perioden, Gruppen, Blöcke, Metalle und Nichtmetalle, Edelgasregel, Ionen, Ionisierungsenergie' },

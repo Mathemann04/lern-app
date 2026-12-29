@@ -6,6 +6,8 @@ import { GUSS_MISCONCEPTIONS } from './gusswerkstoffe.ts'
 import { GUSS_WHY } from './gusswerkstoffeWhy.ts'
 import { KOSTEN_MISCONCEPTIONS } from './kosten.ts'
 import { KOSTEN_WHY } from './kostenWhy.ts'
+import { MONTAGE_MISCONCEPTIONS } from './montage.ts'
+import { MONTAGE_WHY } from './montageWhy.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './produktion.ts'
 import { PRODUKTION_WHY } from './produktionWhy.ts'
 
@@ -18,6 +20,7 @@ export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
   'kon-giessverfahren': { names: GIESS_MISCONCEPTIONS, why: GIESS_WHY },
   'kon-gusswerkstoffe': { names: GUSS_MISCONCEPTIONS, why: GUSS_WHY },
   'kon-kosten': { names: KOSTEN_MISCONCEPTIONS, why: KOSTEN_WHY },
+  'kon-montage': { names: MONTAGE_MISCONCEPTIONS, why: MONTAGE_WHY },
   'kon-produktion': { names: PRODUKTION_MISCONCEPTIONS, why: PRODUKTION_WHY },
 }
 

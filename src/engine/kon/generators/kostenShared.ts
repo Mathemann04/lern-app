@@ -5,7 +5,7 @@ import type { Rng } from '../../random/rng.ts'
 import { type Rational, isInteger, rat, ratEq, ratToNumber } from '../../rational.ts'
 import { COST_CASES, type CostCase } from '../costCases.ts'
 import { type CostLine, type Reason, choose, crossover } from '../costs.ts'
-import { centNumber, countTex, euroTex, moneyNumber, moneyTex, numberTex, pieceTex } from '../format.ts'
+import { centNumber, countTex, euroTex, moneyNumber, moneyTex, numberTex, pieceTex, withUnit } from '../format.ts'
 import { konWhy } from '../misconceptions/index.ts'
 import { type KonWrong, ex, konChoices } from './shared.ts'
 
@@ -17,13 +17,18 @@ const FROM_ANSWER = 0.06
 const FROM_OTHERS = 0.03
 const TOO_BIG = 1e9
 
-export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre'
+// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts)
+export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl'
 const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => string; readonly plain: string; readonly unit: string }>> = {
   jahr: { show: (r) => `${moneyTex(r)} im Jahr`, plain: '€ im Jahr', unit: '\\text{Euro/Jahr}' },
   stueck: { show: (r) => `${pieceTex(r)} je Stück`, plain: '€ je Stück', unit: '\\text{Euro/Stück}' },
   menge: { show: (r) => `${countTex(r)} im Jahr`, plain: 'Stück im Jahr', unit: '\\text{Stück/Jahr}' },
   euro: { show: (r) => moneyTex(r), plain: '€', unit: '\\text{Euro}' },
   jahre: { show: (r) => `$${numberTex(ratToNumber(r), 1)}$ Jahre`, plain: 'Jahre', unit: '\\text{Jahre}' },
+  s: { show: (r) => withUnit(ratToNumber(r), 's'), plain: 's', unit: '\\text{s}' },
+  min: { show: (r) => withUnit(ratToNumber(r), 'min'), plain: 'min', unit: '\\text{min}' },
+  h: { show: (r) => withUnit(ratToNumber(r), 'h'), plain: 'h', unit: '\\text{h}' },
+  stueckzahl: { show: (r) => countTex(r), plain: 'Stück', unit: '\\text{Stück}' },
 }
 export const showAmount = (unit: AmountUnit, r: Rational | number) => UNITS[unit].show(typeof r === 'number' ? rat(Math.round(r * 100), 100) : r)
 

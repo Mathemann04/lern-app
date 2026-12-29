@@ -8,8 +8,11 @@ import { K, pathOf, useSand } from './shapes.tsx'
 import { ProcessView } from './ProcessView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
 import { CastingView, SolidifyView } from './CastingView.tsx'
+import { BracketsView, BuildsView, ChainView, DesignsTable, StationsView, WorkplanTable } from './AssemblyView.tsx'
 import { AssetView, CostPlay, CostsView, MachineTable, PiecesView } from './CostView.tsx'
+import { ChamferView, JointView, JointsView } from './JointView.tsx'
 import { DefectView, GraphiteView, ShrinkView, SpiralView } from './MetalView.tsx'
+import { PlatePlay, PlateView, PosesView, ShiftView } from './PlateView.tsx'
 import { OptionsTable, TriangleView } from './SelectionView.tsx'
 import { StairsPlay, ValueView } from './ValueStairs.tsx'
 
@@ -44,8 +47,25 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'costplay') return 'Schieb den Regler: Ab welcher Menge lohnt sich B?'
   if (f.kind === 'asset' && !f.sketch) return 'Wert der Maschine über die Nutzungsdauer'
   if (f.kind === 'pieces') return 'Kosten je Stück bei verschiedenen Mengen'
+  if (f.kind === 'plate' || f.kind === 'poses') return plateCaption(f)
+  if (f.kind === 'shift') return 'Gestrichelt: hier war die Bohrung vorher'
+  if (f.kind === 'plateplay') return 'Gestrichelte Kreise sind die Gewinde im Gehäuse, gefüllte die Bohrungen der Platte. Ist der Pfeil gestrichelt, siehst du die Rückseite.'
+  if (f.kind === 'brackets') return 'Halter von vorn, mit Lochabstand, Schrauben und Höhe'
+  if (f.kind === 'joint' || f.kind === 'joints') return 'Vereinfacht gezeichnet'
+  if (f.kind === 'chamfers') return 'Fügezeit im Vergleich zu scharfen Kanten'
+  if (f.kind === 'workplan') return 'Arbeitsplan, Zahlen als Beispiel'
+  if (f.kind === 'designs') return `Zahlen als Beispiel${f.euros ? '' : `, eine Stunde Montage kostet ${f.wage} €`}`
+  if (f.kind === 'stations') return f.stations.some((s) => 'plate' in s && s.plate.collar) ? 'Teile von vorn, gestrichelter Kreis: Bund an der Rückseite' : 'Teile von vorn, in der richtigen Lage'
   if (f.kind === 'shrink') return 'Platzbedarf des Metalls beim Abkühlen, stark übertrieben'
   return null
+}
+
+// Zeichen einer Platte erklären: Gewinde, Rückseite, Bund
+function plateCaption(f: Extract<Figure, { kind: 'plate' | 'poses' }>): string {
+  const collar = f.plate.collar ? ' Der Kreis in der Mitte ist der Bund.' : ''
+  if (f.kind === 'plate' && !f.turned) return `Platte von vorn, in der richtigen Lage.${f.plate.mark === 'seite' ? ' Die beschichtete Seite liegt hinten.' : ''}${collar}`
+  const back = f.plate.mark === 'pfeil' ? ' Ist der Pfeil gestrichelt, siehst du die Rückseite.' : f.plate.mark === 'seite' ? ' Streifen zeigen die beschichtete Seite.' : ''
+  return `Gestrichelte Kreise sind die Gewinde im Gehäuse.${back}${collar}`
 }
 
 // Bild ohne Rahmen; label: Beschreibung für Vorlesehilfen (als Antwort)
@@ -101,6 +121,32 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <AssetView price={figure.price} years={figure.years} sketch={figure.sketch} label={label ?? konFigureText(figure)} />
     case 'pieces':
       return <PiecesView line={figure.line} counts={figure.counts} label={konFigureText(figure)} />
+    case 'plate':
+      return <PlateView plate={figure.plate} pose={figure.pose} turned={figure.turned} judged={figure.judged} label={label ?? konFigureText(figure)} />
+    case 'poses':
+      return <PosesView plate={figure.plate} poses={figure.poses} judged={figure.judged} label={konFigureText(figure)} tap={tap} />
+    case 'shift':
+      return <ShiftView before={figure.before} after={figure.after} label={label ?? konFigureText(figure)} />
+    case 'plateplay':
+      return <PlatePlay start={figure.start} label={konFigureText(figure)} />
+    case 'brackets':
+      return <BracketsView brackets={figure.brackets} label={konFigureText(figure)} />
+    case 'joint':
+      return <JointView tile={figure} label={label ?? konFigureText(figure)} />
+    case 'joints':
+      return <JointsView tiles={figure.tiles} label={konFigureText(figure)} tap={tap} />
+    case 'chamfers':
+      return <ChamferView label={konFigureText(figure)} />
+    case 'workplan':
+      return <WorkplanTable rows={figure.rows} label={konFigureText(figure)} />
+    case 'designs':
+      return <DesignsTable split={figure.split} whole={figure.whole} wage={figure.wage} euros={figure.euros} label={konFigureText(figure)} />
+    case 'builds':
+      return <BuildsView label={konFigureText(figure)} />
+    case 'stations':
+      return <StationsView stations={figure.stations} label={konFigureText(figure)} tap={tap} />
+    case 'errorchain':
+      return <ChainView label={konFigureText(figure)} />
   }
 }
 

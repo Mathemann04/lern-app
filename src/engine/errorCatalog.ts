@@ -31,6 +31,7 @@ import { konErrorRulesOf } from './kon/errorRules.ts'
 import { GIESS_MISCONCEPTIONS } from './kon/misconceptions/giessverfahren.ts'
 import { GUSS_MISCONCEPTIONS } from './kon/misconceptions/gusswerkstoffe.ts'
 import { KOSTEN_MISCONCEPTIONS } from './kon/misconceptions/kosten.ts'
+import { MONTAGE_MISCONCEPTIONS } from './kon/misconceptions/montage.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './kon/misconceptions/produktion.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
@@ -138,6 +139,10 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'kon-kosten': [
     ...KOSTEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...konErrorRulesOf('kon-kosten').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-montage': [
+    ...MONTAGE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-montage').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [

@@ -30,7 +30,7 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 ## Engine `src/engine/kon/`
 
 - `engine.ts`: Wissensfragen und erzeugte Aufgaben wie Werkstoffkunde (`quiz/topicEngine.ts`), Vorsilbe des Zufalls „kon“, Anteil erzeugter Aufgaben `KON_CALC_SHARE` 0,5
-  (`konCalcShare(course)`: Kosten 0,7, dort wird in der Klausur gerechnet).
+  (`konCalcShare(course)`: Kosten 0,7, dort wird in der Klausur gerechnet; Montage 0,6).
   Neues Thema: Sammlung in `BANKS`, Generatoren in `GENERATORS`, Denkfehler in `misconceptions/index.ts`, Karten, Eintrag im Katalog mit `parts`.
 - `bank/<thema><stufe>.ts` mit `single`, `multi`, `match`, `order` aus `bank/shared.ts` (Nummer = Stufe · 100 + n, nie neu vergeben, neue Antworten
   hinten anhängen). Mindestens 15 Fragen je Stufe (Kosten 12), ab Vertiefung mindestens die Hälfte Verständnisfragen (Test).
@@ -59,7 +59,8 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   `kostenArten.ts` (Arten, Kosten je Stück, Abschreibung und Zins, Wert), `kostenGeraden.ts` (beschriften, antippen, Skizze), `kostenGrenze.ts` (rechnen, rückwärts, verschieben ohne Zahlen, Änderung mit neuer Zahl),
   `kostenWahl.ts` (Maschine wählen, knapper Fall, Kostenvergleich in Klausurlänge, drei Maschinen), gemeinsame Schritte `kostenShared.ts`: `amountStep` baut aus Ergebnis und typischen
   Fehlern den Schritt für beide Arten (geführt Antworten, frei `numeric`); null, wenn weniger als drei falsche Werte bleiben (6 % neben der Lösung, 3 % voneinander).
-- **Freier Modus** (Kosten, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
+- **Montage** (`kon-montage`, Schritt 3a): eigene Notizen in `konstruktion-montage.md`.
+- **Freier Modus** (Kosten, Montage, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
   Zahl ohne Zehnerpotenz mit Abständen bei den Tausendern; `also` lässt den auf Cent gerundeten Betrag gelten; `AmountSpec.round` rundet falsche Antworten (krumme Cent verrieten sie).
 
 ## Festlegungen zum Inhalt (Produktion, Gusswerkstoffe)
@@ -123,4 +124,4 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 - `kon/giessverfahren.test.ts` (Fragen, Aufgaben, Wahl, Denkfehler, Abwechslung: 200 Aufgaben je Stufe mit mindestens 100 Formen, keine über 3 %),
   `kon/figures.test.ts` (Bild passt zur Aufgabe, Umrisse, Nummern überdecken sich nicht), `kon/guessing.test.ts` (Ratefallen; neue Themen laufen
   von selbst mit), Browser-Tests `e2e/konstruktion.spec.ts` und `konstruktion-guss.spec.ts` (1b; sucht sich seine Aufgaben über `seedWith(Stufe, Schritt)` aus der Engine),
-  `konstruktion-kosten.spec.ts` (geführt, frei, Regler). `kostenRechnung.test.ts` liest die Zahlen aus dem Aufgabentext und rechnet mit eigenen Formeln nach.
+  `konstruktion-kosten.spec.ts` (geführt, frei, Regler), `konstruktion-montage.spec.ts`. `kostenRechnung.test.ts` liest die Zahlen aus dem Aufgabentext und rechnet mit eigenen Formeln nach.

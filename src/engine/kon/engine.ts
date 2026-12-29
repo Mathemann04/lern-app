@@ -4,6 +4,7 @@ import type { Misconception, QuestionBank } from '../quiz/types.ts'
 import { GIESS_BANK } from './bank/giessverfahren.ts'
 import { GUSS_BANK } from './bank/gusswerkstoffe.ts'
 import { KOSTEN_BANK } from './bank/kosten.ts'
+import { MONTAGE_BANK } from './bank/montage.ts'
 import { PRODUKTION_BANK } from './bank/produktion.ts'
 import { AUSWAHL_GENERATORS } from './generators/auswahl.ts'
 import { GIESSBARKEIT_GENERATORS } from './generators/giessbarkeit.ts'
@@ -11,6 +12,10 @@ import { KOSTEN_ARTEN_GENERATORS } from './generators/kostenArten.ts'
 import { KOSTEN_GERADEN_GENERATORS } from './generators/kostenGeraden.ts'
 import { KOSTEN_GRENZE_GENERATORS } from './generators/kostenGrenze.ts'
 import { KOSTEN_WAHL_GENERATORS } from './generators/kostenWahl.ts'
+import { MONTAGE_BAU_GENERATORS } from './generators/montageBau.ts'
+import { MONTAGE_BAUGRUPPE_GENERATORS } from './generators/montageBaugruppe.ts'
+import { MONTAGE_FUEGEN_GENERATORS } from './generators/montageFuegen.ts'
+import { MONTAGE_LAGEN_GENERATORS } from './generators/montageLagen.ts'
 import { SANDFORM_GENERATORS } from './generators/sandform.ts'
 import { SANDGUSS_GENERATORS } from './generators/sandguss.ts'
 import type { KonGenerator } from './generators/shared.ts'
@@ -26,19 +31,21 @@ import { KON_MISCONCEPTIONS } from './misconceptions/index.ts'
 
 // Jede zweite neue Aufgabe ist eine erzeugte (docs/PLAN-M15.md, „Abwechslung“: Bilder und Entscheidungen tragen das Fach)
 export const KON_CALC_SHARE = 0.5
-// „Kosten und Wirtschaftlichkeit“ wird in der Klausur gerechnet: dort mehr erzeugte Aufgaben als Wissensfragen
-const CALC_SHARES: Readonly<Record<string, number>> = { 'kon-kosten': 0.7 }
+// „Kosten und Wirtschaftlichkeit“ wird in der Klausur gerechnet: dort mehr erzeugte Aufgaben als Wissensfragen. „Montagegerecht
+// gestalten“ lebt von Bildern (Platte, Baugruppe, Fügestellen)
+const CALC_SHARES: Readonly<Record<string, number>> = { 'kon-kosten': 0.7, 'kon-montage': 0.6 }
 export const konCalcShare = (course: string) => CALC_SHARES[course] ?? KON_CALC_SHARE
 
 const GENERATORS: Readonly<Record<string, readonly KonGenerator[]>> = {
   'kon-giessverfahren': [...SANDGUSS_GENERATORS, ...SANDFORM_GENERATORS, ...VERFAHREN_GENERATORS, ...WAHL_GENERATORS],
   'kon-gusswerkstoffe': [...WERKSTOFF_GENERATORS, ...GIESSBARKEIT_GENERATORS],
   'kon-kosten': [...KOSTEN_ARTEN_GENERATORS, ...KOSTEN_GERADEN_GENERATORS, ...KOSTEN_GRENZE_GENERATORS, ...KOSTEN_WAHL_GENERATORS],
+  'kon-montage': [...MONTAGE_LAGEN_GENERATORS, ...MONTAGE_BAUGRUPPE_GENERATORS, ...MONTAGE_FUEGEN_GENERATORS, ...MONTAGE_BAU_GENERATORS],
   'kon-produktion': [...WERT_GENERATORS, ...AUSWAHL_GENERATORS],
 }
 export const KON_CALCS = calcRegistry('kon', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
 
-const BANKS: readonly QuestionBank[] = [GIESS_BANK, GUSS_BANK, KOSTEN_BANK, PRODUKTION_BANK]
+const BANKS: readonly QuestionBank[] = [GIESS_BANK, GUSS_BANK, KOSTEN_BANK, MONTAGE_BANK, PRODUKTION_BANK]
 
 export const KON_TOPICS: readonly QuizTopic[] = BANKS.map((bank) => {
   const { names, why } = KON_MISCONCEPTIONS[bank.course]

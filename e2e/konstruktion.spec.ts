@@ -39,7 +39,9 @@ test('Konstruktion: Start → Fach → Gebiet mit Zwischenüberschriften → The
   await page.getByRole('link', { name: /^Konstruktion 1/ }).click()
   await expect(page).toHaveURL(/#\/fach\/konstruktion$/)
   await expect(page.getByRole('heading', { name: 'Konstruktion 1', level: 1 })).toBeVisible()
-  await expect(page.getByTestId('area-soon')).toHaveText([/^Umformen.*kommt noch$/, /^Trennen.*kommt noch$/, /^Fügen.*kommt noch$/])
+  await expect(page.getByTestId('area-soon')).toHaveText([/^Umformen.*kommt noch$/, /^Trennen.*kommt noch$/])
+  // Fügen ist seit „Montagegerecht gestalten“ (Schritt 3a) offen
+  await expect(page.getByRole('link', { name: /^Fügen/ })).toHaveAttribute('href', '#/gebiet/kon-fuegen')
   await expect(page.getByRole('link', { name: /^Themen mischen/ })).toHaveAttribute('href', '#/mischen/konstruktion')
   await expect(page.getByText('Demnächst: Klausur-Überblick, Probeklausur')).toBeVisible()
   await expectCleanPage(page, 'Fach')
