@@ -35,6 +35,7 @@ import { KOSTEN_MISCONCEPTIONS } from './kon/misconceptions/kosten.ts'
 import { MONTAGE_MISCONCEPTIONS } from './kon/misconceptions/montage.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './kon/misconceptions/produktion.ts'
 import { DIN_MISCONCEPTIONS } from './kon/misconceptions/din8580.ts'
+import { GRUND_MISCONCEPTIONS } from './kon/misconceptions/grundsaetze.ts'
 import { LOETEN_MISCONCEPTIONS } from './kon/misconceptions/loeten.ts'
 import { SCHWEISSTEILE_MISCONCEPTIONS } from './kon/misconceptions/schweissteile.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './kon/misconceptions/spanteile.ts'
@@ -167,6 +168,7 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
     ...konErrorRulesOf('kon-schweissteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   'kon-din8580': DIN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+  'kon-grundsaetze': GRUND_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   'kon-loeten': LOETEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [

@@ -6,6 +6,8 @@ import { DIN_MISCONCEPTIONS } from './din8580.ts'
 import { DIN_WHY } from './din8580Why.ts'
 import { GIESS_MISCONCEPTIONS } from './giessverfahren.ts'
 import { GIESS_WHY } from './giessverfahrenWhy.ts'
+import { GRUND_MISCONCEPTIONS } from './grundsaetze.ts'
+import { GRUND_WHY } from './grundsaetzeWhy.ts'
 import { GUSS_MISCONCEPTIONS } from './gusswerkstoffe.ts'
 import { GUSS_WHY } from './gusswerkstoffeWhy.ts'
 import { KOSTEN_MISCONCEPTIONS } from './kosten.ts'
@@ -32,6 +34,7 @@ export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
   'kon-biegen': { names: BIEGEN_MISCONCEPTIONS, why: BIEGEN_WHY },
   'kon-din8580': { names: DIN_MISCONCEPTIONS, why: DIN_WHY },
   'kon-giessverfahren': { names: GIESS_MISCONCEPTIONS, why: GIESS_WHY },
+  'kon-grundsaetze': { names: GRUND_MISCONCEPTIONS, why: GRUND_WHY },
   'kon-gusswerkstoffe': { names: GUSS_MISCONCEPTIONS, why: GUSS_WHY },
   'kon-kosten': { names: KOSTEN_MISCONCEPTIONS, why: KOSTEN_WHY },
   'kon-montage': { names: MONTAGE_MISCONCEPTIONS, why: MONTAGE_WHY },

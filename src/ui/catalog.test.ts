@@ -492,7 +492,7 @@ describe('Gliederung von Konstruktion (M15)', () => {
     expect(kon.outline).toBe(true)
     expect(kon.areas.map((a) => a.title)).toEqual(['Einteilung und Grundlagen', 'Urformen', 'Umformen', 'Trennen', 'Fügen'])
     expect(kon.areas.map((a) => a.courses.length)).toEqual([5, 7, 5, 5, 4])
-    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-din8580', 'kon-produktion', 'kon-kosten', 'kon-gusswerkstoffe', 'kon-giessverfahren', 'kon-biegen', 'kon-umformteile', 'kon-spanteile', 'kon-schweissteile', 'kon-loeten', 'kon-montage'])
+    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-din8580', 'kon-produktion', 'kon-kosten', 'kon-grundsaetze', 'kon-gusswerkstoffe', 'kon-giessverfahren', 'kon-biegen', 'kon-umformteile', 'kon-spanteile', 'kon-schweissteile', 'kon-loeten', 'kon-montage'])
     expect(kon.areas.filter(isAreaAvailable).map((a) => a.id)).toEqual(['kon-grundlagen', 'kon-urformen', 'kon-umformen', 'kon-trennen', 'kon-fuegen'])
     // je Gebiet eine eigene Farbe
     expect(new Set(kon.areas.map((a) => a.tone)).size).toBe(5)

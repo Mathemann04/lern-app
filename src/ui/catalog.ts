@@ -1844,6 +1844,18 @@ const din8580Levels: LevelPreview[] = [
   { level: 2, available: true, title: 'Gruppen beim Umformen, Trennen und Fügen, knifflige Verfahren wie 3D-Druck und Nieten, Fehler in einer Prozesskette finden', examples: [] },
   { level: 3, available: true, title: 'Einordnen und begründen wie in der Klausur, Hauptgruppe und Gruppe, lange Prozessketten, zwei Wege zum selben Teil', examples: [] },
 ]
+const grundsaetzeLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Anforderungen erkennen, Kostentreppe ablesen, Flächen nach Bearbeitung ordnen, Rangfolge am Lebensende, gute Gestaltung am Bild', examples: [] },
+  { level: 2, available: true, title: 'Zielkonflikte abwägen, Zielkosten vom Marktpreis her, Folge einer engeren Toleranz, Varianten vergleichen', examples: [] },
+  { level: 3, available: true, title: 'Begründen wie in der Klausur: Maßnahme und Preis dafür, Toleranz festlegen, zwei ungünstige Stellen ändern', examples: [] },
+]
+const grundsaetzeParts: CoursePart[] = [
+  { id: 'gerecht', title: 'Anforderungen und Zielkonflikte', levels: [1, 2, 3] },
+  { id: 'kosten', title: 'Kosten festlegen', levels: [1, 2, 3] },
+  { id: 'toleranz', title: 'Toleranzen und Flächen', levels: [1, 2, 3] },
+  { id: 'nachhaltig', title: 'Nachhaltig gestalten', levels: [1, 2, 3] },
+  { id: 'stellen', title: 'Am Bild beurteilen', levels: [1, 2, 3] },
+]
 const din8580Parts: CoursePart[] = [
   { id: 'hauptgruppen', title: 'Hauptgruppen und Zusammenhalt', levels: [1, 2, 3] },
   { id: 'gruppen', title: 'Umformen, Trennen, Fügen genauer', levels: [1, 2, 3] },
@@ -3314,7 +3326,18 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: kostenParts,
           },
-          konSoon('kon-grundsaetze', 'Grundsätze des Gestaltens', 'Vorlesung', '„Gerechtigkeiten“, wer die Kosten festlegt, Toleranzen und Rauheit, Nachhaltigkeit', 'construct'),
+          {
+            id: KON_GRUNDSAETZE,
+            title: 'Grundsätze des Gestaltens',
+            description: '„Gerechtigkeiten“ und Zielkonflikte, wer die Kosten festlegt, Toleranzen und Flächen, Nachhaltigkeit',
+            icon: 'construct',
+            place: 'Vorlesung',
+            cards: 'kon-grundsaetze',
+            levels: grundsaetzeLevels,
+            free: false,
+            focus: true,
+            parts: grundsaetzeParts,
+          },
           konSoon('kon-passungen', 'Toleranzen und Passungen', 'Vorlesung', 'Nur, wenn sie in der Klausur drankommen', 'construct'),
         ],
       },

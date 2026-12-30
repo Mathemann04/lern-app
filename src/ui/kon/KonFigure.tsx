@@ -25,6 +25,10 @@ import { AssetView, CostPlay, CostsView, MachineTable, PiecesView } from './Cost
 import { ChamferView, JointView, JointsView } from './JointView.tsx'
 import { CohesionPlay, CohesionView } from './CohesionView.tsx'
 import { DinTree, ProcessChainView } from './DinView.tsx'
+import { PrincipleSpotView, PrincipleSpotsView } from './PrincipleSpotView.tsx'
+import { BalanceView, CostShareView, WasteView } from './PrincipleView.tsx'
+import { SurfaceView } from './SurfaceView.tsx'
+import { TolerancePlay, ToleranceView } from './ToleranceView.tsx'
 import { DefectView, GraphiteView, ShrinkView, SpiralView } from './MetalView.tsx'
 import { PlatePlay, PlateView, PosesView, ShiftView } from './PlateView.tsx'
 import { OptionsTable, TriangleView } from './SelectionView.tsx'
@@ -113,6 +117,12 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'cohesion') return 'Ein Werkstück als Teilchen gezeichnet. Striche: Hier hängen sie zusammen.'
   if (f.kind === 'cohesionplay') return 'Wähle eine Hauptgruppe und lass das Verfahren ablaufen. Striche: Hier hängen die Teilchen zusammen.'
   if (f.kind === 'chain8580') return `Von Anfang bis Ende: ${f.chain.name}`
+  if (f.kind === 'principlespot' || f.kind === 'principlespots') return 'Vereinfacht gezeichnet.'
+  if (f.kind === 'tolerance' || f.kind === 'toleranceplay') return `Beispielwerte für eine Werkstatt: ${f.chain.name}`
+  if (f.kind === 'surfaces') return `${f.part.name}, ${f.part.raw}, vereinfacht im Schnitt`
+  if (f.kind === 'waste') return f.product ? f.product.name : 'Von oben nach unten: erst das Beste'
+  if (f.kind === 'costshare') return 'Nur die Richtung, keine genauen Werte'
+  if (f.kind === 'balance') return f.conflict.name
   return null
 }
 
@@ -323,6 +333,22 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <CohesionPlay start={figure.start} label={konFigureText(figure)} />
     case 'chain8580':
       return <ProcessChainView chain={figure.chain} steps={figure.steps} label={konFigureText(figure)} />
+    case 'principlespot':
+      return <PrincipleSpotView tile={figure.tile} label={label ?? konFigureText(figure)} />
+    case 'principlespots':
+      return <PrincipleSpotsView tiles={figure.tiles} label={konFigureText(figure)} tap={tap} />
+    case 'tolerance':
+      return <ToleranceView chain={figure.chain} mark={figure.mark} label={konFigureText(figure)} />
+    case 'toleranceplay':
+      return <TolerancePlay chain={figure.chain} label={konFigureText(figure)} />
+    case 'surfaces':
+      return <SurfaceView part={figure.part} shown={figure.shown} label={konFigureText(figure)} />
+    case 'waste':
+      return <WasteView product={figure.product} levels={figure.levels} label={konFigureText(figure)} />
+    case 'costshare':
+      return <CostShareView label={konFigureText(figure)} />
+    case 'balance':
+      return <BalanceView conflict={figure.conflict} label={konFigureText(figure)} />
   }
 }
 
