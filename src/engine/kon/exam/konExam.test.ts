@@ -10,10 +10,10 @@ import { expectExplanation, expectRenderable } from '../topicSuite.ts'
 import { KON_EXAM_TASKS } from './index.ts'
 import { isRational } from './shared.ts'
 
-// Klausuraufgaben 1 bis 4, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6): Aufbau, Punkte, Bilder, Folgefehler, nichts verraten, Abwechslung. Die
+// Klausuraufgaben 1 bis 4, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6), 7 (Schritt 7): Aufbau, Punkte, Bilder, Folgefehler, nichts verraten, Abwechslung. Die
 // Rechnungen prüft konExamRechnung.test.ts aus dem Text nach.
 
-const POINTS: Readonly<Record<number, number>> = { 1: 11, 2: 7, 3: 7, 4: 10, 9: 8, 10: 8, 11: 8, 12: 8 }
+const POINTS: Readonly<Record<number, number>> = { 1: 11, 2: 7, 3: 7, 4: 10, 7: 8, 9: 8, 10: 8, 11: 8, 12: 8 }
 const NUMBERS = Object.keys(KON_EXAM_TASKS).map(Number)
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const german = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
@@ -183,7 +183,7 @@ describe.each(NUMBERS)('Klausuraufgabe %i in Konstruktion 1', (no) => {
     }
     // Aufgaben mit Rechenketten rechnen wirklich weiter (bei einer Entscheidung bleibt sie mit falscher Zahl oft dieselbe)
     if (asked > 0) expect(followed / asked, `${followed} von ${asked}`).toBeGreaterThan(0.4)
-    expect(asked > 0, `Aufgabe ${no}`).toBe([1, 2, 9, 10, 11, 12].includes(no))
+    expect(asked > 0, `Aufgabe ${no}`).toBe([1, 2, 7, 9, 10, 11, 12].includes(no))
   })
 
   it('Abwechslung: 200 Nummern mit mindestens 100 Formen, keine über 3 %', () => {
@@ -303,5 +303,91 @@ describe('Offene Antworten', () => {
         }
       }
     expect(capped).toBeGreaterThan(0)
+  })
+})
+
+describe('Klausuraufgabe 7: kein Teil verrät einen anderen', () => {
+  const tasks = Array.from({ length: 300 }, (_, i) => KON_EXAM_TASKS[7](i + 1))
+  const ids = (task: ExamTask) => itemsOf(task).map((x) => x.id)
+  // der ganze sichtbare Text eines Teils (Fragen und Antworten zur Wahl), wie er vor der Abgabe auf der Seite steht
+  const visible = (task: ExamTask, part: string) => {
+    const truth = truthOf(task)
+    const { prompt, items } = task.parts.find((p) => p.id === part)!
+    return [prompt, ...items.filter((x) => !x.hideQuestion).flatMap((x) => [x.question, ...(truth.get(x.id)!.build.open || truth.get(x.id)!.build.sequence ? [] : truth.get(x.id)!.build.options.map((o) => o.content))])].join(' ')
+  }
+  it('alle Arten kommen vor', () => {
+    const all = new Set(tasks.flatMap(ids))
+    for (const id of ['a-nennen', 'a-fall-1', 'a-erklaeren', 'b-nennen', 'b-fall-1', 'b-ordnen', 'b-variante', 'b-weitere', 'c-besser', 'c-abwaegen', 'c-wo', 'c-eintragen', 'c-verfahren', 'c-flaeche-4', 'c-abstand']) expect(all, id).toContain(id)
+  })
+  it('neben „Nenne sechs Anforderungen“ steht kein anderes Wort auf „-gerecht“, kein Zielkonflikt und keine Zielkosten', () => {
+    for (const task of tasks.filter((t) => ids(t).includes('a-nennen'))) {
+      expect(ids(task).some((id) => /^c-(besser|abwaegen|zielkosten)$/.test(id)), task.form).toBe(false)
+      expect(visible(task, 'a').match(/[a-zäöü]+gerecht(?= sein)/g), task.form).toHaveLength(1)
+      expect(visible(task, 'b') + visible(task, 'c'), task.form).not.toMatch(/gerecht/)
+    }
+  })
+  it('neben Prinzipien und weiteren Maßnahmen steht in a) nichts vom Recyceln und in c) kein Zielkonflikt', () => {
+    for (const task of tasks.filter((t) => !ids(t).includes('b-ordnen'))) {
+      expect(visible(task, 'a'), task.form).not.toMatch(/recycling|Schrott/i)
+      expect(ids(task).some((id) => /^c-(besser|abwaegen)$/.test(id)), task.form).toBe(false)
+    }
+  })
+  it('Begriffe zum Erklären kommen nie von dort, wo b) oder c) sie braucht', () => {
+    for (const task of tasks.filter((t) => ids(t).includes('a-erklaeren'))) {
+      const { question } = itemsOf(task).find((x) => x.id === 'a-erklaeren')!
+      if (ids(task).some((id) => /^c-(besser|abwaegen)$/.test(id))) expect(question, task.form).not.toMatch(/recycling|montage|kosten/)
+      if (ids(task).some((id) => /^c-(eintragen|verfahren|flaeche-1|zielkosten)$/.test(id))) expect(question, task.form).not.toMatch(/kosten/)
+    }
+  })
+  it('Kostentreppe: Was die andere Frage beantwortet, steht erst danach da; beim Eintragen kommt jede Zahl nur einmal vor', () => {
+    for (const task of tasks) {
+      const next = itemsOf(task).find((x) => x.id === 'c-folge')
+      if (next) expect([next.hideQuestion, next.dependsOn], task.form).toEqual([true, ['c-verfahren']])
+      const draw = itemsOf(task).find((x) => x.id === 'c-eintragen')
+      if (!draw) continue
+      expect([draw.hideQuestion, draw.dependsOn], task.form).toEqual([true, ['c-warum']])
+      const numbers = truthOf(task).get(draw.id)!.build.options.map((o) => o.content.split(', ')[0])
+      expect(new Set(numbers).size, task.form).toBe(numbers.length)
+    }
+  })
+  it('die Rangfolge steht so im Lösungsweg, wie sie das Gesetz ordnet, und die Begründung vergleicht zwei gezeigte Vorschläge', () => {
+    const order = ['vermeiden', 'wieder', 'recyceln', 'verbrennen', 'deponieren']
+    const word: Readonly<Record<string, RegExp>> = { vermeiden: /vermeiden/, wieder: /wieder zu benutzen/, recyceln: /recyceln/, verbrennen: /verbrennen/, deponieren: /Deponie/ }
+    for (const task of tasks.filter((t) => ids(t).includes('b-ordnen'))) {
+      const shown = truthOf(task).get('b-ordnen')!.build.sequence!.order
+      expect(shown, task.form).toEqual(order.filter((x) => shown.includes(x)))
+      const { question } = itemsOf(task).find((x) => x.id === 'b-warum')!
+      const compared = order.filter((x) => word[x].test(question))
+      expect(compared, question).toHaveLength(2)
+      expect(shown, question).toEqual(expect.arrayContaining(compared))
+      // die bessere Stufe wird begründet: Sie steht vor „als“
+      expect(question.split(', als ')[0], question).toMatch(word[compared[0]])
+    }
+  })
+})
+
+describe('Klausuraufgabe 1: Einteilung nach DIN 8580', () => {
+  const tasks = Array.from({ length: 300 }, (_, i) => KON_EXAM_TASKS[1](i + 1))
+  const din = tasks.filter((t) => itemsOf(t).some((x) => x.id.includes('-din')))
+  it('steht in etwa der Hälfte der Aufgaben, in b) oder c), immer mit 3 Punkten', () => {
+    expect(din.length / tasks.length).toBeGreaterThan(0.35)
+    expect(din.length / tasks.length).toBeLessThan(0.6)
+    const places = new Set(din.map((t) => t.parts.find((p) => p.items.some((x) => x.id.includes('-din')))!.id))
+    expect([...places].sort()).toEqual(['b', 'c'])
+    for (const t of din) expect(t.parts.find((p) => p.items.some((x) => x.id.includes('-din')))!.points).toBe(3)
+  })
+  it('Arbeitsgänge in a) nennen keine gefragte Gruppe, die Begründung verrät keine andere Einordnung', () => {
+    for (const task of din) {
+      const truth = truthOf(task)
+      const groups = itemsOf(task).find((x) => x.id.endsWith('-din-gruppen'))
+      if (groups) {
+        const others = task.parts.filter((p) => !p.items.includes(groups)).flatMap((p) => [p.prompt, ...p.items.flatMap((x) => [x.question, ...(truth.get(x.id)!.build.open ? [] : truth.get(x.id)!.build.options.map((o) => o.content))])]).join(' ')
+        for (const k of truth.get(groups.id)!.build.open!.keys) expect(others.toLowerCase(), `${task.form}: ${k.text}`).not.toContain(k.text.split(':')[0].toLowerCase())
+      }
+      const reason = itemsOf(task).find((x) => x.id.endsWith('-din-grund'))
+      if (!reason) continue
+      const named = /Hauptgruppe „([^“]+)“/.exec(reason.question)![1]
+      for (const x of itemsOf(task).filter((i) => /-din-\d$/.test(i.id))) expect(contentOf(truth.get(x.id)!.build), task.form).not.toBe(named)
+    }
   })
 })

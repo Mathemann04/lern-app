@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4, 5 und 6 sind fertig (30.12.2026), als Nächstes Schritt 7.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4, 5, 6 und 7 sind fertig (30.12.2026), als Nächstes Schritt 8.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -171,7 +171,7 @@ Klausuraufgabe mehrere Varianten.
 
 | Nr. | Klausuraufgabe | Teil | Punkte | Teile (Beispiele) | ab Schritt |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Produktion und Verfahrenswahl | FV | 11 | Wert über der Zeit und Durchlaufzeit, Anlässe, Zeit, Kosten und Qualität; DIN 8580 ab Schritt 7 | 4 |
+| 1 | Produktion und Verfahrenswahl | FV | 11 | Wert über der Zeit und Durchlaufzeit, Anlässe, Zeit, Kosten und Qualität; seit Schritt 7 auch DIN 8580 | 4 |
 | 2 | Kostenvergleich | FV | 7 | Fixkosten und Gesamtkosten je Stück, Grenzstückzahl, Empfehlung mit Grund | 4 |
 | 3 | Gusswerkstoffe und Gießbarkeit | FV | 7 | zwei Gruppen von Eigenschaften, Speisung, Folgen und Maßnahmen | 4 |
 | 4 | Gießverfahren: Ablauf, Form und Kerne | FV | 10 | Schritte ordnen, Kernverfahren mit Aushärtung, Verfahren wählen | 4 |
@@ -429,7 +429,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | **fertig** (29.12.2026, siehe unten) |
 | 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | **fertig** (30.12.2026, siehe unten) |
 | 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | **fertig** (30.12.2026, siehe unten) |
-| 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | Hoch |
+| 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | **fertig** (30.12.2026, siehe unten) |
 | 8 | „Grundlagen der Umformtechnik“ mit Anisotropie, Textur, Umformgrad; Klausuraufgabe 6 | Hoch |
 | 9 | „Additive Fertigungsverfahren“; „Gestaltung von 3D-Druck-Teilen“; Klausuraufgabe 5; Probeklausur Teil FV | Hoch |
 | 10 | „Gestaltung von Schnittteilen“ mit Anordnen im Streifen; Tiefziehteile; Klausuraufgabe 9 erweitern | Hoch |
@@ -524,7 +524,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   was dasteht, und die App rechnet die Punkte. Vorher verrät sie nichts.
 - **Bilder und Schritte ordnen** jetzt auch in der Klausur, mit Teilpunkten für jeden richtigen Platz (Sandguss mit bis zu elf Bildern, Fehlerkette in der Montage).
 - **Sechs Klausuraufgaben**, jede Nummer neu zusammengesetzt (148 bis 199 verschiedene Formen unter 200 Nummern). Zahlen tippt man auf Wunsch ein, Folgefehler zählen nicht doppelt.
-- **Nicht dabei:** Eine Frage zur Einteilung nach DIN 8580 kommt mit Schritt 7 in Aufgabe 1, weil es das Thema dazu noch nicht gibt.
+- **Damals nicht dabei:** Die Frage zur Einteilung nach DIN 8580 kam mit Schritt 7 in Aufgabe 1.
 - **Tests** rechnen alle Zahlen aus dem gezeigten Text nach, auch mit falschen Zwischenergebnissen, und prüfen, dass keine Frage die Lösung einer anderen zeigt.
 - **Inhaltliche Prüfung** (72 Aufgaben, dazu Stichproben): keine Rechenfehler, 19 Funde, alle behoben. Der häufigste: Eine Frage oder ihre Antwortliste zeigte die Lösung der Frage daneben.
   Dazu fehlten bei offenen Antworten gleich gute andere Lösungen (Kernloch tiefer bohren statt Gewinde kürzen, andere Schraubengröße, Kühleisen). Die messbaren Funde sind jetzt Tests;
@@ -561,10 +561,27 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   50 °C, hieß es trotzdem „würde weich“; Stückzahl und Glühen, von denen zwei Stellen abhängen, standen nicht in der Aufgabe; bei zwei Stellen passten die Abhilfen gegenseitig; „ungefähr 2,5“, wo es genau 2,5
   sind. In Klausuraufgabe 11 zählen mehr richtige Antworten, und Zahlenaufgaben verraten keine Maßnahme gegen Verzug mehr. Messbares sichern Tests (`schweissteileRechnung.test.ts`, `konExamRechnung.test.ts`).
 
-**Einstieg für Schritt 7:** „Grundsätze des Gestaltens“ sind vor allem Begriffe und Zielkonflikte: Wissensfragen, Zuordnen und offene Antworten; „Einteilung nach DIN 8580“ lässt sich als Baum zum Einordnen bauen (Muster
-`kon-baum` bei den Gießverfahren). Klausuraufgabe 7 nach `.claude/rules/konstruktion-klausur.md`; dazu kommt die Frage zu DIN 8580 in Aufgabe 1 (`exam/task1.ts`).
+**Schritt 7 gebaut (30.12.2026):**
 
-**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 6 sind es 67 (erreicht), nach 7 75, nach 8 80, nach 9 85, nach 11 alle
+- **Einteilung nach DIN 8580** (Einteilung und Grundlagen, Buch 1; Unterthemen Hauptgruppen und Zusammenhalt, Umformen/Trennen/Fügen genauer, Prozessketten): 48 Wissensfragen und dreizehn Arten erzeugter
+  Aufgaben: Verfahren den Hauptgruppen zuordnen, was mit dem Zusammenhalt geschieht, Teilchenbild lesen und wählen, Verfahren mit irreführendem Namen begründen, Gruppen zuordnen, das unpassende finden,
+  Prozesskette ordnen und prüfen, zwei Wege zum selben Teil.
+- **Grundsätze des Gestaltens** (Vorlesung; Unterthemen Anforderungen und Zielkonflikte, Kosten festlegen, Toleranzen und Flächen, Nachhaltig gestalten, Am Bild beurteilen): 48 Wissensfragen und dreizehn Arten:
+  Maßnahme und Anforderung, Zielkonflikt mit „Wo lohnt es sich?“, wer Kosten festlegt und wo sie anfallen, Zielkosten vom Marktpreis her, Toleranz eintragen und an der Kostentreppe ablesen, Flächen nach
+  Bearbeitung ordnen, Rangfolge am Lebensende, Prinzipien, Varianten vergleichen, neun Stellen gut und ungünstig.
+- **Nur geführt:** Zu rechnen gibt es fast nichts. Zwanzig Lernkarten.
+- **Zum Anfassen:** Teilchenbild für jede Hauptgruppe ablaufen lassen, Baum der Verfahren aufklappen, Toleranz schieben und sehen, wann ein Arbeitsgang mehr nötig wird und die Kosten springen.
+- **Klausuraufgabe 7** (8 Punkte): Anforderungen nennen oder zuordnen, Nachhaltigkeit (Prinzipien, Rangfolge oder Varianten), Abwägen (Zielkonflikt, Toleranz, Flächen oder Zielkosten mit Folgefehler). In
+  **Klausuraufgabe 1** steht in der Hälfte der Fälle eine Frage zu DIN 8580 statt der Anlässe oder statt Zeit, Kosten und Qualität.
+- **Inhaltliche Prüfung** (30.12.2026): kein Rechenfehler bei den Zielkosten, 28 Funde, alle behoben. Am häufigsten verriet wieder ein Text die Antwort, in Klausuraufgabe 7 standen zweimal die Antworten der einen
+  Frage neben der anderen. Dazu: Auf „Warum steht der Schritt nicht weiter vorn?“ antworteten viele Begründungen, warum er nicht weiter hinten steht; einmal waren richtige und falsche Zahl gleich (0,24 mm);
+  drei Waschmaschinen zu sechs Jahren reichen keine zwanzig; Dichtflächen hießen mal fein, mal einfach bearbeitet; bei den offenen Antworten fehlten gleich gute Gründe. Messbares sichern Tests
+  (`konExam.test.ts`, `grundRechnung.test.ts`).
+
+**Einstieg für Schritt 8:** „Grundlagen der Umformtechnik“ im Gebiet Umformen (`kon-umformen`): Anisotropie, Textur, Walzarten und Umformgrad; Stoff in [konstruktion/](konstruktion/), Klausuraufgabe 6 nach
+`.claude/rules/konstruktion-klausur.md` (Umformgrad als Rechnung mit Folgefehler wie bei Aufgabe 9). Die Gruppen des Umformens stehen schon in `din8580.ts` und lassen sich dort wiederverwenden.
+
+**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 6 sind es 67, nach 7 75 (erreicht), nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.
 
 **Wenn die Zeit nicht reicht:** Die Schritte 12 bis 14 kommen zuletzt; sie kamen in den drei Prüfungen kaum vor. Zum Lernen vor der Klausur hat der

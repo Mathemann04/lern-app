@@ -128,7 +128,7 @@ export function parseRoute(fullPath: string): Route {
     const subject = examSubjectOf(overview[1])
     return subject ? { page: 'examOverview', subject: subject.id } : { page: 'home' }
   }
-  const playground = /^\/spielwiese\/([a-z-]+)$/.exec(path)
+  const playground = /^\/spielwiese\/([a-z][a-z0-9-]*)$/.exec(path)
   if (playground) {
     const found = courseById(playground[1])
     return found && found.course.playground && isCourseAvailable(found.course) ? { page: 'playground', course: found.course.id } : { page: 'home' }
@@ -147,7 +147,7 @@ export function parseRoute(fullPath: string): Route {
   }
   const cards = /^\/karten(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(path)
   if (cards) return { page: 'cards', folder: cards[1] ?? null, card: cards[2] ?? null }
-  const practice = /^\/(ueben|frei)\/(?:([a-z-]+)\/)?([^/]+)$/.exec(path)
+  const practice = /^\/(ueben|frei)\/(?:([a-z][a-z0-9-]*)\/)?([^/]+)$/.exec(path)
   if (practice) {
     const [, prefix, given = DERIVATIVES, number] = practice
     const ref = parseTaskNumber(number)

@@ -3,7 +3,7 @@ import { examState, gradeExam, itemsOf, openAnswer, sequenceAnswer, totalPoints,
 import type { ExamAnswers, ExamItem, ExamItemBuild, ExamTask } from '../src/engine/exam/types.ts'
 import { KON_EXAM_TASKS } from '../src/engine/kon/exam/index.ts'
 
-// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
+// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6, Aufgabe 7 seit Schritt 7): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
 // Abgabe Stichpunkte abhaken), Bildern zum Ordnen, eingetippten Beträgen und Folgefehlern
 
 function collectErrors(page: Page): string[] {
@@ -65,7 +65,7 @@ test('Klausur-Karte, Klausur-Überblick und Klausuraufgaben im Gebiet', async ({
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/konstruktion$/)
   await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Die Prüfung kann anders aussehen.')
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(8)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(9)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).toContainText('kommt noch')
   await expectCleanPage(page, 'Überblick')
   await page.getByRole('listitem', { name: 'Klausuraufgabe 12', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
@@ -222,5 +222,40 @@ test('Schweißen und Löten: falsche Nahtlänge kostet einen Punkt, Schweißgut 
   await expect(page.getByTestId('exam-score')).toHaveText('7 von 8 Punkten')
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expectCleanPage(page, 'Schweißen und Löten')
+  expect(errors).toEqual([])
+})
+
+test('Grundsätze und Nachhaltigkeit: falsche Zielkosten kosten einen Punkt, der Abstand zählt als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const wrongOf = (build: ExamItemBuild) => build.options.find((o) => o.id !== build.correct)!.id
+  const seed = seedWhere(7, (items, task) => {
+    if (!items.some((x) => x.id === 'b-ordnen') || !items.some((x) => x.id === 'c-abstand')) return false
+    // mit der falschen Antwort muss die nächste Frage ein anderes Ergebnis haben
+    const answers = withAnswer(task, {}, 'c-zielkosten', wrongOf(buildOf(task, {}, 'c-zielkosten')))
+    const { expected, correct } = buildOf(task, answers, 'c-abstand')
+    return expected !== correct
+  })
+  const task = await openTask(page, 7, seed)
+  const boxes = page.getByTestId('exam-item')
+  let answers: ExamAnswers = {}
+  for (const [i, item] of itemsOf(task).entries()) {
+    // die Begründung nennt ihre Frage erst, wenn die Rangfolge steht
+    if (item.id === 'b-ordnen') await expect(page.getByText(/^Warum ist es besser/)).toHaveCount(0)
+    const build = buildOf(task, answers, item.id)
+    answers = withAnswer(task, answers, item.id, await answerItem(boxes.nth(i), build, { option: item.id === 'c-zielkosten' ? wrongOf(build) : build.expected }))
+    if (item.id === 'b-ordnen') await expect(page.getByText(/^Warum ist es besser/)).toHaveCount(1)
+  }
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const checks = page.getByTestId('key-points')
+  for (const [i, item] of itemsOf(task).filter((x) => buildOf(task, answers, x.id).open).entries()) {
+    const { keys } = buildOf(task, answers, item.id).open!
+    for (const at of keys.keys()) await checks.nth(i).getByRole('checkbox').nth(at).check()
+    answers = withAnswer(task, answers, item.id, openAnswer(keys.map((k) => k.id)))
+  }
+  await page.getByRole('button', { name: 'Auswertung zeigen' }).click()
+  expect(gradeExam(task, answers).points).toBe(7)
+  await expect(page.getByTestId('exam-score')).toHaveText('7 von 8 Punkten')
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expectCleanPage(page, 'Grundsätze und Nachhaltigkeit')
   expect(errors).toEqual([])
 })

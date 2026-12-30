@@ -122,6 +122,8 @@ export const TOPICS: readonly Topic[] = [
   { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
   { id: 'wk-hebelgesetz', title: 'Werkstoffkunde: Hebelgesetz und Gefüge', description: 'Hebelarme, Anteile und Massen der Phasen, Gefügeanteile' },
   { id: 'wk-zugversuch', title: 'Werkstoffkunde: Zugversuch', description: 'Spannung, Dehnung, Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze' },
+  { id: 'kon-din8580', title: 'Konstruktion: Einteilung nach DIN 8580', description: 'Sechs Hauptgruppen, Zusammenhalt schaffen, beibehalten, vermindern oder vermehren, Gruppen beim Umformen, Trennen und Fügen, Prozessketten, erst härten, dann schleifen' },
+  { id: 'kon-grundsaetze', title: 'Konstruktion: Grundsätze des Gestaltens', description: 'Anforderungen und Zielkonflikte, wer die Kosten festlegt, Zielkosten, Toleranzen und Flächen, Langloch, Rangfolge am Lebensende, nachhaltige Prinzipien' },
   { id: 'kon-produktion', title: 'Konstruktion: Produktion und Verfahrenswahl', description: 'Wert über der Zeit, Durchlaufzeit verkürzen, Anlässe und Ablauf der Auswahl, Stückzahl und Werkzeugkosten, Zeit, Kosten und Qualität' },
   { id: 'kon-kosten', title: 'Konstruktion: Kosten', description: 'Fixkosten und variable Kosten, Abschreibung, kalkulatorischer Zins, Kosten je Stück, Kostengeraden, Grenzstückzahl, Maschine empfehlen' },
   { id: 'kon-gusswerkstoffe', title: 'Konstruktion: Gusswerkstoffe und Gießbarkeit', description: 'Gebrauchs- und Gießeigenschaften, Graphit im Gusseisen, Kurzzeichen, Fließen, Schwindung, Speisen und Lunker, Gussfehler' },

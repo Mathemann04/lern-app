@@ -4564,3 +4564,12 @@ Neue Entscheidungen unten anfügen.
   - **Schmelzbereiche der Lote sind gerundete Beispielwerte** aus frei zugänglichen Nachschlagewerken (chemie.de, Wikipedia). Spaltmaße nennt die App nicht, dazu gibt die Vorlesung keine Zahl vor.
   - **Löten gibt es nur geführt:** Zu rechnen ist dort fast nichts, eintippen brächte nichts.
   - **„Löten und Kleben“ ist schon offen**, obwohl Kleben erst mit Schritt 14 kommt; die Kachel sagt das dazu.
+- 30.12.2026: **M15 Schritt 7** („Einteilung nach DIN 8580“, „Grundsätze des Gestaltens“, Klausuraufgabe 7, DIN 8580 in Klausuraufgabe 1). Entschieden beim Bauen:
+  - **Eingeteilt wird nach dem Zweck,** nicht nach dem Werkzeug: Nieten ist Fügen, obwohl der Niet verformt wird. Darauf zielen eigene Aufgaben, weil die Namen oft in die Irre führen.
+  - **„Stoffeigenschaften ändern“ hat keinen Eintrag zum Zusammenhalt,** die App fragt dort nie danach. Lücken in den Gruppennummern und Sandstrahlen kommen nicht vor (Regel 5 im Plan).
+  - **Jede Maßnahme nennt ihren Zweck** („damit …“, „weil …“). Ohne ihn passten meist zwei Anforderungen.
+  - **Kostentreppe und Preise sind erfunden** und so gekennzeichnet. Keine Prozentzahl zur Kostenfestlegung, nur: festgelegt wird früh, bezahlt wird spät.
+  - **Rangfolge am Lebensende** wie im Kreislaufwirtschaftsgesetz (§ 6): vermeiden, wieder benutzen, recyceln, verbrennen, deponieren.
+  - **Beide Themen nur geführt,** weil es fast nichts zu rechnen gibt.
+  - **Klausuraufgabe 1 behält 11 Punkte:** Die Frage zu DIN 8580 ersetzt mal die Anlässe, mal Zeit, Kosten und Qualität.
+  - Nebenbei behoben: Themen mit einer Ziffer im Namen ließen sich nicht üben (die Adresse führte zur Startseite). Ein Test öffnet jetzt jedes spielbare Thema.

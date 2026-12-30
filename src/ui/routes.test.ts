@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ATOMBAU, MECH_LAGER } from './catalog.ts'
+import { ATOMBAU, MECH_LAGER, SUBJECTS, isCourseAvailable } from './catalog.ts'
 import { areaHref, cardFolderHref, subjectHref, courseHref, examOverviewHref, examTaskHref, mixHref, mockHref, mixPracticeHref, parseRoute, playgroundHref, practiceHref, reviewHref, sectionOf, taskHref } from './routes.ts'
 
 describe('parseRoute', () => {
@@ -12,6 +12,16 @@ describe('parseRoute', () => {
     expect(parseRoute('/einstellungen')).toEqual({ page: 'settings' })
     expect(parseRoute('/fortschritt')).toEqual({ page: 'progress' })
     expect(parseRoute('/unbekannt')).toEqual({ page: 'home' })
+  })
+
+  // seit M15 Schritt 7 mit Ziffer in der Id („kon-din8580“): vorher führte jede Aufgabe dieses Themas zur Startseite
+  it('jedes spielbare Thema: Themenseite, Üben und einzelne Aufgabe öffnen sich', () => {
+    for (const { id } of SUBJECTS.flatMap((s) => s.areas.flatMap((a) => a.courses.filter(isCourseAvailable)))) {
+      expect(parseRoute(courseHref(id).slice(1)), id).toMatchObject({ page: 'course' })
+      expect(parseRoute(practiceHref(id, 1).slice(1)), id).toMatchObject({ page: 'practice', course: id, level: 1 })
+      expect(parseRoute(practiceHref(id, 1, 'free').slice(1)), id).toMatchObject({ page: 'practice', course: id, mode: 'free' })
+      expect(parseRoute(taskHref(id, { level: 1, seed: 4711 }).slice(1)), id).toMatchObject({ page: 'practice', course: id, seed: 4711 })
+    }
   })
 
   it('erkennt Fächer, aber nur solche mit spielbarem Gebiet', () => {
