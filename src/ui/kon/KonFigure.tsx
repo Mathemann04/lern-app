@@ -6,6 +6,11 @@ import { type SpotTap, type TapShape, SpotMark, TapLayer } from '../guided/SpotT
 import { Arrow } from './parts.tsx'
 import { K, pathOf, useSand } from './shapes.tsx'
 import { ProcessView } from './ProcessView.tsx'
+import { BendFaultView } from './BendFaultView.tsx'
+import { BendHolePlay, BendHoleView, BendPartView } from './BendHoleView.tsx'
+import { BendSpotView, BendSpotsView } from './BendSpotView.tsx'
+import { BendZoneView, FlatView, GrainView, ProfileView, UnfoldView } from './BendView.tsx'
+import { SpringPlay, SpringView } from './SpringView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
 import { CastingView, SolidifyView } from './CastingView.tsx'
 import { BracketsView, BuildsView, ChainView, DesignsTable, StationsView, WorkplanTable } from './AssemblyView.tsx'
@@ -71,7 +76,33 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'centre' || f.kind === 'centres') return 'Zentrierbohrung im Schnitt, orange: Hier sitzt die Spitze'
   if (f.kind === 'shoulder') return `Wellenabsatz im Schnitt, stark vergrößert${f.faces ? '. Orange: geschliffene Flächen' : ''}`
   if (f.kind === 'shoulders' || f.kind === 'shoulderplay') return 'Wellenabsatz im Schnitt, stark vergrößert. Orange: geschliffene Flächen'
+  if (f.kind === 'bendzone') return 'Gebogenes Blech im Schnitt'
+  if (f.kind === 'grain') return 'Blech von oben. Die dünnen Linien zeigen die Walzrichtung.'
+  if (f.kind === 'bendfault') return FAULT_NOTE[f.fault.id] ?? 'Gebogenes Blech im Schnitt'
+  if (f.kind === 'spring') return f.numbers ? 'Dasselbe Blech in zwei Lagen' : 'Rückfederung beim Biegen'
+  if (f.kind === 'springplay') return 'Der Schenkel wird bis zum eingestellten Winkel gebogen und dann losgelassen.'
+  if (f.kind === 'profile') return f.dims === 'leer' ? 'Blech im Schnitt' : `Blech im Schnitt, ${f.dims === 'aussen' ? 'Außenmaße' : 'Innenmaße'} in mm, Dicke deutlicher gezeichnet`
+  if (f.kind === 'flat') return 'Flacher Zuschnitt von oben. Gestrichelt: Biegelinien. Das linke Ende ist der Anfang des Profils.'
+  if (f.kind === 'unfold') return 'Dicke und Radius sind deutlicher gezeichnet als im Maßstab.'
+  if (f.kind === 'bendhole') return f.dims ? 'Winkel im Schnitt, Maße in mm' : 'Winkel im Schnitt'
+  if (f.kind === 'bendholeplay') return 'Vereinfacht: Das Bild zeigt nur, ob sich das Loch verzieht, nicht wie stark.'
+  if (f.kind === 'bendpart') return 'Biegeteil im Schnitt, Maße in mm'
+  if (f.kind === 'bendspot' || f.kind === 'bendspots') return `Vereinfacht gezeichnet.${bendNote(f.kind === 'bendspot' ? [f.spot.id] : f.tiles.map((t) => t.spot.id))}`
   return null
+}
+
+const FAULT_NOTE: Partial<Record<string, string>> = {
+  winkel: 'Gebogenes Blech im Schnitt, gestrichelt: so soll es sein',
+  radius: 'Gebogenes Blech im Schnitt, gestrichelt: so soll es sein',
+  laenge: 'Gebogenes Blech im Schnitt, gestrichelt: so soll es sein',
+  wulst: 'Gebogenes Blech von vorn, gestrichelt: so soll es sein',
+  loch: 'Gebogenes Blech von oben, links der hochgebogene Schenkel, gestrichelt: so soll das Loch sein',
+}
+// Zeichen in den Bildern der Biegeteile erklären, soweit sie vorkommen
+function bendNote(ids: readonly string[]): string {
+  const folds = ids.some((id) => ['absatz', 'kontur', 'ecke', 'wulst'].includes(id))
+  const over = ids.includes('ueberbiegen')
+  return `${folds ? ' Orange gestrichelte Linie: Hier wird gebogen.' : ''}${over ? ' Orange gestrichelter Umriss: So weit steht der Schenkel im Werkzeug.' : ''}`
 }
 
 // Zeichen in den Bildern der Dreh- und Schleifteile erklären, soweit sie vorkommen
@@ -187,6 +218,32 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <CentresView numbers={figure.numbers} label={konFigureText(figure)} tap={tap} />
     case 'centreload':
       return <CentreLoadView open={figure.open} label={konFigureText(figure)} />
+    case 'bendzone':
+      return <BendZoneView numbers={figure.numbers} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'grain':
+      return <GrainView grain={figure.grain} cracked={figure.cracked} label={label ?? konFigureText(figure)} />
+    case 'bendfault':
+      return <BendFaultView id={figure.fault.id} label={label ?? konFigureText(figure)} />
+    case 'spring':
+      return <SpringView k={figure.k} s={figure.s} r={figure.r} numbers={figure.numbers} label={label ?? konFigureText(figure)} />
+    case 'springplay':
+      return <SpringPlay k={figure.k} label={konFigureText(figure)} />
+    case 'profile':
+      return <ProfileView profile={figure.profile} dims={figure.dims} label={label ?? konFigureText(figure)} />
+    case 'flat':
+      return <FlatView profile={figure.profile} label={label ?? konFigureText(figure)} />
+    case 'unfold':
+      return <UnfoldView profile={figure.profile} label={konFigureText(figure)} />
+    case 'bendhole':
+      return <BendHoleView s={figure.s} r={figure.r} d={figure.d} x={figure.x} dims={figure.dims} label={label ?? konFigureText(figure)} />
+    case 'bendholeplay':
+      return <BendHolePlay x={figure.x} label={konFigureText(figure)} />
+    case 'bendpart':
+      return <BendPartView s={figure.s} r={figure.r} y={figure.y} x={figure.x} b={figure.b} label={label ?? konFigureText(figure)} />
+    case 'bendspot':
+      return <BendSpotView tile={figure} label={label ?? konFigureText(figure)} />
+    case 'bendspots':
+      return <BendSpotsView tiles={figure.tiles} label={konFigureText(figure)} tap={tap} />
     case 'shoulder':
       return <ShoulderView form={figure.form} faces={figure.faces} ring={figure.ring} label={label ?? konFigureText(figure)} />
     case 'shoulders':

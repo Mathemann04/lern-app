@@ -37,6 +37,7 @@ Allgemeines zum Fach in `konstruktion.md`. Stoff: docs/konstruktion/konstruktion
   `isSharp` rechnen aus derselben Kontur, die das Bild zeichnet.
 - `turnSpots.ts`: elf Stellen (acht Drehen, drei Schleifen), je gut und ungünstig. **`designSpots.ts` und `generators/spots.ts` sind allgemein** (auch Montage nutzt sie): `spotGenerators` macht aus
   einer Liste solcher Stellen „Bild wählen“, „Stelle antippen und ändern“ und „Abhilfen zuordnen“. Für Schweißen, Biegen, Guss usw. wiederverwenden, Kacheln in `ui/kon/SpotTiles.tsx`.
+  Beim Zuordnen stehen auch die Abhilfen der guten Stellen zur Wahl (30.12.2026), sonst verriete die Liste, welche zwei ungünstig sind.
 - Generatoren: `spanDrehen.ts` (Wellen vergleichen, Abschnitte erreichen, Stellen, Späne mit Kosten), `spanGewinde.ts` (Zeichnung wählen, lesen, rechnen, prüfen), `spanZentrier.ts` (Formen, rechnen
   vorwärts, mit geänderter Bedingung und rückwärts, Einfluss ohne Zahlen), `spanFreistich.ts` (Form, Stelle, Ecke als Bild, Ursache eines Schadens, Schleifstellen). 24 Rechenfehler in
   `errorRulesSpanteile.ts`, die gemeinsamen Zahlen der Beispiele stehen oben in der Datei.

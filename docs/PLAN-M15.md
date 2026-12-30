@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b und 4 sind fertig (29.12.2026), als Nächstes Schritt 5.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4 und 5 sind fertig (30.12.2026), als Nächstes Schritt 6.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -312,6 +312,46 @@ Wird je Schritt ergänzt; jede Regel bekommt Katalogbeispiel, eigenen Text und L
 | `kon-zieh-kehrwert` | $\frac{d}{D}$ statt $\frac{D}{d}$ | 2,0 → 0,5 |
 | `kon-sinter-celsius` | in °C statt Kelvin gerechnet | 745,5 → 813,8 °C |
 
+**Biegen und Biegeteile** (Schritt 5; Blech 3 mm, $c = 0{,}8$, Biegekante längs zur Walzrichtung: 3,9 mm; $k_R = 0{,}97$, Teil 90° und 12 mm innen, Blech 2 mm: 92,8° und 11,61 mm;
+U-Profil 40, 60, 40 mm, 3 mm dick, $v = 6{,}7$ mm: 126,6 mm; Blech 3 mm, Innenradius 6 mm, Loch 8 mm: Lochrand 10,5 mm, Lochmitte ab Außenfläche 17,5 mm, Schenkel 24 mm, Stufe 3,6 mm):
+
+| Id | Fehler | falsche Rechnung |
+| --- | --- | --- |
+| `kon-radius-walzrichtung` | Zuschlag für die Walzrichtung vergessen | $0{,}8 \cdot 3 = 2{,}4$ |
+| `kon-radius-zuschlag` | Zuschlag ohne Grund dazugezählt | $(0{,}8 + 0{,}5) \cdot 3 = 3{,}9$ |
+| `kon-radius-halb-mm` | 0,5 mm statt halber Blechdicke | $0{,}8 \cdot 3 + 0{,}5 = 2{,}9$ |
+| `kon-radius-geteilt` | Durch den Faktor geteilt | $\frac{3}{0{,}8} = 3{,}75$ |
+| `kon-radius-nur-c` | Faktor schon für den Radius gehalten | $0{,}8 + 0{,}5 = 1{,}3$ |
+| `kon-feder-winkel` | Mit dem Faktor malgenommen statt geteilt | $90 \cdot 0{,}97 = 87{,}3$ |
+| `kon-feder-prozent` | Prozente einfach dazugezählt | $90 \cdot 1{,}03 = 92{,}7$ |
+| `kon-feder-kehrwert` | Rückfederungsfaktor umgedreht | $\frac{90}{87{,}3} \approx 1{,}03$ |
+| `kon-feder-anteil` | Zurückgefederten Teil statt des Rests genommen | $\frac{90 - 87{,}3}{90} = 0{,}03$ |
+| `kon-feder-ziel` | Mit dem Zielwinkel statt mit der Messung gerechnet | $\frac{90}{100} = 0{,}9$ |
+| `kon-feder-radius` | Radius am Werkzeug größer gemacht | $\frac{12 + 1}{0{,}97} - 1 \approx 12{,}40$ |
+| `kon-feder-mitte` | Halbe Blechdicke vergessen | $0{,}97 \cdot 12 = 11{,}64$ |
+| `kon-feder-rest` | Halbe Blechdicke am Ende nicht abgezogen | $0{,}97 \cdot (12 + 1) = 12{,}61$ |
+| `kon-feder-ganz` | Ganze statt halbe Blechdicke | $0{,}97 \cdot (12 + 2) - 2 = 11{,}58$ |
+| `kon-zuschnitt-plus` | Ausgleichswert dazugezählt | $140 + 2 \cdot 6{,}7 = 153{,}4$ |
+| `kon-zuschnitt-einmal` | Ausgleichswert nur einmal abgezogen | $140 - 6{,}7 = 133{,}3$ |
+| `kon-zuschnitt-ohne` | Ausgleichswert vergessen | $40 + 60 + 40 = 140$ |
+| `kon-zuschnitt-schenkel` | Schenkel statt Biegungen gezählt | $140 - 3 \cdot 6{,}7 = 119{,}9$ |
+| `kon-zuschnitt-innen` | Blechdicke zusätzlich abgezogen | $140 - 4 \cdot 3 - 2 \cdot 6{,}7 = 114{,}6$ |
+| `kon-zuschnitt-innenmass` | Mit Innenmaßen gerechnet | $37 + 54 + 37 - 2 \cdot 6{,}7 = 114{,}6$ |
+| `kon-blechloch-radius` | Biegeradius vergessen | $1{,}5 \cdot 3 = 4{,}5$ |
+| `kon-blechloch-dicke` | Blechdicke nur einfach gezählt | $6 + 3 = 9$ |
+| `kon-blechloch-vertauscht` | Radius und Blechdicke vertauscht | $1{,}5 \cdot 6 + 3 = 12$ |
+| `kon-blechloch-halb` | Halben Lochdurchmesser falsch verrechnet | $6 + 1{,}5 \cdot 3 + \frac{8}{2} = 14{,}5$ |
+| `kon-blechloch-ganz` | Ganzen Lochdurchmesser genommen | $6 + 1{,}5 \cdot 3 + 8 = 18{,}5$ |
+| `kon-blechloch-aussen` | Blechdicke des Schenkels vergessen | $6 + 1{,}5 \cdot 3 + \frac{8}{2} = 14{,}5$ |
+| `kon-schenkel-dicke` | Schenkel nach der Blechdicke bemessen | $4 \cdot 3 = 12$ |
+| `kon-schenkel-aussen` | Außenradius statt Innenradius | $4 \cdot (6 + 3) = 36$ |
+| `kon-schenkel-faktor` | Radius nur einfach gezählt | $6 + 3 = 9$ |
+| `kon-stufe-radius` | Stufe nach dem Radius bemessen | $1{,}2 \cdot 6 = 7{,}2$ |
+| `kon-stufe-dicke` | Stufe genau so hoch wie das Blech | $1 \cdot 3 = 3$ |
+| `kon-stufe-geteilt` | Durch den Faktor geteilt | $\frac{3}{1{,}2} = 2{,}5$ |
+| `kon-masse-verwechselt` | Regel eines anderen Maßes benutzt | $4 \cdot 6 = 24$ |
+| `kon-masse-vergleich` | Vorhandenes und nötiges Maß vertauscht | $8 \ge 10{,}5$ |
+
 Werte, die weniger als 6 % neben der Lösung liegen, fallen als falsche Antwort weg (`tolerantWrongs`). Das trifft Schwindmaß,
 Bearbeitungszugabe, Rückfederung (Winkel und Radius) und oft die Zuschnittlänge: Dort zeigen die Antworten den **Rechenweg** statt nur
 der Zahl, und frei zählt das Ergebnis mit enger Toleranz.
@@ -347,7 +387,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 3a | „Montagegerecht gestalten“ mit Fügezeit, Bauweisen und Poka Yoke, Platte zum Anfassen | **fertig** (29.12.2026, siehe unten) |
 | 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | **fertig** (29.12.2026, siehe unten) |
 | 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | **fertig** (29.12.2026, siehe unten) |
-| 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | Extra hoch |
+| 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | **fertig** (30.12.2026, siehe unten) |
 | 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | Extra hoch |
 | 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | Hoch |
 | 8 | „Grundlagen der Umformtechnik“ mit Anisotropie, Textur, Umformgrad; Klausuraufgabe 6 | Hoch |
@@ -450,10 +490,27 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   Dazu fehlten bei offenen Antworten gleich gute andere Lösungen (Kernloch tiefer bohren statt Gewinde kürzen, andere Schraubengröße, Kühleisen). Die messbaren Funde sind jetzt Tests;
   Aufgaben, bei denen sich zwei Antwortlisten verraten, würfelt die App neu.
 
-**Einstieg für Schritt 5:** Biegen bringt Rechnungen mit Folgefehlern (Rückfederung, gestreckte Länge); jeden Rechenschritt gleich als eigene Funktion schreiben, die eigene Werte annimmt
-(Muster `depthStepOf` in `spanGewinde.ts`), dann ist Klausuraufgabe 9 schnell gebaut (`.claude/rules/konstruktion-klausur.md`). Stellen gut und ungünstig gezeichnet: Baustein `designSpots.ts`.
+**Schritt 5 gebaut (30.12.2026):**
 
-**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 4 sind es 51, nach 5 59, nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
+- **Biegen** (Umformen, Buch 3.6; Unterthemen Biegefehler und kleinster Biegeradius, Rückfederung, gestreckte Länge und Zuschnitt): 36 Wissensfragen und acht Arten erzeugter Aufgaben: Fehler am Bild
+  erkennen, auf die Ursache zurückführen und abstellen, Zonen im Bogen antippen, kleinster Radius mit Walzrichtung (auch rückwärts zur Dicke und mit zwei Kanten über Eck), Lage im Werkzeug und nach dem
+  Loslassen, Winkel und Radius am Werkzeug, aus einer Probebiegung den Faktor bestimmen, Einfluss von Dicke, Radius und Werkstoff ohne Zahlen, Zuschnitt vorwärts, rückwärts, aus Innenmaßen und aus einem
+  vorhandenen Streifen, Zuschnitt mit Biegelinien zum Profil und umgekehrt.
+- **Gestaltung von Umformteilen, Biegeteile** (Buch 3.9): 31 Wissensfragen und fünf Arten: Abstand eines Lochs zur Biegung rechnen und in der Zeichnung prüfen, kleinste Stufe und kürzester Schenkel, Teil mit
+  drei Stellen beurteilen, gute Gestaltung unter vier Bildern finden, ungünstige Stellen antippen und ändern (zwölf Stellen).
+- **Geführt und frei**, 34 Rechenfehler erkennt die App (Katalog oben). Die Antworten zeigen Rechenwege, weil die Ergebnisse oft dicht beieinanderliegen.
+- **Zum Anfassen:** Rückfederung (Winkel am Werkzeug und Faktor schieben, biegen, loslassen), Loch neben der Biegung (Abstand schieben, biegen, das Loch verzieht sich oder bleibt rund), Profil auf Knopfdruck
+  abwickeln. Alle drei stehen auf Karten und im Ergebnis. Elf Lernkarten.
+- **Klausuraufgabe 9** (8 Punkte): Zuschnitt aus dem Bild mit Folgefrage, Rückfederung oder kleinster Radius, Loch in der Biegezone oder vier Stellen. Folgefehler zählen nicht doppelt. Abwicklung skizzieren,
+  Stanzen, Anordnen und Ziehen kommen mit Schritt 10 dazu.
+- **Inhaltliche Prüfung** (30.12.2026): 583 Gleichungen und über 40 Aufgaben von Hand nachgerechnet, kein Rechenfehler. 19 Funde, alle behoben. Am häufigsten verriet eine Antwort die Lösung: Folge und Abhilfe
+  nannten die gefragte Stelle beim Namen, beim Zuordnen der Abhilfen standen nur die der ungünstigen Stellen zur Wahl (seitdem auch die der guten, ebenso bei Montage und Spanteilen). Dazu: Ein kleineres Loch hilft
+  nach der Lochregel doch, einige gezeichnete Schenkel waren kürzer als die eigene Regel, zwei Biegefehler passten beide. Messbares sichern Tests (`biegenRechnung.test.ts`, `umformteileRechnung.test.ts`).
+
+**Einstieg für Schritt 6:** Schweißverbindungen sind wieder Stellen gut und ungünstig (`designSpots.ts`, `generators/spots.ts`, Kacheln `SpotTiles.tsx`, neuestes Muster `bendSpots.ts` mit `BendSpotView.tsx`); neu sind der
+Verzug in vier Zuständen zum Ordnen und die Nahtfläche als Rechnung. Klausuraufgabe 11 nach `.claude/rules/konstruktion-klausur.md`, Muster `exam/task9.ts`.
+
+**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 5 sind es 59 (erreicht), nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.
 
 **Wenn die Zeit nicht reicht:** Die Schritte 12 bis 14 kommen zuletzt; sie kamen in den drei Prüfungen kaum vor. Zum Lernen vor der Klausur hat der

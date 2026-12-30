@@ -1,11 +1,11 @@
 import { expect } from 'vitest'
 
 // Kleiner Rechner für gesetzte Formeln, nur für Tests (M15 Schritt 3a): Er prüft jede Gleichheit in Erklärungen und auf Karten unabhängig
-// von der Engine. Einheiten (s, min, h, mm, N, kg) zählen nicht mit, Prozent sind Hundertstel.
+// von der Engine. Einheiten (s, min, h, mm, N, kg, Grad) zählen nicht mit, Prozent sind Hundertstel.
 
 export const num = (tex: string) => Number(tex.replace(/\{,\}/g, '.').replace(/\\,/g, ''))
 
-const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kg)\}(?:\^2)?/g
+const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kg)\}(?:\^2)?|\^\\circ/g
 
 // Wert einer Formel aus Zahlen, +, −, ·, Brüchen, Wurzeln, Hochzahlen und Klammern; null, wenn etwas anderes darin steht
 export function valueOf(tex: string): number | null {

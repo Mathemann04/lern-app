@@ -1,5 +1,7 @@
 import type { Explanation, MisconceptionName } from '../../quiz/types.ts'
 import { KON_ERROR_RULES } from '../errorRules.ts'
+import { BIEGEN_MISCONCEPTIONS } from './biegen.ts'
+import { BIEGEN_WHY } from './biegenWhy.ts'
 import { GIESS_MISCONCEPTIONS } from './giessverfahren.ts'
 import { GIESS_WHY } from './giessverfahrenWhy.ts'
 import { GUSS_MISCONCEPTIONS } from './gusswerkstoffe.ts'
@@ -12,6 +14,8 @@ import { PRODUKTION_MISCONCEPTIONS } from './produktion.ts'
 import { PRODUKTION_WHY } from './produktionWhy.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './spanteile.ts'
 import { SPANTEILE_WHY } from './spanteileWhy.ts'
+import { UMFORMTEILE_MISCONCEPTIONS } from './umformteile.ts'
+import { UMFORMTEILE_WHY } from './umformteileWhy.ts'
 
 // Denkfehler je Thema mit ihren Erklärungen. In Konstruktion tragen auch die erzeugten Aufgaben Denkfehler; wo gerechnet wird (seit
 // Schritt 2), kommen die Rechenfehler aus errorRules.ts dazu.
@@ -19,12 +23,14 @@ import { SPANTEILE_WHY } from './spanteileWhy.ts'
 export type KonMisconceptions = { readonly names: readonly MisconceptionName[]; readonly why: Readonly<Record<string, Explanation>> }
 
 export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
+  'kon-biegen': { names: BIEGEN_MISCONCEPTIONS, why: BIEGEN_WHY },
   'kon-giessverfahren': { names: GIESS_MISCONCEPTIONS, why: GIESS_WHY },
   'kon-gusswerkstoffe': { names: GUSS_MISCONCEPTIONS, why: GUSS_WHY },
   'kon-kosten': { names: KOSTEN_MISCONCEPTIONS, why: KOSTEN_WHY },
   'kon-montage': { names: MONTAGE_MISCONCEPTIONS, why: MONTAGE_WHY },
   'kon-produktion': { names: PRODUKTION_MISCONCEPTIONS, why: PRODUKTION_WHY },
   'kon-spanteile': { names: SPANTEILE_MISCONCEPTIONS, why: SPANTEILE_WHY },
+  'kon-umformteile': { names: UMFORMTEILE_MISCONCEPTIONS, why: UMFORMTEILE_WHY },
 }
 
 const ALL_WHY = new Map<string, Explanation>([...Object.values(KON_MISCONCEPTIONS).flatMap((m) => Object.entries(m.why)), ...KON_ERROR_RULES.map((r) => [r.id, r.why] as const)])
