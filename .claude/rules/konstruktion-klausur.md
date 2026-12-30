@@ -26,7 +26,7 @@ Allgemeines zum Klausurmodus in `klausur.md`, Bauplan mit Punkten in docs/PLAN-M
 
 ## Aufgaben `src/engine/kon/exam/`
 
-- `index.ts` (`KON_EXAM_TASKS`, `konErrorInfo`), `task<N>.ts` mit `buildTask<N>` und `TASK<N>_POINTS`: 1 (11 P.), 2 (7), 3 (7), 4 (10), 9 (8), 10 (8), 11 (8, `konstruktion-schweissen.md`), 12 (8).
+- `index.ts` (`KON_EXAM_TASKS`, `konErrorInfo`), `task<N>.ts` mit `buildTask<N>` und `TASK<N>_POINTS`: 1 (11 P.), 2 (7), 3 (7), 4 (10), 7 (8, `konstruktion-grundsaetze.md`), 9 (8), 10 (8), 11 (8, `konstruktion-schweissen.md`), 12 (8).
 - `shared.ts`: Die Fragen kommen aus den Generatoren der Themen. `pull(rng, course, kind, level, accept?)` zieht eine Aufgabe, `stepOf(task, id)` nimmt einen Schritt, `stepItem` macht
   daraus eine Frage, `rowItems` aus einer Zuordnung eine Frage je Zeile (`pick` legt Zeilen und Reihenfolge fest). `openItem`, `sequenceItem` für die neuen Arten.
 - **Folgefehler:** `followItem(key, step, head, own)` baut denselben Rechenschritt mit den eigenen Werten neu (`own` liefert den Schritt oder null, dann gilt der richtige). Dafür
@@ -36,7 +36,7 @@ Allgemeines zum Klausurmodus in `klausur.md`, Bauplan mit Punkten in docs/PLAN-M
 - Aufbau: 1 a) Wert über der Zeit (gezeichnet 3 P. oder gewählt), b) Anlässe, c) Zeit, Kosten, Qualität. 2 ein Vergleich zweier Maschinen, mit oder ohne kalkulatorischen Zins, oft mit zweiter
   Menge. 3 a) Eigenschaften oder Werkstoff, b) Erstarren und Lunker. 4 in 30 % lang (elf Bilder 5,5 P. und Kernverfahren), sonst vier kurze Teile. 10 und 12 klein (drei Teile) oder mit
   einer großen Aufgabe. 9 a) Zuschnitt aus dem Bild, dann Grund, weiterer Schenkel oder Streifen, b) Rückfederung (Probe, Einfluss, Winkel und Radius) oder kleinster Radius oder Biegefehler, c) Loch in der
-  Biegezone, vier Stellen oder Regeln (offen); Schritt 10 ergänzt Stanzen, Anordnen, Abwicklung. Eine Frage zu DIN 8580 kommt mit Schritt 7 in Aufgabe 1.
+  Biegezone, vier Stellen oder Regeln (offen); Schritt 10 ergänzt Stanzen, Anordnen, Abwicklung. Seit Schritt 7 steht in Aufgabe 1 oft eine Frage zu DIN 8580 statt b) oder c).
 
 ## Festlegungen
 
@@ -51,10 +51,11 @@ Allgemeines zum Klausurmodus in `klausur.md`, Bauplan mit Punkten in docs/PLAN-M
 - Aufgabe 9: `bare` zeigt nur Ergebnisse, falsche mehr als 3,5 % neben der Lösung; `rightNumber` verwirft Aufgaben, bei denen das Ergebnis zufällig als Angabe auf dem Blatt steht; drei Teile, drei
   verschiedene Bauteile. `followItem(…, same)`: Ab diesem Abstand gilt das eigene Ergebnis als ein anderes (Zuschnitt enger als sonst).
 - Lösungswege nennen nur Größen, nach denen gefragt war.
+- Die Seite zeigt nur die Frage, der Titel (`title`) erscheint erst in der Auswertung und bei zurückgehaltenen Fragen: Nummern („Fläche 2“) gehören deshalb in die Frage.
 - Formeln stehen nur dabei, wenn sie auch einer Prüfung beilagen (Zentrierbohrung), sonst nicht (Kosten).
 
 ## Tests
 
-- `konExam.test.ts` (alle Aufgaben: Punkte, alles richtig = alle Punkte, Texte, Karten, Bilder, nichts verraten auch zwischen Teilen und Antwortlisten, Folgefehler, Abwechslung), `konExamRechnung.test.ts` (rechnet 1, 2, 9, 10, 11, 12 aus dem
+- `konExam.test.ts` (alle Aufgaben: Punkte, alles richtig = alle Punkte, Texte, Karten, Bilder, nichts verraten auch zwischen Teilen und Antwortlisten, Folgefehler, Abwechslung), `konExamRechnung.test.ts` (rechnet 1, 2, 7, 9, 10, 11, 12 aus dem
   gezeigten Text nach, auch mit falschen Zwischenergebnissen; eine neue Frage mit Zahl braucht dort eine Regel), `exam/grade.test.ts` (neue Antwortarten), Browser-Test
   `e2e/konstruktion-klausur.spec.ts` (sucht sich seine Nummern selbst).
