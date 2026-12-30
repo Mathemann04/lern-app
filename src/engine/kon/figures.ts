@@ -3,6 +3,7 @@ import { type BendFigure, bendFigure, bendFigureText, isBendFigure } from './ben
 import { type Defect, type PhaseId, SHRINK_PHASES, defectById } from './castDefects.ts'
 import { type Graphite, graphiteById } from './castMetals.ts'
 import { type CostFigure, costFigure, costFigureText } from './costFigures.ts'
+import { type DinFigure, dinFigure, dinFigureText, isDinFigure } from './dinFigures.ts'
 import { type FeedingScene, cavities, decodeScene } from './feeding.ts'
 import { type Process, type ProcessId, PROCESSES } from './processes.ts'
 import { type CoreMethod, type CoreMethodId, type MoldMark, type MoldPartId, type SandStep, type Workpiece, CORE_METHODS, MOLD_PARTS, SAND_STEPS, moldMarks, workpieceById } from './sandCasting.ts'
@@ -45,6 +46,7 @@ import { type WeldFigure, isWeldFigure, weldFigure, weldFigureText } from './wel
 // kon-abwickeln, kon-biegeloch, kon-biegeteil, kon-blech (je mit Unterarten) in bendFigures.ts
 // „Gestaltung von Schweißverbindungen“ und „Löten und Kleben“ (Schritt 6): kon-verzug, kon-kehlnaht, kon-naehte, kon-schweiss, kon-ausfuehrungen,
 // kon-loet, kon-spalt, kon-lote, kon-ueberlappung (je mit Unterarten) in weldFigures.ts
+// „Einteilung nach DIN 8580“ (Schritt 7): kon-din, kon-teilchen, kon-zusammenhalt, kon-prozesskette in dinFigures.ts
 
 export type KonFigure =
   | { readonly kind: 'sand'; readonly workpiece: Workpiece; readonly step: SandStep }
@@ -68,6 +70,7 @@ export type KonFigure =
   | TurnFigure
   | BendFigure
   | WeldFigure
+  | DinFigure
 
 export { isKonFigureId } from './figureId.ts'
 
@@ -138,7 +141,7 @@ export function konFigure(id: string): KonFigure | null {
   if (id === 'kon-dreieck') return { kind: 'triangle', effects: null }
   if (id === 'kon-schwinden') return { kind: 'shrink', order: null }
   const at = id.indexOf(':')
-  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, []) ?? bendFigure(id, []) ?? weldFigure(id, [])
+  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, []) ?? bendFigure(id, []) ?? weldFigure(id, []) ?? dinFigure(id, [])
   const [name, rest] = [id.slice(0, at), id.slice(at + 1).split(',')]
   const process = (text: string) => PROCESSES.find((p) => p.id === text)
   switch (name) {
@@ -204,7 +207,7 @@ export function konFigure(id: string): KonFigure | null {
       return rest.length === 1 && order.length === SHRINK_PHASES.length && SHRINK_PHASES.every((p) => order.includes(p.id)) ? { kind: 'shrink', order: order as PhaseId[] } : null
     }
   }
-  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest) ?? bendFigure(name, rest) ?? weldFigure(name, rest)
+  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest) ?? bendFigure(name, rest) ?? weldFigure(name, rest) ?? dinFigure(name, rest)
 }
 
 // Ids mit Nummern statt Namen (Beschriften, Antippen)
@@ -267,7 +270,7 @@ export function konFigureText(f: KonFigure): string {
     case 'pieces':
       return costFigureText(f)
     default:
-      return isWeldFigure(f) ? weldFigureText(f) : isBendFigure(f) ? bendFigureText(f) : isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
+      return isDinFigure(f) ? dinFigureText(f) : isWeldFigure(f) ? weldFigureText(f) : isBendFigure(f) ? bendFigureText(f) : isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
   }
 }
 

@@ -23,6 +23,8 @@ import { CastingView, SolidifyView } from './CastingView.tsx'
 import { BracketsView, BuildsView, ChainView, DesignsTable, StationsView, WorkplanTable } from './AssemblyView.tsx'
 import { AssetView, CostPlay, CostsView, MachineTable, PiecesView } from './CostView.tsx'
 import { ChamferView, JointView, JointsView } from './JointView.tsx'
+import { CohesionPlay, CohesionView } from './CohesionView.tsx'
+import { DinTree, ProcessChainView } from './DinView.tsx'
 import { DefectView, GraphiteView, ShrinkView, SpiralView } from './MetalView.tsx'
 import { PlatePlay, PlateView, PosesView, ShiftView } from './PlateView.tsx'
 import { OptionsTable, TriangleView } from './SelectionView.tsx'
@@ -107,6 +109,10 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'gapplay') return 'Zwei Bleche stehen in flüssigem Lot. Vereinfacht: Es kommt nur auf die Richtung an.'
   if (f.kind === 'solders') return 'Balken: vom ersten Weichwerden bis ganz flüssig'
   if (f.kind === 'laps') return 'Beispielwerte aus einem Versuch'
+  if (f.kind === 'dintree') return f.main ? 'Einteilung nach DIN 8580' : 'Einteilung nach DIN 8580. Tippe eine Hauptgruppe an.'
+  if (f.kind === 'cohesion') return 'Ein Werkstück als Teilchen gezeichnet. Striche: Hier hängen sie zusammen.'
+  if (f.kind === 'cohesionplay') return 'Wähle eine Hauptgruppe und lass das Verfahren ablaufen. Striche: Hier hängen die Teilchen zusammen.'
+  if (f.kind === 'chain8580') return `Von Anfang bis Ende: ${f.chain.name}`
   return null
 }
 
@@ -309,6 +315,14 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <SoldersView solders={figure.solders} window={figure.window} label={konFigureText(figure)} />
     case 'laps':
       return <LapsView forces={figure.forces} label={konFigureText(figure)} />
+    case 'dintree':
+      return <DinTree main={figure.main} sub={figure.sub} label={konFigureText(figure)} />
+    case 'cohesion':
+      return <CohesionView main={figure.main} shape={figure.shape} label={label ?? konFigureText(figure)} />
+    case 'cohesionplay':
+      return <CohesionPlay start={figure.start} label={konFigureText(figure)} />
+    case 'chain8580':
+      return <ProcessChainView chain={figure.chain} steps={figure.steps} label={konFigureText(figure)} />
   }
 }
 

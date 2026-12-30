@@ -382,6 +382,9 @@ export const KON_UMFORMTEILE = 'kon-umformteile'
 // M15 Schritt 6
 export const KON_SCHWEISSTEILE = 'kon-schweissteile'
 export const KON_LOETEN = 'kon-loeten'
+// M15 Schritt 7
+export const KON_DIN = 'kon-din8580'
+export const KON_GRUNDSAETZE = 'kon-grundsaetze'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1835,6 +1838,18 @@ const loetenParts: CoursePart[] = [
   { id: 'gestalten', title: 'Lötteile gestalten', levels: [1, 2, 3] },
 ]
 
+// Konstruktion, „Einteilung nach DIN 8580“ (M15 Schritt 7)
+const din8580Levels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Verfahren den sechs Hauptgruppen zuordnen, Zusammenhalt im Teilchenbild lesen, kurze Prozesskette ordnen', examples: [] },
+  { level: 2, available: true, title: 'Gruppen beim Umformen, Trennen und Fügen, knifflige Verfahren wie 3D-Druck und Nieten, Fehler in einer Prozesskette finden', examples: [] },
+  { level: 3, available: true, title: 'Einordnen und begründen wie in der Klausur, Hauptgruppe und Gruppe, lange Prozessketten, zwei Wege zum selben Teil', examples: [] },
+]
+const din8580Parts: CoursePart[] = [
+  { id: 'hauptgruppen', title: 'Hauptgruppen und Zusammenhalt', levels: [1, 2, 3] },
+  { id: 'gruppen', title: 'Umformen, Trennen, Fügen genauer', levels: [1, 2, 3] },
+  { id: 'ketten', title: 'Prozessketten', levels: [1, 2, 3] },
+]
+
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
 const gruppenLevels: LevelPreview[] = [
   {
@@ -3261,7 +3276,19 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'violet',
         examTasks: [1, 2, 7],
         courses: [
-          konSoon('kon-din8580', 'Einteilung nach DIN 8580', 'Buch 1', 'Hauptgruppen und Zusammenhalt, Gruppen, Prozessketten', 'families'),
+          {
+            id: KON_DIN,
+            title: 'Einteilung nach DIN 8580',
+            description: 'Sechs Hauptgruppen nach dem Zusammenhalt, Gruppen beim Umformen, Trennen und Fügen, Prozessketten vom Rohstoff zum Teil',
+            icon: 'families',
+            place: 'Buch 1',
+            cards: 'kon-din8580',
+            levels: din8580Levels,
+            // nur geführt: Hier wird nichts gerechnet
+            free: false,
+            focus: true,
+            parts: din8580Parts,
+          },
           {
             id: KON_PRODUKTION,
             title: 'Produktion und Verfahrenswahl',
