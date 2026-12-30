@@ -74,6 +74,9 @@ const Device = ({ glued }: { glued: boolean }) => (
         <rect x={10} y={22} width={16} height={8} {...SOLDER} />
         <rect x={94} y={22} width={16} height={8} {...SOLDER} />
         <rect x={10} y={10} width={100} height={12} {...PART} />
+        <Note x={60} y={36}>
+          gelb: Kleber
+        </Note>
       </>
     ) : (
       <>
@@ -142,6 +145,9 @@ const Shell = ({ sign }: { sign: boolean }) => (
         </text>
       </g>
     )}
+    <Note x={60} y={93}>
+      Deckel aus Kunststoff
+    </Note>
   </>
 )
 const Base = ({ ledges }: { ledges: boolean }) => (

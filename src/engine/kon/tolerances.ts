@@ -13,7 +13,7 @@ export type ToleranceChain = { readonly id: string; readonly name: string; reado
 const s = (process: string, limit: number, cost: number): ToleranceStep => ({ process, limit, cost })
 export const TOLERANCE_CHAINS: readonly ToleranceChain[] = [
   { id: 'welle', name: 'Welle', of: 'den Durchmesser der Welle', steps: [s('Drehen', 100, 1), s('Feindrehen', 40, 1.5), s('Schleifen', 12, 2.7), s('Läppen', 4, 4.5)] },
-  { id: 'bohrung', name: 'Bohrung', of: 'den Durchmesser der Bohrung', steps: [s('Bohren', 150, 1), s('Aufbohren', 60, 1.6), s('Reiben', 20, 2.4), s('Honen', 6, 4.2)] },
+  { id: 'bohrung', name: 'Bohrung', of: 'den Durchmesser der Bohrung', steps: [s('Bohren', 120, 1), s('Aufbohren', 60, 1.6), s('Reiben', 20, 2.4), s('Honen', 6, 4.2)] },
   { id: 'platte', name: 'Platte', of: 'die Dicke der Platte', steps: [s('Fräsen', 120, 1), s('Feinfräsen', 50, 1.6), s('Schleifen', 15, 2.8), s('Läppen', 5, 4.6)] },
   { id: 'nut', name: 'Führungsnut', of: 'die Breite der Führungsnut', steps: [s('Fräsen', 90, 1), s('Feinfräsen', 45, 1.7), s('Schleifen', 14, 3), s('Läppen', 5, 4.8)] },
 ]

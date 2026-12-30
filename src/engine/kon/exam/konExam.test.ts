@@ -10,10 +10,10 @@ import { expectExplanation, expectRenderable } from '../topicSuite.ts'
 import { KON_EXAM_TASKS } from './index.ts'
 import { isRational } from './shared.ts'
 
-// Klausuraufgaben 1 bis 4, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6): Aufbau, Punkte, Bilder, Folgefehler, nichts verraten, Abwechslung. Die
+// Klausuraufgaben 1 bis 4, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6), 7 (Schritt 7): Aufbau, Punkte, Bilder, Folgefehler, nichts verraten, Abwechslung. Die
 // Rechnungen prüft konExamRechnung.test.ts aus dem Text nach.
 
-const POINTS: Readonly<Record<number, number>> = { 1: 11, 2: 7, 3: 7, 4: 10, 9: 8, 10: 8, 11: 8, 12: 8 }
+const POINTS: Readonly<Record<number, number>> = { 1: 11, 2: 7, 3: 7, 4: 10, 7: 8, 9: 8, 10: 8, 11: 8, 12: 8 }
 const NUMBERS = Object.keys(KON_EXAM_TASKS).map(Number)
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const german = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
@@ -183,7 +183,7 @@ describe.each(NUMBERS)('Klausuraufgabe %i in Konstruktion 1', (no) => {
     }
     // Aufgaben mit Rechenketten rechnen wirklich weiter (bei einer Entscheidung bleibt sie mit falscher Zahl oft dieselbe)
     if (asked > 0) expect(followed / asked, `${followed} von ${asked}`).toBeGreaterThan(0.4)
-    expect(asked > 0, `Aufgabe ${no}`).toBe([1, 2, 9, 10, 11, 12].includes(no))
+    expect(asked > 0, `Aufgabe ${no}`).toBe([1, 2, 7, 9, 10, 11, 12].includes(no))
   })
 
   it('Abwechslung: 200 Nummern mit mindestens 100 Formen, keine über 3 %', () => {

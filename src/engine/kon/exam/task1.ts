@@ -4,17 +4,20 @@ import type { Rng } from '../../random/rng.ts'
 import { rat } from '../../rational.ts'
 import { hoursTex, numberTex, percentTex } from '../format.ts'
 import { effectStep, occasionMixup } from '../generators/auswahl.ts'
+import { DIN_PROCESSES, MAIN_GROUPS, type MainId, type Process8580, mainGroup, subGroupsOf, subGroup, subMixup } from '../din8580.ts'
+import { DIN_TREE_ID, dinTreeId } from '../dinFigures.ts'
+import { mainRow, mainTargets } from '../generators/dinHaupt.ts'
 import { type KonWrong, ex, konChoices, rowTrap } from '../generators/shared.ts'
 import { cutStep, leadStep, listed, pattern, product, shareStep, sketchStep } from '../generators/wert.ts'
 import { GOAL_NAME, type Goal, OCCASIONS, OCCASION_CASES, type ReasonKind, TRADES, type Trade, betterGoals, worseGoals } from '../selection.ts'
 import { type ValueChain, chainId, hoursOf, leadTime, randomChain } from '../valueChain.ts'
-import { examBuilder, followItem, openItem, positive, rowItems, stepItem, typable } from './shared.ts'
+import { examBuilder, followItem, openItem, positive, pull, rowItems, stepItem, stepOf, typable, weighted } from './shared.ts'
 
 // Klausuraufgabe 1 „Produktion und Verfahrenswahl“ (M15 Schritt 4), 11 Punkte, wie Nr. 1 der Musterprüfung aufgeteilt:
 // a) Wert über der Zeit (5): Skizze auf Papier oder als Bild gewählt, Durchlaufzeit, Anteil der Bearbeitung oder Kürzen, Ziel der Planung
 // b) Anlässe für ein neues Verfahren (3): nennen oder in Fällen erkennen
 // c) Zeit, Kosten und Qualität (3): an einer Maßnahme erklären, ein eigenes Beispiel oder die Wirkung einer Maßnahme
-// Die Hauptgruppen nach DIN 8580 kommen dazu, sobald es das Thema gibt (docs/PLAN-M15.md).
+// Seit Schritt 7 steht statt b) oder c) oft eine Frage zur Einteilung nach DIN 8580 (3): Hauptgruppen nennen, Verfahren einordnen, Gruppen nennen
 
 export const TASK1_POINTS = 11
 
@@ -195,14 +198,113 @@ function tradePart(rng: Rng): { part: ExamPart; form: string } {
   }
 }
 
+// ---------------------------------------------------------------- Einteilung nach DIN 8580 (statt b oder c)
+
+const HALF = 0.5
+const DIN = 'Die DIN 8580 teilt alle Fertigungsverfahren in sechs Hauptgruppen ein.'
+type Detailed = 'umformen' | 'trennen' | 'fuegen'
+// Arbeitsgänge aus Teil a), die eine Gruppe beim Namen nennen
+const NAMES_GROUP: Readonly<Record<Detailed, RegExp>> = { umformen: /Biegen/, trennen: /^$/, fuegen: /Schweißen|einpressen/ }
+
+function dinPart(rng: Rng, id: 'b' | 'c', before: string): { part: ExamPart; form: string } | null {
+  const kind = weighted(rng, { nennen: 1, faelle: 3, grund: 2, gruppen: 3 })
+  const explainMain = (list: readonly Process8580[]) => (_: string, row: string) => {
+    const p = list.find((x) => x.id === row)!
+    return ex(`${p.does}. Das ist ${mainGroup(p.main).name}: ${mainGroup(p.main).does}.`, `${p.does}. Das ist ${mainGroup(p.main).name}.`)
+  }
+  const mainItems = (list: readonly Process8580[]) => {
+    const all = MAIN_GROUPS.map((g) => g.id)
+    const step: GuidedStep = {
+      id: 'din', title: 'Hauptgruppe', question: '', choices: [], hint: '', cards: ['kon-din-hauptgruppen', 'kon-din-zweck'], explanation: ex('', ''),
+      match: { rows: list.map((p) => mainRow(p.id, p.name, p, all)), targets: mainTargets(all) },
+    }
+    return rowItems(step, `${id}-din`, HALF, (row, i) => ({ title: `Verfahren ${i + 1}`, question: `${row}: Welche Hauptgruppe ist das?` }), { explain: explainMain(list) })
+  }
+  // höchstens zwei aus derselben Hauptgruppe, damit der Rest sich nicht von selbst löst
+  const some = (count: number, taken: readonly MainId[] = []) => {
+    const list: Process8580[] = []
+    for (const p of rng.shuffle(DIN_PROCESSES)) if (list.length < count && !taken.includes(p.main) && list.filter((x) => x.main === p.main).length < 2) list.push(p)
+    return list
+  }
+  if (kind === 'nennen')
+    return {
+      part: {
+        id, prompt: 'Alle Fertigungsverfahren sind nach DIN 8580 eingeteilt.', points: 3,
+        items: [
+          openItem({
+            id: `${id}-din-nennen`, title: 'Hauptgruppen', points: 3, question: 'Nenne die sechs Hauptgruppen.', keys: MAIN_GROUPS.map((g) => [g.id, g.name, HALF] as const),
+            solution: DIN_TREE_ID, note: 'Die Reihenfolge ist egal.', why: ex(MAIN_GROUPS.map((g) => `${g.name}: ${g.does}.`).join('\n'), `${MAIN_GROUPS.map((g) => g.name).join(', ')}.`), cards: ['kon-din-hauptgruppen'],
+          }),
+        ],
+      },
+      form: 'din-nennen',
+    }
+  if (kind === 'faelle') {
+    const list = some(6)
+    return { part: { id, prompt: `${DIN} Ordne sechs Verfahren ein. Es zählt, wozu man sie macht.`, points: 3, items: mainItems(list) }, form: `din-faelle|${list.map((p) => p.id).sort().slice(0, 2).join('-')}` }
+  }
+  if (kind === 'grund') {
+    const calc = pull(rng, 'kon-din8580', 'din-grund', 3)
+    if (!calc) return null
+    const p = DIN_PROCESSES.find((x) => x.id === calc.form.split(':')[2])!
+    // die Frage nennt die Hauptgruppe von p: kein anderes Verfahren aus ihr daneben
+    const list = some(4, [p.main])
+    return {
+      part: {
+        id, prompt: `${DIN} Es zählt, wozu man ein Verfahren macht.`, points: 3,
+        items: [
+          ...mainItems(list),
+          stepItem(stepOf(calc, 'din-grund'), { id: `${id}-din-grund`, points: 1, question: `${p.name}: Warum gehört das zur Hauptgruppe „${mainGroup(p.main).name}“?` }),
+        ],
+      },
+      form: `din-grund|${p.id}`,
+    }
+  }
+  const main = rng.pick(['umformen', 'trennen', 'fuegen'] as const)
+  if (NAMES_GROUP[main].test(before)) return null
+  const groups = subGroupsOf(main)
+  const inGroups = DIN_PROCESSES.filter((p) => p.main === main && p.sub)
+  const asked: Process8580[] = []
+  for (const p of rng.shuffle(inGroups)) if (asked.length < 3 && !asked.some((x) => x.sub === p.sub)) asked.push(p)
+  const targets = groups.filter((g) => asked.some((p) => p.sub === g.no) || rng.chance(0.5))
+  if (targets.length < 4) return null
+  const cards = [`kon-din-${main}`]
+  const step: GuidedStep = {
+    id: 'din-gruppe', title: 'Gruppe', question: '', choices: [], hint: '', cards, explanation: ex('', ''),
+    match: {
+      rows: asked.map((p) => ({ id: p.id, content: p.name, answer: p.sub!, traps: targets.filter((t) => t.no !== p.sub).map((t) => rowTrap(t.no, subMixup(p.sub!, t.no).mis, subMixup(p.sub!, t.no).why)) })),
+      targets: targets.map((t) => ({ id: t.no, content: t.name })),
+    },
+  }
+  return {
+    part: {
+      id, prompt: `Die DIN 8580 teilt die Hauptgruppe „${mainGroup(main).name}“ weiter in Gruppen ein.`, points: 3,
+      items: [
+        openItem({
+          id: `${id}-din-gruppen`, title: 'Gruppen nennen', points: 1.5, question: 'Nenne drei dieser Gruppen.', keys: groups.map((g) => [g.no, `${g.name}: ${g.does}`, HALF] as const),
+          solution: dinTreeId(main), note: 'Drei davon genügen, die Erklärung muss nicht dabeistehen.', why: ex(groups.map((g) => `${g.name}: ${g.does}.`).join('\n'), `${groups.map((g) => g.name).join(', ')}.`), cards,
+        }),
+        // die Namen zur Wahl verrieten die Gruppen: erst danach zeigen
+        ...rowItems(step, `${id}-din-gruppe`, HALF, (row, i) => ({ title: `Verfahren ${i + 1}`, question: `${row}: Welche Gruppe ist das?` }), {
+          explain: (no, row) => ex(`${asked.find((p) => p.id === row)!.does}. Das ist ${subGroup(no)!.name}: ${subGroup(no)!.does}.`, `${asked.find((p) => p.id === row)!.does}.`),
+        }).map((x): ExamItem => ({ ...x, dependsOn: [`${id}-din-gruppen`], hideQuestion: true })),
+      ],
+    },
+    form: `din-gruppen|${main}|${asked.map((p) => p.sub).sort().join('-')}`,
+  }
+}
+
 const attempt = (rng: Rng, key: string): ExamTask | null => {
   const a = valuePart(rng, key)
   if (!a) return null
-  const b = reasonPart(rng)
-  const c = tradePart(rng)
+  // die Einteilung nach DIN 8580 ersetzt in der Hälfte der Aufgaben b) oder c)
+  const din = rng.chance(0.5) ? rng.pick(['b', 'c'] as const) : null
+  const b = din === 'b' ? dinPart(rng, 'b', a.part.prompt) : reasonPart(rng)
+  const c = din === 'c' ? dinPart(rng, 'c', a.part.prompt) : tradePart(rng)
+  if (!b || !c) return null
   return {
     title: 'Produktion und Verfahrenswahl',
-    intro: 'Drei Teile rund um die Planung einer Fertigung. Sie hängen nicht voneinander ab.',
+    intro: 'Drei Teile rund um die Fertigung und ihre Planung. Sie hängen nicht voneinander ab.',
     givenLatex: '',
     note: 'Alle Stunden sind erfunden.',
     parts: [a.part, b.part, c.part],

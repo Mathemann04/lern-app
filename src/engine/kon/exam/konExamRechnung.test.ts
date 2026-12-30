@@ -319,3 +319,15 @@ describe('Klausuraufgabe 11: Nähte, Stückzahl und Überlappung', () => {
     expect(measures).toBeGreaterThan(40)
   })
 })
+
+describe('Klausuraufgabe 7: Zielkosten', () => {
+  const euro = (text: string) => [...text.matchAll(/\$([\d{},\\]+)\$/g)].map((m) => num(m[1]))
+  it('Preis minus Gewinn minus Verkauf, dann der Abstand zum Entwurf', () => {
+    const seen = check(7, [
+      { match: / c-zielkosten$/, calc: ({ part }) => { const [price, profit, sales] = euro(part.prompt); return price - profit - sales } },
+      { match: / c-abstand$/, calc: ({ part, get }) => euro(part.prompt)[3] - get('c-zielkosten') },
+    ])
+    expect(seen.get('zielkosten')!.right).toBeGreaterThan(5)
+    expect(seen.get('abstand')!.own).toBeGreaterThan(10)
+  })
+})

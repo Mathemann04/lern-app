@@ -201,6 +201,7 @@ const bildWahl: KonGenerator = {
       title: 'Bild zum Verfahren',
       question: `„${right.name}“: Welches Bild passt dazu?`,
       choices: konChoices(rng, { content: cohesionSeen(right.main), figure: cohesionId(right.main, shape) }, others.map((m): KonWrong => ({ content: cohesionSeen(m), figure: cohesionId(m, shape), mis: mainMixup(right, m).mis, why: ex(`${mainGroup(m).test.detailed}`, mainGroup(m).test.short) })), focus),
+      pictureColumns: 1,
       hint: `Überleg zuerst, was geschieht: ${right.does}.`,
       explanation: ex(`${right.does}. ${cohesionSeen(right.main)}`, `${right.does}.`),
       cards: ['kon-din-zusammenhalt'],

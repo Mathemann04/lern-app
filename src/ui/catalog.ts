@@ -3259,15 +3259,15 @@ export const SUBJECTS: readonly Subject[] = [
       blocks: [
         {
           task: 1, title: 'Produktion und Verfahrenswahl', points: [11, 11], tone: 'violet', icon: 'stairs', practice: null,
-          topics: [{ course: KON_PRODUKTION, parts: [] }],
-          where: 'Produktion und Verfahrenswahl', ready: true,
+          topics: [{ course: KON_PRODUKTION, parts: [] }, { course: KON_DIN, parts: [] }],
+          where: 'Produktion und Verfahrenswahl, Einteilung nach DIN 8580', ready: true,
         },
         { task: 2, title: 'Kostenvergleich', points: [7, 7], tone: 'violet', icon: 'diagram', practice: null, topics: [{ course: KON_KOSTEN, parts: ['arten', 'vergleich'] }], where: 'Kosten und Wirtschaftlichkeit', ready: true },
         { task: 3, title: 'Gusswerkstoffe und Gießbarkeit', points: [7, 7], tone: 'orange', icon: 'casting', practice: null, topics: [{ course: KON_GUSSWERKSTOFFE, parts: [] }], where: 'Gusswerkstoffe und Gießbarkeit', ready: true },
         { task: 4, title: 'Gießverfahren: Ablauf, Form und Kerne', points: [10, 10], tone: 'orange', icon: 'mould', practice: null, topics: [{ course: KON_GIESSVERFAHREN, parts: [] }], where: 'Form- und Gießverfahren', ready: true },
         { task: 5, title: 'Additive Fertigung oder Sintern', points: [5, 5], tone: 'orange', icon: 'grains', practice: null, where: 'Additive Fertigungsverfahren und Sintern, sobald sie da sind', ready: false },
         { task: 6, title: 'Umformen', points: [5, 5], tone: 'emerald', icon: 'forming', practice: null, where: 'Gebiet Umformen, sobald es da ist', ready: false },
-        { task: 7, title: 'Grundsätze und Nachhaltigkeit', points: [8, 8], tone: 'violet', icon: 'construct', practice: null, where: 'Grundsätze des Gestaltens, sobald sie da sind', ready: false },
+        { task: 7, title: 'Grundsätze und Nachhaltigkeit', points: [8, 8], tone: 'violet', icon: 'construct', practice: null, topics: [{ course: KON_GRUNDSAETZE, parts: [] }], where: 'Grundsätze des Gestaltens', ready: true },
         { task: 8, title: 'Guss- und Druckteil gestalten', points: [5, 5], tone: 'orange', icon: 'construct', practice: null, where: 'Gestaltung von Gussteilen und 3D-Druck-Teilen, sobald sie da ist', ready: false },
         {
           task: 9, title: 'Blechteil: Biegen, Zuschnitt und Stanzen', points: [8, 8], tone: 'emerald', icon: 'forming', practice: null,
