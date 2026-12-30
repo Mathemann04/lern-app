@@ -81,6 +81,10 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-biegezone:x', 'kon-walzen', 'kon-walzen:schraeg', 'kon-walzen:quer,topf', 'kon-walzen:ab,riss', 'kon-biegefehler', 'kon-biegefehler:topf', 'kon-federn:80-2x4', 'kon-federn:95-2', 'kon-federn:95-2x4,x', 'kon-federn-spiel:87', 'kon-federn-spiel:abc',
       'kon-profil:2x4,5l60l40', 'kon-profil:2x4,40', 'kon-profil:2x4,40l40,x', 'kon-profil:0x4,40l40', 'kon-abwicklung:2x4,40l40,a', 'kon-abwickeln:2x4', 'kon-biegeloch:2x4,8', 'kon-biegeloch:2x4,1-10', 'kon-biegeloch:2x4,8-10,x', 'kon-biegeloch-spiel:19', 'kon-biegeloch-spiel:x',
       'kon-biegeteil:2x4,3-10', 'kon-biegeteil:2x4,3-10-6', 'kon-blech:loch', 'kon-blech:topf-gut', 'kon-blech:loch-mittel', 'kon-blech-stellen:loch-gut,ecke-gut,stufe-gut', 'kon-blech-stellen:loch-gut,loch-gut,stufe-gut,ecke-gut',
+      // Schweißen und Löten (Schritt 6): unbekannter Träger, Naht oder Form, eine einzelne Naht zum Vergleichen, dieselbe Kachel zweimal, Kräfte, die nicht wachsen
+      'kon-verzug', 'kon-verzug:topf-oben-auf', 'kon-verzug:flach-links-auf', 'kon-verzug:flach-oben-krumm', 'kon-verzug:flach-oben-auf,x', 'kon-verzug-spiel:flach-beide', 'kon-verzug-spiel:topf-oben', 'kon-kehlnaht:4', 'kon-kehlnaht:0x100', 'kon-kehlnaht:4x100,x',
+      'kon-naehte:4x100', 'kon-naehte:4x100,x', 'kon-naht-spiel:4', 'kon-schweiss:rippe', 'kon-schweiss:topf-gut', 'kon-schweiss-stellen:rippe-gut,kante-gut,naht-gut', 'kon-schweiss-stellen:rippe-gut,rippe-gut,kante-gut,naht-gut', 'kon-ausfuehrungen', 'kon-ausfuehrungen:topf', 'kon-ausfuehrungen:kasten,x',
+      'kon-loet:luft', 'kon-loet:luft-mittel', 'kon-loet-stellen:luft-gut,luft-gut,weit-gut,nut-gut', 'kon-spalt:bolzen', 'kon-spalt:topf-eng', 'kon-spalt:bolzen-eng,topf', 'kon-spalt-spiel:3', 'kon-lote:topf', 'kon-ueberlappung:9-8-7-6', 'kon-ueberlappung:9-12-15',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })

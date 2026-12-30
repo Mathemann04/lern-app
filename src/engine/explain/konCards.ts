@@ -4,6 +4,7 @@ import type { Card } from './cards.ts'
 import { KON_BIEGEN_CARDS } from './konBiegenCards.ts'
 import { KON_KOSTEN_CARDS } from './konKostenCards.ts'
 import { KON_MONTAGE_CARDS } from './konMontageCards.ts'
+import { KON_FUEGEN_CARDS } from './konFuegenCards.ts'
 import { KON_SPANTEILE_CARDS } from './konSpanteileCards.ts'
 
 // Lernkarten Konstruktion 1 (M15), ein Ordner je Thema; seit Schritt 1a „Form- und Gießverfahren“, seit 1b „Gusswerkstoffe und
@@ -561,4 +562,5 @@ export const KON_CARD_LIST: readonly Card[] = [
   ...KON_MONTAGE_CARDS,
   ...KON_SPANTEILE_CARDS,
   ...KON_BIEGEN_CARDS,
+  ...KON_FUEGEN_CARDS,
 ]

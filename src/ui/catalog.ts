@@ -379,6 +379,9 @@ export const KON_SPANTEILE = 'kon-spanteile'
 // seit Schritt 5
 export const KON_BIEGEN = 'kon-biegen'
 export const KON_UMFORMTEILE = 'kon-umformteile'
+// M15 Schritt 6
+export const KON_SCHWEISSTEILE = 'kon-schweissteile'
+export const KON_LOETEN = 'kon-loeten'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1808,6 +1811,30 @@ const umformteileParts: CoursePart[] = [
   { id: 'beurteilen', title: 'Teil beurteilen', levels: [1, 2, 3] },
 ]
 
+// Konstruktion, „Gestaltung von Schweißverbindungen“ (M15 Schritt 6)
+const schweissteileLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Gut gestaltetes Schweißteil erkennen, Tragfläche und Schweißgut, Verzug in Bildern ordnen, Ausführungen zuordnen', examples: [] },
+  { level: 2, available: true, title: 'Ungünstige Stelle finden und ändern, dicke Naht durch lange dünne ersetzen, Verzug vorhersagen und verringern, ab wann sich ein Werkzeug lohnt', examples: [] },
+  { level: 3, available: true, title: 'Ohne Formel: Nahtlänge am Bauteil, Ersparnis in Prozent, Verzug begründen, Ausführung für zwei Lagen wählen', examples: [] },
+]
+const schweissteileParts: CoursePart[] = [
+  { id: 'naehte', title: 'Nähte und Bleche anordnen', levels: [1, 2, 3] },
+  { id: 'nahtdicke', title: 'Nahtdicke und Schweißgut', levels: [1, 2, 3] },
+  { id: 'verzug', title: 'Schweißverzug', levels: [1, 2, 3] },
+  { id: 'vergleich', title: 'Ausführungen vergleichen', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Löten und Kleben“ (M15 Schritt 6: Löten; Schritt 14 ergänzt Kleben)
+const loetenLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Weich, hart oder Hochtemperatur, passendes Lot, löten oder schweißen, der richtige Spalt', examples: [] },
+  { level: 2, available: true, title: 'Lot mit Schmelzbereich, geänderte Lage, kleinste Überlappung, misslungene Lötstelle verstehen', examples: [] },
+  { level: 3, available: true, title: 'Begründen wie in der Klausur, Lot bei geändertem Einsatz, Fehler abstellen, ungünstige Stellen ändern', examples: [] },
+]
+const loetenParts: CoursePart[] = [
+  { id: 'arten', title: 'Lötarten, Lote und Vergleich', levels: [1, 2, 3] },
+  { id: 'gestalten', title: 'Lötteile gestalten', levels: [1, 2, 3] },
+]
+
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
 const gruppenLevels: LevelPreview[] = [
   {
@@ -3221,7 +3248,7 @@ export const SUBJECTS: readonly Subject[] = [
           where: 'Biegen und Gestaltung von Umformteilen', ready: true,
         },
         { task: 10, title: 'Drehen und Schleifen', points: [8, 8], tone: 'rose', icon: 'cutting', practice: null, topics: [{ course: KON_SPANTEILE, parts: [] }], where: 'Gestaltung spanend gefertigter Teile', ready: true },
-        { task: 11, title: 'Schweißen und Löten', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, where: 'Gestaltung von Schweißverbindungen, sobald sie da ist', ready: false },
+        { task: 11, title: 'Schweißen und Löten', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, topics: [{ course: KON_SCHWEISSTEILE, parts: [] }, { course: KON_LOETEN, parts: [] }], where: 'Gestaltung von Schweißverbindungen, Löten', ready: true },
         { task: 12, title: 'Montage', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, topics: [{ course: KON_MONTAGE, parts: [] }], where: 'Montagegerecht gestalten', ready: true },
       ],
     },
@@ -3378,8 +3405,31 @@ export const SUBJECTS: readonly Subject[] = [
         examTasks: [11, 12],
         courses: [
           konSoon('kon-schweissen', 'Schweißverfahren', 'Buch 5.1 bis 5.4', 'Einteilung und Wahl, Wärmeeinflusszone, Schutzgas- und Widerstandsschweißen', 'joining', { meanwhile: SLIDES_MISSING }),
-          konSoon('kon-schweissteile', 'Gestaltung von Schweißverbindungen', 'Buch 5.5', 'Nähte anordnen, Nahtdicke und Kosten, Schweißverzug, Ausführungen vergleichen', 'construct'),
-          konSoon('kon-loeten', 'Löten und Kleben', 'Buch 5.6 bis 5.9', 'Löten, Lötverbindungen gestalten, Kleben', 'joining'),
+          {
+            id: KON_SCHWEISSTEILE,
+            title: 'Gestaltung von Schweißverbindungen',
+            description: 'Nähte anordnen, Nahtdicke und Schweißgut, Schweißverzug, Ausführungen vergleichen',
+            icon: 'construct',
+            place: 'Buch 5.5',
+            cards: 'kon-schweissteile',
+            levels: schweissteileLevels,
+            free: true,
+            focus: true,
+            parts: schweissteileParts,
+          },
+          {
+            id: KON_LOETEN,
+            title: 'Löten und Kleben',
+            description: 'Lötarten, passendes Lot, löten oder schweißen, Lötteile gestalten. Kleben kommt später',
+            icon: 'joining',
+            place: 'Buch 5.6 bis 5.9',
+            cards: 'kon-loeten',
+            levels: loetenLevels,
+            // nur geführt: Hier wird nichts gerechnet
+            free: false,
+            focus: true,
+            parts: loetenParts,
+          },
           {
             id: KON_MONTAGE,
             title: 'Montagegerecht gestalten',

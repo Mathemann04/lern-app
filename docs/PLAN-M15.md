@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4 und 5 sind fertig (30.12.2026), als Nächstes Schritt 6.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4, 5 und 6 sind fertig (30.12.2026), als Nächstes Schritt 7.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -352,6 +352,46 @@ U-Profil 40, 60, 40 mm, 3 mm dick, $v = 6{,}7$ mm: 126,6 mm; Blech 3 mm, Innenra
 | `kon-masse-verwechselt` | Regel eines anderen Maßes benutzt | $4 \cdot 6 = 24$ |
 | `kon-masse-vergleich` | Vorhandenes und nötiges Maß vertauscht | $8 \ge 10{,}5$ |
 
+**Schweißteile** (Schritt 6; dünne Naht 4 mm × 300 mm: 1200 mm² und 4800 mm³, dicke Naht 10 mm × 120 mm: 1200 mm² und 12 000 mm³, 60 % gespart; stehendes Blech 150 mm × 12 mm auf einer Platte von 250 mm, beidseitig
+geschweißt: 300 mm; je Seite vier Stücke von 40 mm mit Lücken von 50 mm: 320 mm; 1500 mm Naht bei 500 mm in der Minute und 72 € je Stunde: 3 min und 3,60 €, Werkzeug 1800 €: 500 Stück):
+
+| Id | Fehler | Beispiel (falsch) |
+| --- | --- | --- |
+| `kon-naht-flaeche-quadrat` | Nahtdicke bei der Tragfläche quadriert | $4^2 \cdot 300 = 4800$ |
+| `kon-naht-flaeche-schenkel` | Breite der Naht statt ihrer Dicke genommen | $2 \cdot 4 \cdot 300 = 2400$ |
+| `kon-naht-flaeche-halb` | Tragfläche halbiert | $\frac{4 \cdot 300}{2} = 600$ |
+| `kon-naht-seite` | Nur eine Seite gezählt | $4 \cdot 150 = 600$ |
+| `kon-naht-volumen-einfach` | Mit der Tragfläche statt dem Querschnitt gerechnet | $4 \cdot 300 = 1200$ |
+| `kon-naht-volumen-halb` | Grundseite des Dreiecks zu kurz angenommen | $\frac{4 \cdot 4}{2} \cdot 300 = 2400$ |
+| `kon-naht-volumen-doppelt` | Dreieck wie ein Rechteck gerechnet | $2 \cdot 4 \cdot 4 \cdot 300 = 9600$ |
+| `kon-naht-umfang` | Seiten ohne Naht mitgezählt | $2 \cdot (150 + 12) = 324$ |
+| `kon-naht-platte` | Mit der Platte statt dem aufgeschweißten Teil gerechnet | $2 \cdot 250 = 500$ |
+| `kon-naht-luecken` | Lücken zwischen den Nahtstücken mitgezählt | $2 \cdot (4 \cdot 40 + 3 \cdot 50) = 620$ |
+| `kon-naht-stuecke` | Nur ein Nahtstück gezählt | $2 \cdot 40 = 80$ |
+| `kon-naht-eine` | Gesamtlänge statt Länge je Seite | $\frac{1200}{4} = 300$ |
+| `kon-naht-laenge-quadrat` | Durch das Quadrat der Nahtdicke geteilt | $\frac{1200}{2 \cdot 4^2} = 37{,}5$ |
+| `kon-naht-laenge-mal` | Malgenommen statt geteilt | $\frac{1200 \cdot 4}{2} = 2400$ |
+| `kon-naht-laenge-gleich` | Länge unverändert gelassen | $L = 120$ |
+| `kon-naht-laenge-umgekehrt` | Verhältnis der Nahtdicken umgedreht | $\frac{120 \cdot 4}{10} = 48$ |
+| `kon-naht-laenge-quadratisch` | Schweißgut statt Tragfläche gleich gelassen | $\frac{10^2 \cdot 120}{4^2} = 750$ |
+| `kon-naht-platz` | Platz und Nahtlänge falsch verglichen | $300 \le 240$ |
+| `kon-naht-anteil` | Rest statt Ersparnis angegeben | $\frac{4800}{12000} \cdot 100\,\% = 40\,\%$ |
+| `kon-naht-bezug` | Auf die falsche Naht bezogen | $\frac{12000 - 4800}{4800} \cdot 100\,\% = 150\,\%$ |
+| `kon-naht-quadrat-ersparnis` | Längere Naht nicht berücksichtigt | $\frac{12000 - 4^2 \cdot 120}{12000} \cdot 100\,\% = 84\,\%$ |
+| `kon-naht-traegt` | Zu schwache Naht gewählt | $4 \cdot 250 = 1000 < 1200$ |
+| `kon-naht-mehr-gut` | Naht mit mehr Schweißgut gewählt | $10^2 \cdot 120 > 4^2 \cdot 300$ |
+| `kon-schweiss-zeit-umgekehrt` | Bruch umgedreht | $\frac{500}{1500} \approx 0{,}33$ |
+| `kon-schweiss-zeit-kanten` | Zwei Kanten doppelt gezählt | $2 \cdot \frac{1500}{500} = 6$ |
+| `kon-schweiss-zeit-stunde` | Sekunden statt Minuten | $60 \cdot \frac{1500}{500} = 180$ |
+| `kon-schweiss-lohn-stunde` | Minuten mit dem Preis der Stunde malgenommen | $3 \cdot 72 = 216$ |
+| `kon-schweiss-lohn-ganz` | Eine ganze Stunde je Stück gerechnet | $1 \cdot 72 = 72$ |
+| `kon-schweiss-lohn-geteilt` | Preis durch die Zeit geteilt | $\frac{72}{3} = 24$ |
+| `kon-schweiss-lohn-hundert` | Mit 100 Minuten je Stunde gerechnet | $\frac{3 \cdot 72}{100} = 2{,}16$ |
+| `kon-schweiss-stueck-lohn` | Durch den Preis der Stunde geteilt | $\frac{1800}{72} = 25$ |
+| `kon-schweiss-stueck-mal` | Malgenommen statt geteilt | $1800 \cdot 3{,}60 = 6480$ |
+| `kon-schweiss-stueck-zeit` | Euro durch Minuten geteilt | $\frac{1800}{3} = 600$ |
+| `kon-schweiss-seite` | Stückzahl falsch verglichen | $900 < 500$ |
+
 Werte, die weniger als 6 % neben der Lösung liegen, fallen als falsche Antwort weg (`tolerantWrongs`). Das trifft Schwindmaß,
 Bearbeitungszugabe, Rückfederung (Winkel und Radius) und oft die Zuschnittlänge: Dort zeigen die Antworten den **Rechenweg** statt nur
 der Zahl, und frei zählt das Ergebnis mit enger Toleranz.
@@ -388,7 +428,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 3b | „Gestaltung spanend gefertigter Teile“: Freistich, Gewindegrundloch, Zentrierbohrung nachrechnen | **fertig** (29.12.2026, siehe unten) |
 | 4 | Klausurmodus: Klausur-Karte, Klausur-Überblick, offene Antworten mit Stichpunkten, Klausuraufgaben 1 bis 4, 10 und 12 | **fertig** (29.12.2026, siehe unten) |
 | 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | **fertig** (30.12.2026, siehe unten) |
-| 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | Extra hoch |
+| 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | **fertig** (30.12.2026, siehe unten) |
 | 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | Hoch |
 | 8 | „Grundlagen der Umformtechnik“ mit Anisotropie, Textur, Umformgrad; Klausuraufgabe 6 | Hoch |
 | 9 | „Additive Fertigungsverfahren“; „Gestaltung von 3D-Druck-Teilen“; Klausuraufgabe 5; Probeklausur Teil FV | Hoch |
@@ -507,10 +547,24 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   nannten die gefragte Stelle beim Namen, beim Zuordnen der Abhilfen standen nur die der ungünstigen Stellen zur Wahl (seitdem auch die der guten, ebenso bei Montage und Spanteilen). Dazu: Ein kleineres Loch hilft
   nach der Lochregel doch, einige gezeichnete Schenkel waren kürzer als die eigene Regel, zwei Biegefehler passten beide. Messbares sichern Tests (`biegenRechnung.test.ts`, `umformteileRechnung.test.ts`).
 
-**Einstieg für Schritt 6:** Schweißverbindungen sind wieder Stellen gut und ungünstig (`designSpots.ts`, `generators/spots.ts`, Kacheln `SpotTiles.tsx`, neuestes Muster `bendSpots.ts` mit `BendSpotView.tsx`); neu sind der
-Verzug in vier Zuständen zum Ordnen und die Nahtfläche als Rechnung. Klausuraufgabe 11 nach `.claude/rules/konstruktion-klausur.md`, Muster `exam/task9.ts`.
+**Schritt 6 gebaut (30.12.2026):**
 
-**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 5 sind es 59 (erreicht), nach 6 67, nach 7 75, nach 8 80, nach 9 85, nach 11 alle
+- **Gestaltung von Schweißverbindungen** (Fügen, Buch 5.5; Unterthemen Nähte und Bleche anordnen, Nahtdicke und Schweißgut, Schweißverzug, Ausführungen vergleichen): 36 Wissensfragen und dreizehn Arten erzeugter
+  Aufgaben: Tragfläche und Schweißgut rechnen, Nahtlänge aus der Lage, dicke Naht durch eine dünne ersetzen, sparsamste von vier Nähten, Ändern ohne Zahlen; Verzug in vier Bildern ordnen, Gestalt heiß und kalt, vom
+  krummen Teil zurück zur Naht, Maßnahmen einteilen; zwei Ausführungen von acht Teilen vergleichen und je nach Lage wählen, ab wann sich Biegen statt Schweißen lohnt; zwölf Stellen gut und ungünstig.
+- **Löten und Kleben, Teil Löten** (Buch 5.6): 30 Wissensfragen und acht Arten: Lötart nach dem Schmelzbereich, Lot auswählen, löten oder schweißen, Lötspalt, kleinste Überlappung, misslungene Lötstelle, neun Stellen
+  gut und ungünstig. Kleben kommt mit Schritt 14.
+- **Schweißen geführt und frei**, Löten geführt (dort gibt es kaum etwas zu rechnen). 34 neue Rechenfehler (Katalog oben), fünfzehn Lernkarten.
+- **Zum Anfassen:** Verzug auf Knopfdruck (schweißen, abkühlen, das Teil biegt sich erst nach der einen, dann nach der anderen Seite), Nahtdicke schieben bei gleicher Tragfläche, Lötspalt schieben.
+- **Klausuraufgabe 11** (8 Punkte): Verzug mit Begründung, Vergleich oder Nahtrechnung mit Folgefehlern oder vier Stellen, dazu eine Frage zum Löten.
+- **Inhaltliche Prüfung** (30.12.2026): kein Rechenfehler, 26 Funde, alle behoben. Am häufigsten verriet ein Text zu einer falschen Antwort die richtige. Dazu: Fehlte einem Lot nur der verlangte Abstand von
+  50 °C, hieß es trotzdem „würde weich“; Stückzahl und Glühen, von denen zwei Stellen abhängen, standen nicht in der Aufgabe; bei zwei Stellen passten die Abhilfen gegenseitig; „ungefähr 2,5“, wo es genau 2,5
+  sind. In Klausuraufgabe 11 zählen mehr richtige Antworten, und Zahlenaufgaben verraten keine Maßnahme gegen Verzug mehr. Messbares sichern Tests (`schweissteileRechnung.test.ts`, `konExamRechnung.test.ts`).
+
+**Einstieg für Schritt 7:** „Grundsätze des Gestaltens“ sind vor allem Begriffe und Zielkonflikte: Wissensfragen, Zuordnen und offene Antworten; „Einteilung nach DIN 8580“ lässt sich als Baum zum Einordnen bauen (Muster
+`kon-baum` bei den Gießverfahren). Klausuraufgabe 7 nach `.claude/rules/konstruktion-klausur.md`; dazu kommt die Frage zu DIN 8580 in Aufgabe 1 (`exam/task1.ts`).
+
+**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 6 sind es 67 (erreicht), nach 7 75, nach 8 80, nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.
 
 **Wenn die Zeit nicht reicht:** Die Schritte 12 bis 14 kommen zuletzt; sie kamen in den drei Prüfungen kaum vor. Zum Lernen vor der Klausur hat der

@@ -36,7 +36,7 @@ export const hasStep = (calc: Calc, id: string) => calc.task.steps.some((s) => s
 
 // Zahl einer Antwort, so wie die Schritte sie schreiben („$10\,900$ € im Jahr“ → 10900); null bei Text
 export function valueOfContent(content: string): Rational | null {
-  const match = /^\$(-?[\d{},\\]+?)(?:\\,\\text\{[^}]*\}(?:\^2)?|\\,\\%|\^\\circ)?\$/.exec(content)
+  const match = /^\$(-?[\d{},\\]+?)(?:\\,\\text\{[^}]*\}(?:\^[23])?|\\,\\%|\^\\circ)?\$/.exec(content)
   return match ? readNumber(match[1].replaceAll('\\,', '').replace('{,}', ',')) : null
 }
 

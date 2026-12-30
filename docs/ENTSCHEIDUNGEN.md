@@ -4556,3 +4556,11 @@ Neue Entscheidungen unten anfügen.
   - **Nur Biegungen um 90° beim Zuschnitt**, weil der Ausgleichswert der Vorlesung dafür gilt. Bei der Rückfederung kommen auch andere Winkel vor, immer als Biegewinkel (flach = 0°).
   - **„Gestaltung von Umformteilen“ ist schon offen**, obwohl Tiefziehteile erst mit Schritt 10 kommen; die Kachel sagt das dazu.
   - **Klausuraufgabe 9 heißt weiter „Blechteil: Biegen, Zuschnitt und Stanzen“**; Abwicklung skizzieren und Anordnen im Streifen kommen mit Schritt 10 dazu.
+- 30.12.2026: **M15 Schritt 6** („Gestaltung von Schweißverbindungen“, „Löten und Kleben“, Teil Löten, Klausuraufgabe 11). Entschieden beim Bauen:
+  - **Der Verzug läuft auf Knopfdruck ab** und lässt sich mit einem Regler zurückdrehen; zwei Balken zeigen, welche Seite gerade länger ist. Nach der Spannung an der kalten Naht fragt die App nicht, weil Skript
+    und Fachliteratur sich dort widersprechen (offen, siehe Teil 2 der Notizen, Abschnitt 9).
+  - **Formeln zur Naht stehen nur in den Grundlagen dabei.** In der Prüfung lagen sie nicht bei.
+  - **Vorwärmen und Einspannen sind nie falsche Antworten** gegen Verzug, beides hilft.
+  - **Schmelzbereiche der Lote sind gerundete Beispielwerte** aus frei zugänglichen Nachschlagewerken (chemie.de, Wikipedia). Spaltmaße nennt die App nicht, dazu gibt die Vorlesung keine Zahl vor.
+  - **Löten gibt es nur geführt:** Zu rechnen ist dort fast nichts, eintippen brächte nichts.
+  - **„Löten und Kleben“ ist schon offen**, obwohl Kleben erst mit Schritt 14 kommt; die Kachel sagt das dazu.

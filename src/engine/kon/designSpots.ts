@@ -9,6 +9,10 @@ export type DesignSpot = {
   readonly id: string
   // Worum es geht, ohne den Mangel zu nennen
   readonly name: string
+  // Angabe, ohne die man dem Bild nicht ansieht, ob es gut ist (Stückzahl, Glühen), ohne Punkt: steht in jeder Aufgabe mit dieser Stelle
+  readonly given?: string
+  // Stellen, deren Abhilfe hier auch passte: stehen nie im selben Bild
+  readonly apart?: readonly string[]
   // Mangel im Bild (Antwort auf „Was stört hier?“) und Abhilfe, beide ohne Punkt
   readonly flaw: string
   readonly fix: string

@@ -230,6 +230,9 @@
   --kon-a: oklch(54.6% 0.245 262.881);
   --kon-b: oklch(64.6% 0.222 41.116);
   --kon-c: oklch(60% 0.118 184.704);
+  /* Schweißnaht und Lot (M15 Schritt 6) */
+  --kon-weld: oklch(55% 0.125 48);
+  --kon-solder: oklch(80% 0.145 88);
 }
 
 /* Dunkles Design (Klasse dark am html-Element, gesetzt in index.html und useTheme.ts). Die Leitern
@@ -270,6 +273,8 @@
   --kon-a: oklch(66% 0.17 255);
   --kon-b: oklch(69% 0.18 50);
   --kon-c: oklch(68% 0.115 184);
+  --kon-weld: oklch(66% 0.13 50);
+  --kon-solder: oklch(78% 0.13 90);
 
   --color-zinc-50: oklch(21% 0.006 285.885);
   --color-zinc-100: oklch(27.4% 0.006 286.033);

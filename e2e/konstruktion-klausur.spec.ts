@@ -3,7 +3,7 @@ import { examState, gradeExam, itemsOf, openAnswer, sequenceAnswer, totalPoints,
 import type { ExamAnswers, ExamItem, ExamItemBuild, ExamTask } from '../src/engine/exam/types.ts'
 import { KON_EXAM_TASKS } from '../src/engine/kon/exam/index.ts'
 
-// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
+// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
 // Abgabe Stichpunkte abhaken), Bildern zum Ordnen, eingetippten Beträgen und Folgefehlern
 
 function collectErrors(page: Page): string[] {
@@ -65,7 +65,7 @@ test('Klausur-Karte, Klausur-Überblick und Klausuraufgaben im Gebiet', async ({
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/konstruktion$/)
   await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Die Prüfung kann anders aussehen.')
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(7)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(8)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).toContainText('kommt noch')
   await expectCleanPage(page, 'Überblick')
   await page.getByRole('listitem', { name: 'Klausuraufgabe 12', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
@@ -194,5 +194,33 @@ test('Blechteil: falsche Zuschnittlänge kostet nur ihre Punkte, der angebaute S
   await expect(page.getByTestId('exam-score')).toHaveText('6 von 8 Punkten')
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expectCleanPage(page, 'Blechteil')
+  expect(errors).toEqual([])
+})
+
+test('Schweißen und Löten: falsche Nahtlänge kostet einen Punkt, Schweißgut und Ersparnis zählen als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = seedWhere(11, (items) => items.some((x) => x.id === 'b-gespart') && items.some((x) => x.id === 'a-ablauf'))
+  const task = await openTask(page, 11, seed)
+  const boxes = page.getByTestId('exam-item')
+  await expect(boxes.first().getByTestId('kon-beam')).toHaveCount(4)
+  let answers: ExamAnswers = {}
+  for (const [i, item] of itemsOf(task).entries()) {
+    const build = buildOf(task, answers, item.id)
+    const option = item.id === 'b-neu' ? build.options.find((o) => o.id !== build.correct)!.id : build.expected
+    answers = withAnswer(task, answers, item.id, await answerItem(boxes.nth(i), build, { option }))
+  }
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  // offene Fragen: alle Stichpunkte stehen auf dem Papier, angehakt werden nur so viele, wie Punkte bringen
+  const checks = page.getByTestId('key-points')
+  for (const [i, item] of itemsOf(task).filter((x) => buildOf(task, answers, x.id).open).entries()) {
+    const { keys } = buildOf(task, answers, item.id).open!
+    for (const at of keys.keys()) await checks.nth(i).getByRole('checkbox').nth(at).check()
+    answers = withAnswer(task, answers, item.id, openAnswer(keys.map((k) => k.id)))
+  }
+  await page.getByRole('button', { name: 'Auswertung zeigen' }).click()
+  expect(gradeExam(task, answers).points).toBe(7)
+  await expect(page.getByTestId('exam-score')).toHaveText('7 von 8 Punkten')
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expectCleanPage(page, 'Schweißen und Löten')
   expect(errors).toEqual([])
 })
