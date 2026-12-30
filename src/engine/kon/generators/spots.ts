@@ -83,9 +83,9 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
 
   // jeder Stelle die Abhilfe zuordnen; gute Stellen brauchen keine
   function assignStep(rng: Rng, chosen: readonly DesignSpot[], badIds: ReadonlySet<string>, number: (j: DesignSpot) => number, figure: string, cards: readonly string[]): GuidedStep {
-    const bad = chosen.filter((j) => badIds.has(j.id))
     const answerOf = (j: DesignSpot) => (badIds.has(j.id) ? j.id : 'keine')
-    const targets = [...rng.shuffle(bad.map((j) => ({ id: j.id, content: j.fix }))), { id: 'keine', content: 'Hier ist nichts zu ändern' }]
+    // auch die Abhilfen der guten Stellen stehen zur Wahl, sonst verriete die Liste, welche beiden ungünstig sind
+    const targets = [...rng.shuffle(chosen.map((j) => ({ id: j.id, content: j.fix }))), { id: 'keine', content: 'Hier ist nichts zu ändern' }]
     const rows: MatchRow[] = chosen.map((j) => ({
       id: `stelle-${number(j)}`,
       content: `Stelle ${number(j)}`,
@@ -96,7 +96,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
         .map((t) =>
           t.id === 'keine'
             ? rowTrap(t.id, j.mis, ex(`Schau genauer hin: ${j.flaw}.`, `${j.flaw}.`))
-            : rowTrap(t.id, j.mis, badIds.has(j.id) ? ex(`Diese Abhilfe gehört zu einer anderen Stelle. Hier stört etwas anderes: ${j.flaw}.`, `Hier stört etwas anderes: ${j.flaw}.`) : ex('Was genau würde diese Abhilfe hier verbessern?', 'Was würde diese Abhilfe hier verbessern?')),
+            : rowTrap(t.id, j.mis, badIds.has(j.id) ? ex(`Diese Abhilfe gehört zu einer anderen Stelle. Hier stört etwas anderes: ${j.flaw}.`, `Hier stört etwas anderes: ${j.flaw}.`) : t.id === j.id ? ex('Schau noch einmal hin: Ist das hier nicht schon so gemacht?', 'Ist das hier nicht schon so gemacht?') : ex('Was genau würde diese Abhilfe hier verbessern?', 'Was würde diese Abhilfe hier verbessern?')),
         ),
     }))
     return {

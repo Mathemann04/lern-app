@@ -1,4 +1,5 @@
 import { type AssemblyFigure, assemblyFigure, assemblyFigureText } from './assemblyFigures.ts'
+import { type BendFigure, bendFigure, bendFigureText, isBendFigure } from './bendFigures.ts'
 import { type Defect, type PhaseId, SHRINK_PHASES, defectById } from './castDefects.ts'
 import { type Graphite, graphiteById } from './castMetals.ts'
 import { type CostFigure, costFigure, costFigureText } from './costFigures.ts'
@@ -39,6 +40,8 @@ import { CHAIN_PARTS, type ChainMark, type ChainPartId, type ChainPoint, type Ch
 // kon-arbeitsplan, kon-bauvergleich, kon-bauweisen, kon-baugruppe, kon-kette in assemblyFigures.ts
 // „Gestaltung spanend gefertigter Teile“ (Schritt 3b): kon-welle, kon-bund, kon-sitze, kon-dreh, kon-grundloch, kon-zentrier, kon-spitzen,
 // kon-absatz (je mit Unterarten) in turnFigures.ts
+// „Biegen“ und „Gestaltung von Umformteilen“ (Schritt 5): kon-biegezone, kon-walzen, kon-biegefehler, kon-federn, kon-profil, kon-abwicklung,
+// kon-abwickeln, kon-biegeloch, kon-biegeteil, kon-blech (je mit Unterarten) in bendFigures.ts
 
 export type KonFigure =
   | { readonly kind: 'sand'; readonly workpiece: Workpiece; readonly step: SandStep }
@@ -60,6 +63,7 @@ export type KonFigure =
   | CostFigure
   | AssemblyFigure
   | TurnFigure
+  | BendFigure
 
 export { isKonFigureId } from './figureId.ts'
 
@@ -130,7 +134,7 @@ export function konFigure(id: string): KonFigure | null {
   if (id === 'kon-dreieck') return { kind: 'triangle', effects: null }
   if (id === 'kon-schwinden') return { kind: 'shrink', order: null }
   const at = id.indexOf(':')
-  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, [])
+  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, []) ?? bendFigure(id, [])
   const [name, rest] = [id.slice(0, at), id.slice(at + 1).split(',')]
   const process = (text: string) => PROCESSES.find((p) => p.id === text)
   switch (name) {
@@ -196,7 +200,7 @@ export function konFigure(id: string): KonFigure | null {
       return rest.length === 1 && order.length === SHRINK_PHASES.length && SHRINK_PHASES.every((p) => order.includes(p.id)) ? { kind: 'shrink', order: order as PhaseId[] } : null
     }
   }
-  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest)
+  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest) ?? bendFigure(name, rest)
 }
 
 // Ids mit Nummern statt Namen (Beschriften, Antippen)
@@ -259,7 +263,7 @@ export function konFigureText(f: KonFigure): string {
     case 'pieces':
       return costFigureText(f)
     default:
-      return isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
+      return isBendFigure(f) ? bendFigureText(f) : isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
   }
 }
 

@@ -1,6 +1,7 @@
 import { euroTex, numberTex } from '../kon/format.ts'
 import { type Option, selectionCase, totalCost } from '../kon/selection.ts'
 import type { Card } from './cards.ts'
+import { KON_BIEGEN_CARDS } from './konBiegenCards.ts'
 import { KON_KOSTEN_CARDS } from './konKostenCards.ts'
 import { KON_MONTAGE_CARDS } from './konMontageCards.ts'
 import { KON_SPANTEILE_CARDS } from './konSpanteileCards.ts'
@@ -559,4 +560,5 @@ export const KON_CARD_LIST: readonly Card[] = [
   ...KON_KOSTEN_CARDS,
   ...KON_MONTAGE_CARDS,
   ...KON_SPANTEILE_CARDS,
+  ...KON_BIEGEN_CARDS,
 ]

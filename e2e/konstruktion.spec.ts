@@ -1,7 +1,7 @@
 import { type Page, expect, test } from '@playwright/test'
 import { konCourseEngine } from '../src/engine/kon/engine.ts'
 
-// Konstruktion 1 (M15 Schritt 1a): Fach mit fünf Gebieten (kommende blass), Gebiet „Urformen“ mit Zwischenüberschriften, Thema
+// Konstruktion 1 (M15 Schritt 1a): Fach mit fünf Gebieten (kommende Themen blass), Gebiet „Urformen“ mit Zwischenüberschriften, Thema
 // „Form- und Gießverfahren“, Bilder ordnen durch Antippen, im Bild antippen, Verfahren wählen, Ablauf zum Durchblättern
 
 function collectErrors(page: Page): string[] {
@@ -39,7 +39,9 @@ test('Konstruktion: Start → Fach → Gebiet mit Zwischenüberschriften → The
   await page.getByRole('link', { name: /^Konstruktion 1/ }).click()
   await expect(page).toHaveURL(/#\/fach\/konstruktion$/)
   await expect(page.getByRole('heading', { name: 'Konstruktion 1', level: 1 })).toBeVisible()
-  await expect(page.getByTestId('area-soon')).toHaveText([/^Umformen.*kommt noch$/])
+  // seit „Biegen“ (Schritt 5) hat jedes Gebiet ein spielbares Thema
+  await expect(page.getByTestId('area-soon')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Umformen/ })).toHaveAttribute('href', '#/gebiet/kon-umformen')
   // Fügen ist seit „Montagegerecht gestalten“ (Schritt 3a) offen, Trennen seit „Gestaltung spanend gefertigter Teile“ (3b)
   await expect(page.getByRole('link', { name: /^Trennen/ })).toHaveAttribute('href', '#/gebiet/kon-trennen')
   await expect(page.getByRole('link', { name: /^Fügen/ })).toHaveAttribute('href', '#/gebiet/kon-fuegen')

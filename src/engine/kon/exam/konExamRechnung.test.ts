@@ -6,7 +6,7 @@ import { num } from '../texCheck.ts'
 import { KON_EXAM_TASKS } from './index.ts'
 import { isRational } from './shared.ts'
 
-// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
+// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4) und 9 (Schritt 5) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
 // richtigen und einmal mit falschen Zwischenergebnissen (Folgefehler).
 
 const SEEDS = Array.from({ length: 150 }, (_, i) => i + 1)
@@ -133,6 +133,44 @@ describe('Klausuraufgabe 2: Kostenvergleich', () => {
     for (const key of ['fix-a', 'fix-b', 'grenze']) expect(seen.get(key)!.right, key).toBe(SEEDS.length)
     expect(seen.get('grenze')!.own).toBeGreaterThan(100)
     expect((seen.get('stueck-a')?.own ?? 0) + (seen.get('stueck-b')?.own ?? 0)).toBeGreaterThan(100)
+  })
+})
+
+describe('Klausuraufgabe 9: Zuschnitt, Rückfederung und Loch', () => {
+  // Schenkel und Zahl der Biegungen aus dem Bild (kon-profil:<s>x<r>,40l60l40,a)
+  const legs = (figure: string) => figure.split(',')[1].split(/[lr]/).map(Number)
+  const thick = (part: ExamPart) => after(part.prompt, / aus /)
+  const hole = (part: ExamPart) => after(part.prompt, /mit einem Loch von /)
+  const planned = (part: ExamPart) => after(part.prompt, /bis zur Lochmitte: /)
+  const factor = ({ part, item, get }: { part: ExamPart; item: ExamItem; get: Get }) => (item.dependsOn.length > 0 ? get(item.dependsOn[0]) : after(part.prompt, /k_R = /))
+  const c = (part: ExamPart) => after(part.prompt, /Mindestrundungsfaktor \$c = /)
+
+  it('Zuschnitt, Werkzeug, Biegeradius, Lochabstand und die Entscheidungen', () => {
+    const seen = check(9, [
+      {
+        match: /> a-laenge$/,
+        calc: ({ part, item }) => {
+          const list = legs(item.figure!)
+          return list.reduce((a, b) => a + b, 0) - (list.length - 1) * after(part.prompt, /v = /)
+        },
+      },
+      { match: /> a-anbau$/, calc: ({ part, item, get }) => get('a-laenge') + after(item.question, /Schenkel mit /) - after(part.prompt, /v = /) },
+      { match: /> a-streifen$/, calc: ({ item, get }) => (after(item.question, /Reicht er für /) * get('a-laenge') <= after(item.question, /liegt ein /) ? 'Ja, es bleibt etwas übrig' : 'Nein, es fehlt ein Stück') },
+      { match: /> b-faktor$/, calc: ({ part }) => after(part.prompt, /misst man am Blech /) / after(part.prompt, /biegt das Werkzeug bis /) },
+      { match: /> b-winkel$/, calc: (at) => after(at.item.question, /Am Teil sollen /) / factor(at) },
+      { match: /> b-werkzeug$/, calc: (at) => factor(at) * (after(at.item.question, /der Innenradius /) + thick(at.part) / 2) - thick(at.part) / 2 },
+      { match: /> b-radius$/, calc: ({ part }) => (c(part) + 0.5) * thick(part) },
+      { match: /> b-dicke$/, calc: ({ part, item }) => after(item.question, /Werkzeug mit Innenradius /) / (c(part) + 0.5) },
+      // A quer zur Walzrichtung (ab): Die Kante B läuft längs und ist die strengere
+      { match: /> b-kante$/, calc: ({ item }) => (item.figure!.endsWith('ab') ? 'Kante B' : 'Kante A') },
+      { match: /> c-vorhanden$/, calc: ({ part }) => planned(part) - thick(part) - hole(part) / 2 },
+      { match: /> c-abstand$/, calc: ({ part }) => after(part.prompt, /Innenradius /) + 1.5 * thick(part) },
+      { match: /> c-mitte$/, calc: ({ part, get }) => get('c-abstand') + thick(part) + hole(part) / 2 },
+      { match: /> c-passt$/, calc: ({ get }) => (get('c-vorhanden') >= get('c-abstand') ? 'Ja, das Loch bleibt beim Biegen rund' : 'Nein, das Loch wird beim Biegen oval') },
+    ])
+    expect(seen.get('laenge')!.right).toBe(SEEDS.length)
+    for (const key of ['anbau', 'streifen', 'faktor', 'winkel', 'werkzeug', 'radius', 'dicke', 'kante', 'vorhanden', 'abstand', 'mitte', 'passt']) expect(seen.get(key)?.right ?? 0, key).toBeGreaterThan(8)
+    for (const key of ['anbau', 'streifen', 'winkel', 'werkzeug', 'mitte', 'passt']) expect(seen.get(key)!.own, key).toBeGreaterThan(5)
   })
 })
 

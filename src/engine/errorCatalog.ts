@@ -28,12 +28,14 @@ import { KRAEFTE_MISCONCEPTIONS } from './phys/misconceptions/kraefte.ts'
 import { DIAGRAMME_MISCONCEPTIONS } from './phys/misconceptions/diagramme.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
 import { konErrorRulesOf } from './kon/errorRules.ts'
+import { BIEGEN_MISCONCEPTIONS } from './kon/misconceptions/biegen.ts'
 import { GIESS_MISCONCEPTIONS } from './kon/misconceptions/giessverfahren.ts'
 import { GUSS_MISCONCEPTIONS } from './kon/misconceptions/gusswerkstoffe.ts'
 import { KOSTEN_MISCONCEPTIONS } from './kon/misconceptions/kosten.ts'
 import { MONTAGE_MISCONCEPTIONS } from './kon/misconceptions/montage.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './kon/misconceptions/produktion.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './kon/misconceptions/spanteile.ts'
+import { UMFORMTEILE_MISCONCEPTIONS } from './kon/misconceptions/umformteile.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
 import { HEBEL_MISCONCEPTIONS } from './wk/misconceptions/hebel.ts'
@@ -148,6 +150,14 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'kon-spanteile': [
     ...SPANTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...konErrorRulesOf('kon-spanteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-biegen': [
+    ...BIEGEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-biegen').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-umformteile': [
+    ...UMFORMTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-umformteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [

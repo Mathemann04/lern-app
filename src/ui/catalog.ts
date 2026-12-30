@@ -376,6 +376,9 @@ export const KON_PRODUKTION = 'kon-produktion'
 export const KON_KOSTEN = 'kon-kosten'
 export const KON_MONTAGE = 'kon-montage'
 export const KON_SPANTEILE = 'kon-spanteile'
+// seit Schritt 5
+export const KON_BIEGEN = 'kon-biegen'
+export const KON_UMFORMTEILE = 'kon-umformteile'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1779,6 +1782,30 @@ const spanteileParts: CoursePart[] = [
   { id: 'gewinde', title: 'Gewindegrundloch', levels: [1, 2, 3] },
   { id: 'zentrieren', title: 'Zentrierbohrung', levels: [1, 2, 3] },
   { id: 'freistich', title: 'Schleifen und Freistich', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Biegen“ (M15 Schritt 5)
+const biegenLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Was im Bogen passiert, Biegefehler erkennen, kleinster Biegeradius, Winkel am Werkzeug, Länge des Zuschnitts', examples: [] },
+  { level: 2, available: true, title: 'Radius passt nicht: Zuschnitt drehen, Winkel und Radius am Werkzeug, reicht der Blechstreifen, Fehler abstellen', examples: [] },
+  { level: 3, available: true, title: 'Zwei Kanten über Eck, aus der Probebiegung zum Werkzeug, rückwärts vom Zuschnitt, Innenmaße umrechnen', examples: [] },
+]
+const biegenParts: CoursePart[] = [
+  { id: 'radius', title: 'Biegefehler und kleinster Biegeradius', levels: [1, 2, 3] },
+  { id: 'rueckfederung', title: 'Rückfederung', levels: [1, 2, 3] },
+  { id: 'zuschnitt', title: 'Gestreckte Länge und Zuschnitt', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Gestaltung von Umformteilen“ (M15 Schritt 5: Biegeteile; Schritt 10 ergänzt Tiefziehteile)
+const umformteileLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Loch neben der Biegung, kleinste Stufe und kürzester Schenkel, gut gestaltetes Biegeteil erkennen', examples: [] },
+  { level: 2, available: true, title: 'Lochabstand in der Zeichnung prüfen, ungünstige Stelle finden und ändern, Teil mit drei Stellen beurteilen', examples: [] },
+  { level: 3, available: true, title: 'Ohne Formel: Zeichnung prüfen, Fehler begründen und abstellen, zwei Schwachstellen zugleich', examples: [] },
+]
+const umformteileParts: CoursePart[] = [
+  { id: 'mindestmasse', title: 'Mindestmaße und Löcher', levels: [1, 2, 3] },
+  { id: 'biegeteile', title: 'Biegeteile gestalten', levels: [1, 2, 3] },
+  { id: 'beurteilen', title: 'Teil beurteilen', levels: [1, 2, 3] },
 ]
 
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
@@ -3188,7 +3215,11 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 6, title: 'Umformen', points: [5, 5], tone: 'emerald', icon: 'forming', practice: null, where: 'Gebiet Umformen, sobald es da ist', ready: false },
         { task: 7, title: 'Grundsätze und Nachhaltigkeit', points: [8, 8], tone: 'violet', icon: 'construct', practice: null, where: 'Grundsätze des Gestaltens, sobald sie da sind', ready: false },
         { task: 8, title: 'Guss- und Druckteil gestalten', points: [5, 5], tone: 'orange', icon: 'construct', practice: null, where: 'Gestaltung von Gussteilen und 3D-Druck-Teilen, sobald sie da ist', ready: false },
-        { task: 9, title: 'Blechteil: Biegen, Zuschnitt und Stanzen', points: [8, 8], tone: 'emerald', icon: 'forming', practice: null, where: 'Biegen und Gestaltung von Umformteilen, sobald sie da sind', ready: false },
+        {
+          task: 9, title: 'Blechteil: Biegen, Zuschnitt und Stanzen', points: [8, 8], tone: 'emerald', icon: 'forming', practice: null,
+          topics: [{ course: KON_BIEGEN, parts: [] }, { course: KON_UMFORMTEILE, parts: [] }],
+          where: 'Biegen und Gestaltung von Umformteilen', ready: true,
+        },
         { task: 10, title: 'Drehen und Schleifen', points: [8, 8], tone: 'rose', icon: 'cutting', practice: null, topics: [{ course: KON_SPANTEILE, parts: [] }], where: 'Gestaltung spanend gefertigter Teile', ready: true },
         { task: 11, title: 'Schweißen und Löten', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, where: 'Gestaltung von Schweißverbindungen, sobald sie da ist', ready: false },
         { task: 12, title: 'Montage', points: [8, 8], tone: 'blue', icon: 'joining', practice: null, topics: [{ course: KON_MONTAGE, parts: [] }], where: 'Montagegerecht gestalten', ready: true },
@@ -3285,8 +3316,31 @@ export const SUBJECTS: readonly Subject[] = [
           konSoon('kon-umformgrundlagen', 'Grundlagen der Umformtechnik', 'Buch 3.1 und 3.2', 'Einteilung, kalt und warm, Anisotropie, Textur und Versetzungen, Umformgrad, Fließspannung und Umformarbeit', 'forming'),
           konSoon('kon-druckumformen', 'Druckumformen', 'Buch 3.3', 'Walzen, Schmieden, Fließ- und Strangpressen', 'forming'),
           konSoon('kon-zugdruck', 'Zug-Druck- und Zugumformen', 'Buch 3.4 und 3.5', 'Drahtziehen, Tiefziehen mit Ronde und Ziehverhältnis, Drücken, Kragenziehen und Streckziehen', 'forming'),
-          konSoon('kon-biegen', 'Biegen', 'Buch 3.6', 'Biegefehler und kleinster Biegeradius, Rückfederung, gestreckte Länge und Zuschnitt', 'forming'),
-          konSoon('kon-umformteile', 'Gestaltung von Umformteilen', 'Buch 3.9', 'Biegeteile, Tiefziehteile, Teil beurteilen', 'construct'),
+          {
+            id: KON_BIEGEN,
+            title: 'Biegen',
+            description: 'Biegefehler und kleinster Biegeradius, Rückfederung, gestreckte Länge und Zuschnitt',
+            icon: 'forming',
+            place: 'Buch 3.6',
+            cards: 'kon-biegen',
+            levels: biegenLevels,
+            // frei wie Kosten: wo gerechnet wird, tippt man die Zahl selbst
+            free: true,
+            focus: true,
+            parts: biegenParts,
+          },
+          {
+            id: KON_UMFORMTEILE,
+            title: 'Gestaltung von Umformteilen',
+            description: 'Biegeteile gestalten: Löcher, Stufen, Schenkel, Rand und Ecken, Teil beurteilen. Tiefziehteile kommen später',
+            icon: 'construct',
+            place: 'Buch 3.9',
+            cards: 'kon-umformteile',
+            levels: umformteileLevels,
+            free: true,
+            focus: true,
+            parts: umformteileParts,
+          },
         ],
       },
       {

@@ -77,6 +77,10 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-sitze:26x20-26x20,0i', 'kon-sitze:26x20-44x20,0i,0i', 'kon-sitze:26x20-44x20,1i', 'kon-dreh:fase', 'kon-dreh:topf-gut', 'kon-dreh:fase-mittel', 'kon-dreh-stellen:fase-gut,absatz-gut,konus-gut', 'kon-dreh-stellen:fase-gut,fase-gut,absatz-gut,konus-gut',
       'kon-grundloch', 'kon-grundloch:7-20-36', 'kon-grundloch:10-20-29', 'kon-grundloch:10-20-36,topf', 'kon-grundloch:10-20-36,voll,n', 'kon-grundloch-spiel:19', 'kon-grundloch-spiel:99', 'kon-zentrier:D', 'kon-zentrier', 'kon-zentrier-formen:x', 'kon-spitzen:x',
       'kon-absatz', 'kon-absatz:G', 'kon-absatz:E,topf', 'kon-absatz:E,mantel,beide', 'kon-absatz-formen:x', 'kon-absatz-spiel:E', 'kon-absatz-spiel:E,topf',
+      // Biegen und Biegeteile (Schritt 5): Schenkel kürzer als der Bogen, unbekannte Form, Faktor außerhalb, dieselbe Kachel zweimal
+      'kon-biegezone:x', 'kon-walzen', 'kon-walzen:schraeg', 'kon-walzen:quer,topf', 'kon-walzen:ab,riss', 'kon-biegefehler', 'kon-biegefehler:topf', 'kon-federn:80-2x4', 'kon-federn:95-2', 'kon-federn:95-2x4,x', 'kon-federn-spiel:87', 'kon-federn-spiel:abc',
+      'kon-profil:2x4,5l60l40', 'kon-profil:2x4,40', 'kon-profil:2x4,40l40,x', 'kon-profil:0x4,40l40', 'kon-abwicklung:2x4,40l40,a', 'kon-abwickeln:2x4', 'kon-biegeloch:2x4,8', 'kon-biegeloch:2x4,1-10', 'kon-biegeloch:2x4,8-10,x', 'kon-biegeloch-spiel:19', 'kon-biegeloch-spiel:x',
+      'kon-biegeteil:2x4,3-10', 'kon-biegeteil:2x4,3-10-6', 'kon-blech:loch', 'kon-blech:topf-gut', 'kon-blech:loch-mittel', 'kon-blech-stellen:loch-gut,ecke-gut,stufe-gut', 'kon-blech-stellen:loch-gut,loch-gut,stufe-gut,ecke-gut',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })

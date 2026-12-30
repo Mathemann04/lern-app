@@ -4546,3 +4546,13 @@ Neue Entscheidungen unten anfügen.
     Reihenfolge, sonst verriete sie die Namen der Bilder. Lässt es sich nicht trennen, erscheint die zweite Frage erst nach der ersten und zeigt bis dahin nur ihren Titel.
   - **DIN 8580 fehlt noch in Aufgabe 1** und kommt mit dem Thema in Schritt 7.
   - Nebenbei: Der Browser-Test zur Leiste am Handy maß manchmal, bevor die Schrift geladen war (auf dem PC immer rot); er wartet jetzt darauf. Die App war in Ordnung.
+- 30.12.2026: **M15 Schritt 5** („Biegen“, „Gestaltung von Umformteilen“, Teil Biegeteile, Klausuraufgabe 9). Entschieden beim Bauen:
+  - **Antworten zeigen den Rechenweg:** Bei Rückfederung und Zuschnitt liegen richtige und falsche Ergebnisse oft nur 1 bis 5 % auseinander. An der Zahl allein sähe man den Fehler nicht. Frei zählt das
+    Ergebnis mit enger Toleranz, in der Klausur stehen nur Zahlen zur Wahl, die deutlich auseinanderliegen.
+  - **Formeln wie in der Prüfung:** Rückfederung und Zuschnitt stehen in der Aufgabe, kleinster Biegeradius und Lochabstand muss man ab Klausurniveau auswendig können.
+  - **Werte für Rückfederung und Ausgleich rechnet die App** mit frei zugänglichen Näherungen (Rückfederung: Unterlage des MIT zum Biegen; Ausgleichswert: angelehnt an DIN 6935). Sie stehen als Tabellenwert
+    in der Aufgabe und sind keine echten Tabellenzeilen.
+  - **Zuschlag längs zur Walzrichtung** ($c + 0{,}5$) und die Formel für den Radius am Werkzeug kommen nur aus der Vorlesung, dazu gab es keine freie zweite Quelle.
+  - **Nur Biegungen um 90° beim Zuschnitt**, weil der Ausgleichswert der Vorlesung dafür gilt. Bei der Rückfederung kommen auch andere Winkel vor, immer als Biegewinkel (flach = 0°).
+  - **„Gestaltung von Umformteilen“ ist schon offen**, obwohl Tiefziehteile erst mit Schritt 10 kommen; die Kachel sagt das dazu.
+  - **Klausuraufgabe 9 heißt weiter „Blechteil: Biegen, Zuschnitt und Stanzen“**; Abwicklung skizzieren und Anordnen im Streifen kommen mit Schritt 10 dazu.

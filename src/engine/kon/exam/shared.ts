@@ -36,7 +36,7 @@ export const hasStep = (calc: Calc, id: string) => calc.task.steps.some((s) => s
 
 // Zahl einer Antwort, so wie die Schritte sie schreiben („$10\,900$ € im Jahr“ → 10900); null bei Text
 export function valueOfContent(content: string): Rational | null {
-  const match = /^\$(-?[\d{},\\]+?)(?:\\,\\text\{[^}]*\}(?:\^2)?|\\,\\%)?\$/.exec(content)
+  const match = /^\$(-?[\d{},\\]+?)(?:\\,\\text\{[^}]*\}(?:\^2)?|\\,\\%|\^\\circ)?\$/.exec(content)
   return match ? readNumber(match[1].replaceAll('\\,', '').replace('{,}', ',')) : null
 }
 
@@ -187,13 +187,14 @@ export function sequenceItem(rng: Rng, spec: { readonly id: string; readonly tit
 
 // mit den eigenen Antworten weitergerechnet: so viele Antworten mindestens
 const MIN_OPTIONS = 4
-// eigenes Ergebnis so nah am richtigen (Rundung der eigenen Zwischenwerte): zählt als das richtige
+// eigenes Ergebnis so nah am richtigen (Rundung der eigenen Zwischenwerte): zählt als das richtige. Wo genauer geprüft wird (Biegen: 0,1 mm),
+// setzt followItem eine engere Grenze (same)
 const SAME_SHARE = 0.03
 const near = (a: unknown, b: unknown, share: number) => isRational(a) && isRational(b) && ratSign(b) !== 0 && Math.abs(ratToNumber(a) / ratToNumber(b) - 1) < share
 
 // Frage, die mit früheren Antworten weiterrechnet. own rechnet den Schritt mit den eigenen Antworten (null: damit lässt sich nicht
 // weiterrechnen, dann gilt die richtige Rechnung). Zur Wahl stehen das eigene Ergebnis, seine typischen Fehler und das ganz richtige
-export function followItem(key: string, step: GuidedStep, head: Head & { readonly dependsOn: readonly string[] }, own: (chosen: Chosen, rng: Rng) => GuidedStep | null): ExamItem {
+export function followItem(key: string, step: GuidedStep, head: Head & { readonly dependsOn: readonly string[] }, own: (chosen: Chosen, rng: Rng) => GuidedStep | null, same = SAME_SHARE): ExamItem {
   const truthBuild = buildOf(step)
   const right = truthBuild.options.find((o) => o.id === truthBuild.correct)!
   return {
@@ -204,7 +205,7 @@ export function followItem(key: string, step: GuidedStep, head: Head & { readonl
       const ownStep = own(chosen, createRng(mark))
       if (!ownStep) return truthBuild
       const mine = optionOf(rightOf(ownStep), ownStep.numeric)
-      if (mine.id === right.id || near(mine.value, right.value, SAME_SHARE)) return truthBuild
+      if (mine.id === right.id || near(mine.value, right.value, same)) return truthBuild
       const plain = ({ id, content, value, figure }: ExamOption): ExamOption => ({ id, content, ...(value === undefined ? {} : { value }), ...(figure ? { figure } : {}) })
       const options: ExamOption[] = [plain(mine), plain(right)]
       const add = (o: ExamOption) => {
