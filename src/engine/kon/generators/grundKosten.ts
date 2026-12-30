@@ -172,7 +172,8 @@ function drawingStep(rng: Rng, chain: ToleranceChain, micro: number, focus?: str
   const finer = NICE.filter((m) => m < micro && m >= chain.steps[Math.min(k + 1, 3)].limit && m <= micro * 0.6)
   const coarser = NICE.filter((m) => m >= micro * 1.6 && m <= Math.max(200, micro * 3))
   const [f1, f2] = rng.shuffle(finer)
-  const g = rng.pick(coarser.length > 0 ? coarser : [240])
+  // ohne passenden gröberen Wert einer, der sicher gröber ist als die richtige Zahl
+  const g = rng.pick(coarser.length > 0 ? coarser : [micro > 160 ? 400 : 300])
   return {
     id: 'toleranz-eintragen',
     title: 'Toleranz eintragen',

@@ -83,10 +83,18 @@ describe('Kostentreppe', () => {
         expect(numbers(right(task, 'toleranz-eintragen')!)).toEqual([allowed])
         for (const c of drawing.choices.filter((x) => !x.correct && /^\$/.test(x.content))) {
           const [value] = numbers(c.content)
+          expect(value, c.content).not.toBe(allowed)
           expect(c.errorRuleId).toBe(value < allowed ? 'kon-mis-gs-feiner' : 'kon-mis-gs-grob')
         }
       }
     }
+  })
+})
+
+describe('Bild der Kostentreppe', () => {
+  it('jede Stufe ist breit genug für ihren Namen', () => {
+    for (const { id, steps } of TOLERANCE_CHAINS)
+      steps.forEach((s, i) => expect(Math.log((i === 0 ? TOLERANCE_RANGE.coarse : steps[i - 1].limit) / s.limit), `${id}: ${s.process}`).toBeGreaterThan(0.09 * s.process.length))
   })
 })
 

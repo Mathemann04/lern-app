@@ -1,4 +1,5 @@
 import type { ExamItem, ExamPart, ExamTask } from '../../exam/types.ts'
+import { truthOf } from '../../exam/grade.ts'
 import type { GuidedStep } from '../../guided/types.ts'
 import type { Rng } from '../../random/rng.ts'
 import { rat } from '../../rational.ts'
@@ -198,15 +199,26 @@ function tradePart(rng: Rng): { part: ExamPart; form: string } {
   }
 }
 
+// Alles, was vor der Abgabe außerhalb von Teil without auf dem Blatt steht: Angaben, Fragen, Antworten zur Wahl
+function shownText(task: ExamTask, without: string): string {
+  const truth = truthOf(task)
+  return task.parts
+    .filter((p) => p.id !== without)
+    .flatMap((p) => [p.prompt, ...p.items.flatMap((x) => [x.question, ...(truth.get(x.id)!.build.open ? [] : truth.get(x.id)!.build.options.map((o) => o.content))])])
+    .join(' ')
+}
+
 // ---------------------------------------------------------------- Einteilung nach DIN 8580 (statt b oder c)
 
 const HALF = 0.5
 const DIN = 'Die DIN 8580 teilt alle Fertigungsverfahren in sechs Hauptgruppen ein.'
 type Detailed = 'umformen' | 'trennen' | 'fuegen'
-// Arbeitsgänge aus Teil a), die eine Gruppe beim Namen nennen
-const NAMES_GROUP: Readonly<Record<Detailed, RegExp>> = { umformen: /Biegen/, trennen: /^$/, fuegen: /Schweißen|einpressen/ }
+// Wörter in den anderen Teilen, die eine Gruppe beim Namen nennen
+const NAMES_GROUP: Readonly<Record<Detailed, RegExp>> = { umformen: /bieg|umform/i, trennen: /spanen|zerteil|zerleg|abtrag|reinig/i, fuegen: /schweiß|einpress|löt|kleb|zusammensetz/i }
 
-function dinPart(rng: Rng, id: 'b' | 'c', before: string): { part: ExamPart; form: string } | null {
+// groups: Hauptgruppe, deren Gruppen man nennen soll
+type Built = { readonly part: ExamPart; readonly form: string; readonly groups?: Detailed }
+function dinPart(rng: Rng, id: 'b' | 'c'): Built | null {
   const kind = weighted(rng, { nennen: 1, faelle: 3, grund: 2, gruppen: 3 })
   const explainMain = (list: readonly Process8580[]) => (_: string, row: string) => {
     const p = list.find((x) => x.id === row)!
@@ -261,7 +273,6 @@ function dinPart(rng: Rng, id: 'b' | 'c', before: string): { part: ExamPart; for
     }
   }
   const main = rng.pick(['umformen', 'trennen', 'fuegen'] as const)
-  if (NAMES_GROUP[main].test(before)) return null
   const groups = subGroupsOf(main)
   const inGroups = DIN_PROCESSES.filter((p) => p.main === main && p.sub)
   const asked: Process8580[] = []
@@ -282,7 +293,7 @@ function dinPart(rng: Rng, id: 'b' | 'c', before: string): { part: ExamPart; for
       items: [
         openItem({
           id: `${id}-din-gruppen`, title: 'Gruppen nennen', points: 1.5, question: 'Nenne drei dieser Gruppen.', keys: groups.map((g) => [g.no, `${g.name}: ${g.does}`, HALF] as const),
-          solution: dinTreeId(main), note: 'Drei davon genügen, die Erklärung muss nicht dabeistehen.', why: ex(groups.map((g) => `${g.name}: ${g.does}.`).join('\n'), `${groups.map((g) => g.name).join(', ')}.`), cards,
+          solution: dinTreeId(main), note: `Drei davon genügen, die Erklärung muss nicht dabeistehen.${main === 'fuegen' ? ' „Textiles Fügen“, zum Beispiel Nähen, zählt auch.' : ''}`, why: ex(groups.map((g) => `${g.name}: ${g.does}.`).join('\n'), `${groups.map((g) => g.name).join(', ')}.`), cards,
         }),
         // die Namen zur Wahl verrieten die Gruppen: erst danach zeigen
         ...rowItems(step, `${id}-din-gruppe`, HALF, (row, i) => ({ title: `Verfahren ${i + 1}`, question: `${row}: Welche Gruppe ist das?` }), {
@@ -290,6 +301,7 @@ function dinPart(rng: Rng, id: 'b' | 'c', before: string): { part: ExamPart; for
         }).map((x): ExamItem => ({ ...x, dependsOn: [`${id}-din-gruppen`], hideQuestion: true })),
       ],
     },
+    groups: main,
     form: `din-gruppen|${main}|${asked.map((p) => p.sub).sort().join('-')}`,
   }
 }
@@ -299,10 +311,10 @@ const attempt = (rng: Rng, key: string): ExamTask | null => {
   if (!a) return null
   // die Einteilung nach DIN 8580 ersetzt in der Hälfte der Aufgaben b) oder c)
   const din = rng.chance(0.5) ? rng.pick(['b', 'c'] as const) : null
-  const b = din === 'b' ? dinPart(rng, 'b', a.part.prompt) : reasonPart(rng)
-  const c = din === 'c' ? dinPart(rng, 'c', a.part.prompt) : tradePart(rng)
+  const b: Built | null = din === 'b' ? dinPart(rng, 'b') : reasonPart(rng)
+  const c: Built | null = din === 'c' ? dinPart(rng, 'c') : tradePart(rng)
   if (!b || !c) return null
-  return {
+  const task: ExamTask = {
     title: 'Produktion und Verfahrenswahl',
     intro: 'Drei Teile rund um die Fertigung und ihre Planung. Sie hängen nicht voneinander ab.',
     givenLatex: '',
@@ -310,6 +322,9 @@ const attempt = (rng: Rng, key: string): ExamTask | null => {
     parts: [a.part, b.part, c.part],
     form: `kon1|${a.form}|${b.form}|${c.form}`,
   }
+  // Nennt ein anderer Teil eine Gruppe beim Namen, wäre „Nenne drei dieser Gruppen“ halb gelöst
+  const groups = b.groups ?? c.groups
+  return groups && NAMES_GROUP[groups].test(shownText(task, din!)) ? null : task
 }
 
 // Klausuraufgabe 1 zur Nummer seed (gleiche Nummer, gleiche Aufgabe)

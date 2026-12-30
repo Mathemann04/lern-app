@@ -72,17 +72,17 @@ const RANK_PAIRS: readonly Pair[] = [
   {
     better: 'vermeiden',
     worse: 'recyceln',
-    reason: 'Dann muss niemand etwas sammeln und einschmelzen',
+    reason: 'Dann muss niemand etwas sammeln und aufbereiten',
     wrong: [
       { content: 'Beim Recyceln geht der Werkstoff vollständig verloren', mis: 'kon-mis-gs-rangfolge', why: ex('Verloren geht er nicht, er wird ja neu genutzt. Was kostet das Recyceln trotzdem?', 'Verloren geht er nicht. Was kostet das Recyceln?') },
-      { content: 'Beides ist gleich gut, die Reihenfolge ist Zufall', mis: 'kon-mis-gs-recyceln', why: ex('Zähl auf, was beim Recyceln alles zu tun ist: abholen, sortieren, erhitzen, neu formen.', 'Zähl auf, was beim Recyceln alles zu tun ist.') },
+      { content: 'Beides ist gleich gut, die Reihenfolge ist Zufall', mis: 'kon-mis-gs-recyceln', why: ex('Zähl auf, was beim Recyceln alles zu tun ist: abholen, sortieren, reinigen, neu verarbeiten.', 'Zähl auf, was beim Recyceln alles zu tun ist.') },
       { content: 'Vermeiden ist in jedem Fall billiger für den Hersteller', mis: 'kon-mis-gs-rangfolge', why: ex('Um das Geld des Herstellers geht es in dieser Rangfolge nicht. Worum geht es?', 'Um das Geld des Herstellers geht es hier nicht.') },
     ],
   },
   {
     better: 'wieder',
     worse: 'recyceln',
-    reason: 'Das Teil bleibt ganz, Einschmelzen entfällt',
+    reason: 'Es bleibt, wie es ist, das Aufbereiten entfällt',
     wrong: [
       { content: 'Beides ist dasselbe, nur mit einem anderen Namen', mis: 'kon-mis-gs-wieder-recyceln' },
       { content: 'Recycelter Werkstoff ist immer unbrauchbar', mis: 'kon-mis-gs-rangfolge', why: ex('Aus altem Aluminium wird jeden Tag neues. Schau lieber auf den Aufwand.', 'Aus altem Aluminium wird jeden Tag neues.') },
@@ -94,7 +94,7 @@ const RANK_PAIRS: readonly Pair[] = [
     worse: 'verbrennen',
     reason: 'Der Werkstoff lässt sich noch einmal nutzen',
     wrong: [
-      { content: 'Beim Recyceln braucht man überhaupt keine Energie', mis: 'kon-mis-gs-recyceln', why: ex('Sammeln, Mahlen und Schmelzen brauchen Energie. Was hat man am Ende trotzdem in der Hand?', 'Sammeln, Mahlen und Schmelzen brauchen Energie.') },
+      { content: 'Beim Recyceln braucht man überhaupt keine Energie', mis: 'kon-mis-gs-recyceln', why: ex('Sammeln und Aufbereiten brauchen Energie. Was hat man am Ende trotzdem in der Hand?', 'Sammeln und Aufbereiten brauchen Energie.') },
       { content: 'Beim Verbrennen entsteht keine nutzbare Wärme', mis: 'kon-mis-gs-verbrennen', why: ex('Wärme gewinnt man schon, sogar für ganze Stadtviertel. Was ist danach vom Werkstoff übrig?', 'Wärme gewinnt man schon. Was ist vom Werkstoff übrig?') },
       { content: 'Verbrennen ist überall streng verboten', mis: 'kon-mis-gs-verbrennen', why: ex('Verboten ist es nicht, es gibt dafür eigene Kraftwerke. Was ist danach vom Werkstoff übrig?', 'Verboten ist es nicht.') },
     ],
@@ -105,7 +105,7 @@ const RANK_PAIRS: readonly Pair[] = [
     reason: 'So gewinnt man wenigstens noch ein wenig Wärme daraus',
     wrong: [
       { content: 'Beim Verbrennen bleibt der Werkstoff vollständig erhalten', mis: 'kon-mis-gs-verbrennen' },
-      { content: 'Auf der Halde wird aus altem Abfall mit der Zeit neuer Rohstoff', mis: 'kon-mis-gs-rangfolge', why: ex('Kunststoff liegt dort Jahrhunderte. Was hat man von beiden Wegen?', 'Kunststoff liegt dort Jahrhunderte.') },
+      { content: 'Auf der Halde wird aus altem Abfall mit der Zeit neuer Rohstoff', mis: 'kon-mis-gs-rangfolge', why: ex('Abfall liegt dort sehr lange einfach nur da. Was hat man von beiden Wegen?', 'Abfall liegt dort sehr lange einfach nur da.') },
       { content: 'Verbrennen ist die beste Lösung für jeden Abfall', mis: 'kon-mis-gs-verbrennen', why: ex('Dann stünde es ganz oben. Hier geht es nur um den Vergleich mit der Halde.', 'Dann stünde es ganz oben.') },
     ],
   },
@@ -152,9 +152,9 @@ const zuordnen: KonGenerator = {
 }
 
 const near = (a: PrincipleId, b: PrincipleId) => (a === 'lange' && b === 'reparatur') || (a === 'reparatur' && b === 'lange')
-function pickPrinciples(rng: Rng, count: number, start: readonly PrincipleId[] = []): PrincipleId[] {
+function pickPrinciples(rng: Rng, count: number, start: readonly PrincipleId[] = [], without?: PrincipleId): PrincipleId[] {
   const chosen = [...start]
-  for (const p of rng.shuffle(PRINCIPLES)) if (chosen.length < count && !chosen.includes(p.id) && !chosen.some((x) => near(x, p.id))) chosen.push(p.id)
+  for (const p of rng.shuffle(PRINCIPLES)) if (chosen.length < count && p.id !== without && !chosen.includes(p.id) && !chosen.some((x) => near(x, p.id))) chosen.push(p.id)
   return chosen
 }
 export const principleRow = (x: PrincipleCase, targets: readonly PrincipleId[]): MatchRow => ({ id: x.id, content: x.text, answer: x.for, traps: targets.filter((t) => t !== x.for).map((t) => rowTrap(t, 'kon-mis-gs-prinzip', principle(t).test)) })
@@ -218,7 +218,7 @@ const varianten: KonGenerator = {
     const steps = [compare]
     let rest: PrincipleId[] = []
     if (level === 3) {
-      rest = pickPrinciples(rng, 4, [v.principle]).slice(1)
+      rest = pickPrinciples(rng, 4, [v.principle], v.also).slice(1)
       steps.push({
         id: 'varianten-prinzip',
         title: 'Prinzip nennen',

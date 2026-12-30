@@ -10,8 +10,8 @@ export type WasteLevel = { readonly id: WasteId; readonly name: string; readonly
 // von der besten zur schlechtesten Stufe
 export const WASTE_LEVELS: readonly WasteLevel[] = [
   { id: 'vermeiden', name: 'Vermeiden', means: 'Der Abfall entsteht gar nicht erst' },
-  { id: 'wieder', name: 'Wieder benutzen', means: 'Das Teil behält seine Gestalt und wird weiter benutzt' },
-  { id: 'recyceln', name: 'Recyceln', means: 'Der Werkstoff wird eingeschmolzen oder zerkleinert, daraus entsteht Neues' },
+  { id: 'wieder', name: 'Wieder benutzen', means: 'Es bleibt, wie es ist, und wird weiter benutzt' },
+  { id: 'recyceln', name: 'Recyceln', means: 'Der Werkstoff wird aufbereitet, daraus entsteht Neues' },
   { id: 'verbrennen', name: 'Verbrennen', means: 'Nur die Wärme wird genutzt, der Werkstoff ist weg' },
   { id: 'deponieren', name: 'Deponieren', means: 'Der Abfall wird abgelagert, nichts wird genutzt' },
 ]
@@ -22,7 +22,7 @@ export const wasteRank = (id: WasteId) => WASTE_LEVELS.findIndex((w) => w.id ===
 export function wasteMixup(right: WasteId, chosen: WasteId): { readonly mis: string; readonly why: Explanation } {
   const has = (x: WasteId, y: WasteId) => (right === x && chosen === y) || (right === y && chosen === x)
   if (has('wieder', 'recyceln')) return { mis: 'kon-mis-gs-wieder-recyceln', why: e('Achte auf die Gestalt: Bleibt das Teil, wie es ist, oder wird es zu Rohstoff?', 'Bleibt das Teil, wie es ist, oder wird es zu Rohstoff?') }
-  if (has('vermeiden', 'wieder')) return { mis: 'kon-mis-gs-vermeiden', why: e('Gibt es hier schon etwas, das man loswerden will, oder entsteht es gar nicht erst?', 'Gibt es hier schon ein altes Teil oder nicht?') }
+  if (has('vermeiden', 'wieder')) return { mis: 'kon-mis-gs-vermeiden', why: e('Gibt es hier schon etwas, das man loswerden will, oder entsteht es gar nicht erst?', 'Will hier jemand etwas loswerden oder nicht?') }
   if (has('recyceln', 'verbrennen')) return { mis: 'kon-mis-gs-verbrennen', why: e('Was ist danach noch da: der Werkstoff oder nur Wärme?', 'Was ist danach noch da: Werkstoff oder nur Wärme?') }
   if (has('verbrennen', 'deponieren')) return { mis: 'kon-mis-gs-verbrennen', why: e('Wird hier noch irgendetwas genutzt, wenigstens Wärme?', 'Wird hier noch etwas genutzt?') }
   if (right === 'vermeiden' || chosen === 'vermeiden') return { mis: 'kon-mis-gs-vermeiden', why: e('Frag zuerst: Gibt es hier überhaupt Abfall?', 'Gibt es hier überhaupt Abfall?') }
@@ -30,8 +30,8 @@ export function wasteMixup(right: WasteId, chosen: WasteId): { readonly mis: str
 }
 // Beim Ordnen: early steht zu weit vorn (vor before, das besser ist)
 export function wasteOrderTrap(early: WasteId, better: WasteId): { readonly mis: string; readonly why: Explanation } {
-  if (better === 'recyceln' && early === 'verbrennen') return { mis: 'kon-mis-gs-verbrennen', why: e('Beim Verbrennen gewinnt man einmal Wärme. Wie oft lässt sich ein Werkstoff einschmelzen?', 'Wie oft kann man verbrennen, wie oft einschmelzen?') }
-  if (better === 'wieder' && early === 'recyceln') return { mis: 'kon-mis-gs-wieder-recyceln', why: e('Zum Einschmelzen und neu Formen braucht man viel Energie. Spart man die nicht besser?', 'Einschmelzen und neu Formen braucht viel Energie.') }
+  if (better === 'recyceln' && early === 'verbrennen') return { mis: 'kon-mis-gs-verbrennen', why: e('Beim Verbrennen gewinnt man einmal Wärme. Wie oft lässt sich ein Werkstoff neu verarbeiten?', 'Wie oft kann man verbrennen, wie oft neu verarbeiten?') }
+  if (better === 'wieder' && early === 'recyceln') return { mis: 'kon-mis-gs-wieder-recyceln', why: e('Aus Altem wieder etwas Neues zu machen braucht viel Energie. Spart man die nicht besser?', 'Aus Altem Neues zu machen braucht viel Energie.') }
   if (better === 'vermeiden') return { mis: 'kon-mis-gs-vermeiden', why: e('Was wäre noch besser, als mit dem Abfall etwas Sinnvolles anzustellen?', 'Was wäre noch besser, als Abfall gut zu nutzen?') }
   return { mis: 'kon-mis-gs-rangfolge', why: e('Vergleiche, was jeweils erhalten bleibt: das Teil, der Werkstoff, nur Wärme oder nichts.', 'Vergleiche, was jeweils erhalten bleibt.') }
 }
@@ -110,6 +110,8 @@ export type VariantCase = {
   readonly bad: string
   readonly reason: string
   readonly principle: PrincipleId
+  // passt ebenso und steht deshalb nicht als falsche Antwort daneben
+  readonly also?: PrincipleId
   // falsche Begründung für die schlechtere Variante, falsche für die bessere
   readonly badReason: readonly [text: string, mis: string, why: Explanation]
   readonly goodWrong: readonly [text: string, mis: string, why: Explanation]
@@ -145,7 +147,7 @@ export const VARIANTS: readonly VariantCase[] = [
     badReason2: ['eine neue Pumpe ist immer sparsamer als eine alte', 'kon-mis-gs-neu', e('Manchmal ja. Aber auch eine neue Pumpe muss erst hergestellt werden. Was ist hier überhaupt kaputt?', 'Was ist hier überhaupt kaputt?')],
   },
   {
-    id: 'waschmaschine', product: 'Waschmaschine', good: 'Sie kostet etwas mehr Material und hält zwanzig Jahre', bad: 'Sie ist etwas leichter gebaut und hält sechs Jahre',
+    id: 'waschmaschine', product: 'Waschmaschine', good: 'Sie kostet etwas mehr Material und hält zwanzig Jahre', bad: 'Sie ist etwas leichter gebaut und hält sieben Jahre',
     reason: 'sonst müsste man in dieser Zeit drei Maschinen bauen', principle: 'lange',
     badReason: ['leichter gebaut heißt immer besser für die Umwelt', 'kon-mis-gs-leicht', e('Eine Waschmaschine fährt nicht herum. Zähl die Maschinen in zwanzig Jahren.', 'Zähl die Maschinen in zwanzig Jahren.')],
     goodWrong: ['mehr Material lässt sich am Ende besser verbrennen', 'kon-mis-gs-verbrennen', e('Stahl brennt nicht, und Verbrennen ist kein Ziel. Zähl die Maschinen in zwanzig Jahren.', 'Verbrennen ist kein Ziel.')],
@@ -160,7 +162,7 @@ export const VARIANTS: readonly VariantCase[] = [
   },
   {
     id: 'platine', product: 'Ladegerät', good: 'Die Platine ist ohne Blei gelötet', bad: 'Die Platine ist mit bleihaltigem Lot gelötet',
-    reason: 'so gelangt später kein Schwermetall ins Grundwasser', principle: 'gift',
+    reason: 'so gelangt später kein giftiges Blei ins Grundwasser', principle: 'gift',
     badReason: ['Blei schmilzt früher, das bisschen Gift spielt keine Rolle', 'kon-mis-gs-gift', e('Früher schmilzt es wirklich. Aber Geräte gibt es zu Millionen, und sie landen irgendwann im Schrott.', 'Geräte gibt es zu Millionen, und sie landen im Schrott.')],
     goodWrong: ['bleifreies Lot macht das Gerät spürbar leichter', 'kon-mis-gs-leicht', e('An einer Platine sind es wenige Gramm. Was ist an Blei das Problem?', 'Was ist an Blei das Problem?')],
     badReason2: ['Blei lässt sich gut recyceln, also schadet es nicht', 'kon-mis-gs-recyceln', e('Nur, wenn jedes Gerät in der richtigen Tonne landet. Was wäre sicherer?', 'Was wäre sicherer als Einsammeln?')],
@@ -174,7 +176,7 @@ export const VARIANTS: readonly VariantCase[] = [
   },
   {
     id: 'regal', product: 'Regal', good: 'Die Bretter sind mit dem Gestell verschraubt', bad: 'Die Bretter sind mit dem Gestell verklebt',
-    reason: 'Holz und Metall lassen sich am Ende sauber trennen', principle: 'kreislauf',
+    reason: 'Holz und Metall lassen sich am Ende sauber trennen', principle: 'kreislauf', also: 'reparatur',
     badReason: ['Kleber verschwindet beim Einschmelzen von selbst', 'kon-mis-gs-mischen', e('Kleber und Holz verschmutzen die Schmelze. Was müsste man vorher tun?', 'Kleber und Holz verschmutzen die Schmelze.')],
     goodWrong: ['Schrauben machen das Regal leichter', 'kon-mis-gs-leicht', e('Schrauben wiegen sogar etwas mehr als Kleber. Denk an das Ende des Regals.', 'Schrauben wiegen sogar etwas mehr als Kleber.')],
     badReason2: ['man kann das ganze Regal am Ende verbrennen', 'kon-mis-gs-verbrennen', e('Das Gestell ist aus Metall. Und gibt es eine bessere Stufe als Verbrennen?', 'Das Gestell ist aus Metall.')],

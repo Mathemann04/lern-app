@@ -59,9 +59,9 @@ export const DIN_LEVEL1: readonly Question[] = [
     prompt: 'Womit beginnt man beim Urformen?',
     correct: 'Mit formlosem Stoff, zum Beispiel mit Schmelze',
     wrong: [
-      ['Mit einem festen Rohteil, das man in eine Form presst', 'kon-mis-din-ur-um'],
+      ['Mit einem festen Rohteil, das man in eine Form presst', 'kon-mis-din-ur-um', ex('Woher kommt das feste Rohteil? Auch das muss erst einmal jemand herstellen.', 'Woher kommt das feste Rohteil?')],
       ['Mit einem Block, von dem man alles Überflüssige abnimmt', 'kon-mis-din-zusammenhalt', ex('So arbeitet ein Fräser. Dabei muss der Block schon da sein.', 'So arbeitet ein Fräser.')],
-      ['Mit zwei Teilen, die man verbindet', 'kon-mis-din-schaffen'],
+      ['Mit zwei Teilen, die man verbindet', 'kon-mis-din-schaffen', ex('Dann müssten die beiden Teile schon fertig sein. Wie sind sie entstanden?', 'Wie sind die beiden Teile entstanden?')],
       ['Mit einer Zeichnung, denn das Wort meint den ersten Entwurf', 'kon-mis-din-nummer', ex('Eine Zeichnung gibt es für jedes Verfahren. Hier geht es um das Material.', 'Eine Zeichnung gibt es für jedes Verfahren.')],
     ],
     hint: 'Die Vorsilbe „ur“ steht für den ersten Ursprung.',

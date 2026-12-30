@@ -62,6 +62,8 @@ const zuordnen: KonGenerator = {
   },
 }
 
+// Klausurniveau fragt danach nach einer dieser Maßnahmen: Der Text nennt ihren Namen deshalb nicht
+const PURPOSE = ex('Lies den Zweck noch einmal: Wem hilft die Maßnahme, und wann?', 'Wem hilft diese Maßnahme, und wann?')
 const finden: KonGenerator = {
   kind: 'gerecht-finden',
   part: 'gerecht',
@@ -78,7 +80,7 @@ const finden: KonGenerator = {
       id: 'gerecht-finden',
       title: wanted.name,
       question: `Welche Maßnahme ist vor allem **${wanted.name}**?`,
-      choices: konChoices(rng, { content: right.text }, wrongCases.map((x): KonWrong => ({ content: x.text, mis: MIS, why: ex(`Lies den Zweck noch einmal. Diese Maßnahme ist ${justice(x.for).name}: ${justice(x.for).means}.`, `Diese Maßnahme ist ${justice(x.for).name}.`) })), focus),
+      choices: konChoices(rng, { content: right.text }, wrongCases.map((x): KonWrong => ({ content: x.text, mis: MIS, why: level === 3 ? PURPOSE : ex(`Lies den Zweck noch einmal. Diese Maßnahme ist ${justice(x.for).name}: ${justice(x.for).means}.`, `Diese Maßnahme ist ${justice(x.for).name}.`) })), focus),
       hint: 'Achte auf das „damit“ oder „weil“ im Satz: Dort steht der Zweck.',
       explanation: ex(`${wanted.means}. Darum geht es hier.`, `${wanted.means}.`),
       cards: ['kon-gs-gerecht'],

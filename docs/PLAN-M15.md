@@ -573,7 +573,10 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 - **Zum Anfassen:** Teilchenbild für jede Hauptgruppe ablaufen lassen, Baum der Verfahren aufklappen, Toleranz schieben und sehen, wann ein Arbeitsgang mehr nötig wird und die Kosten springen.
 - **Klausuraufgabe 7** (8 Punkte): Anforderungen nennen oder zuordnen, Nachhaltigkeit (Prinzipien, Rangfolge oder Varianten), Abwägen (Zielkonflikt, Toleranz, Flächen oder Zielkosten mit Folgefehler). In
   **Klausuraufgabe 1** steht in der Hälfte der Fälle eine Frage zu DIN 8580 statt der Anlässe oder statt Zeit, Kosten und Qualität.
-@@REVIEW@@
+- **Inhaltliche Prüfung** (30.12.2026): kein Rechenfehler bei den Zielkosten, 28 Funde, alle behoben. Am häufigsten verriet wieder ein Text die Antwort, in Klausuraufgabe 7 standen zweimal die Antworten der einen
+  Frage neben der anderen. Dazu: Auf „Warum steht der Schritt nicht weiter vorn?“ antworteten viele Begründungen, warum er nicht weiter hinten steht; einmal waren richtige und falsche Zahl gleich (0,24 mm);
+  drei Waschmaschinen zu sechs Jahren reichen keine zwanzig; Dichtflächen hießen mal fein, mal einfach bearbeitet; bei den offenen Antworten fehlten gleich gute Gründe. Messbares sichern Tests
+  (`konExam.test.ts`, `grundRechnung.test.ts`).
 
 **Einstieg für Schritt 8:** „Grundlagen der Umformtechnik“ im Gebiet Umformen (`kon-umformen`): Anisotropie, Textur, Walzarten und Umformgrad; Stoff in [konstruktion/](konstruktion/), Klausuraufgabe 6 nach
 `.claude/rules/konstruktion-klausur.md` (Umformgrad als Rechnung mit Folgefehler wie bei Aufgabe 9). Die Gruppen des Umformens stehen schon in `din8580.ts` und lassen sich dort wiederverwenden.

@@ -127,9 +127,9 @@ export const GRUND_LEVEL1: readonly Question[] = [
     prompt: 'Eine Maschine wird so geändert, dass statt zwölf Sorten Schrauben nur noch drei vorkommen. Was bringt das vor allem?',
     correct: 'Einkauf, Lager und Montage werden billiger',
     wrong: [
-      ['Die Schrauben halten danach viel größere Kräfte aus', 'kon-mis-gs-vielfalt', ex('An der einzelnen Schraube ändert sich nichts. Denk an Regale, Bestellungen und Schraubenschlüssel.', 'An der einzelnen Schraube ändert sich nichts.')],
-      ['Die Maschine wird deutlich genauer', 'kon-mis-gs-feiner', ex('Schrauben halten nur zusammen. Denk an Regale, Bestellungen und Schraubenschlüssel.', 'Schrauben halten nur zusammen.')],
-      ['Die Maschine wird viel leichter', 'kon-mis-gs-leicht', ex('Es bleiben ja gleich viele Schrauben. Denk an Regale, Bestellungen und Schraubenschlüssel.', 'Es bleiben gleich viele Schrauben.')],
+      ['Die Schrauben halten danach viel größere Kräfte aus', 'kon-mis-gs-vielfalt', ex('An der einzelnen Schraube ändert sich nichts.', 'An der einzelnen Schraube ändert sich nichts.')],
+      ['Die Maschine wird deutlich genauer', 'kon-mis-gs-feiner', ex('Schrauben halten nur zusammen.', 'Schrauben halten nur zusammen.')],
+      ['Die Maschine wird viel leichter', 'kon-mis-gs-leicht', ex('Es bleiben ja gleich viele Schrauben.', 'Es bleiben gleich viele Schrauben.')],
       ['Gar nichts, zwölf Sorten sind genauso gut', 'kon-mis-gs-vielfalt'],
     ],
     hint: 'Stell dir das Regal mit den Schrauben und den Werkzeugwagen vor.',

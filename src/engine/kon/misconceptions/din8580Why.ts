@@ -11,7 +11,7 @@ export const DIN_WHY: Readonly<Record<string, Explanation>> = {
   'kon-mis-din-trennen-um': ex('Prüf, ob danach etwas fehlt. Nur die Form anzuschauen reicht nicht.', 'Prüf, ob danach etwas fehlt.'),
   'kon-mis-din-schicht-fuegen': ex('Frag dich, was dazukommt: ein fertiges Bauteil oder etwas Formloses wie Lack und Schmelze?', 'Kommt ein fertiges Bauteil dazu oder etwas Formloses?'),
   'kon-mis-din-stoff': ex('Miss das Teil vorher und nachher und prüfe, wie hart oder zäh es ist. Was davon hat sich geändert?', 'Was hat sich geändert: die Form oder das Verhalten?'),
-  'kon-mis-din-druck': ex('Überleg, was vor dem Drucken schon da ist. Ein Werkstück, an das etwas kommen könnte, ist es nicht.', 'Was ist vor dem Drucken schon da?'),
+  'kon-mis-din-druck': ex('Der Name führt in die Irre. Überleg, was vor dem Drucken auf der Platte liegt.', 'Was liegt vor dem Drucken auf der Platte?'),
   'kon-mis-din-werkzeug': ex('Eingeteilt wird nach dem Zweck: Was hat man am Ende, das man vorher nicht hatte? Der Weg dorthin zählt nicht.', 'Eingeteilt wird nach dem Zweck, nicht nach dem Weg dorthin.'),
   'kon-mis-din-nummer': ex('Denk an ein echtes Teil: Es wird oft mehrmals gespant und dazwischen gehärtet oder geschweißt.', 'Bei echten Teilen kommen manche Gruppen mehrmals vor.'),
   'kon-mis-din-spannung': ex('Überleg, was der Werkstoff an der Stelle spürt, die sich verformt: Wird er gedrückt, gedehnt, gebogen oder beides zugleich?', 'Was spürt der Werkstoff dort, wo er sich verformt?'),

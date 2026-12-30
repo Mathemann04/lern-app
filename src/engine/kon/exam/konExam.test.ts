@@ -332,6 +332,24 @@ describe('Klausuraufgabe 7: kein Teil verrät einen anderen', () => {
       expect(ids(task).some((id) => /^c-(besser|abwaegen)$/.test(id)), task.form).toBe(false)
     }
   })
+  it('Begriffe zum Erklären kommen nie von dort, wo b) oder c) sie braucht', () => {
+    for (const task of tasks.filter((t) => ids(t).includes('a-erklaeren'))) {
+      const { question } = itemsOf(task).find((x) => x.id === 'a-erklaeren')!
+      if (ids(task).some((id) => /^c-(besser|abwaegen)$/.test(id))) expect(question, task.form).not.toMatch(/recycling|montage|kosten/)
+      if (ids(task).some((id) => /^c-(eintragen|verfahren|flaeche-1|zielkosten)$/.test(id))) expect(question, task.form).not.toMatch(/kosten/)
+    }
+  })
+  it('Kostentreppe: Was die andere Frage beantwortet, steht erst danach da; beim Eintragen kommt jede Zahl nur einmal vor', () => {
+    for (const task of tasks) {
+      const next = itemsOf(task).find((x) => x.id === 'c-folge')
+      if (next) expect([next.hideQuestion, next.dependsOn], task.form).toEqual([true, ['c-verfahren']])
+      const draw = itemsOf(task).find((x) => x.id === 'c-eintragen')
+      if (!draw) continue
+      expect([draw.hideQuestion, draw.dependsOn], task.form).toEqual([true, ['c-warum']])
+      const numbers = truthOf(task).get(draw.id)!.build.options.map((o) => o.content.split(', ')[0])
+      expect(new Set(numbers).size, task.form).toBe(numbers.length)
+    }
+  })
   it('die Rangfolge steht so im Lösungsweg, wie sie das Gesetz ordnet, und die Begründung vergleicht zwei gezeigte Vorschläge', () => {
     const order = ['vermeiden', 'wieder', 'recyceln', 'verbrennen', 'deponieren']
     const word: Readonly<Record<string, RegExp>> = { vermeiden: /vermeiden/, wieder: /wieder zu benutzen/, recyceln: /recyceln/, verbrennen: /verbrennen/, deponieren: /Deponie/ }
@@ -362,7 +380,10 @@ describe('Klausuraufgabe 1: Einteilung nach DIN 8580', () => {
     for (const task of din) {
       const truth = truthOf(task)
       const groups = itemsOf(task).find((x) => x.id.endsWith('-din-gruppen'))
-      if (groups) for (const k of truth.get(groups.id)!.build.open!.keys) expect(task.parts[0].prompt, `${task.form}: ${k.text}`).not.toContain(k.text.split(':')[0])
+      if (groups) {
+        const others = task.parts.filter((p) => !p.items.includes(groups)).flatMap((p) => [p.prompt, ...p.items.flatMap((x) => [x.question, ...(truth.get(x.id)!.build.open ? [] : truth.get(x.id)!.build.options.map((o) => o.content))])]).join(' ')
+        for (const k of truth.get(groups.id)!.build.open!.keys) expect(others.toLowerCase(), `${task.form}: ${k.text}`).not.toContain(k.text.split(':')[0].toLowerCase())
+      }
       const reason = itemsOf(task).find((x) => x.id.endsWith('-din-grund'))
       if (!reason) continue
       const named = /Hauptgruppe „([^“]+)“/.exec(reason.question)![1]

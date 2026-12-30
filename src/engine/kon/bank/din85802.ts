@@ -16,7 +16,7 @@ export const DIN_LEVEL2: readonly Question[] = [
     wrong: [
       ['Die Schichten sind dafür viel zu dick, ein Belag ist immer dünn', 'kon-mis-din-druck', ex('Auf die Dicke kommt es nicht an. Was liegt beim ersten Zug der Düse auf der Platte?', 'Was liegt beim ersten Zug der Düse auf der Platte?')],
       ['Die Schichten halten nicht aneinander', 'kon-mis-din-druck', ex('Dann würde das Teil zerfallen. Sie verschmelzen miteinander.', 'Dann würde das Teil zerfallen.')],
-      ['Doch, es ist Beschichten, der Name sagt es schon', 'kon-mis-din-druck'],
+      ['Doch, es ist Beschichten, der Name sagt es schon', 'kon-mis-din-druck', ex('Der Name beschreibt nur den Ablauf. Was liegt auf der Platte, bevor die Düse losfährt?', 'Was liegt auf der Platte, bevor die Düse losfährt?')],
       ['Der Kunststoff wird dabei nur gebogen, also umgeformt', 'kon-mis-din-ur-um', ex('Aus der heißen Düse kommt der Kunststoff weich und ohne eigene Form.', 'Wie kommt der Kunststoff aus der Düse?')],
     ],
     hint: 'Was liegt am Anfang auf der Druckplatte?',
@@ -152,7 +152,7 @@ export const DIN_LEVEL2: readonly Question[] = [
     prompt: 'Tiefziehen gehört zum Zugdruckumformen. Woher kommt der Druck?',
     correct: 'Der Rand der Scheibe wird ringsum enger',
     wrong: [
-      ['Der Stempel drückt den Boden des Topfs dünn wie eine Folie', 'kon-mis-din-spannung', ex('Der Boden behält fast seine Dicke. Schau auf den Rand der Scheibe.', 'Der Boden behält fast seine Dicke.')],
+      ['Der Stempel drückt den Boden des Topfs dünn wie eine Folie', 'kon-mis-din-spannung', ex('Der Boden behält fast seine Dicke.', 'Der Boden behält fast seine Dicke.')],
       ['Der Topf wird am Ende in Form gehämmert', 'kon-mis-din-spannung', ex('Beim Tiefziehen gibt es keinen Hammer, nur Stempel und Ring.', 'Beim Tiefziehen gibt es keinen Hammer.')],
       ['Es gibt gar keinen Druck, der Name stammt nur aus alter Zeit', 'kon-mis-din-spannung', ex('Ohne Niederhalter bekäme der Rand Falten. Falten entstehen nicht vom Ziehen.', 'Woher kämen sonst die Falten am Rand?')],
       ['Der Druck kommt von der Luft unter dem Blech', 'kon-mis-din-spannung', ex('Die Luft kann durch Bohrungen entweichen. Es geht um Kräfte im Blech.', 'Es geht um Kräfte im Blech.')],

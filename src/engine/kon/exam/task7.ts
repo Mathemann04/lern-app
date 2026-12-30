@@ -43,6 +43,10 @@ const EXTRA: readonly (readonly [string, string, number])[] = [
   ['norm', 'normgerecht: Es hält sich an Normen und nutzt genormte Teile', HALF],
   ['transport', 'transportgerecht: Es lässt sich gut heben, verpacken und liefern', HALF],
   ['form', 'formgerecht: Es sieht gut aus', HALF],
+  ['schutz', 'korrosionsgerecht oder verschleißgerecht: Rost und Abrieb schaden ihm wenig', HALF],
+  ['ausdehnung', 'ausdehnungsgerecht: Es darf sich bei Wärme dehnen, ohne zu klemmen', HALF],
+  ['umwelt', 'umweltgerecht: Herstellung, Gebrauch und Ende belasten die Umwelt wenig', HALF],
+  ['anderes', 'ein anderes Wort dieser Art, das du in einem Satz erklären kannst', HALF],
 ]
 function requirements(rng: Rng, kind: FirstKind, b: SecondKind, c: ThirdKind): Part<FirstKind> {
   if (kind === 'nennen') {
@@ -73,7 +77,7 @@ function requirements(rng: Rng, kind: FirstKind, b: SecondKind, c: ThirdKind): P
     id: 'anforderungen', title: 'Anforderung', question: '', choices: [], hint: '', cards: ['kon-gs-gerecht'], explanation: ex('', ''),
     match: { rows: cases.map((x) => justiceRow(x, targets)), targets: justiceTargets(targets) },
   }
-  const words = rng.shuffle(targets).slice(0, 2)
+  const words = rng.shuffle(targets.filter((id) => !banned.has(id))).slice(0, 2)
   return {
     kind,
     prompt: 'Hinter jeder Maßnahme steckt vor allem eine Anforderung. Es zählt der Zweck, der dabeisteht.',
@@ -107,10 +111,10 @@ const principleKeys = (without?: PrincipleId) => PRINCIPLES.filter((p) => p.id !
 // Warum steht eine Stufe über der nächsten?
 type WhyPair = { readonly better: WasteId; readonly worse: WasteId; readonly ask: string; readonly keys: readonly (readonly [string, string])[] }
 const WHY_PAIRS: readonly WhyPair[] = [
-  { better: 'wieder', worse: 'recyceln', ask: 'etwas wieder zu benutzen, als es zu recyceln', keys: [['ganz', 'Das Teil bleibt, wie es ist, und erfüllt weiter seinen Zweck'], ['energie', 'Es muss nichts eingeschmolzen oder zerkleinert und neu geformt werden, das spart Energie']] },
-  { better: 'recyceln', worse: 'verbrennen', ask: 'einen Werkstoff zu recyceln, als ihn zu verbrennen', keys: [['stoff', 'Der Werkstoff bleibt erhalten und ersetzt neuen Rohstoff'], ['einmal', 'Verbrennen liefert nur einmal Wärme, danach ist der Werkstoff weg']] },
-  { better: 'verbrennen', worse: 'deponieren', ask: 'Abfall zu verbrennen, als ihn auf die Deponie zu bringen', keys: [['waerme', 'Beim Verbrennen gewinnt man wenigstens noch Wärme oder Strom'], ['halde', 'Auf der Deponie wird nichts genutzt, der Abfall braucht Platz und kann den Boden belasten']] },
-  { better: 'vermeiden', worse: 'wieder', ask: 'Abfall ganz zu vermeiden, als etwas wieder zu benutzen', keys: [['nichts', 'Es entsteht gar kein Abfall, um den sich jemand kümmern muss'], ['aufwand', 'Zurückbringen, Prüfen und Aufbereiten entfallen']] },
+  { better: 'wieder', worse: 'recyceln', ask: 'etwas wieder zu benutzen, als es zu recyceln', keys: [['ganz', 'Es bleibt, wie es ist, und erfüllt weiter seinen Zweck'], ['energie', 'Es muss nichts aufbereitet und neu geformt werden, das spart Energie'], ['guete', 'Beim Recyceln wird der Werkstoff oft schlechter oder ein Teil geht verloren']] },
+  { better: 'recyceln', worse: 'verbrennen', ask: 'einen Werkstoff zu recyceln, als ihn zu verbrennen', keys: [['stoff', 'Der Werkstoff bleibt erhalten und ersetzt neuen Rohstoff'], ['einmal', 'Verbrennen liefert nur einmal Wärme, danach ist der Werkstoff weg'], ['neu', 'Aus altem Werkstoff etwas herzustellen braucht meist weniger Energie als aus neuem'], ['abgas', 'Beim Verbrennen entstehen Abgase, Kohlendioxid und Asche']] },
+  { better: 'verbrennen', worse: 'deponieren', ask: 'Abfall zu verbrennen, als ihn auf die Deponie zu bringen', keys: [['waerme', 'Beim Verbrennen gewinnt man wenigstens noch Wärme oder Strom'], ['halde', 'Auf der Deponie wird nichts genutzt'], ['platz', 'Es bleibt viel weniger übrig, das Platz braucht'], ['boden', 'Von der Deponie können Schadstoffe in Boden und Wasser gelangen']] },
+  { better: 'vermeiden', worse: 'wieder', ask: 'Abfall ganz zu vermeiden, als etwas wieder zu benutzen', keys: [['nichts', 'Es entsteht gar kein Abfall, um den sich jemand kümmern muss'], ['aufwand', 'Zurückbringen, Reinigen und Prüfen entfallen'], ['rohstoff', 'Es muss gar nichts hergestellt werden, das spart Rohstoff und Energie']] },
 ]
 
 function sustain(rng: Rng, kind: SecondKind): Part<SecondKind> | null {
@@ -157,7 +161,7 @@ function sustain(rng: Rng, kind: SecondKind): Part<SecondKind> | null {
         openItem({
           id: 'b-warum', title: 'Begründung', points: 1, question: `Warum ist es besser, ${pair.ask}? Nenne zwei Gründe.`,
           keys: pair.keys.map(([id, t]) => [id, t, HALF] as const),
-          solution: wasteId(product, levels.map((l) => WASTE_LEVELS.indexOf(l))),
+          solution: wasteId(product, levels.map((l) => WASTE_LEVELS.indexOf(l))), note: 'Zwei davon genügen. Andere Gründe zählen auch, wenn sie genau diese beiden Wege vergleichen.',
           why: ex(`${wasteLevel(pair.better).name}: ${wasteLevel(pair.better).means}.\n${wasteLevel(pair.worse).name}: ${wasteLevel(pair.worse).means}.`, `${wasteLevel(pair.better).means}.`),
           cards: ['kon-gs-rangfolge'], dependsOn: ['b-ordnen'],
         }),
@@ -174,7 +178,7 @@ function sustain(rng: Rng, kind: SecondKind): Part<SecondKind> | null {
     items: [
       stepItem(stepOf(calc, 'varianten'), { id: 'b-variante', points: 1 }),
       openItem({
-        id: 'b-weitere', title: 'Weitere Maßnahmen', points: 1, question: 'Nenne zwei andere Maßnahmen, mit denen ein Produkt nachhaltiger wird. Der Unterschied zwischen A und B zählt nicht noch einmal.',
+        id: 'b-weitere', title: 'Weitere Maßnahmen', points: 1, question: 'Nenne zwei andere Maßnahmen, mit denen ein Produkt nachhaltiger wird. Sie sollen etwas anderes verbessern als das, worin sich A und B unterscheiden.',
         keys: principleKeys(v.principle), note: 'Zwei davon genügen, eigene Beispiele zählen genauso.',
         why: ex(PRINCIPLES.filter((p) => p.id !== v.principle).map((p) => `${p.name}: ${EXAMPLE[p.id]}.`).join('\n'), `${PRINCIPLES.filter((p) => p.id !== v.principle).map((p) => p.name).join(', ')}.`),
         cards: ['kon-gs-prinzipien'],
@@ -284,20 +288,25 @@ function weigh(rng: Rng, key: string, kind: ThirdKind): Part<ThirdKind> | null {
     return {
       kind,
       prompt: `${calc.task.instruction.split(': ')[1]}: ${chart}`,
-      items: [stepItem(read, { id: 'c-verfahren', points: 1, figure }), stepItem(stepOf(calc, 'toleranz-folge'), { id: 'c-folge', points: 1 })],
+      items: [
+        stepItem(read, { id: 'c-verfahren', points: 1, figure }), 
+        // nennt den Arbeitsgang der ersten Frage: erst danach zeigen
+        stepItem(stepOf(calc, 'toleranz-folge'), { id: 'c-folge', points: 1, dependsOn: ['c-verfahren'], hideQuestion: true }),
+      ],
       form: `treppe-${form}`,
     }
   return {
     kind,
     prompt: `${calc.task.instruction.split(': ')[1]}: ${chart}`,
     items: [
-      stepItem(stepOf(calc, 'toleranz-eintragen'), { id: 'c-eintragen', points: 1, figure }),
       openItem({
         id: 'c-warum', title: 'Begründung', points: 1, question: 'Warum trägt man eine Toleranz nicht gröber und nicht feiner ein als nötig?',
         keys: [['grob', 'Gröber: Dann funktioniert das Teil nicht mehr sicher oder passt nicht', HALF], ['fein', 'Feiner: Dann braucht es genauere oder zusätzliche Arbeitsgänge, das Teil wird teurer, ohne besser zu funktionieren', HALF]],
         why: ex('So grob wie möglich, so fein wie nötig. Solange derselbe Arbeitsgang reicht, steigen die Kosten nur wenig, beim nächsten springen sie.', 'So grob wie möglich, so fein wie nötig.'),
-        cards: ['kon-gs-toleranz'], dependsOn: ['c-eintragen'],
+        cards: ['kon-gs-toleranz'], figure,
       }),
+      // Die Antworten zur Wahl nennen beide Gründe: erst danach zeigen
+      stepItem(stepOf(calc, 'toleranz-eintragen'), { id: 'c-eintragen', points: 1, dependsOn: ['c-warum'], hideQuestion: true }),
     ],
     form: `eintragen-${form}`,
   }

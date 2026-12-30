@@ -16,8 +16,8 @@ export const GRUND_LEVEL2: readonly Question[] = [
     correct: 'Leichtbau mischt gern mehrere Werkstoffe, Recycling will einen einzigen',
     wrong: [
       ['Leichte Teile gehen beim Sammeln leichter verloren als schwere Teile', 'kon-mis-gs-konflikt', ex('Verloren gehen sie nicht. Überleg, wie man ein Teil leicht und trotzdem fest macht.', 'Wie macht man ein Teil leicht und trotzdem fest?')],
-      ['Leichte Werkstoffe wie Aluminium lassen sich überhaupt nicht einschmelzen', 'kon-mis-gs-recyceln', ex('Aluminium wird ständig eingeschmolzen. Schwierig wird es erst, wenn noch etwas daran klebt.', 'Aluminium wird ständig eingeschmolzen.')],
-      ['Es gibt keinen Konflikt, denn leicht ist immer auch nachhaltig', 'kon-mis-gs-leicht', ex('Denk an eine Tür aus Aluminium, Kunststoff und Klebstoff. Wer trennt sie am Ende?', 'Wer trennt Aluminium, Kunststoff und Klebstoff am Ende?')],
+      ['Leichte Werkstoffe wie Aluminium lassen sich überhaupt nicht einschmelzen', 'kon-mis-gs-recyceln', ex('Reines Aluminium wird ständig eingeschmolzen, daran liegt es nicht.', 'Aluminium wird ständig eingeschmolzen.')],
+      ['Es gibt keinen Konflikt, denn leicht ist immer auch nachhaltig', 'kon-mis-gs-leicht', ex('Überleg, wie eine Autotür so leicht wird und was das für ihr Ende bedeutet.', 'Wie wird eine Autotür leicht, und was heißt das für ihr Ende?')],
       ['Recycelter Werkstoff wiegt immer mehr als neuer', 'kon-mis-gs-leicht', ex('Aluminium wiegt neu und recycelt gleich viel. Überleg, wie man ein Teil leicht und trotzdem fest macht.', 'Aluminium wiegt neu und recycelt gleich viel.')],
     ],
     hint: 'Woraus besteht ein sehr leichtes Bauteil, zum Beispiel eine Autotür?',
@@ -230,7 +230,7 @@ export const GRUND_LEVEL2: readonly Question[] = [
     prompt: 'Ein Hersteller nennt seinen Staubsauger nachhaltig, weil er ein Kilogramm leichter ist. Dafür ist jetzt alles verklebt. Was hältst du davon?',
     correct: 'Wenig, denn er lässt sich nicht mehr reparieren',
     wrong: [
-      ['Viel, denn weniger Gewicht ist immer nachhaltig', 'kon-mis-gs-leicht'],
+      ['Viel, denn weniger Gewicht ist immer nachhaltig', 'kon-mis-gs-leicht', ex('Ein Kilogramm hilft beim Tragen. Was geschieht, wenn der Motor ausfällt?', 'Was geschieht, wenn der Motor ausfällt?')],
       ['Viel, denn Kleber lässt sich beim Recyceln einfach mit einschmelzen', 'kon-mis-gs-mischen'],
       ['Wenig, denn schwere Geräte sind grundsätzlich besser', 'kon-mis-gs-leicht', ex('Schwer ist auch kein Ziel. Was geschieht, wenn der Motor ausfällt?', 'Was geschieht, wenn der Motor ausfällt?')],
       ['Viel, denn nach ein paar Jahren kauft man ohnehin einen neuen', 'kon-mis-gs-neu'],

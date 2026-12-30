@@ -116,7 +116,7 @@ export const KON_GRUND_CARDS: readonly Card[] = [
     title: 'Nur bearbeiten, was es braucht',
     level: 1,
     figures: [surfacesId(lagerbock, [0, 1, 3])],
-    memo: 'Fein bearbeitet wird nur, wo etwas genau sitzt, gleitet oder abdichtet. Wo etwas nur aufliegt, reicht einfaches Bearbeiten. Was nichts berührt, bleibt roh.',
+    memo: 'Fein bearbeitet wird nur, wo etwas genau sitzt, gleitet oder ohne weiche Dichtung dicht sein muss. Wo etwas nur aufliegt, reicht einfaches Bearbeiten. Was nichts berührt, bleibt roh.',
     note: 'Wie rau eine Fläche ist, bestimmt das Verfahren: Sandguss ist rau, Drehen glatter, Schleifen noch glatter. Wer eine sehr glatte Fläche verlangt, verlangt damit ein teures Verfahren.',
     examples: [surfaces('lagerbock', ['bohrung', 'fuss', 'wand']), surfaces('deckel', ['rand', 'dicht', 'kuehl']), spot('sitz'), spot('auflage')],
     errors: ['kon-mis-gs-ueberall', 'kon-mis-gs-flaeche', 'kon-mis-gs-rauheit'],
