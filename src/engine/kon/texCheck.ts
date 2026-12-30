@@ -5,7 +5,7 @@ import { expect } from 'vitest'
 
 export const num = (tex: string) => Number(tex.replace(/\{,\}/g, '.').replace(/\\,/g, ''))
 
-const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kg)\}(?:\^2)?|\^\\circ/g
+const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kN|kg)\}(?:\^[23])?|\^\\circ/g
 
 // Wert einer Formel aus Zahlen, +, −, ·, Brüchen, Wurzeln, Hochzahlen und Klammern; null, wenn etwas anderes darin steht
 export function valueOf(tex: string): number | null {

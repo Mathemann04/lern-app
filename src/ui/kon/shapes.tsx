@@ -27,6 +27,8 @@ export const K = {
   a: 'var(--kon-a)',
   b: 'var(--kon-b)',
   c: 'var(--kon-c)',
+  weld: 'var(--kon-weld)',
+  solder: 'var(--kon-solder)',
 } as const
 
 export const pathOf = (points: readonly Pt[]) => `M${points.map((p) => `${round(p.x)} ${round(p.y)}`).join('L')}Z`

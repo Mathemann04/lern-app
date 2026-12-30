@@ -79,6 +79,8 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
     cards: [cardOf(spot)],
     figure,
   })
+  // Angaben, die man dem Bild nicht ansieht: immer dabei, egal ob die Stelle gut oder ungünstig gezeichnet ist
+  const situationOf = (lines: readonly string[]) => (lines.length > 0 ? { situation: lines.join(' ') } : {})
   const goodWhy = (j: DesignSpot): Explanation => ex(`Diese Stelle ist schon gut gestaltet: ${j.reason}. Such weiter.`, 'Diese Stelle ist schon gut gestaltet.')
 
   // jeder Stelle die Abhilfe zuordnen; gute Stellen brauchen keine
@@ -141,7 +143,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
       const steps = [first, reasonStep(rng, good, oneId(good.id, 'gut'), focus)]
       if (!showsFocus(steps, focus)) return null
       return {
-        task: { ref, instruction: text.pickInstruction, steps, cards: set.pickCards, resultQuestion: `${good.name}:`, resultText: `${good.reason}.`, resultFigure: oneId(good.id, 'gut') },
+        task: { ref, instruction: text.pickInstruction, ...situationOf(spots.flatMap((j) => (j.given && (j === good || bad.includes(j)) ? [`${j.given}.`] : []))), steps, cards: set.pickCards, resultQuestion: `${good.name}:`, resultText: `${good.reason}.`, resultFigure: oneId(good.id, 'gut') },
         form: `${key}-bild:${level}:${good.id}:${bad.map((j) => j.id).sort().join('+')}`,
         substance: `${key}-${good.id}`,
       }
@@ -158,7 +160,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
       const chosen: DesignSpot[] = []
       let badIds: ReadonlySet<string>
       const add = (pool: readonly DesignSpot[], count: number) => {
-        for (const j of pool) if (chosen.length < count && !chosen.some((c) => c.mis === j.mis)) chosen.push(j)
+        for (const j of pool) if (chosen.length < count && !chosen.some((c) => c.mis === j.mis || c.apart?.includes(j.id) || j.apart?.includes(c.id))) chosen.push(j)
       }
       if (company.length === 0) {
         add(rng.shuffle(spots), 4)
@@ -201,6 +203,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
         task: {
           ref,
           instruction: level === 2 ? 'Eine Stelle ist ungünstig' : 'Zwei Stellen sind ungünstig',
+          ...situationOf(chosen.flatMap((j) => (j.given ? [`Stelle ${number(j)}: ${j.given}.`] : []))),
           steps,
           cards,
           resultQuestion: text.result,

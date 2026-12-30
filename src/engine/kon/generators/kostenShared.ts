@@ -17,8 +17,8 @@ const FROM_ANSWER = 0.06
 const FROM_OTHERS = 0.03
 const TOO_BIG = 1e9
 
-// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts); mm, n, kg, prozent, mm2: Dreh- und Schleifteile (3b, generators/span….ts)
-export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'n' | 'kg' | 'prozent'
+// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts); mm, n, kg, prozent, mm2: Dreh- und Schleifteile (3b, generators/span….ts); mm3: Schweißgut (6, generators/schweissNaht.ts)
+export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'mm3' | 'n' | 'kg' | 'prozent'
 const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => string; readonly plain: string; readonly unit: string }>> = {
   jahr: { show: (r) => `${moneyTex(r)} im Jahr`, plain: '€ im Jahr', unit: '\\text{Euro/Jahr}' },
   stueck: { show: (r) => `${pieceTex(r)} je Stück`, plain: '€ je Stück', unit: '\\text{Euro/Stück}' },
@@ -31,6 +31,7 @@ const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => strin
   stueckzahl: { show: (r) => countTex(r), plain: 'Stück', unit: '\\text{Stück}' },
   mm: { show: (r) => withUnit(ratToNumber(r), 'mm'), plain: 'mm', unit: '\\text{mm}' },
   mm2: { show: (r) => `$${numberTex(ratToNumber(r))}\\,\\text{mm}^2$`, plain: 'mm²', unit: '\\text{mm}^2' },
+  mm3: { show: (r) => `$${numberTex(ratToNumber(r), 0)}\\,\\text{mm}^3$`, plain: 'mm³', unit: '\\text{mm}^3' },
   n: { show: (r) => withUnit(ratToNumber(r), 'N', ratToNumber(r) >= 100 ? 0 : 1), plain: 'N', unit: '\\text{N}' },
   kg: { show: (r) => withUnit(ratToNumber(r), 'kg'), plain: 'kg', unit: '\\text{kg}' },
   prozent: { show: (r) => withUnit(ratToNumber(r), '%', 1), plain: '%', unit: '\\%' },

@@ -1,3 +1,4 @@
+import { buildTask11 } from './task11.ts'
 import { describe, expect, it } from 'vitest'
 import { examState, itemsOf, openAnswer, sequenceAnswer, truthOf, withAnswer } from '../../exam/grade.ts'
 import type { ExamAnswers, ExamItem, ExamPart, ExamTask } from '../../exam/types.ts'
@@ -6,7 +7,7 @@ import { num } from '../texCheck.ts'
 import { KON_EXAM_TASKS } from './index.ts'
 import { isRational } from './shared.ts'
 
-// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4) und 9 (Schritt 5) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
+// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4), 9 (Schritt 5) und 11 (Schritt 6) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
 // richtigen und einmal mit falschen Zwischenergebnissen (Folgefehler).
 
 const SEEDS = Array.from({ length: 150 }, (_, i) => i + 1)
@@ -263,5 +264,58 @@ describe('Klausuraufgabe 12: Fügezeit, Arbeitsplan und Bauweisen', () => {
     ])
     for (const key of ['geraet', 'jahr', 'lohnt', 'zeit', 'ersparnis', 'montage', 'stueckzahl', 'empfehlung']) expect(seen.get(key)?.right ?? 0, key).toBeGreaterThan(8)
     for (const key of ['jahr', 'lohnt', 'ersparnis', 'stueckzahl', 'empfehlung']) expect(seen.get(key)!.own, key).toBeGreaterThan(5)
+  })
+})
+
+describe('Klausuraufgabe 11: Nähte, Stückzahl und Überlappung', () => {
+  const thickness = (text: string) => after(text, /Nahtdicke \$a = /)
+  // zwei Längen im Text; Seiten: Blech, Rechteckrohr: Umfang, Stücke: auf beiden Seiten
+  const total = (text: string) => {
+    if (text.includes('Rechteckrohr')) return 2 * (after(text, /Außen misst es /) + after(text, /Außen misst es [^$]*\$[^$]*\$ mal /))
+    if (text.includes('Nahtstücke')) return 2 * Number(/sitzen (\d+) Nahtstücke/.exec(text)![1]) * after(text, /Nahtstücke von je /)
+    return 2 * after(text, /Es ist /)
+  }
+  const old = (text: string) => ({ a: after(text, /Sie ist \$a = /), l: after(text, /dick und \$L = /) })
+  const thin = (text: string) => after(text, /dünnere Naht mit \$a = /)
+
+  it('neue Länge, Schweißgut, Ersparnis, Nahtlänge, Tragfläche und lohnende Stückzahl', () => {
+    const seen = check(11, [
+      { match: /> b-neu$/, calc: ({ part }) => (old(part.prompt).a * old(part.prompt).l) / thin(part.prompt) },
+      { match: /b-neu .*> b-gut$/, calc: ({ part, get }) => thin(part.prompt) ** 2 * get('b-neu') },
+      { match: /> b-gespart$/, calc: ({ part, get }) => 100 * (1 - get('b-gut') / (old(part.prompt).a ** 2 * old(part.prompt).l)) },
+      { match: /> b-laenge$/, calc: ({ part }) => total(part.prompt) },
+      { match: /> b-flaeche$/, calc: ({ part, get }) => thickness(part.prompt) * get('b-laenge') },
+      { match: /> b-gut$/, calc: ({ part, get }) => thickness(part.prompt) ** 2 * get('b-laenge') },
+      { match: /> b-zeit$/, calc: ({ part }) => after(part.prompt, /fallen je Stück /) / after(part.prompt, /Der Schweißer schafft /) },
+      { match: /> b-geld$/, calc: ({ part, get }) => (get('b-zeit') * after(part.prompt, /Arbeitsstunde kostet /)) / 60 },
+      { match: /> b-anzahl$/, whole: true, calc: ({ part, get }) => after(part.prompt, /kostet einmalig /) / get('b-geld') },
+      // kleinste Überlappung, die die Last trägt (Tragkraft in Zehntel kN steht in der Bild-Id)
+      {
+        match: /> c-laenge$/,
+        calc: ({ part, item }) => {
+          const forces = item.figure!.split(':')[1].split('-').map((x) => Number(x) / 10)
+          return [5, 10, 20, 40][forces.findIndex((x) => x >= after(part.prompt, /Verbindung muss /))]
+        },
+      },
+    ])
+    for (const key of ['neu', 'gut', 'gespart', 'laenge', 'flaeche', 'zeit', 'geld', 'anzahl']) expect(seen.get(key)?.right ?? 0, key).toBeGreaterThan(5)
+    for (const key of ['gut', 'gespart', 'flaeche', 'geld', 'anzahl']) expect(seen.get(key)!.own, key).toBeGreaterThan(5)
+  })
+  it('Stückzahl und Glühen stehen dabei, und neben der Frage nach Maßnahmen gegen Verzug steht keine', () => {
+    let [spots, measures] = [0, 0]
+    for (let seed = 1; seed <= 300; seed++) {
+      const [a, b] = buildTask11(seed).parts
+      const figure = b.items[0].figure ?? ''
+      if (figure.startsWith('kon-schweiss-stellen:')) {
+        spots++
+        expect(/in großer Stückzahl/.test(b.prompt), b.prompt).toBe(figure.includes('absatz-'))
+        expect(/noch geglüht/.test(b.prompt), b.prompt).toBe(figure.includes('hohlraum-'))
+      }
+      if (!a.items.some((x) => x.id === 'a-massnahmen')) continue
+      measures++
+      expect(b.prompt).not.toMatch(/dünnere Naht|gebogen|Lücken|links und rechts|beiden Seiten/i)
+    }
+    expect(spots).toBeGreaterThan(30)
+    expect(measures).toBeGreaterThan(40)
   })
 })

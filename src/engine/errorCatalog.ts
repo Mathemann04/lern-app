@@ -34,6 +34,8 @@ import { GUSS_MISCONCEPTIONS } from './kon/misconceptions/gusswerkstoffe.ts'
 import { KOSTEN_MISCONCEPTIONS } from './kon/misconceptions/kosten.ts'
 import { MONTAGE_MISCONCEPTIONS } from './kon/misconceptions/montage.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './kon/misconceptions/produktion.ts'
+import { LOETEN_MISCONCEPTIONS } from './kon/misconceptions/loeten.ts'
+import { SCHWEISSTEILE_MISCONCEPTIONS } from './kon/misconceptions/schweissteile.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './kon/misconceptions/spanteile.ts'
 import { UMFORMTEILE_MISCONCEPTIONS } from './kon/misconceptions/umformteile.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
@@ -159,6 +161,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
     ...UMFORMTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...konErrorRulesOf('kon-umformteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
+  'kon-schweissteile': [
+    ...SCHWEISSTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-schweissteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-loeten': LOETEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [
     ...GRUPPEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),

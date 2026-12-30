@@ -11,6 +11,13 @@ import { BendHolePlay, BendHoleView, BendPartView } from './BendHoleView.tsx'
 import { BendSpotView, BendSpotsView } from './BendSpotView.tsx'
 import { BendZoneView, FlatView, GrainView, ProfileView, UnfoldView } from './BendView.tsx'
 import { SpringPlay, SpringView } from './SpringView.tsx'
+import { BeamPlay, BeamView } from './BeamView.tsx'
+import { FilletView, SeamPlay, SeamsView } from './SeamView.tsx'
+import { GapPlay, GapView } from './GapView.tsx'
+import { SolderSpotView, SolderSpotsView } from './SolderSpotView.tsx'
+import { LapsView, SoldersView } from './SolderView.tsx'
+import { WeldCaseView } from './WeldCaseView.tsx'
+import { WeldSpotView, WeldSpotsView } from './WeldSpotView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
 import { CastingView, SolidifyView } from './CastingView.tsx'
 import { BracketsView, BuildsView, ChainView, DesignsTable, StationsView, WorkplanTable } from './AssemblyView.tsx'
@@ -88,7 +95,31 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'bendholeplay') return 'Vereinfacht: Das Bild zeigt nur, ob sich das Loch verzieht, nicht wie stark.'
   if (f.kind === 'bendpart') return 'Biegeteil im Schnitt, Maße in mm'
   if (f.kind === 'bendspot' || f.kind === 'bendspots') return `Vereinfacht gezeichnet.${bendNote(f.kind === 'bendspot' ? [f.spot.id] : f.tiles.map((t) => t.spot.id))}`
+  if (f.kind === 'beam') return 'Teil von der Seite, die Krümmung ist stark übertrieben'
+  if (f.kind === 'beamplay') return 'Krümmung und Längen sind stark übertrieben.'
+  if (f.kind === 'fillet') return 'Kehlnaht, nicht im Maßstab'
+  if (f.kind === 'seams') return 'Links der Querschnitt, rechts die Naht von vorn. Alle Nähte im selben Maßstab.'
+  if (f.kind === 'seamplay') return 'Links der Querschnitt der Naht, rechts die Naht von vorn'
+  if (f.kind === 'weldspot' || f.kind === 'weldspots') return `Vereinfacht gezeichnet. Braun: Schweißnaht.${weldNote(f.kind === 'weldspot' ? [f] : f.tiles)}`
+  if (f.kind === 'weldcase') return `Braun: Schweißnaht. ${CASE_NOTE[f.weldCase.id] ?? 'Im Schnitt gezeichnet.'}`
+  if (f.kind === 'solderspot' || f.kind === 'solderspots') return `Im Schnitt, der Lötspalt ist stark vergrößert.${(f.kind === 'solderspot' ? [f] : f.tiles).some((t) => ['stoss', 'rohr', 'boden', 'lang'].includes(t.spot.id)) ? ' Gelb: Lot.' : ''}`
+  if (f.kind === 'gap') return f.filled ? 'Nach dem Löten, Spalt stark vergrößert. Gelb: Lot.' : 'Spalt stark vergrößert. Gelb: Lot.'
+  if (f.kind === 'gapplay') return 'Zwei Bleche stehen in flüssigem Lot. Vereinfacht: Es kommt nur auf die Richtung an.'
+  if (f.kind === 'solders') return 'Balken: vom ersten Weichwerden bis ganz flüssig'
+  if (f.kind === 'laps') return 'Beispielwerte aus einem Versuch'
   return null
+}
+
+const CASE_NOTE: Partial<Record<string, string>> = {
+  hebel: 'Im Schnitt gezeichnet. Orange gestrichelt: Rohteil, aus dem gefräst wird.',
+  zapfen: 'Im Schnitt gezeichnet. Blau: Vorrichtung.',
+  konsole: 'Jeweils links von der Seite, rechts von vorn.',
+  stuetze: 'Von der Seite gezeichnet.',
+}
+// Zeichen in den Bildern der Schweißteile erklären, soweit sie vorkommen
+function weldNote(tiles: readonly { readonly spot: { readonly id: string }; readonly side: string }[]): string {
+  const has = (id: string, side?: string) => tiles.some((t) => t.spot.id === id && (side === undefined || t.side === side))
+  return `${has('flaeche') ? ' Orange gestrichelte Linie: Hier wird gefräst.' : ''}${has('halbzeug', 'schlecht') ? ' Orange gestrichelter Umriss: Rohteil.' : ''}${has('absatz', 'gut') ? ' Blau: Vorrichtung.' : ''}`
 }
 
 const FAULT_NOTE: Partial<Record<string, string>> = {
@@ -250,6 +281,34 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <ShouldersView label={konFigureText(figure)} />
     case 'shoulderplay':
       return <ShoulderPlay start={figure} label={konFigureText(figure)} />
+    case 'beam':
+      return <BeamView beam={figure.beam} seam={figure.seam} bow={figure.bow} label={label ?? konFigureText(figure)} />
+    case 'beamplay':
+      return <BeamPlay beam={figure.beam} side={figure.side} label={konFigureText(figure)} />
+    case 'fillet':
+      return <FilletView weld={figure.weld} label={label ?? konFigureText(figure)} />
+    case 'seams':
+      return <SeamsView welds={figure.welds} label={konFigureText(figure)} />
+    case 'seamplay':
+      return <SeamPlay label={konFigureText(figure)} />
+    case 'weldspot':
+      return <WeldSpotView tile={figure} label={label ?? konFigureText(figure)} />
+    case 'weldspots':
+      return <WeldSpotsView tiles={figure.tiles} label={konFigureText(figure)} tap={tap} />
+    case 'weldcase':
+      return <WeldCaseView weldCase={figure.weldCase} swapped={figure.swapped} label={konFigureText(figure)} />
+    case 'solderspot':
+      return <SolderSpotView tile={figure} label={label ?? konFigureText(figure)} />
+    case 'solderspots':
+      return <SolderSpotsView tiles={figure.tiles} label={konFigureText(figure)} tap={tap} />
+    case 'gap':
+      return <GapView shape={figure.shape} gap={figure.gap} filled={figure.filled} label={label ?? konFigureText(figure)} />
+    case 'gapplay':
+      return <GapPlay label={konFigureText(figure)} />
+    case 'solders':
+      return <SoldersView solders={figure.solders} window={figure.window} label={konFigureText(figure)} />
+    case 'laps':
+      return <LapsView forces={figure.forces} label={konFigureText(figure)} />
   }
 }
 

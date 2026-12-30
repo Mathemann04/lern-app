@@ -12,6 +12,10 @@ import { MONTAGE_MISCONCEPTIONS } from './montage.ts'
 import { MONTAGE_WHY } from './montageWhy.ts'
 import { PRODUKTION_MISCONCEPTIONS } from './produktion.ts'
 import { PRODUKTION_WHY } from './produktionWhy.ts'
+import { LOETEN_MISCONCEPTIONS } from './loeten.ts'
+import { LOETEN_WHY } from './loetenWhy.ts'
+import { SCHWEISSTEILE_MISCONCEPTIONS } from './schweissteile.ts'
+import { SCHWEISSTEILE_WHY } from './schweissteileWhy.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './spanteile.ts'
 import { SPANTEILE_WHY } from './spanteileWhy.ts'
 import { UMFORMTEILE_MISCONCEPTIONS } from './umformteile.ts'
@@ -29,6 +33,8 @@ export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
   'kon-kosten': { names: KOSTEN_MISCONCEPTIONS, why: KOSTEN_WHY },
   'kon-montage': { names: MONTAGE_MISCONCEPTIONS, why: MONTAGE_WHY },
   'kon-produktion': { names: PRODUKTION_MISCONCEPTIONS, why: PRODUKTION_WHY },
+  'kon-loeten': { names: LOETEN_MISCONCEPTIONS, why: LOETEN_WHY },
+  'kon-schweissteile': { names: SCHWEISSTEILE_MISCONCEPTIONS, why: SCHWEISSTEILE_WHY },
   'kon-spanteile': { names: SPANTEILE_MISCONCEPTIONS, why: SPANTEILE_WHY },
   'kon-umformteile': { names: UMFORMTEILE_MISCONCEPTIONS, why: UMFORMTEILE_WHY },
 }

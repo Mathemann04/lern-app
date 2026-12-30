@@ -74,11 +74,11 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(zug[0].skip).toContain('maschine')
   })
 
-  it('Konstruktion 1 (M15 Schritte 4 und 5): 12 Klausuraufgaben, sieben fertig, „Themen üben“ mischt nur das passende Thema', () => {
+  it('Konstruktion 1 (M15 Schritte 4 bis 6): 12 Klausuraufgaben, acht fertig, „Themen üben“ mischt nur das passende Thema', () => {
     const kon = subjectById('konstruktion')!
     const rows = examTasksOf(kon)
     expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
-    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 9, 10, 12])
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 9, 10, 11, 12])
     expect(rows.every((t) => t.count === undefined)).toBe(true)
     expect(rows[0].pointsText).toBe('11 Punkte')
     // Kostenvergleich: Abschreibung über der Zeit ist nicht dabei, das Thema Produktion auch nicht
@@ -93,6 +93,8 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(sheet.skipParts).toEqual([{ course: 'kon-biegen', skip: [] }, { course: 'kon-umformteile', skip: [] }])
     expect(sheet.skipCourses).not.toContain('kon-biegen')
     expect(sheet.skipCourses).toContain('kon-spanteile')
+    // Schweißen und Löten
+    expect(topicsSelection(kon, rows[10].topics!)!.skipParts).toEqual([{ course: 'kon-schweissteile', skip: [] }, { course: 'kon-loeten', skip: [] }])
   })
 
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
