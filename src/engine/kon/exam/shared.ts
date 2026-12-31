@@ -46,6 +46,11 @@ export function ownValue(chosen: Chosen, id: string): Rational | null {
   const v = chosen(id).value
   return isRational(v) && ratSign(v) > 0 ? v : null
 }
+// dasselbe mit Vorzeichen (Umformgrad): nur null geht nicht
+export function ownSigned(chosen: Chosen, id: string): Rational | null {
+  const v = chosen(id).value
+  return isRational(v) && ratSign(v) !== 0 ? v : null
+}
 export function positive(chosen: Chosen, id: string): number | null {
   const v = ownValue(chosen, id)
   return v && ratToNumber(v)

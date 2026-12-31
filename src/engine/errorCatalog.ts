@@ -39,6 +39,7 @@ import { GRUND_MISCONCEPTIONS } from './kon/misconceptions/grundsaetze.ts'
 import { LOETEN_MISCONCEPTIONS } from './kon/misconceptions/loeten.ts'
 import { SCHWEISSTEILE_MISCONCEPTIONS } from './kon/misconceptions/schweissteile.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './kon/misconceptions/spanteile.ts'
+import { UMFORM_MISCONCEPTIONS } from './kon/misconceptions/umformgrundlagen.ts'
 import { UMFORMTEILE_MISCONCEPTIONS } from './kon/misconceptions/umformteile.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
@@ -158,6 +159,10 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'kon-biegen': [
     ...BIEGEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...konErrorRulesOf('kon-biegen').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-umformgrundlagen': [
+    ...UMFORM_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-umformgrundlagen').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   'kon-umformteile': [
     ...UMFORMTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),

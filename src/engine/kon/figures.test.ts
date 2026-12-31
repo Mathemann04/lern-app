@@ -85,6 +85,10 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-verzug', 'kon-verzug:topf-oben-auf', 'kon-verzug:flach-links-auf', 'kon-verzug:flach-oben-krumm', 'kon-verzug:flach-oben-auf,x', 'kon-verzug-spiel:flach-beide', 'kon-verzug-spiel:topf-oben', 'kon-kehlnaht:4', 'kon-kehlnaht:0x100', 'kon-kehlnaht:4x100,x',
       'kon-naehte:4x100', 'kon-naehte:4x100,x', 'kon-naht-spiel:4', 'kon-schweiss:rippe', 'kon-schweiss:topf-gut', 'kon-schweiss-stellen:rippe-gut,kante-gut,naht-gut', 'kon-schweiss-stellen:rippe-gut,rippe-gut,kante-gut,naht-gut', 'kon-ausfuehrungen', 'kon-ausfuehrungen:topf', 'kon-ausfuehrungen:kasten,x',
       'kon-loet:luft', 'kon-loet:luft-mittel', 'kon-loet-stellen:luft-gut,luft-gut,weit-gut,nut-gut', 'kon-spalt:bolzen', 'kon-spalt:topf-eng', 'kon-spalt:bolzen-eng,topf', 'kon-spalt-spiel:3', 'kon-lote:topf', 'kon-ueberlappung:9-8-7-6', 'kon-ueberlappung:9-12-15',
+      // Umformtechnik (Schritt 8): Zylinder, der höher wird oder knicken könnte, unbekannte Walzart, Umformgrad außerhalb der Kurve, fehlende Angaben
+      'kon-stauchen', 'kon-stauchen:30-25-40', 'kon-stauchen:20-50-30', 'kon-stauchen:30-40', 'kon-stauchen:30-40-25,x', 'kon-stauchen-spiel:30', 'kon-quader:40-60-100', 'kon-quader:40-60-100,30-66', 'kon-walzart', 'kon-walzart:krumm', 'kon-walzart-lauf:krumm',
+      'kon-walzenform:topf', 'kon-fasern', 'kon-fasern:gegossen', 'kon-fliesskurve:stahl', 'kon-fliesskurve:topf-0.5', 'kon-fliesskurve:stahl-0', 'kon-fliesskurve:stahl-1.5', 'kon-fliesskurve:stahl-0.5,x', 'kon-kornbild:topf', 'kon-kornbild:gitter,99', 'kon-textur-spiel:x',
+      'kon-proben:400-420', 'kon-napf', 'kon-napf:eckig', 'kon-versetzungen:halb',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })

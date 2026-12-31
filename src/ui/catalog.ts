@@ -385,6 +385,8 @@ export const KON_LOETEN = 'kon-loeten'
 // M15 Schritt 7
 export const KON_DIN = 'kon-din8580'
 export const KON_GRUNDSAETZE = 'kon-grundsaetze'
+// M15 Schritt 8
+export const KON_UMFORMGRUNDLAGEN = 'kon-umformgrundlagen'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1800,6 +1802,18 @@ const biegenParts: CoursePart[] = [
   { id: 'radius', title: 'Biegefehler und kleinster Biegeradius', levels: [1, 2, 3] },
   { id: 'rueckfederung', title: 'Rückfederung', levels: [1, 2, 3] },
   { id: 'zuschnitt', title: 'Gestreckte Länge und Zuschnitt', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Grundlagen der Umformtechnik“ (M15 Schritt 8)
+const umformgrundlagenLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Verfahren nach der Spannung ordnen, kalt oder warm, Walzarten am Bild, Gefüge lesen, Umformgrad und Umformarbeit mit Formel', examples: [] },
+  { level: 2, available: true, title: 'Umformgrad beim Draht und in mehreren Stufen, zurück zum Maß, drei Richtungen, mittlere Fließspannung, Textur und Zipfel', examples: [] },
+  { level: 3, available: true, title: 'Ohne Formel: vom fertigen Teil zum Rohling, Anzahl der Stufen, Umformarbeit aus den Maßen, Proben deuten, Verfahren begründen', examples: [] },
+]
+const umformgrundlagenParts: CoursePart[] = [
+  { id: 'einteilung', title: 'Einteilung, kalt und warm, Walzarten', levels: [1, 2, 3] },
+  { id: 'gefuege', title: 'Anisotropie, Textur und Versetzungen', levels: [1, 2, 3] },
+  { id: 'umformgrad', title: 'Umformgrad, Fließspannung und Umformarbeit', levels: [1, 2, 3] },
 ]
 
 // Konstruktion, „Gestaltung von Umformteilen“ (M15 Schritt 5: Biegeteile; Schritt 10 ergänzt Tiefziehteile)
@@ -3237,7 +3251,7 @@ export const SUBJECTS: readonly Subject[] = [
     // Themen von Anfang an sichtbar
     id: 'konstruktion',
     title: 'Konstruktion 1',
-    description: 'Fertigungsverfahren und Gestalten: Gießen, Verfahrenswahl und Kosten, bald auch Umformen, Trennen und Fügen',
+    description: 'Fertigungsverfahren und Gestalten: Gießen, Verfahrenswahl und Kosten, Umformen, Trennen und Fügen',
     icon: 'construct',
     tone: 'orange',
     outline: true,
@@ -3266,7 +3280,7 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 3, title: 'Gusswerkstoffe und Gießbarkeit', points: [7, 7], tone: 'orange', icon: 'casting', practice: null, topics: [{ course: KON_GUSSWERKSTOFFE, parts: [] }], where: 'Gusswerkstoffe und Gießbarkeit', ready: true },
         { task: 4, title: 'Gießverfahren: Ablauf, Form und Kerne', points: [10, 10], tone: 'orange', icon: 'mould', practice: null, topics: [{ course: KON_GIESSVERFAHREN, parts: [] }], where: 'Form- und Gießverfahren', ready: true },
         { task: 5, title: 'Additive Fertigung oder Sintern', points: [5, 5], tone: 'orange', icon: 'grains', practice: null, where: 'Additive Fertigungsverfahren und Sintern, sobald sie da sind', ready: false },
-        { task: 6, title: 'Umformen', points: [5, 5], tone: 'emerald', icon: 'forming', practice: null, where: 'Gebiet Umformen, sobald es da ist', ready: false },
+        { task: 6, title: 'Umformen', points: [5, 5], tone: 'emerald', icon: 'forming', practice: null, topics: [{ course: KON_UMFORMGRUNDLAGEN, parts: [] }], where: 'Grundlagen der Umformtechnik', ready: true },
         { task: 7, title: 'Grundsätze und Nachhaltigkeit', points: [8, 8], tone: 'violet', icon: 'construct', practice: null, topics: [{ course: KON_GRUNDSAETZE, parts: [] }], where: 'Grundsätze des Gestaltens', ready: true },
         { task: 8, title: 'Guss- und Druckteil gestalten', points: [5, 5], tone: 'orange', icon: 'construct', practice: null, where: 'Gestaltung von Gussteilen und 3D-Druck-Teilen, sobald sie da ist', ready: false },
         {
@@ -3390,7 +3404,18 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'emerald',
         examTasks: [6, 9],
         courses: [
-          konSoon('kon-umformgrundlagen', 'Grundlagen der Umformtechnik', 'Buch 3.1 und 3.2', 'Einteilung, kalt und warm, Anisotropie, Textur und Versetzungen, Umformgrad, Fließspannung und Umformarbeit', 'forming'),
+          {
+            id: KON_UMFORMGRUNDLAGEN,
+            title: 'Grundlagen der Umformtechnik',
+            description: 'Einteilung, kalt und warm, Walzarten, Anisotropie und Textur, Umformgrad, Fließspannung und Umformarbeit',
+            icon: 'forming',
+            place: 'Buch 3.1 und 3.2',
+            cards: 'kon-umformgrundlagen',
+            levels: umformgrundlagenLevels,
+            free: true,
+            focus: true,
+            parts: umformgrundlagenParts,
+          },
           konSoon('kon-druckumformen', 'Druckumformen', 'Buch 3.3', 'Walzen, Schmieden, Fließ- und Strangpressen', 'forming'),
           konSoon('kon-zugdruck', 'Zug-Druck- und Zugumformen', 'Buch 3.4 und 3.5', 'Drahtziehen, Tiefziehen mit Ronde und Ziehverhältnis, Drücken, Kragenziehen und Streckziehen', 'forming'),
           {

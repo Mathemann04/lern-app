@@ -4573,3 +4573,13 @@ Neue Entscheidungen unten anfügen.
   - **Beide Themen nur geführt,** weil es fast nichts zu rechnen gibt.
   - **Klausuraufgabe 1 behält 11 Punkte:** Die Frage zu DIN 8580 ersetzt mal die Anlässe, mal Zeit, Kosten und Qualität.
   - Nebenbei behoben: Themen mit einer Ziffer im Namen ließen sich nicht üben (die Adresse führte zur Startseite). Ein Test öffnet jetzt jedes spielbare Thema.
+- 31.12.2026: **M15 Schritt 8** („Grundlagen der Umformtechnik“, Klausuraufgabe 6). Entschieden beim Bauen:
+  - **Formeln stehen nur in den Grundlagen dabei,** ab Vertiefung und in der Klausur muss man sie können.
+  - **Der Umformgrad hat ein Vorzeichen,** in die Umformarbeit geht sein Betrag ein. Zwischenergebnisse werden gerundet und so weitergerechnet, wie sie dastehen.
+  - **Fließspannungen, Wirkungsgrade und der höchste Umformgrad je Stufe sind Beispielwerte** und so gekennzeichnet. Eine Zahl zum Ausknicken fragt die App nicht ab.
+  - **Textur ist eine Form der Anisotropie.** Zur Wahl steht deshalb „Anisotropie eines Einkristalls“, und gefragt wird, was am besten passt.
+  - **Glühen macht die Textur „meist schwächer“,** nie „sicher weg“. Blei und Zinn kommen nicht vor, sie rekristallisieren schon bei Raumtemperatur.
+  - **Gestreckte Körner als Beispiel für die Gefügeanisotropie sind ergänzt,** die Vorlesung nennt nur die Namen der beiden Arten.
+  - **Drehsinn nur bei zwei Walzen:** Bei mehr Walzen hängt er von der Bauart ab.
+  - **Walzen, Schmieden und Tiefziehen im Einzelnen** kommen erst mit Schritt 13.
+  - **Klausuraufgabe 6 mischt nur Teile, die sich nicht gegenseitig verraten,** z. B. nie Zwischenglühen neben Blech mit Textur.

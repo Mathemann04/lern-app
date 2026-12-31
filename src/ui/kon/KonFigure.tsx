@@ -18,6 +18,9 @@ import { SolderSpotView, SolderSpotsView } from './SolderSpotView.tsx'
 import { LapsView, SoldersView } from './SolderView.tsx'
 import { WeldCaseView } from './WeldCaseView.tsx'
 import { WeldSpotView, WeldSpotsView } from './WeldSpotView.tsx'
+import { BlockView, FlowCurveView, UpsetPlay, UpsetView } from './UpsetView.tsx'
+import { CrownView, FibreView, RollPlay, RollView } from './RollView.tsx'
+import { CupView, LatticeView, SamplesView, StructView, TexturePlay } from './TextureView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
 import { CastingView, SolidifyView } from './CastingView.tsx'
 import { BracketsView, BuildsView, ChainView, DesignsTable, StationsView, WorkplanTable } from './AssemblyView.tsx'
@@ -123,6 +126,19 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'waste') return f.product ? f.product.name : 'Von oben nach unten: erst das Beste'
   if (f.kind === 'costshare') return 'Nur die Richtung, keine genauen Werte'
   if (f.kind === 'balance') return f.conflict.name
+  if (f.kind === 'upset') return 'Links vorher, rechts nachher, beide im selben Maßstab'
+  if (f.kind === 'upsetplay') return 'Zylinder zwischen zwei Platten. Der Bauch durch die Reibung ist vereinfacht berechnet.'
+  if (f.kind === 'block') return 'Oben vorher, unten nachher, beide im selben Maßstab'
+  if (f.kind === 'rolling') return 'Vereinfacht gezeichnet. Orange Pfeile: So bewegt sich das Werkstück.'
+  if (f.kind === 'rollingplay') return 'Vereinfacht gezeichnet. Orange Pfeile: Werkstück, helle Pfeile: Walzen.'
+  if (f.kind === 'crown') return 'Walzen und Band von vorn. Durchbiegung und Form der Walzen sind stark übertrieben.'
+  if (f.kind === 'fibre') return 'Gewinde im Schnitt. Dünne Linien: Fasern im Werkstoff.'
+  if (f.kind === 'flowcurve') return `Beispielwerte, ${f.metal.name} kalt umgeformt${f.mean ? '. Orange: Mittelwert' : ''}`
+  if (f.kind === 'grains') return 'Werkstoff unter dem Mikroskop, vereinfacht. Blaue Striche: Lage des Kristallgitters.'
+  if (f.kind === 'textureplay') return 'Schnitt längs durch das Blech, vereinfacht. Blaue Striche: Lage des Kristallgitters.'
+  if (f.kind === 'samples') return 'Drei Zugproben aus demselben Blech, Beispielwerte'
+  if (f.kind === 'cup') return 'Napf nach dem Tiefziehen'
+  if (f.kind === 'dislocations') return 'Atome im Kristallgitter, vereinfacht. Orange: Hier endet eine Atomreihe mitten im Gitter (Versetzung).'
   return null
 }
 
@@ -349,6 +365,32 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <CostShareView label={konFigureText(figure)} />
     case 'balance':
       return <BalanceView conflict={figure.conflict} label={konFigureText(figure)} />
+    case 'upset':
+      return <UpsetView figure={figure} label={konFigureText(figure)} />
+    case 'upsetplay':
+      return <UpsetPlay label={konFigureText(figure)} />
+    case 'block':
+      return <BlockView before={figure.before} after={figure.after} label={konFigureText(figure)} />
+    case 'rolling':
+      return <RollView roll={figure.roll} label={label ?? konFigureText(figure)} />
+    case 'rollingplay':
+      return <RollPlay roll={figure.roll} label={konFigureText(figure)} />
+    case 'crown':
+      return <CrownView crown={figure.crown} label={konFigureText(figure)} />
+    case 'fibre':
+      return <FibreView fibre={figure.fibre} label={konFigureText(figure)} />
+    case 'flowcurve':
+      return <FlowCurveView figure={figure} label={konFigureText(figure)} />
+    case 'grains':
+      return <StructView struct={figure.struct} variant={figure.variant} label={label ?? konFigureText(figure)} />
+    case 'textureplay':
+      return <TexturePlay label={konFigureText(figure)} />
+    case 'samples':
+      return <SamplesView values={figure.values} label={konFigureText(figure)} />
+    case 'cup':
+      return <CupView cup={figure.cup} label={konFigureText(figure)} />
+    case 'dislocations':
+      return <LatticeView density={figure.density} label={konFigureText(figure)} />
   }
 }
 

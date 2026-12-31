@@ -1,11 +1,12 @@
 import type { GuidedStep } from '../../guided/types.ts'
 import { stepShowsError } from '../../guided/match.ts'
+import type { NumericAnswer } from '../../quantity/judge.ts'
 import type { Explanation } from '../../quiz/types.ts'
 import type { Rng } from '../../random/rng.ts'
 import { type Rational, isInteger, rat, ratEq, ratToNumber } from '../../rational.ts'
 import { COST_CASES, type CostCase } from '../costCases.ts'
 import { type CostLine, type Reason, choose, crossover } from '../costs.ts'
-import { centNumber, countTex, euroTex, moneyNumber, moneyTex, numberTex, pieceTex, withUnit } from '../format.ts'
+import { centNumber, countTex, euroTex, moneyNumber, moneyTex, numberTex, phiNumber, pieceTex, withUnit } from '../format.ts'
 import { konWhy } from '../misconceptions/index.ts'
 import { type KonWrong, ex, konChoices } from './shared.ts'
 
@@ -17,9 +18,12 @@ const FROM_ANSWER = 0.06
 const FROM_OTHERS = 0.03
 const TOO_BIG = 1e9
 
-// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts); mm, n, kg, prozent, mm2: Dreh- und Schleifteile (3b, generators/span….ts); mm3: Schweißgut (6, generators/schweissNaht.ts)
-export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'mm3' | 'n' | 'kg' | 'prozent'
-const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => string; readonly plain: string; readonly unit: string }>> = {
+// s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts); mm, n, kg, prozent, mm2: Dreh- und Schleifteile (3b, generators/span….ts); mm3: Schweißgut (6, generators/schweissNaht.ts); phi,
+// nmm2, kj: Umformgrad, Fließspannung und Umformarbeit (8, generators/um….ts)
+export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'mm3' | 'n' | 'kg' | 'prozent' | 'phi' | 'nmm2' | 'kj'
+// signed: auch Werte unter null sind brauchbar; tolerance, note: eigene Genauigkeit beim Eintippen
+type UnitSpec = { readonly show: (r: Rational) => string; readonly plain?: string; readonly unit: string; readonly signed?: true } & Pick<NumericAnswer, 'tolerance' | 'note'>
+const UNITS: Readonly<Record<AmountUnit, UnitSpec>> = {
   jahr: { show: (r) => `${moneyTex(r)} im Jahr`, plain: '€ im Jahr', unit: '\\text{Euro/Jahr}' },
   stueck: { show: (r) => `${pieceTex(r)} je Stück`, plain: '€ je Stück', unit: '\\text{Euro/Stück}' },
   menge: { show: (r) => `${countTex(r)} im Jahr`, plain: 'Stück im Jahr', unit: '\\text{Stück/Jahr}' },
@@ -35,6 +39,9 @@ const UNITS: Readonly<Record<AmountUnit, { readonly show: (r: Rational) => strin
   n: { show: (r) => withUnit(ratToNumber(r), 'N', ratToNumber(r) >= 100 ? 0 : 1), plain: 'N', unit: '\\text{N}' },
   kg: { show: (r) => withUnit(ratToNumber(r), 'kg'), plain: 'kg', unit: '\\text{kg}' },
   prozent: { show: (r) => withUnit(ratToNumber(r), '%', 1), plain: '%', unit: '\\%' },
+  phi: { show: (r) => `$${phiNumber(r)}$`, unit: '', signed: true, tolerance: { share: 0.01, absolute: 0.002 }, note: 'mit Vorzeichen, auf drei Stellen nach dem Komma' },
+  nmm2: { show: (r) => `$${numberTex(ratToNumber(r), 1)}\\,\\text{N/mm}^2$`, plain: 'N/mm²', unit: '\\text{N/mm}^2' },
+  kj: { show: (r) => withUnit(ratToNumber(r), 'kJ'), plain: 'kJ', unit: '\\text{kJ}', tolerance: { share: 0.01, absolute: 0.006 }, note: 'auf zwei Stellen nach dem Komma' },
 }
 export const showAmount = (unit: AmountUnit, r: Rational | number) => UNITS[unit].show(typeof r === 'number' ? rat(Math.round(r * 100), 100) : r)
 
@@ -55,13 +62,13 @@ export type AmountSpec = Pick<GuidedStep, 'id' | 'title' | 'question' | 'hint' |
 // Schritt mit einer Zahl als Ergebnis; null, wenn weniger als drei brauchbare falsche Werte bleiben
 export function amountStep(rng: Rng, spec: AmountSpec, focus?: string): GuidedStep | null {
   const { correct, unit, wrongs, textOnly = [], round, show = UNITS[spec.unit].show, ...rest } = spec
-  const { plain, unit: latex } = UNITS[unit]
+  const { plain, unit: latex, signed: under, tolerance, note } = UNITS[unit]
   const value = ratToNumber(correct)
   const kept: Amount[] = []
   for (const w of wrongs) {
     const x = ratToNumber(w.value)
-    const signed = w.rule === 'kon-grenz-vorzeichen'
-    if ((x <= 0 && !signed) || Math.abs(x) > TOO_BIG || (unit === 'stueck' && x < 0.01) || (unit === 'menge' && Math.abs(x) < 1)) continue
+    const signed = under || w.rule === 'kon-grenz-vorzeichen'
+    if ((x <= 0 && !signed) || x === 0 || Math.abs(x) > TOO_BIG || (unit === 'stueck' && x < 0.01) || (unit === 'menge' && Math.abs(x) < 1)) continue
     if (Math.abs(x / value - 1) < FROM_ANSWER || kept.some((k) => Math.abs(x / ratToNumber(k.value) - 1) < FROM_OTHERS)) continue
     kept.push(w)
   }
@@ -73,7 +80,7 @@ export function amountStep(rng: Rng, spec: AmountSpec, focus?: string): GuidedSt
   return {
     ...rest,
     choices,
-    numeric: { value: correct, unit: latex, plain, ...(ratEq(toCent, correct) ? {} : { also: [toCent] }), wrongs: kept.map((w) => ({ rule: w.rule, value: w.value, why: w.why ?? konWhy(w.rule) })) },
+    numeric: { value: correct, unit: latex, ...(plain === undefined ? {} : { plain }), ...(tolerance ? { tolerance } : {}), ...(note ? { note } : {}), ...(tolerance || ratEq(toCent, correct) ? {} : { also: [toCent] }), wrongs: kept.map((w) => ({ rule: w.rule, value: w.value, why: w.why ?? konWhy(w.rule) })) },
   }
 }
 
