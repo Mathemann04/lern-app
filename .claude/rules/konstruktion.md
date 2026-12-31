@@ -30,7 +30,7 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 ## Engine `src/engine/kon/`
 
 - `engine.ts`: Wissensfragen und erzeugte Aufgaben wie Werkstoffkunde (`quiz/topicEngine.ts`), Vorsilbe des Zufalls „kon“, Anteil erzeugter Aufgaben `KON_CALC_SHARE` 0,5
-  (`konCalcShare(course)`: Kosten 0,7, dort wird in der Klausur gerechnet; Biegen, Schweißteile und Umformgrundlagen 0,7; Montage, Spanteile, Umformteile und Löten 0,6).
+  (`konCalcShare(course)`: Kosten 0,7, dort wird in der Klausur gerechnet; Biegen, Schweißteile, Umformgrundlagen und Additive Fertigung 0,7; Montage, Spanteile, Umformteile, Löten und Druckteile 0,6).
   Neues Thema: Sammlung in `BANKS`, Generatoren in `GENERATORS`, Denkfehler in `misconceptions/index.ts`, Karten, Eintrag im Katalog mit `parts`.
 - `bank/<thema><stufe>.ts` mit `single`, `multi`, `match`, `order` aus `bank/shared.ts` (Nummer = Stufe · 100 + n, nie neu vergeben, neue Antworten
   hinten anhängen). Mindestens 15 Fragen je Stufe (Kosten 12), ab Vertiefung mindestens die Hälfte Verständnisfragen (Test).
@@ -50,7 +50,7 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 - **Produktion** (`kon-produktion`, 1b): `valueChain.ts` (Kette aus Stationen arbeit, liegen, transport mit Stunden und Zuwachs; `leadTime`, `endValue`, `scaled` zum
   Kürzen, falsche Skizzen `variantPoints`, Nummern `chainMarks`), `selection.ts` (Anlässe `OCCASION_CASES`, Ablauf `SELECTION_STEPS`, Kostenfälle `SELECTION_CASES` mit
   `cheapest` = klarer Sieger oder null, Maßnahmen `TRADES` mit Wirkung je Ziel), Generatoren `wert.ts` und `auswahl.ts`. Zahlen, €, h und % nur über `format.ts`
-  (das Eurozeichen steht hinter der Formel, KaTeX kennt es nicht; `RichText` hält es bei der Zahl, ebenso „Ø“ mit geschütztem Leerzeichen vor einer Zahl).
+  (rundet kaufmännisch, `format.test.ts`; das Eurozeichen steht hinter der Formel, KaTeX kennt es nicht; `RichText` hält es bei der Zahl, ebenso „Ø“ mit geschütztem Leerzeichen vor einer Zahl).
 - **Gusswerkstoffe** (`kon-gusswerkstoffe`, 1b): `castMetals.ts` (Graphitformen, sechs Werkstoffe, `METAL_CASES` mit `needsAgainst`, Kurzzeichen), `fluidity.ts` (Modell der
   Gießspirale, nur Richtungen), `feeding.ts` (Gussteil aus Abschnitten, `cavities` = Regel, `solidField` = Abstand zum Sand für Bild und Film), `castDefects.ts` (fünf Gussfehler, drei
   Phasen der Schwindung), Generatoren `werkstoff.ts` und `giessbarkeit.ts`. Teile gibt es auch gespiegelt (Id mit „-r“).
@@ -59,9 +59,9 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
   `kostenArten.ts` (Arten, Kosten je Stück, Abschreibung und Zins, Wert), `kostenGeraden.ts` (beschriften, antippen, Skizze), `kostenGrenze.ts` (rechnen, rückwärts, verschieben ohne Zahlen, Änderung mit neuer Zahl),
   `kostenWahl.ts` (Maschine wählen, knapper Fall, Kostenvergleich in Klausurlänge, drei Maschinen), gemeinsame Schritte `kostenShared.ts`: `amountStep` baut aus Ergebnis und typischen
   Fehlern den Schritt für beide Arten (geführt Antworten, frei `numeric`); null, wenn weniger als drei falsche Werte bleiben (6 % neben der Lösung, 3 % voneinander).
-- **Montage** (`kon-montage`, Schritt 3a): eigene Notizen in `konstruktion-montage.md`. **Spanteile** (`kon-spanteile`, 3b): `konstruktion-spanteile.md`. **Klausurmodus** (Schritt 4): `konstruktion-klausur.md`. **Biegen** und Biegeteile (`kon-biegen`, `kon-umformteile`, Schritt 5): `konstruktion-biegen.md`. **Schweißen und Löten** (`kon-schweissteile`, `kon-loeten`, Schritt 6): `konstruktion-schweissen.md`. **DIN 8580 und Grundsätze** (`kon-din8580`, `kon-grundsaetze`, Schritt 7): `konstruktion-grundsaetze.md`. **Grundlagen der Umformtechnik** (`kon-umformgrundlagen`, Schritt 8): `konstruktion-umformen.md`.
+- **Montage** (`kon-montage`, Schritt 3a): eigene Notizen in `konstruktion-montage.md`. **Spanteile** (`kon-spanteile`, 3b): `konstruktion-spanteile.md`. **Klausurmodus** (Schritt 4): `konstruktion-klausur.md`. **Biegen** und Biegeteile (`kon-biegen`, `kon-umformteile`, Schritt 5): `konstruktion-biegen.md`. **Schweißen und Löten** (`kon-schweissteile`, `kon-loeten`, Schritt 6): `konstruktion-schweissen.md`. **DIN 8580 und Grundsätze** (`kon-din8580`, `kon-grundsaetze`, Schritt 7): `konstruktion-grundsaetze.md`. **Grundlagen der Umformtechnik** (`kon-umformgrundlagen`, Schritt 8): `konstruktion-umformen.md`. **3D-Druck** (`kon-additiv`, `kon-druckteile`, Schritt 9): `konstruktion-druck.md`.
 - **Stellen gut und ungünstig gezeichnet** (`designSpots.ts`, `generators/spots.ts`, `ui/kon/SpotTiles.tsx`): allgemein, für jedes Gestaltungsthema wiederverwenden (Muster `bendSpots.ts` mit `BendSpotView.tsx`).
-- **Freier Modus** (Kosten, Montage, Spanteile, Biegen, Umformteile, Schweißteile, Umformgrundlagen, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
+- **Freier Modus** (Kosten, Montage, Spanteile, Biegen, Umformteile, Schweißteile, Umformgrundlagen, 3D-Druck, `free: true` am Generator, Stufen mit `free` im Katalog): wie Chemie, je Schritt Ziffernblock oder Antworten. `free` gilt für den ganzen Generator: Jede seiner Aufgaben braucht einen Schritt mit Zahl (Test), sonst teilen. `NumericAnswer.plain` = Einheit als Text („€ im Jahr“),
   Zahl ohne Zehnerpotenz mit Abständen bei den Tausendern; `also` lässt den auf Cent gerundeten Betrag gelten; `AmountSpec.round` rundet falsche Antworten (krumme Cent verrieten sie).
 
 ## Festlegungen zum Inhalt (Produktion, Gusswerkstoffe)
@@ -120,9 +120,9 @@ Kommentar im Code, nie in der App; Bilder selbst zeichnen, nie nach Folien, Buch
 
 ## Tests
 
-- **Neues Thema:** `konTopicSuite({ course, forbidden, minCards, minQuestions })` aus `kon/topicSuite.ts` in einer eigenen Testdatei aufrufen (Fragen, Aufgaben, `errors` der Generatoren genau, Denkfehler
-  auf Karten, „Warum falsch“ nennt nie die Antwort, Abwechslung); daneben eine Datei `…Rechnung.test.ts`, die aus dem Aufgabentext oder dem Bild nachrechnet.
+- **Neues Thema:** `konTopicSuite({ course, forbidden, minCards, minQuestions, quiet: [] })` aus `kon/topicSuite.ts` in einer eigenen Testdatei aufrufen (Fragen, Aufgaben, `errors` der Generatoren genau, Denkfehler
+  auf Karten, „Warum falsch“ nennt nie die Antwort, mit `quiet` auch: keine Erklärung verrät einen späteren Schritt, seit Schritt 9; Abwechslung); daneben eine Datei `…Rechnung.test.ts`, die aus dem Aufgabentext oder dem Bild nachrechnet.
 - `kon/giessverfahren.test.ts` (Fragen, Aufgaben, Wahl, Denkfehler, Abwechslung: 200 Aufgaben je Stufe mit mindestens 100 Formen, keine über 3 %),
   `kon/figures.test.ts` (Bild passt zur Aufgabe, Umrisse, Nummern überdecken sich nicht), `kon/guessing.test.ts` (Ratefallen; neue Themen laufen
   von selbst mit), Browser-Tests `e2e/konstruktion.spec.ts` und `konstruktion-guss.spec.ts` (1b; sucht sich seine Aufgaben über `seedWith(Stufe, Schritt)` aus der Engine),
-  `konstruktion-kosten.spec.ts` (geführt, frei, Regler), `konstruktion-montage.spec.ts`, `konstruktion-spanteile.spec.ts`, `konstruktion-biegen.spec.ts`, `konstruktion-schweissen.spec.ts`, `konstruktion-grundsaetze.spec.ts`, `konstruktion-umformen.spec.ts`. `kostenRechnung.test.ts` liest die Zahlen aus dem Aufgabentext und rechnet mit eigenen Formeln nach.
+  `konstruktion-kosten.spec.ts` (geführt, frei, Regler), `konstruktion-montage.spec.ts`, `konstruktion-spanteile.spec.ts`, `konstruktion-biegen.spec.ts`, `konstruktion-schweissen.spec.ts`, `konstruktion-grundsaetze.spec.ts`, `konstruktion-umformen.spec.ts`, `konstruktion-druck.spec.ts`. `kostenRechnung.test.ts` liest die Zahlen aus dem Aufgabentext und rechnet mit eigenen Formeln nach.

@@ -559,6 +559,24 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <path d="M20.5 9h7v10L24 24.5 20.5 19z" className="fill-tone-600" />
     </>
   ),
+  // 3D-Druck: Düse über den Schichten
+  printing: () => (
+    <>
+      <Card />
+      <path d="M19 8h10v7l-3.2 4.5h-3.6L19 15z" className="fill-tone-700" />
+      <path d="M24 20v3.5" className="stroke-tone-500" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M15 26h12M12 31.5h24M10 37h28" className="stroke-tone-400" strokeWidth="4.6" strokeLinecap="round" />
+    </>
+  ),
+  // Gestaltung von Druckteilen: Teil mit Schräge auf dem Bett, daneben Stützen unter dem Rand
+  overhang: () => (
+    <>
+      <Card />
+      <path d="M17 36V20l-6-8h26v6h-8v18z" className="fill-tone-400" />
+      <path d="M32 21v15M36 21v15" className="stroke-tone-700" strokeWidth="2" strokeLinecap="round" strokeDasharray="3 3" />
+      <path d="M9 38.5h30" className="stroke-tone-700" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
   // Trennen: Meißel hebt einen Span ab
   cutting: () => (
     <>

@@ -219,10 +219,12 @@ function MockSection({ info, history }: { info: MockInfo; history: readonly Mock
         <p className="text-pretty text-zinc-700">
           {info.scope === undefined
             ? `${info.minutes} Minuten, ${info.points} Punkte: alle ${info.blocks.length} Bausteine am Stück wie in der echten Klausur${info.optional?.length ? `; ${info.optional.length} davon kommen nicht in jeder Klausur dran` : ''}.`
-            : `${info.minutes} Minuten, ${info.points} Punkte: die ${info.blocks.length} Bausteine der ${info.scope} am Stück, wie die Hälfte der echten Klausur.`}
+            : info.subject.examBlocks?.of === undefined
+              ? `${info.minutes} Minuten, ${info.points} Punkte: die ${info.blocks.length} Klausuraufgaben zum Teil „${info.scope}“ am Stück, wie die Hälfte der echten Klausur.`
+              : `${info.minutes} Minuten, ${info.points} Punkte: die ${info.blocks.length} Bausteine der ${info.scope} am Stück, wie die Hälfte der echten Klausur.`}
         </p>
       )}
-      {running && <p className="text-zinc-700">Nr. {running.id} läuft gerade.</p>}
+      {running && <p className="text-zinc-700">Nr. {running.id} {running.finishedAt === null ? 'läuft gerade' : 'ist abgegeben, der Vergleich fehlt noch'}.</p>}
       {last ? (
         <div className="space-y-1 text-zinc-700" data-testid="overview-mock-results">
           <p>{mockLine('Zuletzt', last)}</p>
@@ -235,7 +237,7 @@ function MockSection({ info, history }: { info: MockInfo; history: readonly Mock
         href={running ? mockHref(info.key, running.id) : mockHref(info.key)}
         className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800"
       >
-        {running ? 'Probeklausur weiterschreiben' : 'Probeklausur schreiben'}
+        {!running ? 'Probeklausur schreiben' : running.finishedAt === null ? 'Probeklausur weiterschreiben' : 'Weiter zum Vergleich'}
       </a>
     </section>
   )

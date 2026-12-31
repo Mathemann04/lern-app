@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_ANSWER_LENGTH, MAX_FORM_LENGTH, MAX_MOCK_HISTORY, MOCK_KEY, loadMockSession, parseMockHistory, parseMockSession } from './mockExam.ts'
+import {
+  MAX_ANSWER_LENGTH,
+  MAX_FORM_LENGTH,
+  MAX_MOCK_HISTORY,
+  MOCK_KEY,
+  finishMockSession,
+  loadMockSession,
+  parseMockHistory,
+  parseMockSession,
+  startMockSession,
+  submitMockSession,
+} from './mockExam.ts'
 
 // Probeklausur auf dem Gerät (S9): robust gegen kaputten Inhalt
 
@@ -10,6 +21,7 @@ const SESSION = {
   timed: true,
   answers: { '1': { ladung: 'a' }, '4': { 'molmasse-CO2': 'zahl:44' } },
   current: 4,
+  finishedAt: null,
   submittedAt: null,
   timeUp: false,
 }
@@ -54,6 +66,23 @@ describe('Probeklausur Mathe (M13 Schritt 2)', () => {
     const long = `eingabe:${'x'.repeat(1500)}`
     const text = JSON.stringify({ subject: 'mathe-la', id: 7, startedAt: 1, timed: true, answers: { '1': { 'a-ablesen': long, 'a-x': 'y'.repeat(MAX_ANSWER_LENGTH + 1) } }, current: 1, submittedAt: null })
     expect(parseMockSession(text)?.answers).toEqual({ '1': { 'a-ablesen': long } })
+  })
+})
+
+describe('Probeklausur mit offenen Antworten (M15 Schritt 9)', () => {
+  it('liest die Zwischenseite; ein Stand von früher ohne sie schreibt weiter', () => {
+    expect(parseMockSession(JSON.stringify({ ...SESSION, finishedAt: 1_700_000_100_000 }))?.finishedAt).toBe(1_700_000_100_000)
+    const { finishedAt: _f, ...old } = SESSION
+    expect(parseMockSession(JSON.stringify(old))).toEqual(SESSION)
+  })
+
+  it('beendet das Schreiben nur einmal; beim Auswerten bleibt, ob die Zeit um war', () => {
+    startMockSession('konstruktion-fv', 3, true, 1, 1000)
+    expect(finishMockSession(true, 2000)).toBe(true)
+    expect(finishMockSession(false, 3000)).toBe(false)
+    expect(submitMockSession(false, 4000)).toBe(true)
+    expect(submitMockSession(false, 5000)).toBe(false)
+    expect(finishMockSession(false, 6000)).toBe(false)
   })
 })
 

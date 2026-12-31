@@ -175,7 +175,7 @@ Klausuraufgabe mehrere Varianten.
 | 2 | Kostenvergleich | FV | 7 | Fixkosten und Gesamtkosten je Stück, Grenzstückzahl, Empfehlung mit Grund | 4 |
 | 3 | Gusswerkstoffe und Gießbarkeit | FV | 7 | zwei Gruppen von Eigenschaften, Speisung, Folgen und Maßnahmen | 4 |
 | 4 | Gießverfahren: Ablauf, Form und Kerne | FV | 10 | Schritte ordnen, Kernverfahren mit Aushärtung, Verfahren wählen | 4 |
-| 5 | Additive Fertigung oder Sintern | FV | 5 | Kunststoffe und Verfahren zuordnen, Kosten begründen | 9 |
+| 5 | Additive Fertigung (Sintern ab Schritt 13) | FV | 5 | Kunststoffe und Verfahren zuordnen, Kosten begründen oder rechnen, kurze Frage zu Wahl, Stützen oder Gestaltung | 9 |
 | 6 | Umformen (mit den Folien auch Trennen und Fügen) | FV | 5 | Anisotropie und Textur, Umformgrad mit Umformarbeit, Walzarten und Einteilung | 8 |
 | 7 | Grundsätze und Nachhaltigkeit | FGK | 8 | „Gerechtigkeiten“ und Prinzipien nennen, Zielkonflikt, Toleranz wählen | 7 |
 | 8 | Guss- und Druckteil gestalten | FGK | 5 | Formschräge mit Grund, Rohteil für eine Bohrung, Lage der Schichten | 11 |
@@ -439,6 +439,61 @@ Draht von 4 mm auf 3 mm; Block in zwei Stufen von 60 auf 45 und 30 mm.
 | `kon-umarbeit-eta-weg` | Reibung nicht berücksichtigt | $W = 6{,}64$ |
 | `kon-umarbeit-eta-rest` | Verlust auf die ideelle Arbeit aufgeschlagen | $6{,}64 \cdot (1 + 0{,}35) \approx 8{,}96$ |
 | `kon-umarbeit-eta-durch` | Durch den Verlust statt durch den Wirkungsgrad geteilt | $\frac{6{,}64}{0{,}35} \approx 18{,}97$ |
+| `kon-schichtzahl-mal` | Höhe mal Schichtdicke statt geteilt | $36 \cdot 0{,}2 = 7{,}2$ |
+| `kon-schichtzahl-komma` | Komma um eine Stelle verrutscht | $\frac{36}{2} = 18$ |
+| `kon-schichtzahl-duese` | Durch die Düse statt durch die Schichtdicke geteilt | $\frac{36}{0{,}4} = 90$ |
+| `kon-schichtzahl-breite` | Falsches Maß des Teils genommen | $\frac{50}{0{,}2} = 250$ |
+| `kon-schichtzahl-umgekehrt` | Schichtdicke durch Höhe geteilt | $\frac{0{,}2}{36} \approx 0{,}006$ |
+| `kon-druckzeit-gleich` | Druckzeit unverändert gelassen | $t = 45$ |
+| `kon-druckzeit-aufschlag` | Änderung der Schichtdicke in Prozent auf die Zeit gerechnet | $45 \cdot (1 + 0{,}5) = 67{,}5$ |
+| `kon-druckzeit-quadrat` | Verhältnis zweimal angewendet | $45 \cdot \left(\frac{0{,}2}{0{,}1}\right)^2 = 180$ |
+| `kon-duese-ganz` | Schicht so dick wie die Düse | $h = 0{,}4$ |
+| `kon-duese-vertauscht` | Obere und untere Grenze vertauscht | $0{,}2 \cdot 0{,}4 = 0{,}08$ |
+| `kon-duese-geteilt` | Durchmesser durch den Anteil geteilt | $\frac{0{,}4}{0{,}75} \approx 0{,}533$ |
+| `kon-duese-abzug` | Anteil abgezogen statt genommen | $0{,}4 \cdot (1 - 0{,}75) = 0{,}1$ |
+| `kon-toleranz-immer` | Immer den Mindestwert genommen | $T = 0{,}3$ |
+| `kon-toleranz-summe` | Anteil und Mindestwert addiert | $0{,}18 + 0{,}3 = 0{,}48$ |
+| `kon-toleranz-prozent` | Komma bei Prozent verrutscht | $0{,}03 \cdot 60 = 1{,}8$ |
+| `kon-toleranz-grenze-hundert` | Prozent wie eine gewöhnliche Zahl benutzt | $\frac{0{,}3}{0{,}5} = 0{,}6$ |
+| `kon-toleranz-grenze-umgekehrt` | Anteil durch Mindestwert geteilt | $\frac{0{,}5}{0{,}3} \cdot 100 \approx 166{,}7$ |
+| `kon-toleranz-grenze-mal` | Mindestwert mit dem Anteil malgenommen | $0{,}3 \cdot 0{,}5 \cdot 100 = 15$ |
+| `kon-spiel-eins` | Nur eines der beiden Teile berücksichtigt | $s = 0{,}3$ |
+| `kon-spiel-doppelt` | Abweichung nach oben und unten zusammengezählt | $4 \cdot 0{,}3 = 1{,}2$ |
+| `kon-spiel-halb` | Abweichung halbiert | $\frac{0{,}3}{2} = 0{,}15$ |
+| `kon-druckkosten-ohne` | Werkstoff vergessen | $2{,}5 \cdot 20 = 50$ |
+| `kon-druckkosten-gramm` | Preis je Kilogramm auf jedes Gramm angewendet | $40 \cdot 30 = 1200$ |
+| `kon-druckkosten-zeit` | Minuten wie Hundertstel einer Stunde gelesen | $2{,}30 \cdot 20 = 46$ |
+| `kon-druckkosten-nur` | Nur den Werkstoff gerechnet | $0{,}04 \cdot 30 = 1{,}20$ |
+| `kon-druckkosten-angefangen` | Auf ganze Stunden gerundet | $3 \cdot 20 = 60$ |
+| `kon-werkzeug-ohne` | Kosten je Spritzgussteil vergessen | $\frac{6000}{14} \approx 429$ |
+| `kon-werkzeug-summe` | Kosten je Stück addiert | $\frac{6000}{14 + 2} = 375$ |
+| `kon-werkzeug-guss` | Durch die Kosten des Spritzgussteils geteilt | $\frac{6000}{2} = 3000$ |
+| `kon-werkzeug-gedruckt` | Werkzeug auch beim Drucken gerechnet | $6000 + 300 \cdot 14 = 10\,200$ |
+| `kon-werkzeug-weg` | Werkzeug vergessen | $300 \cdot 2 = 600$ |
+| `kon-werkzeug-einmal` | Nur ein Stück gerechnet | $6000 + 2 = 6002$ |
+| `kon-winkel-bezug` | Winkel zur Senkrechten nicht umgerechnet | $35$ |
+| `kon-winkel-gestreckt` | Von 180° statt von 90° abgezogen | $180 - 35 = 145$ |
+| `kon-winkel-plus` | Winkel zu 90° addiert | $90 + 35 = 125$ |
+| `kon-winkel-tausch` | Höhe und Weite vertauscht | $\frac{30}{20} = 1{,}5$ |
+| `kon-winkel-prozent` | Steigung in Prozent für den Winkel gehalten | $\frac{20}{30} \cdot 100 \approx 66{,}7$ |
+| `kon-winkel-sinus` | Sinus statt Tangens benutzt | $\frac{20}{30} \approx 0{,}667$ |
+| `kon-winkel-fest` | Immer mit 45° gerechnet | $h = w = 20$ |
+| `kon-lage-mass` | Maß der anderen Lage genommen | $\frac{60}{0{,}2} = 300$ |
+| `kon-lage-mal` | Höhe mal Schichtdicke statt geteilt | $15 \cdot 0{,}2 = 3$ |
+| `kon-lage-duese` | Durch die Düse statt durch die Schichtdicke geteilt | $\frac{15}{0{,}4} = 37{,}5$ |
+| `kon-lage-summe` | Schichten beider Lagen addiert | $300 + 75 = 375$ |
+| `kon-wand-krumm` | Mindestdicke nicht auf ganze Bahnen gebracht | $s = 2{,}5$ |
+| `kon-wand-ab` | Auf weniger Bahnen abgerundet | $6 \cdot 0{,}4 = 2{,}4$ |
+| `kon-wand-mehr` | Eine Bahn mehr als nötig | $8 \cdot 0{,}4 = 3{,}2$ |
+| `kon-wand-schicht` | Mit der Schichtdicke statt mit der Düse gerechnet | $13 \cdot 0{,}2 = 2{,}6$ |
+| `kon-bahn-mal` | Dicke mal Düse statt geteilt | $6 \cdot 0{,}5 = 3$ |
+| `kon-bahn-schicht` | Durch die Schichtdicke geteilt | $\frac{6}{0{,}2} = 30$ |
+| `kon-bahn-doppelt` | Beide Seiten doppelt gezählt | $2 \cdot \frac{6}{0{,}4} = 30$ |
+| `kon-bahn-eine` | Eine Bahn zu viel gezählt | $15 + 1 = 16$ |
+| `kon-spalt-einseitig` | Spalt nur auf einer Seite gerechnet | $5 + 0{,}5 = 5{,}5$ |
+| `kon-spalt-weg` | Spalt vergessen | $d = 5$ |
+| `kon-spalt-minus` | Spalt abgezogen statt addiert | $5 - 2 \cdot 0{,}5 = 4$ |
+| `kon-spalt-mal` | Spalt dreifach gerechnet | $5 + 3 \cdot 0{,}5 = 6{,}5$ |
 
 Werte, die weniger als 6 % neben der Lösung liegen, fallen als falsche Antwort weg (`tolerantWrongs`). Das trifft Schwindmaß,
 Bearbeitungszugabe, Rückfederung (Winkel und Radius) und oft die Zuschnittlänge: Dort zeigen die Antworten den **Rechenweg** statt nur
@@ -479,7 +534,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | **fertig** (30.12.2026, siehe unten) |
 | 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | **fertig** (30.12.2026, siehe unten) |
 | 8 | „Grundlagen der Umformtechnik“ mit Anisotropie, Textur, Umformgrad; Klausuraufgabe 6 | **fertig** (31.12.2026, siehe unten) |
-| 9 | „Additive Fertigungsverfahren“; „Gestaltung von 3D-Druck-Teilen“; Klausuraufgabe 5; Probeklausur Teil FV | Hoch |
+| 9 | „Additive Fertigungsverfahren“; „Gestaltung von 3D-Druck-Teilen“; Klausuraufgabe 5; Probeklausur Teil FV | **fertig** (31.12.2026, siehe unten) |
 | 10 | „Gestaltung von Schnittteilen“ mit Anordnen im Streifen; Tiefziehteile; Klausuraufgabe 9 erweitern | Hoch |
 | 11 | „Gestaltung von Gussteilen“, erst als Bildpaare mit Regel und Grund; Klausuraufgabe 8; ganze Probeklausur | Extra hoch |
 | 12 | Kosten, Teil 2: Maschinenstundensatz, Break-even, Gewinn, Rentabilität, Amortisation | Hoch |
@@ -639,9 +694,25 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   Textur als falsch, obwohl es stimmt (zur Wahl steht jetzt „Anisotropie eines Einkristalls“); beim Folgefehler in Klausuraufgabe 6 stimmte ein Satz der Erklärung nicht; bei der Zahl der Stufen nannte manchmal eine
   falsche Antwort dieselbe Anzahl wie die richtige; in der Klausur fehlten zwei gleich gute Antworten.
 
-**Einstieg für Schritt 9:** „Additive Fertigungsverfahren“ im Gebiet Urformen (`kon-urformen`) und „Gestaltung von 3D-Druck-Teilen“; Stoff in [konstruktion/](konstruktion/). Klausuraufgabe 5 nach
-`.claude/rules/konstruktion-klausur.md`, danach sind die Aufgaben 1 bis 6 vollständig: Probeklausur „Teil Fertigungsverfahren“ (45 Minuten, 45 Punkte) wie in Werkstoffkunde (`.claude/rules/klausur.md`). Stellen gut und
-ungünstig gezeichnet nach dem Muster `designSpots.ts`.
+**Schritt 9 gebaut (31.12.2026):**
+
+- **Additive Fertigungsverfahren** (Urformen, Vorlesung; Unterthemen Ablauf und Verfahren, Kunststoffe und Kosten, Schichten und Toleranz): 33 Wissensfragen und vierzehn Arten erzeugter Aufgaben: Verfahren
+  den sechs Kategorien zuordnen und am Prinzipbild erkennen, Stützen ja oder nein mit Grund, Verfahren wählen, ausschließen und nach einer Änderung neu wählen; Dreieck der Kunststoffe ausfüllen, Kunststoff
+  wählen, Druckkosten, Grenze zum Spritzgießen, Kurven der Kosten je Stück; Schichtzahl, Druckzeit, Schicht und Düse, Toleranz mit Mindestwert und Spiel, dünnere oder dickere Schichten ohne Zahlen.
+- **Gestaltung von 3D-Druck-Teilen** (Urformen, Vorlesung; Unterthemen Überhang und Stützen, Lage und Füllung, Löcher, Wände und Kanten): 32 Wissensfragen und zwölf Arten: Unterseiten mit den Grenzen des
+  Druckers vergleichen, Winkel umrechnen und aus Maßen, Stützen vermeiden, Lage wählen und beurteilen, Bauhöhe und Zeit, Füllung, Bohrungen, Wand in ganzen Bahnen, Spalt, elf Stellen gut und ungünstig.
+- **Geführt und frei.** Fünfzehn Lernkarten, 57 Rechenfehler (Katalog oben).
+- **Zum Anfassen:** sechs Druckverfahren laufen lassen, Schichtdicke an einer Schräge schieben (Stufen, Zahl der Schichten, Zeit), Überhang drucken und sehen, ab wann er absackt, ein Teil auf dem Druckbett
+  drehen (Stützen, Schichten, Richtung der Kraft).
+- **Klausuraufgabe 5** (5 Punkte): a) Kunststoffe oder Verfahren zuordnen, b) Kosten begründen oder rechnen mit Folgefehlern, c) eine kurze Frage zu Wahl, Stützen, Kunststoff, Schichten oder einer Stelle am Bild.
+- **Probeklausur „Teil Fertigungsverfahren“:** 45 Minuten, 45 Punkte, Aufgaben 1 bis 6, mit Uhr, Unterbrechen, Selbstvergleich der offenen Antworten nach der Abgabe, Auswertung und Verlauf. Keine Aufgabe
+  beantwortet eine andere. Bestanden ab 40 % ist eine Schätzung.
+- **Inhaltliche Prüfung** (31.12.2026): 38 Funde, die berechtigten behoben (offen gelassen: gerundete Zwischenwerte in Klausuraufgabe 6, dort gelten beide Ergebnisse). Am häufigsten nahm die **Erklärung eines
+  Schritts die Antwort des nächsten vorweg**; ein Test sucht das jetzt in beiden Themen (`quiet` in `topicSuite.ts`). Dazu: PC war als Werkstoff für ein Zahnrad richtig; Binder Jetting kann bunt drucken; große
+  flache Teile verziehen sich trotz großer Auflage; 20,185 € wurden auf 20,18 statt 20,19 gerundet (im ganzen Fach behoben, `format.test.ts`); „mindestens 0,317 mm“ war abgerundet und reichte nicht.
+
+**Einstieg für Schritt 10:** „Gestaltung von Schnittteilen“ im Gebiet Trennen mit Anordnen im Streifen, Tiefziehteile in „Gestaltung von Umformteilen“ (`kon-umformteile`), Klausuraufgabe 9 um Stanzen, Anordnen
+und Abwicklung erweitern (`.claude/rules/konstruktion-biegen.md`, `konstruktion-klausur.md`). Stoff in [konstruktion/](konstruktion/). Neue Themen gleich mit `quiet: []` in `konTopicSuite` prüfen.
 
 **Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 6 sind es 67, nach 7 75, nach 8 80 (erreicht), nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.

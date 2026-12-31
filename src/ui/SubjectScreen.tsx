@@ -273,7 +273,9 @@ function BlockExamCard({ subject }: { subject: Subject }) {
                 <span className="font-semibold">Probeklausur</span>
                 <span className="text-sm text-pretty text-zinc-600">
                   {running
-                    ? `${mock.label}: Nr. ${running.id} läuft, weiterschreiben`
+                    ? running.finishedAt === null
+                      ? `${mock.label}: Nr. ${running.id} läuft, weiterschreiben`
+                      : `${mock.label}: Nr. ${running.id} abgegeben, noch vergleichen`
                     : last
                       ? `${mock.label}: zuletzt ${pointsText(last.points)} von ${pointsText(last.max)} Punkten`
                       : `${mock.label}: ${mock.minutes} Minuten, ${mock.points} Punkte`}

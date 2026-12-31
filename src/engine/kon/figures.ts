@@ -1,3 +1,4 @@
+import { type AmFigure, amFigure, amFigureText, isAmFigure } from './amFigures.ts'
 import { type AssemblyFigure, assemblyFigure, assemblyFigureText } from './assemblyFigures.ts'
 import { type BendFigure, bendFigure, bendFigureText, isBendFigure } from './bendFigures.ts'
 import { type Defect, type PhaseId, SHRINK_PHASES, defectById } from './castDefects.ts'
@@ -13,6 +14,7 @@ import { type TurnFigure, isTurnFigure, turnFigure, turnFigureText } from './tur
 import { CHAIN_PARTS, type ChainMark, type ChainPartId, type ChainPoint, type ChainScale, SKETCH_VARIANTS, type SketchVariant, type ValueChain, chainMarks, chainPoints, decodeChain, leadTime, scaleOf, variantPoints } from './valueChain.ts'
 import { type UmFigure, isUmFigure, umFigure, umFigureText } from './umFigures.ts'
 import { type WeldFigure, isWeldFigure, weldFigure, weldFigureText } from './weldFigures.ts'
+import { type PartFigure, isPartFigure, partFigure, partFigureText } from './partFigures.ts'
 
 // Bilder in Konstruktion (M15): Ids und ihre Bedeutung; gezeichnet in ui/kon/. Ungültige Ids ergeben null (Tests prüfen jede Id,
 // die in Fragen, Aufgaben und Karten steht).
@@ -52,6 +54,10 @@ import { type WeldFigure, isWeldFigure, weldFigure, weldFigureText } from './wel
 // „Grundsätze des Gestaltens“ (Schritt 7): kon-grund, kon-toleranz, kon-flaechen, kon-abfall, kon-festlegen, kon-waage in grundFigures.ts
 // „Grundlagen der Umformtechnik“ (Schritt 8): kon-stauchen, kon-stauchen-spiel, kon-quader, kon-walzart, kon-walzart-lauf, kon-walzenform, kon-fasern,
 // kon-fliesskurve, kon-kornbild, kon-textur-spiel, kon-proben, kon-napf, kon-versetzungen in umFigures.ts
+// „Additive Fertigungsverfahren“ (Schritt 9): kon-druckprinzip, kon-druckprinzip-lauf, kon-druckweg, kon-pyramide, kon-schichtstapel, kon-stufen,
+// kon-stufen-spiel, kon-stueckkosten, kon-werkzeugkosten in amFigures.ts
+// kon-pruefkoerper, kon-ueberhang-spiel, kon-schraege, kon-schraege-winkel, kon-drucklage, kon-drucklagen, kon-drucklage-spiel, kon-druckstelle,
+// kon-druckstellen, kon-bahnen, kon-zapfen, kon-fuellung in partFigures.ts
 
 export type KonFigure =
   | { readonly kind: 'sand'; readonly workpiece: Workpiece; readonly step: SandStep }
@@ -78,6 +84,8 @@ export type KonFigure =
   | DinFigure
   | GrundFigure
   | UmFigure
+  | AmFigure
+  | PartFigure
 
 export { isKonFigureId } from './figureId.ts'
 
@@ -148,7 +156,7 @@ export function konFigure(id: string): KonFigure | null {
   if (id === 'kon-dreieck') return { kind: 'triangle', effects: null }
   if (id === 'kon-schwinden') return { kind: 'shrink', order: null }
   const at = id.indexOf(':')
-  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, []) ?? bendFigure(id, []) ?? weldFigure(id, []) ?? dinFigure(id, []) ?? grundFigure(id, []) ?? umFigure(id, [])
+  if (at < 0) return assemblyFigure(id, []) ?? turnFigure(id, []) ?? bendFigure(id, []) ?? weldFigure(id, []) ?? dinFigure(id, []) ?? grundFigure(id, []) ?? umFigure(id, []) ?? amFigure(id, []) ?? partFigure(id, [])
   const [name, rest] = [id.slice(0, at), id.slice(at + 1).split(',')]
   const process = (text: string) => PROCESSES.find((p) => p.id === text)
   switch (name) {
@@ -214,7 +222,7 @@ export function konFigure(id: string): KonFigure | null {
       return rest.length === 1 && order.length === SHRINK_PHASES.length && SHRINK_PHASES.every((p) => order.includes(p.id)) ? { kind: 'shrink', order: order as PhaseId[] } : null
     }
   }
-  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest) ?? bendFigure(name, rest) ?? weldFigure(name, rest) ?? dinFigure(name, rest) ?? grundFigure(name, rest) ?? umFigure(name, rest)
+  return costFigure(name, rest) ?? assemblyFigure(name, rest) ?? turnFigure(name, rest) ?? bendFigure(name, rest) ?? weldFigure(name, rest) ?? dinFigure(name, rest) ?? grundFigure(name, rest) ?? umFigure(name, rest) ?? amFigure(name, rest) ?? partFigure(name, rest)
 }
 
 // Ids mit Nummern statt Namen (Beschriften, Antippen)
@@ -277,7 +285,7 @@ export function konFigureText(f: KonFigure): string {
     case 'pieces':
       return costFigureText(f)
     default:
-      return isUmFigure(f) ? umFigureText(f) : isGrundFigure(f) ? grundFigureText(f) : isDinFigure(f) ? dinFigureText(f) : isWeldFigure(f) ? weldFigureText(f) : isBendFigure(f) ? bendFigureText(f) : isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
+      return isPartFigure(f) ? partFigureText(f) : isAmFigure(f) ? amFigureText(f) : isUmFigure(f) ? umFigureText(f) : isGrundFigure(f) ? grundFigureText(f) : isDinFigure(f) ? dinFigureText(f) : isWeldFigure(f) ? weldFigureText(f) : isBendFigure(f) ? bendFigureText(f) : isTurnFigure(f) ? turnFigureText(f) : assemblyFigureText(f)
   }
 }
 

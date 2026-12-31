@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { type KonFigure as Figure, konFigure, konFigureText } from '../../engine/kon/figures.ts'
+import { ON_BED } from '../../engine/kon/printSpots.ts'
 import { BRANCHES, type BranchId, PROCESSES } from '../../engine/kon/processes.ts'
 import { type CoreMethod, type MoldMark, type Workpiece, GATING, MOLD, MOLD_VIEW, SAND_STEPS, coreOutline, halfOutline, heightOf, moldPart, riserFoot, riserX, runnerEnd } from '../../engine/kon/sandCasting.ts'
 import { type SpotTap, type TapShape, SpotMark, TapLayer } from '../guided/SpotTap.tsx'
@@ -21,6 +22,10 @@ import { WeldSpotView, WeldSpotsView } from './WeldSpotView.tsx'
 import { BlockView, FlowCurveView, UpsetPlay, UpsetView } from './UpsetView.tsx'
 import { CrownView, FibreView, RollPlay, RollView } from './RollView.tsx'
 import { CupView, LatticeView, SamplesView, StructView, TexturePlay } from './TextureView.tsx'
+import { BedPlay, BedPoseView, BedPosesView, InclineAngleView, InclineView, InfillView, OverhangPlay, PinView, TestBodyView, TracksView } from './PrintPartView.tsx'
+import { PrintSpotView, PrintSpotsView } from './PrintSpotView.tsx'
+import { AmPrincipleView, AmRunView, AmWayView } from './PrintProcessView.tsx'
+import { PyramidView, SlopePlay, SlopeView, StackView, ToolCostsView, UnitCurvesView } from './PrintDataView.tsx'
 import { ClosedMold, SandStepView } from './SandStep.tsx'
 import { CastingView, SolidifyView } from './CastingView.tsx'
 import { BracketsView, BuildsView, ChainView, DesignsTable, StationsView, WorkplanTable } from './AssemblyView.tsx'
@@ -138,6 +143,25 @@ function CAPTION(f: Figure): string | null {
   if (f.kind === 'textureplay') return 'Schnitt längs durch das Blech, vereinfacht. Blaue Striche: Lage des Kristallgitters.'
   if (f.kind === 'samples') return 'Drei Zugproben aus demselben Blech, Beispielwerte'
   if (f.kind === 'cup') return 'Napf nach dem Tiefziehen'
+  if (f.kind === 'testbody') return `Teil von der Seite auf dem Druckbett.${f.limits ? ' Orange: nötige Stützen.' : ''}`
+  if (f.kind === 'overhangplay') return 'Schichten viel dicker gezeichnet als in Wirklichkeit. Orange: gezeichnete Schräge.'
+  if (f.kind === 'incline' || f.kind === 'inclineangle') return 'Teil von der Seite, unten das Druckbett'
+  if (f.kind === 'bedpose' || f.kind === 'bedposes' || f.kind === 'bedplay') return `Waagerechte Linien: Schichten.${f.kind === 'bedplay' ? f.part.load ? ' Roter Pfeil: Kraft.' : '' : f.load ? ' Roter Pfeil: Kraft.' : ''}${f.kind === 'bedplay' || f.support ? ' Orange: Stützen.' : ''}`
+  if (f.kind === 'printspot' || f.kind === 'printspots') {
+    const spots = f.kind === 'printspot' ? [f.spot] : f.tiles.map((t) => t.spot)
+    return `Vereinfacht gezeichnet${spots.some((s) => ON_BED.includes(s.id)) ? ', grauer Balken: Druckbett' : ''}`
+  }
+  if (f.kind === 'tracks') return 'Die Wand von oben'
+  if (f.kind === 'pin') return 'Zapfen im Loch von vorn, der Spalt ist größer gezeichnet'
+  if (f.kind === 'infill') return 'Drei Teile aufgeschnitten: übliche Füllung, an Verschraubungen, hoch belastet'
+  if (f.kind === 'amprinciple' || f.kind === 'amrun') return 'Im Schnitt, die Schichten sind viel dicker gezeichnet als in Wirklichkeit.'
+  if (f.kind === 'amway') return 'Orange: Stützen, die man nach dem Druck entfernt'
+  if (f.kind === 'pyramid') return 'Kunststoffe für den Druck mit Filament'
+  if (f.kind === 'stack') return 'Teil auf dem Druckbett, daneben vier Schichten durch die Lupe'
+  if (f.kind === 'slope') return 'Schräge durch die Lupe. Orange gestrichelt: so soll die Fläche sein.'
+  if (f.kind === 'slopeplay') return 'Beispiel: ein 30 mm hohes Teil. Orange gestrichelt: so soll die Fläche sein.'
+  if (f.kind === 'unitcurves') return 'Nur der Verlauf, keine genauen Werte'
+  if (f.kind === 'toolcosts') return 'Zahlen als Beispiel'
   if (f.kind === 'dislocations') return 'Atome im Kristallgitter, vereinfacht. Orange: Hier endet eine Atomreihe mitten im Gitter (Versetzung).'
   return null
 }
@@ -367,6 +391,48 @@ export function KonDrawing({ figure, tap, label }: { figure: Figure; tap?: SpotT
       return <BalanceView conflict={figure.conflict} label={konFigureText(figure)} />
     case 'upset':
       return <UpsetView figure={figure} label={konFigureText(figure)} />
+    case 'testbody':
+      return <TestBodyView body={figure.body} mirror={figure.mirror} limits={figure.limits} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'overhangplay':
+      return <OverhangPlay label={konFigureText(figure)} />
+    case 'incline':
+      return <InclineView figure={figure} label={label ?? konFigureText(figure)} />
+    case 'inclineangle':
+      return <InclineAngleView angle={figure.angle} solved={figure.solved} label={label ?? konFigureText(figure)} />
+    case 'bedpose':
+      return <BedPoseView part={figure.part} pose={figure.pose} load={figure.load} support={figure.support} label={label ?? konFigureText(figure)} />
+    case 'bedposes':
+      return <BedPosesView part={figure.part} poses={figure.poses} load={figure.load} support={figure.support} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'bedplay':
+      return <BedPlay key={figure.part.id} part={figure.part} label={konFigureText(figure)} />
+    case 'printspot':
+      return <PrintSpotView tile={figure} label={label ?? konFigureText(figure)} />
+    case 'printspots':
+      return <PrintSpotsView tiles={figure.tiles} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'tracks':
+      return <TracksView count={figure.count} nozzle={figure.nozzle} label={label ?? konFigureText(figure)} />
+    case 'pin':
+      return <PinView pin={figure.pin} gap={figure.gap} hole={figure.hole} label={label ?? konFigureText(figure)} />
+    case 'infill':
+      return <InfillView label={label ?? konFigureText(figure)} />
+    case 'amprinciple':
+      return <AmPrincipleView category={figure.category} label={label} />
+    case 'amrun':
+      return <AmRunView category={figure.category} label={konFigureText(figure)} />
+    case 'amway':
+      return <AmWayView label={konFigureText(figure)} />
+    case 'pyramid':
+      return <PyramidView mode={figure.mode} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'stack':
+      return <StackView height={figure.height} layer={figure.layer} label={label ?? konFigureText(figure)} />
+    case 'slope':
+      return <SlopeView layers={figure.layers} label={label ?? konFigureText(figure)} />
+    case 'slopeplay':
+      return <SlopePlay label={konFigureText(figure)} />
+    case 'unitcurves':
+      return <UnitCurvesView order={figure.order} label={label ?? konFigureText(figure)} tap={tap} />
+    case 'toolcosts':
+      return <ToolCostsView figure={figure} label={label ?? konFigureText(figure)} />
     case 'upsetplay':
       return <UpsetPlay label={konFigureText(figure)} />
     case 'block':

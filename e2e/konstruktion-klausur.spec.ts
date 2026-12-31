@@ -1,9 +1,11 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 import { examState, gradeExam, itemsOf, openAnswer, sequenceAnswer, totalPoints, withAnswer } from '../src/engine/exam/grade.ts'
 import type { ExamAnswers, ExamItem, ExamItemBuild, ExamTask } from '../src/engine/exam/types.ts'
+import { answersOf, gradeMock } from '../src/engine/exam/mock.ts'
 import { KON_EXAM_TASKS } from '../src/engine/kon/exam/index.ts'
+import { KON_FV_MOCK, konMockExam } from '../src/engine/kon/exam/mock.ts'
 
-// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6, Aufgabe 7 seit Schritt 7, Aufgabe 6 seit Schritt 8): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
+// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6, Aufgabe 7 seit Schritt 7, Aufgabe 6 seit Schritt 8, Aufgabe 5 und Probeklausur seit Schritt 9): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
 // Abgabe Stichpunkte abhaken), Bildern zum Ordnen, eingetippten Beträgen und Folgefehlern
 
 function collectErrors(page: Page): string[] {
@@ -65,8 +67,8 @@ test('Klausur-Karte, Klausur-Überblick und Klausuraufgaben im Gebiet', async ({
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/konstruktion$/)
   await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Die Prüfung kann anders aussehen.')
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(10)
-  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).toContainText('kommt noch')
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(11)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 8', exact: true })).toContainText('kommt noch')
   await expectCleanPage(page, 'Überblick')
   await page.getByRole('listitem', { name: 'Klausuraufgabe 12', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
   await expect(page).toHaveURL(/#\/mischen\/konstruktion$/)
@@ -292,5 +294,106 @@ test('Umformtechnik: falscher Umformgrad kostet einen halben Punkt, die nächste
   await expect(page.getByTestId('exam-score')).toHaveText('4,5 von 5 Punkten')
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expectCleanPage(page, 'Umformtechnik')
+  expect(errors).toEqual([])
+})
+
+test('3D-Druck: falscher Preis der Maschine kostet einen Punkt, der Gesamtpreis zählt als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const wrongOf = (build: ExamItemBuild) => build.options.find((o) => o.id !== build.correct)!.id
+  const seed = seedWhere(5, (items, task) => {
+    if (!items.some((x) => x.id === 'b-maschine') || !items.some((x) => x.id === 'b-gesamt') || !items.every((x) => !buildOf(task, {}, x.id)?.open)) return false
+    const { expected, correct } = buildOf(task, withAnswer(task, {}, 'b-maschine', wrongOf(buildOf(task, {}, 'b-maschine'))), 'b-gesamt')
+    return expected !== correct
+  })
+  const task = await openTask(page, 5, seed)
+  const boxes = page.getByTestId('exam-item')
+  let answers: ExamAnswers = {}
+  for (const [i, item] of itemsOf(task).entries()) {
+    const build = buildOf(task, answers, item.id)
+    answers = withAnswer(task, answers, item.id, await answerItem(boxes.nth(i), build, { option: item.id === 'b-maschine' ? wrongOf(build) : build.expected }))
+  }
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  expect(gradeExam(task, answers).points).toBe(4)
+  await expect(page.getByTestId('exam-score')).toHaveText('4 von 5 Punkten')
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expectCleanPage(page, '3D-Druck')
+  expect(errors).toEqual([])
+})
+
+test('Probeklausur „Teil Fertigungsverfahren“: schreiben, neu laden, abgeben, Blatt vergleichen, Auswertung, Verlauf', async ({ page }) => {
+  test.slow()
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/konstruktion')
+  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/konstruktion-fv$/)
+  await expect(page.getByRole('heading', { name: 'Probeklausur' })).toBeVisible()
+  await expect(page.getByText(/Diese Grenze und die Punkte je Aufgabe sind geschätzt/)).toBeVisible()
+  await expectCleanPage(page, 'Deckblatt')
+
+  // eine bestimmte Nummer schreiben: alles beantworten, in Aufgabe 1 die erste Auswahlfrage falsch
+  const id = 2
+  const exam = konMockExam(KON_FV_MOCK, id)
+  await page.goto(`./#/probeklausur/konstruktion-fv/${id}`)
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page.getByRole('timer')).toHaveText(/^(45:00|44:\d\d)$/)
+  // weder Periodensystem noch Formelsammlung
+  await expect(page.getByRole('button', { name: 'Formelsammlung', exact: true })).toHaveCount(0)
+  let sheet: Record<string, ExamAnswers> = {}
+  let wrong = ''
+  for (const t of exam.tasks) {
+    await expect(page.getByRole('heading', { name: new RegExp(`^Aufgabe ${t.no}:`) })).toBeVisible()
+    const boxes = page.getByTestId('exam-item')
+    let answers: ExamAnswers = {}
+    for (const [i, item] of itemsOf(t.task).entries()) {
+      const build = buildOf(t.task, answers, item.id)
+      let option = build.expected
+      if (!wrong && !build.open && !build.sequence) {
+        wrong = item.id
+        option = build.options.find((o) => o.id !== build.correct)!.id
+      }
+      answers = withAnswer(t.task, answers, item.id, await answerItem(boxes.nth(i), build, { option }))
+    }
+    sheet = { ...sheet, [String(t.no)]: answers }
+    await expectCleanPage(page, `Aufgabe ${t.no}`)
+    if (t.no < exam.tasks.length) await page.getByRole('button', { name: `Aufgabe ${t.no + 1} →` }).click()
+  }
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /^Aufgabe 6:/ })).toBeVisible()
+  await expect(page.getByTestId('key-points')).toHaveCount(0)
+  // alles beantwortet: keine Rückfrage
+  await page.getByRole('button', { name: 'Klausur abgeben' }).click()
+
+  // Zwischenseite: Die Uhr steht, Stichpunkte abhaken; neu laden verliert nichts
+  await expect(page.getByRole('heading', { name: 'Vergleiche dein Blatt' })).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveCount(0)
+  await expect(page.getByTestId('mock-score')).toHaveCount(0)
+  const open = exam.tasks.flatMap((t) => itemsOf(t.task).flatMap((x) => (buildOf(t.task, sheet[t.no], x.id).open ? [{ t, item: x, keys: buildOf(t.task, sheet[t.no], x.id).open!.keys }] : [])))
+  const checks = page.getByTestId('key-points')
+  await expect(checks).toHaveCount(open.length)
+  await expectCleanPage(page, 'Vergleich')
+  for (const [i, { t, item, keys }] of open.entries()) {
+    // bei der ersten offenen Frage fehlt der letzte Stichpunkt
+    const ticked = i === 0 ? keys.slice(0, -1) : keys
+    for (const k of ticked) await checks.nth(i).getByRole('checkbox').nth(keys.indexOf(k)).check()
+    sheet = { ...sheet, [String(t.no)]: withAnswer(t.task, answersOf(sheet, t), item.id, openAnswer(ticked.map((k) => k.id))) }
+  }
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Vergleiche dein Blatt' })).toBeVisible()
+  await expect(checks.first().getByRole('checkbox').first()).toBeChecked()
+  // unterbrechen: Die Karte im Fach führt zurück zum Vergleich
+  await page.getByRole('link', { name: 'Vergleich unterbrechen' }).click()
+  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /noch vergleichen/ }).click()
+  await page.getByRole('button', { name: 'Auswertung zeigen' }).click()
+
+  const { points } = gradeMock(exam, sheet)
+  expect(points).toBeLessThan(45)
+  expect(points).toBeGreaterThan(38)
+  await expect(page.getByTestId('mock-score')).toHaveText(`${String(points).replace('.', ',')} von 45 Punkten`)
+  await expect(page.getByTestId('mock-pass')).toContainText('geschätzt')
+  await expectCleanPage(page, 'Auswertung')
+  await page.goto('./#/klausur/konstruktion')
+  await expect(page.getByText(new RegExp(`Zuletzt: ${String(points).replace('.', ',')} von 45 Punkten`))).toBeVisible()
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true }).getByTestId('confidence')).not.toHaveText('noch nicht geübt')
+  await expectCleanPage(page, 'Überblick')
   expect(errors).toEqual([])
 })

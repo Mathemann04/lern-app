@@ -7,7 +7,7 @@ import { num } from '../texCheck.ts'
 import { KON_EXAM_TASKS } from './index.ts'
 import { isRational } from './shared.ts'
 
-// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6), 7 (Schritt 7) und 6 (Schritt 8) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
+// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6), 7 (Schritt 7), 6 (Schritt 8) und 5 (Schritt 9) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
 // richtigen und einmal mit falschen Zwischenergebnissen (Folgefehler).
 
 const SEEDS = Array.from({ length: 150 }, (_, i) => i + 1)
@@ -406,5 +406,28 @@ describe('Klausuraufgabe 6: Umformgrad und Umformarbeit', () => {
     }
     expect(glow).toBeGreaterThan(40)
     expect(heat).toBeGreaterThan(20)
+  })
+})
+
+describe('Klausuraufgabe 5: Druckkosten, Werkzeug, Zeit und Winkel', () => {
+  const DEG = 180 / Math.PI
+  const plain = (text: string) => text.replace(/\\,/g, '')
+  it('Kosten, Stückzahl, Schichten und Winkel, auch mit eigenen falschen Zwischenergebnissen', () => {
+    const seen = check(5, [
+      { match: /> b-maschine$/, calc: ({ part }) => (after(part.prompt, /wird in /) + after(part.prompt, /\\text\{h\}\$ /) / 60) * after(part.prompt, /Maschine kostet /) },
+      { match: /> b-gesamt$/, calc: ({ part, get }) => get('b-maschine') + (after(part.prompt, /und braucht /) / 1000) * after(part.prompt, /der Draht /) },
+      { match: /> b-grenze$/, calc: ({ part }) => after(plain(part.prompt), /Werkzeug für /) / (after(part.prompt, /kostet gedruckt /) - after(part.prompt, /sind es nur /)) },
+      { match: /> b-entscheiden$/, calc: ({ item, get }) => (after(plain(item.question), /Gebraucht werden /) < get('b-grenze') ? 'Drucken, denn bei so wenigen' : 'Spritzgießen, denn die Ersparnis') },
+      { match: /> b-schicht$/, calc: ({ part, item }) => (after(part.prompt, /Schichten von /) * after(part.prompt, /\\text\{mm\}\$ in /)) / after(item.question, /höchstens /) },
+      { match: /> b-dickste$/, calc: ({ part }) => (after(part.prompt, /höchstens /) / 100) * after(part.prompt, /Die Düse hat /) },
+      { match: /> b-urteil$/, calc: ({ get }) => (get('b-schicht') <= get('b-dickste') ? 'Ja, die nötige Schicht liegt unter' : 'Nein, die nötige Schicht wäre dicker') },
+      { match: /> b-stehend$/, calc: ({ part }) => after(part.prompt, /Platte misst /) / after(part.prompt, /Schichten von /) },
+      { match: /> b-liegend$/, calc: ({ part }) => num(/\\times ([\d{},]+)\\,/.exec(part.prompt)![1]) / after(part.prompt, /Schichten von /) },
+      { match: /> b-gespart$/, calc: ({ item, get }) => ((get('b-stehend') - get('b-liegend')) * after(item.question, /Schicht kostet /)) / 60 },
+      { match: /> c-winkel$/, calc: ({ part }) => Math.atan(after(part.prompt, /breiter: Auf /) / after(part.prompt, /die Schräge /)) * DEG },
+      { match: /> c-urteil$/, calc: ({ item, get }) => (get('c-winkel') > after(item.question, /Schrägen ab /) ? 'Ohne Stütze, denn' : 'Mit Stütze, denn') },
+    ])
+    for (const key of ['maschine', 'gesamt', 'grenze', 'entscheiden', 'schicht', 'dickste', 'urteil', 'stehend', 'liegend', 'gespart', 'winkel']) expect(seen.get(key)?.right ?? 0, key).toBeGreaterThan(3)
+    for (const key of ['gesamt', 'entscheiden', 'gespart']) expect(seen.get(key)!.own, key).toBeGreaterThan(5)
   })
 })

@@ -31,6 +31,8 @@ export type TopicOptions = {
   readonly minQuestions?: number
   // Schritte mit weniger als vier Antworten (Id des Schritts → Anzahl)
   readonly fewer?: Readonly<Record<string, number>>
+  // seit Schritt 9: Die Erklärung eines Schritts nimmt die Antwort eines späteren nicht vorweg; Ausnahmen „früher>später“, bei denen das gewollt ist
+  readonly quiet?: readonly string[]
 }
 
 export function expectRenderable(text: string, context: string) {
@@ -69,7 +71,7 @@ export const byKind = (course: string, kind: string, levels: readonly Level[], c
   )
 export const correctOf = (step: GuidedStep) => step.choices.find((c) => c.correct)!
 
-export function konTopicSuite({ course: COURSE, forbidden, minCards, minQuestions = 15, fewer = {} }: TopicOptions) {
+export function konTopicSuite({ course: COURSE, forbidden, minCards, minQuestions = 15, fewer = {}, quiet }: TopicOptions) {
   const topic = KON_TOPICS.find((t) => t.bank.course === COURSE)!
   const { bank, misconceptions } = topic
   // Denkfehler der Fragen; erzeugte Aufgaben und Karten kennen dazu die Rechenfehler des Themas (errorRules.ts)
@@ -253,6 +255,24 @@ export function konTopicSuite({ course: COURSE, forbidden, minCards, minQuestion
   })
 
   describe(`${COURSE}: erzeugte Aufgaben`, () => {
+    if (quiet)
+      it('die Erklärung eines Schritts verrät die Antwort eines späteren nicht', () => {
+        const found = new Set<string>()
+        for (const { calc } of POOL) {
+          const { steps } = calc.task
+          steps.forEach((later, k) => {
+            const right = later.choices.find((c) => c.correct)
+            if (!right || later.numeric || right.content.replace(/\$[^$]*\$/g, '').trim().length < 12) return
+            for (const s of steps.slice(0, k)) {
+              if (quiet.includes(`${s.id}>${later.id}`)) continue
+              for (const text of [s.explanation.detailed, s.explanation.short])
+                if (normalized(text).includes(normalized(right.content)) || retells(text, right.content, later.question)) found.add(`${s.id}>${later.id}: ${right.content}`)
+            }
+          })
+        }
+        expect([...found]).toEqual([])
+      })
+
     it('jeder Schritt: eindeutig, falsche Antworten mit Denkfehler und Erklärung, Texte lassen sich setzen', () => {
       for (const { calc, level } of POOL) {
         expect(calc, `Stufe ${level}`).not.toBeNull()

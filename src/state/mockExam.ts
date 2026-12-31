@@ -21,7 +21,10 @@ export type MockSession = {
   readonly answers: Readonly<Record<string, Readonly<Record<string, string>>>>
   // gerade gezeigte Aufgabe (Nummer)
   readonly current: number
-  // Abgabe in Millisekunden; null: läuft noch
+  // Blatt fertig, Stichpunkte noch nicht abgehakt (offene Antworten, Konstruktion M15 Schritt 9), in Millisekunden: Die Uhr steht,
+  // geändert wird nur noch, was sinngemäß dasteht. null: schreibt noch oder ohne diese Zwischenseite abgegeben
+  readonly finishedAt: number | null
+  // Abgabe (Auswertung gezeigt) in Millisekunden; null: läuft noch
   readonly submittedAt: number | null
   // von der Uhr abgegeben, weil die Zeit um war
   readonly timeUp: boolean
@@ -55,7 +58,7 @@ export function parseMockSession(text: string | null): MockSession | null {
   try {
     const raw = JSON.parse(text) as unknown
     if (!isRecord(raw)) return null
-    const { subject, id, startedAt, timed, answers, current, submittedAt, timeUp } = raw
+    const { subject, id, startedAt, timed, answers, current, finishedAt, submittedAt, timeUp } = raw
     if (typeof subject !== 'string' || !/^[a-z-]{1,40}$/.test(subject) || !isNo(id) || !isTime(startedAt) || typeof timed !== 'boolean') return null
     return {
       subject,
@@ -64,6 +67,7 @@ export function parseMockSession(text: string | null): MockSession | null {
       timed,
       answers: readAnswers(answers),
       current: isNo(current) ? current : 1,
+      finishedAt: isTime(finishedAt) ? finishedAt : null,
       submittedAt: isTime(submittedAt) ? submittedAt : null,
       timeUp: timeUp === true,
     }
@@ -105,7 +109,7 @@ function update(next: MockSession | null) {
 }
 
 export function startMockSession(subject: string, id: number, timed: boolean, firstTask: number, now = Date.now()) {
-  update({ subject, id, startedAt: now, timed, answers: {}, current: firstTask, submittedAt: null, timeUp: false })
+  update({ subject, id, startedAt: now, timed, answers: {}, current: firstTask, finishedAt: null, submittedAt: null, timeUp: false })
 }
 
 // Antworten einer Aufgabe ersetzen (nur solange die Klausur läuft)
@@ -120,11 +124,20 @@ export function showMockTask(task: number) {
   if (s && s.current !== task) update({ ...s, current: task })
 }
 
-// Abgeben; true, wenn die Klausur dadurch abgegeben wurde (nicht schon vorher)
+// Schreiben beenden, dann Stichpunkte abhaken (offene Antworten); true beim ersten Mal
+export function finishMockSession(timeUp: boolean, now = Date.now()): boolean {
+  const s = current()
+  if (!s || s.submittedAt !== null || s.finishedAt !== null) return false
+  update({ ...s, finishedAt: now, timeUp })
+  return true
+}
+
+// Abgeben; true, wenn die Klausur dadurch abgegeben wurde (nicht schon vorher). Nach dem Abhaken zählt, ob beim Ende des
+// Schreibens die Zeit um war
 export function submitMockSession(timeUp: boolean, now = Date.now()): boolean {
   const s = current()
   if (!s || s.submittedAt !== null) return false
-  update({ ...s, submittedAt: now, timeUp })
+  update({ ...s, submittedAt: now, timeUp: s.finishedAt === null ? timeUp : s.timeUp })
   return true
 }
 

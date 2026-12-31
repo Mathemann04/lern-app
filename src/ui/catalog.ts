@@ -64,6 +64,8 @@ export type AreaIcon =
   | 'casting'
   | 'mould'
   | 'forming'
+  | 'printing'
+  | 'overhang'
   | 'cutting'
   | 'joining'
   | 'families'
@@ -387,6 +389,9 @@ export const KON_DIN = 'kon-din8580'
 export const KON_GRUNDSAETZE = 'kon-grundsaetze'
 // M15 Schritt 8
 export const KON_UMFORMGRUNDLAGEN = 'kon-umformgrundlagen'
+// M15 Schritt 9
+export const KON_ADDITIV = 'kon-additiv'
+export const KON_DRUCKTEILE = 'kon-druckteile'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1814,6 +1819,30 @@ const umformgrundlagenParts: CoursePart[] = [
   { id: 'einteilung', title: 'Einteilung, kalt und warm, Walzarten', levels: [1, 2, 3] },
   { id: 'gefuege', title: 'Anisotropie, Textur und Versetzungen', levels: [1, 2, 3] },
   { id: 'umformgrad', title: 'Umformgrad, Fließspannung und Umformarbeit', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Additive Fertigungsverfahren“ (M15 Schritt 9)
+const additivLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Druckverfahren am Bild erkennen und ordnen, Kunststoffe von PLA bis PEEK, Druckkosten, Schichten zählen, dünner oder dicker drucken', examples: [] },
+  { level: 2, available: true, title: 'Welches Verfahren braucht Stützen, Verfahren wählen und begründen, Druckzeit, Schicht und Düse, Toleranz mit Mindestwert, drucken oder spritzgießen', examples: [] },
+  { level: 3, available: true, title: 'Verfahren ausschließen und bei geänderter Bedingung neu wählen, Zeitvorgabe mit Grenze der Düse, Stückzahl, ab der sich ein Werkzeug lohnt, Spiel zwischen zwei Teilen', examples: [] },
+]
+const additivParts: CoursePart[] = [
+  { id: 'verfahren', title: 'Verfahren einordnen', levels: [1, 2, 3] },
+  { id: 'werkstoffe', title: 'Werkstoffe und Kosten', levels: [1, 2, 3] },
+  { id: 'schichten', title: 'Schichten, Druckzeit und Toleranz', levels: [1, 2, 3] },
+]
+
+// Konstruktion, „Gestaltung von 3D-Druck-Teilen“ (M15 Schritt 9)
+const druckteileLevels: LevelPreview[] = [
+  { level: 1, available: true, title: 'Überhang, Brücke und Auskragung erkennen und mit den Grenzen vergleichen, Lage ohne Stützen, Füllung, Löcher, Wand aus ganzen Bahnen', examples: [] },
+  { level: 2, available: true, title: 'Winkel aus Höhe und Weite, Stützen vermeiden, Kraft entlang der Schichten, Schichten in zwei Lagen, dünnste Wand, Spalt an Gelenken', examples: [] },
+  { level: 3, available: true, title: 'Zweiter Drucker mit anderen Grenzen, Schräge neu auslegen, beste Lage trotz Nachteilen, zwei Düsen vergleichen, Gelenk mit Hülse, zwei ungünstige Stellen', examples: [] },
+]
+const druckteileParts: CoursePart[] = [
+  { id: 'ueberhang', title: 'Überhang, Brücke, Auskragung', levels: [1, 2, 3] },
+  { id: 'lage', title: 'Lage auf dem Druckbett', levels: [1, 2, 3] },
+  { id: 'details', title: 'Löcher, Spalte, Gewinde', levels: [1, 2, 3] },
 ]
 
 // Konstruktion, „Gestaltung von Umformteilen“ (M15 Schritt 5: Biegeteile; Schritt 10 ergänzt Tiefziehteile)
@@ -3269,7 +3298,9 @@ export const SUBJECTS: readonly Subject[] = [
         title: 'Bauplan geschätzt: Die Prüfung kann anders aussehen.',
         text: 'Er beruht auf drei älteren Prüfungen, zum Teil von anderen Dozenten. Die Hälfte der Punkte bringen die Fertigungsverfahren (Aufgabe 1 bis 6), die andere Hälfte das fertigungsgerechte Gestalten (Aufgabe 7 bis 12). Manche Antworten schreibst du auf Papier und vergleichst sie danach mit Stichpunkten. Der Taschenrechner ist erlaubt.',
       },
-      mockNote: 'Eine Probeklausur kommt, sobald die Aufgaben 1 bis 6 da sind (45 Minuten, 45 Punkte), danach die ganze (90 Minuten, 90 Punkte).',
+      // seit Schritt 9; die ganze (90 Minuten, zweimal 45 Punkte), sobald alle zwölf Aufgaben da sind (nach Schritt 11)
+      mocks: [{ key: 'konstruktion-fv', label: 'Teil Fertigungsverfahren', minutes: 45, points: 45, blocks: [1, 2, 3, 4, 5, 6], scope: 'Fertigungsverfahren' }],
+      mockNote: 'Die Probeklausur „Teil Fertigungsverfahren“ ist die erste Hälfte der Klausur (Aufgabe 1 bis 6). Die ganze Probeklausur (90 Minuten, 90 Punkte) kommt, sobald alle zwölf Aufgaben da sind.',
       blocks: [
         {
           task: 1, title: 'Produktion und Verfahrenswahl', points: [11, 11], tone: 'violet', icon: 'stairs', practice: null,
@@ -3279,7 +3310,7 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 2, title: 'Kostenvergleich', points: [7, 7], tone: 'violet', icon: 'diagram', practice: null, topics: [{ course: KON_KOSTEN, parts: ['arten', 'vergleich'] }], where: 'Kosten und Wirtschaftlichkeit', ready: true },
         { task: 3, title: 'Gusswerkstoffe und Gießbarkeit', points: [7, 7], tone: 'orange', icon: 'casting', practice: null, topics: [{ course: KON_GUSSWERKSTOFFE, parts: [] }], where: 'Gusswerkstoffe und Gießbarkeit', ready: true },
         { task: 4, title: 'Gießverfahren: Ablauf, Form und Kerne', points: [10, 10], tone: 'orange', icon: 'mould', practice: null, topics: [{ course: KON_GIESSVERFAHREN, parts: [] }], where: 'Form- und Gießverfahren', ready: true },
-        { task: 5, title: 'Additive Fertigung oder Sintern', points: [5, 5], tone: 'orange', icon: 'grains', practice: null, where: 'Additive Fertigungsverfahren und Sintern, sobald sie da sind', ready: false },
+        { task: 5, title: 'Additive Fertigung oder Sintern', points: [5, 5], tone: 'orange', icon: 'grains', practice: null, topics: [{ course: KON_ADDITIV, parts: [] }, { course: KON_DRUCKTEILE, parts: [] }], where: 'Additive Fertigungsverfahren und Gestaltung von 3D-Druck-Teilen, später auch Sintern', ready: true },
         { task: 6, title: 'Umformen', points: [5, 5], tone: 'emerald', icon: 'forming', practice: null, topics: [{ course: KON_UMFORMGRUNDLAGEN, parts: [] }], where: 'Grundlagen der Umformtechnik', ready: true },
         { task: 7, title: 'Grundsätze und Nachhaltigkeit', points: [8, 8], tone: 'violet', icon: 'construct', practice: null, topics: [{ course: KON_GRUNDSAETZE, parts: [] }], where: 'Grundsätze des Gestaltens', ready: true },
         { task: 8, title: 'Guss- und Druckteil gestalten', points: [5, 5], tone: 'orange', icon: 'construct', practice: null, where: 'Gestaltung von Gussteilen und 3D-Druck-Teilen, sobald sie da ist', ready: false },
@@ -3392,8 +3423,32 @@ export const SUBJECTS: readonly Subject[] = [
           konSoon('kon-modell', 'Modell, Schwindmaß und Gusstoleranzen', 'Buch 2.1 und Vorlesung', 'Modellmaß, Formschräge, Toleranz und Bearbeitungszugabe, Zeichnungskette', 'mould', { section: 'Gießen' }),
           konSoon('kon-gussteile', 'Gestaltung von Gussteilen', 'Buch 2.8', 'Gießgerecht, beanspruchungsgerecht, fertigungsgerecht', 'construct', { section: 'Gießen' }),
           konSoon('kon-sintern', 'Urformen durch Sintern', 'Buch 2.9 und 2.10', 'Vom Pulver zum Teil, Einsatz und Grenzen, Sintertemperatur', 'grains', { section: 'Pulvermetallurgie' }),
-          konSoon('kon-additiv', 'Additive Fertigungsverfahren', 'Buch 2.11', 'Verfahren einordnen, Werkstoffe und Kosten, Schichten, Druckzeit und Toleranz', 'basics', { section: 'Additive Fertigung' }),
-          konSoon('kon-druckteile', 'Gestaltung von 3D-Druck-Teilen', 'Vorlesung', 'Überhang, Brücke und Auskragung, Lage auf dem Druckbett, Löcher, Spalte und Gewinde', 'basics', { section: 'Additive Fertigung' }),
+          {
+            id: KON_ADDITIV,
+            title: 'Additive Fertigungsverfahren',
+            description: 'Verfahren einordnen, Werkstoffe und Kosten, Schichten, Druckzeit und Toleranz',
+            icon: 'printing',
+            place: 'Buch 2.11',
+            section: 'Additive Fertigung',
+            cards: 'kon-additiv',
+            levels: additivLevels,
+            free: true,
+            focus: true,
+            parts: additivParts,
+          },
+          {
+            id: KON_DRUCKTEILE,
+            title: 'Gestaltung von 3D-Druck-Teilen',
+            description: 'Überhang, Brücke und Auskragung, Lage auf dem Druckbett, Löcher, Spalte und Gewinde',
+            icon: 'overhang',
+            place: 'Vorlesung',
+            section: 'Additive Fertigung',
+            cards: 'kon-druckteile',
+            levels: druckteileLevels,
+            free: true,
+            focus: true,
+            parts: druckteileParts,
+          },
         ],
       },
       {

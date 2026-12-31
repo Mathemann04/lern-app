@@ -41,7 +41,7 @@ const groupsItem = (): ExamItem =>
 
 const pairItem = (): ExamItem =>
   openItem({
-    id: 'a-paar', title: 'Zwei Gruppen', points: 1, question: 'Nenne zwei Eigenschaften eines Gusswerkstoffs, die auf diesem Blatt noch nicht vorkommen: eine, die beim Gießen zählt, und eine, die erst beim fertigen Teil zählt.',
+    id: 'a-paar', title: 'Zwei Gruppen', points: 1, question: 'Nenne zwei Eigenschaften eines Gusswerkstoffs, die in dieser Aufgabe noch nicht vorkommen: eine, die beim Gießen zählt, und eine, die erst beim fertigen Teil zählt.',
     keys: [
       ['giessen', 'Eine Gießeigenschaft', HALF],
       ['gebrauch', 'Eine Gebrauchseigenschaft', HALF],

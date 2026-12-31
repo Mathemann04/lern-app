@@ -74,11 +74,11 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(zug[0].skip).toContain('maschine')
   })
 
-  it('Konstruktion 1 (M15 Schritte 4 bis 8): 12 Klausuraufgaben, zehn fertig, „Themen üben“ mischt nur das passende Thema', () => {
+  it('Konstruktion 1 (M15 Schritte 4 bis 9): 12 Klausuraufgaben, elf fertig, „Themen üben“ mischt nur das passende Thema', () => {
     const kon = subjectById('konstruktion')!
     const rows = examTasksOf(kon)
     expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
-    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 6, 7, 9, 10, 11, 12])
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12])
     expect(rows.every((t) => t.count === undefined)).toBe(true)
     expect(rows[0].pointsText).toBe('11 Punkte')
     // Kostenvergleich: Abschreibung über der Zeit ist nicht dabei, das Thema Produktion auch nicht
@@ -100,6 +100,8 @@ describe('Klausuraufgaben im Katalog', () => {
     const forming = topicsSelection(kon, rows[5].topics!)!
     expect(forming.skipParts).toEqual([{ course: 'kon-umformgrundlagen', skip: [] }])
     expect(forming.skipCourses).toContain('kon-biegen')
+    // Additive Fertigung: Verfahren und die Gestaltung der gedruckten Teile
+    expect(topicsSelection(kon, rows[4].topics!)!.skipParts).toEqual([{ course: 'kon-additiv', skip: [] }, { course: 'kon-druckteile', skip: [] }])
     // Schweißen und Löten
     expect(topicsSelection(kon, rows[10].topics!)!.skipParts).toEqual([{ course: 'kon-schweissteile', skip: [] }, { course: 'kon-loeten', skip: [] }])
   })

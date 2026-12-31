@@ -1,5 +1,6 @@
 import type { Explanation } from '../quiz/types.ts'
 import { BIEGEN_ERROR_RULES } from './errorRulesBiegen.ts'
+import { ADDITIV_ERROR_RULES, DRUCKTEILE_ERROR_RULES } from './errorRulesDruck.ts'
 import { KOSTEN_ERROR_RULES } from './errorRulesKosten.ts'
 import { MONTAGE_ERROR_RULES } from './errorRulesMontage.ts'
 import { SCHWEISSTEILE_ERROR_RULES } from './errorRulesSchweissteile.ts'
@@ -21,5 +22,5 @@ export type KonErrorRule = {
   readonly why: Explanation
 }
 
-export const KON_ERROR_RULES: readonly KonErrorRule[] = [...KOSTEN_ERROR_RULES, ...MONTAGE_ERROR_RULES, ...SPANTEILE_ERROR_RULES, ...BIEGEN_ERROR_RULES, ...UMFORMTEILE_ERROR_RULES, ...SCHWEISSTEILE_ERROR_RULES, ...UMFORM_ERROR_RULES]
+export const KON_ERROR_RULES: readonly KonErrorRule[] = [...KOSTEN_ERROR_RULES, ...MONTAGE_ERROR_RULES, ...SPANTEILE_ERROR_RULES, ...BIEGEN_ERROR_RULES, ...UMFORMTEILE_ERROR_RULES, ...SCHWEISSTEILE_ERROR_RULES, ...UMFORM_ERROR_RULES, ...ADDITIV_ERROR_RULES, ...DRUCKTEILE_ERROR_RULES]
 export const konErrorRulesOf = (course: string) => KON_ERROR_RULES.filter((r) => r.course === course)

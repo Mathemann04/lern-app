@@ -84,7 +84,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
   const goodWhy = (j: DesignSpot): Explanation => ex(`Diese Stelle ist schon gut gestaltet: ${j.reason}. Such weiter.`, 'Diese Stelle ist schon gut gestaltet.')
 
   // jeder Stelle die Abhilfe zuordnen; gute Stellen brauchen keine
-  function assignStep(rng: Rng, chosen: readonly DesignSpot[], badIds: ReadonlySet<string>, number: (j: DesignSpot) => number, figure: string, cards: readonly string[]): GuidedStep {
+  function assignStep(rng: Rng, chosen: readonly DesignSpot[], badIds: ReadonlySet<string>, number: (j: DesignSpot) => number, figure: string, cards: readonly string[], asked: DesignSpot): GuidedStep {
     const answerOf = (j: DesignSpot) => (badIds.has(j.id) ? j.id : 'keine')
     // auch die Abhilfen der guten Stellen stehen zur Wahl, sonst verriete die Liste, welche beiden ungünstig sind
     const targets = [...rng.shuffle(chosen.map((j) => ({ id: j.id, content: j.fix }))), { id: 'keine', content: 'Hier ist nichts zu ändern' }]
@@ -109,7 +109,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
       match: { rows, targets },
       hint: 'Such zuerst die beiden Stellen, die schon gut gestaltet sind.',
       explanation: {
-        detailed: chosen.map((j) => `Stelle ${number(j)}, ${j.name}: ${badIds.has(j.id) ? `${j.flaw}. Abhilfe: ${j.fix}` : `schon gut. ${j.reason}`}.`).join('\n'),
+        detailed: chosen.map((j) => `Stelle ${number(j)}, ${j.name}: ${badIds.has(j.id) ? j === asked ? `Abhilfe: ${j.fix}. Den Grund klärt der nächste Schritt` : `${j.flaw}. Abhilfe: ${j.fix}` : `schon gut. ${j.reason}`}.`).join('\n'),
         short: chosen.map((j) => `Stelle ${number(j)}: ${badIds.has(j.id) ? j.fix : 'schon gut'}.`).join('\n'),
       },
       cards,
@@ -195,7 +195,7 @@ export function spotGenerators(set: SpotSet): KonGenerator[] {
         })
         steps.push(fixStep(rng, bad[0], oneId(bad[0].id, 'schlecht'), focus))
       } else {
-        steps.push(assignStep(rng, chosen, badIds, number, figure, cards))
+        steps.push(assignStep(rng, chosen, badIds, number, figure, cards, bad[0]))
         steps.push(reasonStep(rng, bad[0], oneId(bad[0].id, 'gut'), focus))
       }
       if (!showsFocus(steps, focus)) return null
