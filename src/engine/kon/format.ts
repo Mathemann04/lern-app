@@ -26,3 +26,5 @@ export const centNumber = (cents: number) => moneyNumber(cents / 100, 2)
 export const centTex = (cents: number) => `$${centNumber(cents)}$\u00a0€`
 export const pieceTex = (r: Rational | number) => `$${moneyNumber(r, 2)}$\u00a0€`
 export const countTex = (n: Rational | number) => `$${numberTex(typeof n === 'number' ? n : ratToNumber(n), 0)}$ Stück`
+// Umformgrad immer mit drei Stellen (Schritt 8): −0,470
+export const phiNumber = (r: Rational | number) => (typeof r === 'number' ? r : ratToNumber(r)).toFixed(3).replace('.', '{,}')

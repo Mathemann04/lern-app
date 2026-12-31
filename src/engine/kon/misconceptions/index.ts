@@ -22,6 +22,8 @@ import { SCHWEISSTEILE_MISCONCEPTIONS } from './schweissteile.ts'
 import { SCHWEISSTEILE_WHY } from './schweissteileWhy.ts'
 import { SPANTEILE_MISCONCEPTIONS } from './spanteile.ts'
 import { SPANTEILE_WHY } from './spanteileWhy.ts'
+import { UMFORM_MISCONCEPTIONS } from './umformgrundlagen.ts'
+import { UMFORM_WHY } from './umformgrundlagenWhy.ts'
 import { UMFORMTEILE_MISCONCEPTIONS } from './umformteile.ts'
 import { UMFORMTEILE_WHY } from './umformteileWhy.ts'
 
@@ -42,6 +44,7 @@ export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
   'kon-loeten': { names: LOETEN_MISCONCEPTIONS, why: LOETEN_WHY },
   'kon-schweissteile': { names: SCHWEISSTEILE_MISCONCEPTIONS, why: SCHWEISSTEILE_WHY },
   'kon-spanteile': { names: SPANTEILE_MISCONCEPTIONS, why: SPANTEILE_WHY },
+  'kon-umformgrundlagen': { names: UMFORM_MISCONCEPTIONS, why: UMFORM_WHY },
   'kon-umformteile': { names: UMFORMTEILE_MISCONCEPTIONS, why: UMFORMTEILE_WHY },
 }
 

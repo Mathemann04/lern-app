@@ -26,11 +26,11 @@ Allgemeines zum Klausurmodus in `klausur.md`, Bauplan mit Punkten in docs/PLAN-M
 
 ## Aufgaben `src/engine/kon/exam/`
 
-- `index.ts` (`KON_EXAM_TASKS`, `konErrorInfo`), `task<N>.ts` mit `buildTask<N>` und `TASK<N>_POINTS`: 1 (11 P.), 2 (7), 3 (7), 4 (10), 7 (8, `konstruktion-grundsaetze.md`), 9 (8), 10 (8), 11 (8, `konstruktion-schweissen.md`), 12 (8).
+- `index.ts` (`KON_EXAM_TASKS`, `konErrorInfo`), `task<N>.ts` mit `buildTask<N>` und `TASK<N>_POINTS`: 1 (11 P.), 2 (7), 3 (7), 4 (10), 6 (5, `konstruktion-umformen.md`), 7 (8, `konstruktion-grundsaetze.md`), 9 (8), 10 (8), 11 (8, `konstruktion-schweissen.md`), 12 (8).
 - `shared.ts`: Die Fragen kommen aus den Generatoren der Themen. `pull(rng, course, kind, level, accept?)` zieht eine Aufgabe, `stepOf(task, id)` nimmt einen Schritt, `stepItem` macht
   daraus eine Frage, `rowItems` aus einer Zuordnung eine Frage je Zeile (`pick` legt Zeilen und Reihenfolge fest). `openItem`, `sequenceItem` für die neuen Arten.
 - **Folgefehler:** `followItem(key, step, head, own)` baut denselben Rechenschritt mit den eigenen Werten neu (`own` liefert den Schritt oder null, dann gilt der richtige). Dafür
-  sind die Rechenschritte in `generators/` eigene Funktionen (`depthStepOf`, `loadStepOf`, `deviceStepOf`, `buildLimitOf` …). `ownValue(chosen, id)` = eigener Wert als Bruch.
+  sind die Rechenschritte in `generators/` eigene Funktionen (`depthStepOf`, `loadStepOf`, `deviceStepOf`, `buildLimitOf` …). `ownValue(chosen, id)` = eigener Wert als Bruch, `ownSigned` auch mit Minus.
 - `examBuilder(no, attempt)` würfelt neu, bis `attempt` nicht null ist und keine Antwortliste eine andere verrät (`listsTell`: Steht die richtige Antwort als einzige gemeinsame in zwei Listen,
   genügt das Vergleichen), und merkt sich 100 Nummern.
 - Aufbau: 1 a) Wert über der Zeit (gezeichnet 3 P. oder gewählt), b) Anlässe, c) Zeit, Kosten, Qualität. 2 ein Vergleich zweier Maschinen, mit oder ohne kalkulatorischen Zins, oft mit zweiter
@@ -56,6 +56,6 @@ Allgemeines zum Klausurmodus in `klausur.md`, Bauplan mit Punkten in docs/PLAN-M
 
 ## Tests
 
-- `konExam.test.ts` (alle Aufgaben: Punkte, alles richtig = alle Punkte, Texte, Karten, Bilder, nichts verraten auch zwischen Teilen und Antwortlisten, Folgefehler, Abwechslung), `konExamRechnung.test.ts` (rechnet 1, 2, 7, 9, 10, 11, 12 aus dem
+- `konExam.test.ts` (alle Aufgaben: Punkte, alles richtig = alle Punkte, Texte, Karten, Bilder, nichts verraten auch zwischen Teilen und Antwortlisten, Folgefehler, Abwechslung), `konExamRechnung.test.ts` (rechnet 1, 2, 6, 7, 9, 10, 11, 12 aus dem
   gezeigten Text nach, auch mit falschen Zwischenergebnissen; eine neue Frage mit Zahl braucht dort eine Regel), `exam/grade.test.ts` (neue Antwortarten), Browser-Test
   `e2e/konstruktion-klausur.spec.ts` (sucht sich seine Nummern selbst).

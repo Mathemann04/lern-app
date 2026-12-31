@@ -1,6 +1,6 @@
 # M15: Konstruktion 1
 
-Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4, 5, 6 und 7 sind fertig (30.12.2026), als Nächstes Schritt 8.
+Status: **freigegeben am 28.12.2026** („Das passt so alles“). Schritte 1a, 1b, 2, 3a, 3b, 4, 5, 6, 7 und 8 sind fertig (31.12.2026), als Nächstes Schritt 9.
 Seit 28.12.2026 eigene **Spur E** ([SPUREN.md](SPUREN.md)): Der Nutzer möchte jetzt mit Konstruktion beginnen („Kannst du mit
 Konstruktion beginnen?“). Das ersetzt die Entscheidung vom 20.11.2026, erst die vier anderen Spuren fertig zu bauen.
 
@@ -176,7 +176,7 @@ Klausuraufgabe mehrere Varianten.
 | 3 | Gusswerkstoffe und Gießbarkeit | FV | 7 | zwei Gruppen von Eigenschaften, Speisung, Folgen und Maßnahmen | 4 |
 | 4 | Gießverfahren: Ablauf, Form und Kerne | FV | 10 | Schritte ordnen, Kernverfahren mit Aushärtung, Verfahren wählen | 4 |
 | 5 | Additive Fertigung oder Sintern | FV | 5 | Kunststoffe und Verfahren zuordnen, Kosten begründen | 9 |
-| 6 | Umformen (mit den Folien auch Trennen und Fügen) | FV | 5 | Anisotropie und Textur, Walzarten, Umformgrad | 8 |
+| 6 | Umformen (mit den Folien auch Trennen und Fügen) | FV | 5 | Anisotropie und Textur, Umformgrad mit Umformarbeit, Walzarten und Einteilung | 8 |
 | 7 | Grundsätze und Nachhaltigkeit | FGK | 8 | „Gerechtigkeiten“ und Prinzipien nennen, Zielkonflikt, Toleranz wählen | 7 |
 | 8 | Guss- und Druckteil gestalten | FGK | 5 | Formschräge mit Grund, Rohteil für eine Bohrung, Lage der Schichten | 11 |
 | 9 | Blechteil: Biegen, Zuschnitt, Stanzen, Ziehen | FGK | 8 | gestreckte Länge, Loch in der Biegezone; ab Schritt 10 Abwicklung und Anordnen | 5 |
@@ -392,6 +392,54 @@ geschweißt: 300 mm; je Seite vier Stücke von 40 mm mit Lücken von 50 mm: 320 
 | `kon-schweiss-stueck-zeit` | Euro durch Minuten geteilt | $\frac{1800}{3} = 600$ |
 | `kon-schweiss-seite` | Stückzahl falsch verglichen | $900 < 500$ |
 
+**Umformen** (Schritt 8, gebaut, `errorRulesUmform.ts`). Beispiele: Zylinder mit 30 mm Durchmesser, von 40 mm auf 25 mm gestaucht; Fließspannung 400 am Anfang und 600 N/mm² am Ende, Wirkungsgrad 0,65;
+Draht von 4 mm auf 3 mm; Block in zwei Stufen von 60 auf 45 und 30 mm.
+
+| Fehler | Bedeutung | Beispiel (falsch) |
+| --- | --- | --- |
+| `kon-grad-umgedreht` | Anfang und Ende im Bruch vertauscht | $\ln\frac{40}{25} \approx 0{,}470$ |
+| `kon-grad-dehnung` | Änderung durch Anfangsmaß statt Logarithmus | $\frac{25 - 40}{40} = -0{,}375$ |
+| `kon-grad-neu` | Änderung auf das neue Maß bezogen | $\frac{25 - 40}{25} = -0{,}6$ |
+| `kon-grad-verhaeltnis` | Logarithmus vergessen | $\frac{25}{40} = 0{,}625$ |
+| `kon-grad-zehner` | Zehnerlogarithmus genommen | $\lg\frac{25}{40} \approx -0{,}204$ |
+| `kon-grad-durchmesser` | Durchmesser statt Querschnitt eingesetzt | $\ln\frac{4}{3} \approx 0{,}288$ |
+| `kon-grad-zurueck-linear` | Umformgrad wie Prozent benutzt | $40 \cdot (1 - 0{,}470) = 21{,}2$ |
+| `kon-grad-zurueck-vorzeichen` | Vorzeichen des Umformgrads verloren | $40 \cdot e^{0{,}470} \approx 64$ |
+| `kon-grad-zurueck-zehner` | Zehn statt e als Basis | $40 \cdot 10^{-0{,}470} \approx 13{,}6$ |
+| `kon-grad-zurueck-mal` | Maß mit dem Umformgrad malgenommen | $40 \cdot 0{,}470 = 18{,}8$ |
+| `kon-stufen-letzte` | Nur eine Stufe gezählt | $\ln\frac{30}{45} \approx -0{,}405$ |
+| `kon-stufen-prozent` | Prozentuale Änderungen addiert | $\frac{45 - 60}{60} + \frac{30 - 45}{45} \approx -0{,}583$ |
+| `kon-stufen-mal` | Umformgrade malgenommen | $0{,}288 \cdot 0{,}405 \approx 0{,}117$ |
+| `kon-stufen-ab` | Anzahl der Stufen abgerundet | $\frac{0{,}693}{0{,}3} \approx 2$ |
+| `kon-stufen-mehr` | Eine Stufe zu viel | $3 + 1 = 4$ |
+| `kon-stufen-dehnung` | Mit der prozentualen Änderung statt dem Umformgrad gerechnet | $\frac{0{,}5}{0{,}3} \approx 2$ |
+| `kon-stufen-geteilt` | Malgenommen statt geteilt | $0{,}693 \cdot 0{,}3 \approx 0{,}208$ |
+| `kon-richtung-gleich` | Vorzeichen der dritten Richtung vergessen | $-0{,}5 + 0{,}1 = -0{,}4$ |
+| `kon-richtung-halb` | Auf zwei Richtungen verteilt | $\frac{0{,}5}{2} = 0{,}25$ |
+| `kon-richtung-eine` | Eine Richtung übersehen | $-(-0{,}5) = 0{,}5$ |
+| `kon-richtung-betrag` | Vorzeichen beim Addieren verloren | $0{,}5 + 0{,}1 = 0{,}6$ |
+| `kon-umvol-radius` | Durchmesser wie einen Radius benutzt | $\pi \cdot 30^2 \cdot 40 \approx 113\,097$ |
+| `kon-umvol-neu` | Neue Höhe mit altem Durchmesser gerechnet | $\frac{\pi}{4} \cdot 30^2 \cdot 25 \approx 17\,671$ |
+| `kon-umvol-quader` | Kreis wie ein Quadrat gerechnet | $30^2 \cdot 40 = 36\,000$ |
+| `kon-umvol-mantel` | Mantelfläche statt Volumen | $\pi \cdot 30 \cdot 40 \approx 3770$ |
+| `kon-umvol-linear` | Wurzel beim Durchmesser vergessen | $30 \cdot \frac{40}{25} = 48$ |
+| `kon-umvol-gleich` | Durchmesser unverändert gelassen | $d_1 = 30$ |
+| `kon-umvol-umgekehrt` | Verhältnis der Höhen umgedreht | $30 \cdot \sqrt{\frac{25}{40}} \approx 23{,}7$ |
+| `kon-fliess-ende` | Nur der Wert am Ende | $k_f = 600$ |
+| `kon-fliess-anfang` | Nur der Wert am Anfang | $k_f = 400$ |
+| `kon-fliess-summe` | Zwei Werte addiert, aber nicht halbiert | $400 + 600 = 1000$ |
+| `kon-fliess-unterschied` | Unterschied statt Mittelwert | $600 - 400 = 200$ |
+| `kon-umarbeit-dehnung` | Mit der prozentualen Änderung statt dem Umformgrad | $\frac{28\,274 \cdot 500 \cdot 0{,}375}{10^6} \approx 5{,}30$ |
+| `kon-umarbeit-grad` | Umformgrad vergessen | $\frac{28\,274 \cdot 500}{10^6} \approx 14{,}14$ |
+| `kon-umarbeit-ende` | Fließspannung am Ende statt Mittelwert | $\frac{28\,274 \cdot 600 \cdot 0{,}470}{10^6} \approx 7{,}97$ |
+| `kon-umarbeit-anfang` | Fließspannung am Anfang statt Mittelwert | $\frac{28\,274 \cdot 400 \cdot 0{,}470}{10^6} \approx 5{,}32$ |
+| `kon-umarbeit-einheit` | Falsch in Kilojoule umgerechnet | $\frac{28\,274 \cdot 500 \cdot 0{,}470}{10^3} \approx 6644{,}39$ |
+| `kon-umarbeit-teilen` | Volumen durch den Umformgrad geteilt | $\frac{28\,274 \cdot 500}{0{,}470 \cdot 10^6} \approx 30{,}08$ |
+| `kon-umarbeit-eta-mal` | Mit dem Wirkungsgrad malgenommen | $6{,}64 \cdot 0{,}65 \approx 4{,}32$ |
+| `kon-umarbeit-eta-weg` | Reibung nicht berücksichtigt | $W = 6{,}64$ |
+| `kon-umarbeit-eta-rest` | Verlust auf die ideelle Arbeit aufgeschlagen | $6{,}64 \cdot (1 + 0{,}35) \approx 8{,}96$ |
+| `kon-umarbeit-eta-durch` | Durch den Verlust statt durch den Wirkungsgrad geteilt | $\frac{6{,}64}{0{,}35} \approx 18{,}97$ |
+
 Werte, die weniger als 6 % neben der Lösung liegen, fallen als falsche Antwort weg (`tolerantWrongs`). Das trifft Schwindmaß,
 Bearbeitungszugabe, Rückfederung (Winkel und Radius) und oft die Zuschnittlänge: Dort zeigen die Antworten den **Rechenweg** statt nur
 der Zahl, und frei zählt das Ergebnis mit enger Toleranz.
@@ -430,7 +478,7 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
 | 5 | „Biegen“ mit Rückfederung und gestreckter Länge; „Gestaltung von Umformteilen“, Biegeteile; Klausuraufgabe 9 | **fertig** (30.12.2026, siehe unten) |
 | 6 | „Gestaltung von Schweißverbindungen“ mit Verzug in vier Zuständen; „Löten und Kleben“, Teil Löten; Klausuraufgabe 11 | **fertig** (30.12.2026, siehe unten) |
 | 7 | „Grundsätze des Gestaltens“ mit Nachhaltigkeit; „Einteilung nach DIN 8580“; Klausuraufgabe 7 | **fertig** (30.12.2026, siehe unten) |
-| 8 | „Grundlagen der Umformtechnik“ mit Anisotropie, Textur, Umformgrad; Klausuraufgabe 6 | Hoch |
+| 8 | „Grundlagen der Umformtechnik“ mit Anisotropie, Textur, Umformgrad; Klausuraufgabe 6 | **fertig** (31.12.2026, siehe unten) |
 | 9 | „Additive Fertigungsverfahren“; „Gestaltung von 3D-Druck-Teilen“; Klausuraufgabe 5; Probeklausur Teil FV | Hoch |
 | 10 | „Gestaltung von Schnittteilen“ mit Anordnen im Streifen; Tiefziehteile; Klausuraufgabe 9 erweitern | Hoch |
 | 11 | „Gestaltung von Gussteilen“, erst als Bildpaare mit Regel und Grund; Klausuraufgabe 8; ganze Probeklausur | Extra hoch |
@@ -578,10 +626,24 @@ Je Sitzung ein Schritt; danach lässt er sich in der App ausprobieren. Zu jedem 
   drei Waschmaschinen zu sechs Jahren reichen keine zwanzig; Dichtflächen hießen mal fein, mal einfach bearbeitet; bei den offenen Antworten fehlten gleich gute Gründe. Messbares sichern Tests
   (`konExam.test.ts`, `grundRechnung.test.ts`).
 
-**Einstieg für Schritt 8:** „Grundlagen der Umformtechnik“ im Gebiet Umformen (`kon-umformen`): Anisotropie, Textur, Walzarten und Umformgrad; Stoff in [konstruktion/](konstruktion/), Klausuraufgabe 6 nach
-`.claude/rules/konstruktion-klausur.md` (Umformgrad als Rechnung mit Folgefehler wie bei Aufgabe 9). Die Gruppen des Umformens stehen schon in `din8580.ts` und lassen sich dort wiederverwenden.
+**Schritt 8 gebaut (31.12.2026):**
 
-**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 6 sind es 67, nach 7 75 (erreicht), nach 8 80, nach 9 85, nach 11 alle
+- **Grundlagen der Umformtechnik** (Umformen, Buch 3.1 und 3.2; Unterthemen Einteilung/kalt und warm/Walzarten, Anisotropie/Textur/Versetzungen, Umformgrad/Fließspannung/Umformarbeit): 47 Wissensfragen und
+  achtzehn Arten erzeugter Aufgaben: Verfahren nach der Spannung und nach Massiv oder Blech einteilen, kalt oder warm entscheiden, Walzart und Drehsinn am Bild, gewalztes gegen geschnittenes Gewinde, Gefüge am
+  Bild lesen, zwei Arten der Textur, drei Zugproben aus einem Blech deuten; Umformgrad vorwärts und zurück, Durchmesser aus gleichem Volumen, vom fertigen Teil zum Rohling, mehrere Stufen, drei Richtungen,
+  Fließkurve lesen, Umformarbeit in ein bis fünf Schritten, Einflüsse ohne Zahlen.
+- **Geführt und frei**, der Umformgrad wird mit Minus eingetippt. Zwölf Lernkarten.
+- **Zum Anfassen:** Zylinder stauchen (Höhe schieben, Volumen bleibt; mit Reibung entsteht ein Bauch), Blech walzen und sehen, wie sich die Körner ausrichten, danach glühen, alle drei Walzarten laufen lassen.
+- **Klausuraufgabe 6** (5 Punkte): a) Gefüge, b) Umformgrad als Rechnung mit Folgefehlern, c) Walzart, Gewinde, Einteilung oder kalt und warm.
+- **Inhaltliche Prüfung** (31.12.2026): kein Rechenfehler, 34 Funde, alle behoben. Am häufigsten verriet wieder ein Text zu einer falschen Antwort oder ein Tipp die richtige. Dazu: „Anisotropie“ galt beim Blech mit
+  Textur als falsch, obwohl es stimmt (zur Wahl steht jetzt „Anisotropie eines Einkristalls“); beim Folgefehler in Klausuraufgabe 6 stimmte ein Satz der Erklärung nicht; bei der Zahl der Stufen nannte manchmal eine
+  falsche Antwort dieselbe Anzahl wie die richtige; in der Klausur fehlten zwei gleich gute Antworten.
+
+**Einstieg für Schritt 9:** „Additive Fertigungsverfahren“ im Gebiet Urformen (`kon-urformen`) und „Gestaltung von 3D-Druck-Teilen“; Stoff in [konstruktion/](konstruktion/). Klausuraufgabe 5 nach
+`.claude/rules/konstruktion-klausur.md`, danach sind die Aufgaben 1 bis 6 vollständig: Probeklausur „Teil Fertigungsverfahren“ (45 Minuten, 45 Punkte) wie in Werkstoffkunde (`.claude/rules/klausur.md`). Stellen gut und
+ungünstig gezeichnet nach dem Muster `designSpots.ts`.
+
+**Was wann abgedeckt ist** (Punkte des Bauplans von 90): nach Schritt 6 sind es 67, nach 7 75, nach 8 80 (erreicht), nach 9 85, nach 11 alle
 zwölf Klausuraufgaben.
 
 **Wenn die Zeit nicht reicht:** Die Schritte 12 bis 14 kommen zuletzt; sie kamen in den drei Prüfungen kaum vor. Zum Lernen vor der Klausur hat der

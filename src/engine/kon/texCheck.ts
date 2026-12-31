@@ -1,16 +1,17 @@
 import { expect } from 'vitest'
 
 // Kleiner Rechner für gesetzte Formeln, nur für Tests (M15 Schritt 3a): Er prüft jede Gleichheit in Erklärungen und auf Karten unabhängig
-// von der Engine. Einheiten (s, min, h, mm, N, kg, Grad) zählen nicht mit, Prozent sind Hundertstel.
+// von der Engine. Einheiten (s, min, h, mm, N, N/mm², kJ, kg, Grad) zählen nicht mit, Prozent sind Hundertstel. Seit Schritt 8 auch ln, lg, e hoch,
+// die Kreiszahl und Beträge.
 
 export const num = (tex: string) => Number(tex.replace(/\{,\}/g, '.').replace(/\\,/g, ''))
 
-const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kN|kg)\}(?:\^[23])?|\^\\circ/g
+const UNITS = /\\,\\text\{(?:s|min|h|mm|N|kN|kg|kJ|N\/mm)\}(?:\^[23])?|\^\\circ/g
 
-// Wert einer Formel aus Zahlen, +, −, ·, Brüchen, Wurzeln, Hochzahlen und Klammern; null, wenn etwas anderes darin steht
+// Wert einer Formel aus Zahlen, +, −, ·, Brüchen, Wurzeln, Hochzahlen, Logarithmen und Klammern; null, wenn etwas anderes darin steht
 export function valueOf(tex: string): number | null {
   const plain = tex.replace(UNITS, '').replace(/\{,\}/g, '.').replace(/\\,/g, '')
-  const tokens = plain.match(/\d+(?:\.\d+)?|\\cdot|\\frac|\\sqrt|\\%|[-+(){}^]|\S/g) ?? []
+  const tokens = plain.match(/\d+(?:\.\d+)?|\\cdot|\\frac|\\sqrt|\\ln|\\lg|\\pi|\\lvert|\\rvert|\\%|[-+(){}^e]|\S/g) ?? []
   let at = 0
   let failed = false
   const take = (t: string) => {
@@ -36,6 +37,15 @@ export function valueOf(tex: string): number | null {
     if (t === '(') return inside('(', ')')
     at++
     if (t === '\\sqrt') return Math.sqrt(inside('{', '}'))
+    if (t === '\\ln') return Math.log(factor())
+    if (t === '\\lg') return Math.log10(factor())
+    if (t === '\\pi') return Math.PI
+    if (t === 'e') return Math.E
+    if (t === '\\lvert') {
+      const x = sum()
+      take('\\rvert')
+      return Math.abs(x)
+    }
     if (t === '\\frac') {
       const top = inside('{', '}')
       return top / inside('{', '}')

@@ -74,11 +74,11 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(zug[0].skip).toContain('maschine')
   })
 
-  it('Konstruktion 1 (M15 Schritte 4 bis 7): 12 Klausuraufgaben, neun fertig, „Themen üben“ mischt nur das passende Thema', () => {
+  it('Konstruktion 1 (M15 Schritte 4 bis 8): 12 Klausuraufgaben, zehn fertig, „Themen üben“ mischt nur das passende Thema', () => {
     const kon = subjectById('konstruktion')!
     const rows = examTasksOf(kon)
     expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
-    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 7, 9, 10, 11, 12])
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 6, 7, 9, 10, 11, 12])
     expect(rows.every((t) => t.count === undefined)).toBe(true)
     expect(rows[0].pointsText).toBe('11 Punkte')
     // Kostenvergleich: Abschreibung über der Zeit ist nicht dabei, das Thema Produktion auch nicht
@@ -96,6 +96,10 @@ describe('Klausuraufgaben im Katalog', () => {
     // Produktion mit der Einteilung nach DIN 8580, Grundsätze des Gestaltens
     expect(topicsSelection(kon, rows[0].topics!)!.skipParts).toEqual([{ course: 'kon-produktion', skip: [] }, { course: 'kon-din8580', skip: [] }])
     expect(topicsSelection(kon, rows[6].topics!)!.skipParts).toEqual([{ course: 'kon-grundsaetze', skip: [] }])
+    // Umformen: nur die Grundlagen, Biegen gehört zu Aufgabe 9
+    const forming = topicsSelection(kon, rows[5].topics!)!
+    expect(forming.skipParts).toEqual([{ course: 'kon-umformgrundlagen', skip: [] }])
+    expect(forming.skipCourses).toContain('kon-biegen')
     // Schweißen und Löten
     expect(topicsSelection(kon, rows[10].topics!)!.skipParts).toEqual([{ course: 'kon-schweissteile', skip: [] }, { course: 'kon-loeten', skip: [] }])
   })

@@ -8,6 +8,7 @@ import { KON_DIN_CARDS } from './konDinCards.ts'
 import { KON_GRUND_CARDS } from './konGrundCards.ts'
 import { KON_FUEGEN_CARDS } from './konFuegenCards.ts'
 import { KON_SPANTEILE_CARDS } from './konSpanteileCards.ts'
+import { KON_UMFORM_CARDS } from './konUmformCards.ts'
 
 // Lernkarten Konstruktion 1 (M15), ein Ordner je Thema; seit Schritt 1a „Form- und Gießverfahren“, seit 1b „Gusswerkstoffe und
 // Gießbarkeit“ und „Produktion und Verfahrenswahl“, seit 2 „Kosten und Wirtschaftlichkeit“ (konKostenCards.ts), seit 3a „Montagegerecht
@@ -563,6 +564,7 @@ export const KON_CARD_LIST: readonly Card[] = [
   ...KON_KOSTEN_CARDS,
   ...KON_MONTAGE_CARDS,
   ...KON_SPANTEILE_CARDS,
+  ...KON_UMFORM_CARDS,
   ...KON_BIEGEN_CARDS,
   ...KON_FUEGEN_CARDS,
   ...KON_DIN_CARDS,

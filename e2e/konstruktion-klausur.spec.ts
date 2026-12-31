@@ -3,7 +3,7 @@ import { examState, gradeExam, itemsOf, openAnswer, sequenceAnswer, totalPoints,
 import type { ExamAnswers, ExamItem, ExamItemBuild, ExamTask } from '../src/engine/exam/types.ts'
 import { KON_EXAM_TASKS } from '../src/engine/kon/exam/index.ts'
 
-// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6, Aufgabe 7 seit Schritt 7): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
+// Klausurmodus in Konstruktion 1 (M15 Schritt 4, Aufgabe 9 seit Schritt 5, Aufgabe 11 seit Schritt 6, Aufgabe 7 seit Schritt 7, Aufgabe 6 seit Schritt 8): Klausur-Karte, Klausur-Überblick, Klausuraufgaben mit offenen Antworten (nach der
 // Abgabe Stichpunkte abhaken), Bildern zum Ordnen, eingetippten Beträgen und Folgefehlern
 
 function collectErrors(page: Page): string[] {
@@ -65,7 +65,7 @@ test('Klausur-Karte, Klausur-Überblick und Klausuraufgaben im Gebiet', async ({
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/konstruktion$/)
   await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Die Prüfung kann anders aussehen.')
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(9)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(10)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).toContainText('kommt noch')
   await expectCleanPage(page, 'Überblick')
   await page.getByRole('listitem', { name: 'Klausuraufgabe 12', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
@@ -257,5 +257,40 @@ test('Grundsätze und Nachhaltigkeit: falsche Zielkosten kosten einen Punkt, der
   await expect(page.getByTestId('exam-score')).toHaveText('7 von 8 Punkten')
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expectCleanPage(page, 'Grundsätze und Nachhaltigkeit')
+  expect(errors).toEqual([])
+})
+
+test('Umformtechnik: falscher Umformgrad kostet einen halben Punkt, die nächste Rechnung zählt als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const wrongOf = (build: ExamItemBuild) => build.options.find((o) => o.id !== build.correct)!.id
+  // erste Rechnung in Teil b, danach eine zweite, deren Ergebnis davon abhängt
+  let first = ''
+  const seed = seedWhere(6, (items, task) => {
+    const [one, two] = items.filter((x) => x.id.startsWith('b-'))
+    if (!one || !two || one.points !== 0.5 || buildOf(task, {}, one.id).open) return false
+    const { expected, correct } = buildOf(task, withAnswer(task, {}, one.id, wrongOf(buildOf(task, {}, one.id))), two.id)
+    first = one.id
+    return expected !== correct
+  })
+  const task = await openTask(page, 6, seed)
+  const boxes = page.getByTestId('exam-item')
+  let answers: ExamAnswers = {}
+  for (const [i, item] of itemsOf(task).entries()) {
+    const build = buildOf(task, answers, item.id)
+    answers = withAnswer(task, answers, item.id, await answerItem(boxes.nth(i), build, { option: item.id === first ? wrongOf(build) : build.expected }))
+  }
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const open = itemsOf(task).filter((x) => buildOf(task, answers, x.id).open)
+  const checks = page.getByTestId('key-points')
+  for (const [i, item] of open.entries()) {
+    const { keys } = buildOf(task, answers, item.id).open!
+    for (const at of keys.keys()) await checks.nth(i).getByRole('checkbox').nth(at).check()
+    answers = withAnswer(task, answers, item.id, openAnswer(keys.map((k) => k.id)))
+  }
+  if (open.length > 0) await page.getByRole('button', { name: 'Auswertung zeigen' }).click()
+  expect(gradeExam(task, answers).points).toBe(4.5)
+  await expect(page.getByTestId('exam-score')).toHaveText('4,5 von 5 Punkten')
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expectCleanPage(page, 'Umformtechnik')
   expect(errors).toEqual([])
 })

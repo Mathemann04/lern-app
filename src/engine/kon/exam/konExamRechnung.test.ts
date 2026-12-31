@@ -7,7 +7,7 @@ import { num } from '../texCheck.ts'
 import { KON_EXAM_TASKS } from './index.ts'
 import { isRational } from './shared.ts'
 
-// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4), 9 (Schritt 5) und 11 (Schritt 6) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
+// Rechnungen der Klausuraufgaben 1, 2, 10 und 12 (M15 Schritt 4), 9 (Schritt 5), 11 (Schritt 6), 7 (Schritt 7) und 6 (Schritt 8) mit eigenen Formeln aus dem gezeigten Text nachgerechnet, einmal mit
 // richtigen und einmal mit falschen Zwischenergebnissen (Folgefehler).
 
 const SEEDS = Array.from({ length: 150 }, (_, i) => i + 1)
@@ -329,5 +329,82 @@ describe('Klausuraufgabe 7: Zielkosten', () => {
     ])
     expect(seen.get('zielkosten')!.right).toBeGreaterThan(5)
     expect(seen.get('abstand')!.own).toBeGreaterThan(10)
+  })
+})
+
+describe('Klausuraufgabe 6: Umformgrad und Umformarbeit', () => {
+  // „von $a$ auf $b$“ in der Reihenfolge des Textes
+  const fromTo = (text: string) => [...text.matchAll(/von \$(?:h_0 = )?([\d{},]+)\\,\\text\{mm\}\$ auf \$(?:h_1 = )?([\d{},]+)\\,/g)].map((m) => [num(m[1]), num(m[2])] as const)
+  const upset = (text: string) => (text.includes('d_0 = ') ? ([after(text, /h_0 = /), after(text, /h_1 = /)] as const) : fromTo(text)[0])
+  const volume = (d: number, h: number) => (Math.PI / 4) * d * d * h
+  // Fließspannungen im Text: am Anfang und Ende oder schon gemittelt
+  const mean = (text: string) => (text.includes('k_{fm} = ') ? after(text, /k_\{fm\} = /) : (after(text, /k_\{f0\} = /) + after(text, /k_\{f1\} = /)) / 2)
+  const has = (item: ExamItem, id: string) => item.dependsOn.includes(id)
+
+  it('Umformgrade, Volumen, Arbeit, Stufen und Maße, auch mit eigenen falschen Zwischenergebnissen', () => {
+    const seen = check(6, [
+      { match: /b-rohling .*> b-phi$/, calc: ({ part, get }) => Math.log(after(part.prompt, /h_1 = /) / get('b-rohling')) },
+      { match: /b-anzahl .*> b-phi$/, calc: ({ part }) => Math.log(fromTo(part.prompt)[0][1] / fromTo(part.prompt)[0][0]) },
+      { match: /> b-phi$/, calc: ({ part }) => Math.log(upset(part.prompt)[1] / upset(part.prompt)[0]) },
+      { match: /b-rohling .*> b-volumen$/, calc: ({ part }) => volume(after(part.prompt, /d_1 = /), after(part.prompt, /h_1 = /)) },
+      { match: /> b-volumen$/, calc: ({ part }) => volume(after(part.prompt, /d_0 = /), after(part.prompt, /h_0 = /)) },
+      { match: /> b-rohling$/, calc: ({ part, get }) => get('b-volumen') / volume(after(part.prompt, /d_0 = /), 1) },
+      { match: /> b-mittel$/, calc: ({ part }) => mean(part.prompt) },
+      {
+        match: /> b-ideell$/,
+        calc: ({ part, item, get }) => (Math.abs(get('b-phi')) * (has(item, 'b-volumen') ? get('b-volumen') : after(part.prompt, /V = /)) * (has(item, 'b-mittel') ? get('b-mittel') : mean(part.prompt))) / 1e6,
+      },
+      { match: /> b-noetig$/, calc: ({ part, get }) => get('b-ideell') / after(part.prompt, /eta_F = /) },
+      { match: /> b-phi-1$/, calc: ({ part }) => { const m = /von \$([\d{},]+)\\,\\text\{mm\}\$ auf \$([\d{},]+)/.exec(part.prompt)!; return Math.log(num(m[2]) / num(m[1])) } },
+      { match: /> b-phi-2$/, calc: ({ part }) => Math.log(after(part.prompt, /dann auf /) / after(part.prompt, /mm\}\$ auf /)) },
+      { match: /> b-gesamt$/, calc: ({ get }) => get('b-phi-1') + get('b-phi-2') },
+      { match: /> b-anzahl$/, whole: true, calc: ({ part, get }) => Math.ceil(Math.abs(get('b-phi')) / after(part.prompt, /vom Betrag /)) },
+      { match: /> b-phi-h$/, calc: ({ part }) => Math.log(fromTo(part.prompt)[0][1] / fromTo(part.prompt)[0][0]) },
+      { match: /> b-phi-b$/, calc: ({ part }) => Math.log(fromTo(part.prompt)[1][1] / fromTo(part.prompt)[1][0]) },
+      { match: /> b-phi-l$/, calc: ({ get }) => -get('b-phi-h') - get('b-phi-b') },
+      { match: /> b-laenge$/, calc: ({ part, get }) => after(part.prompt, /ist das Stück /) * Math.exp(get('b-phi-l')) },
+    ])
+    for (const key of ['phi', 'volumen', 'rohling', 'mittel', 'ideell', 'noetig', 'phi-1', 'phi-2', 'gesamt', 'anzahl', 'phi-h', 'phi-b', 'phi-l', 'laenge']) expect(seen.get(key)?.right ?? 0, key).toBeGreaterThan(5)
+    for (const key of ['phi', 'rohling', 'ideell', 'noetig', 'gesamt', 'anzahl', 'phi-l', 'laenge']) expect(seen.get(key)!.own, key).toBeGreaterThan(5)
+  })
+  it('das richtige Volumen: Rohling und fertiges Teil haben gleich viel Werkstoff, der Block auch', () => {
+    let [blanks, blocks] = [0, 0]
+    for (const seed of SEEDS) {
+      const task = KON_EXAM_TASKS[6](seed)
+      const part = task.parts[1]
+      const truth = truthOf(task)
+      const value = (id: string) => ratToNumber(truth.get(id)!.build.numeric!.value)
+      if (part.items.some((x) => x.id === 'b-rohling')) {
+        blanks++
+        expect(near(volume(after(part.prompt, /d_0 = /), value('b-rohling')), volume(after(part.prompt, /d_1 = /), after(part.prompt, /h_1 = /)), 0.005), task.form).toBe(true)
+      }
+      if (part.items.some((x) => x.id === 'b-laenge')) {
+        blocks++
+        const [[h0, h1], [b0, b1]] = fromTo(part.prompt)
+        expect(near(h1 * b1 * value('b-laenge'), h0 * b0 * after(part.prompt, /ist das Stück /), 0.005), task.form).toBe(true)
+      }
+    }
+    expect(blanks).toBeGreaterThan(5)
+    expect(blocks).toBeGreaterThan(5)
+  })
+  it('kein Teil beantwortet einen anderen: neben dem Glühen steht nichts vom Glühen, neben steigender Fließspannung keine Wahl zwischen kalt und warm', () => {
+    let [glow, heat] = [0, 0]
+    for (let seed = 1; seed <= 300; seed++) {
+      const task = KON_EXAM_TASKS[6](seed)
+      const truth = truthOf(task)
+      const ids = itemsOf(task).map((x) => x.id)
+      const text = (at: number) => [task.parts[at].prompt, ...task.parts[at].items.flatMap((x) => [x.question, ...(truth.get(x.id)!.build.open ? [] : truth.get(x.id)!.build.options.map((o) => o.content))])].join(' ')
+      if (ids.includes('b-gluehen')) {
+        glow++
+        expect(text(0) + text(2), task.form).not.toMatch(/glüh/i)
+      }
+      if (ids.includes('a-grund') && /Tiefziehen dagegen/.test(text(0))) expect(text(1) + text(2), task.form).not.toMatch(/glüh/i)
+      if (ids.includes('c-wahl')) {
+        heat++
+        expect(task.parts[1].prompt, task.form).not.toMatch(/k_\{f0\}|glüh/)
+      }
+    }
+    expect(glow).toBeGreaterThan(40)
+    expect(heat).toBeGreaterThan(20)
   })
 })
