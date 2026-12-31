@@ -213,7 +213,7 @@ function work(rng: Rng, id: string, key: string): Second | null {
   const before = [p, ...(second ? [v] : []), ...(third ? [k] : [])]
   const size = askVol ? upsetText(u) : T`Er hat das Volumen $V = ${n(vol, 0)}\,\text{mm}^3$, seine Höhe sinkt von $h_0 = ${u.h0}\,\text{mm}$ auf $h_1 = ${u.h1}\,\text{mm}$.`
   const resist = askMean
-    ? T`Die Fließspannung von ${m.name} steigt dabei von $k_{f0} = ${flow[0]}\,\text{N/mm}^2$ auf $k_{f1} = ${flow[1]}\,\text{N/mm}^2$ (Beispielwerte).`
+    ? T`Werkstoff ist ${m.name}, seine Fließspannung steigt dabei von $k_{f0} = ${flow[0]}\,\text{N/mm}^2$ auf $k_{f1} = ${flow[1]}\,\text{N/mm}^2$ (Beispielwerte).`
     : T`Werkstoff ist ${m.name} mit einer mittleren Fließspannung von $k_{fm} = ${n(kfm, 1)}\,\text{N/mm}^2$ (Beispielwert).`
   return {
     kind: 'arbeit',

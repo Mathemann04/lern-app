@@ -28,6 +28,8 @@ import { KRAEFTE_MISCONCEPTIONS } from './phys/misconceptions/kraefte.ts'
 import { DIAGRAMME_MISCONCEPTIONS } from './phys/misconceptions/diagramme.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
 import { konErrorRulesOf } from './kon/errorRules.ts'
+import { ADDITIV_MISCONCEPTIONS } from './kon/misconceptions/additiv.ts'
+import { DRUCKTEILE_MISCONCEPTIONS } from './kon/misconceptions/druckteile.ts'
 import { BIEGEN_MISCONCEPTIONS } from './kon/misconceptions/biegen.ts'
 import { GIESS_MISCONCEPTIONS } from './kon/misconceptions/giessverfahren.ts'
 import { GUSS_MISCONCEPTIONS } from './kon/misconceptions/gusswerkstoffe.ts'
@@ -167,6 +169,14 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'kon-umformteile': [
     ...UMFORMTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...konErrorRulesOf('kon-umformteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-additiv': [
+    ...ADDITIV_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-additiv').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'kon-druckteile': [
+    ...DRUCKTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...konErrorRulesOf('kon-druckteile').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   'kon-schweissteile': [
     ...SCHWEISSTEILE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),

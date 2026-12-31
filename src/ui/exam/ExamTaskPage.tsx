@@ -117,7 +117,7 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
 
       <TaskGiven task={task} solved={result !== null} />
 
-      {comparing && !result && <KeyPointCheck states={written} answers={answers} onTick={(itemId, answer) => setAnswers((a) => withAnswer(task, a, itemId, answer))} />}
+      {comparing && !result && <KeyPointCheck parts={task.parts} states={written} answers={answers} onTick={(itemId, answer) => setAnswers((a) => withAnswer(task, a, itemId, answer))} />}
 
       {(!comparing || result) && task.parts.map((part) =>
         result ? (

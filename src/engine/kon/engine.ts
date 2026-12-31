@@ -1,6 +1,8 @@
 import { type CalcGenerator, calcRegistry } from '../quiz/calc.ts'
 import { type QuizCourseEngine, type QuizTopic, topicEngine } from '../quiz/topicEngine.ts'
 import type { Misconception, QuestionBank } from '../quiz/types.ts'
+import { ADDITIV_BANK } from './bank/additiv.ts'
+import { DRUCKTEILE_BANK } from './bank/druckteile.ts'
 import { BIEGEN_BANK } from './bank/biegen.ts'
 import { DIN_BANK } from './bank/din8580.ts'
 import { GRUND_BANK } from './bank/grundsaetze.ts'
@@ -14,6 +16,12 @@ import { SCHWEISSTEILE_BANK } from './bank/schweissteile.ts'
 import { SPANTEILE_BANK } from './bank/spanteile.ts'
 import { UMFORM_BANK } from './bank/umformgrundlagen.ts'
 import { UMFORMTEILE_BANK } from './bank/umformteile.ts'
+import { AM_SCHICHT_GENERATORS } from './generators/amSchicht.ts'
+import { AM_VERFAHREN_GENERATORS } from './generators/amVerfahren.ts'
+import { AM_WERKSTOFF_GENERATORS } from './generators/amWerkstoff.ts'
+import { DT_DETAIL_GENERATORS } from './generators/dtDetails.ts'
+import { DT_LAGE_GENERATORS } from './generators/dtLage.ts'
+import { DT_UEBERHANG_GENERATORS } from './generators/dtUeberhang.ts'
 import { AUSWAHL_GENERATORS } from './generators/auswahl.ts'
 import { BIEGEN_FEDER_GENERATORS } from './generators/biegenFeder.ts'
 import { BIEGEN_RADIUS_GENERATORS } from './generators/biegenRadius.ts'
@@ -68,10 +76,12 @@ import { KON_MISCONCEPTIONS } from './misconceptions/index.ts'
 export const KON_CALC_SHARE = 0.5
 // „Kosten und Wirtschaftlichkeit“ wird in der Klausur gerechnet: dort mehr erzeugte Aufgaben als Wissensfragen. „Montagegerecht
 // gestalten“ und „Gestaltung spanend gefertigter Teile“ leben von Bildern, „Biegen“, die Biegeteile und die Schweißteile von Rechnungen und Bildern
-const CALC_SHARES: Readonly<Record<string, number>> = { 'kon-kosten': 0.7, 'kon-montage': 0.6, 'kon-spanteile': 0.6, 'kon-biegen': 0.7, 'kon-umformteile': 0.6, 'kon-schweissteile': 0.7, 'kon-loeten': 0.6, 'kon-din8580': 0.6, 'kon-grundsaetze': 0.6, 'kon-umformgrundlagen': 0.7 }
+const CALC_SHARES: Readonly<Record<string, number>> = { 'kon-additiv': 0.7, 'kon-druckteile': 0.6, 'kon-kosten': 0.7, 'kon-montage': 0.6, 'kon-spanteile': 0.6, 'kon-biegen': 0.7, 'kon-umformteile': 0.6, 'kon-schweissteile': 0.7, 'kon-loeten': 0.6, 'kon-din8580': 0.6, 'kon-grundsaetze': 0.6, 'kon-umformgrundlagen': 0.7 }
 export const konCalcShare = (course: string) => CALC_SHARES[course] ?? KON_CALC_SHARE
 
 const GENERATORS: Readonly<Record<string, readonly KonGenerator[]>> = {
+  'kon-additiv': [...AM_VERFAHREN_GENERATORS, ...AM_WERKSTOFF_GENERATORS, ...AM_SCHICHT_GENERATORS],
+  'kon-druckteile': [...DT_UEBERHANG_GENERATORS, ...DT_LAGE_GENERATORS, ...DT_DETAIL_GENERATORS],
   'kon-biegen': [...BIEGEN_RADIUS_GENERATORS, ...BIEGEN_FEDER_GENERATORS, ...BIEGEN_ZUSCHNITT_GENERATORS],
   'kon-umformgrundlagen': [...UM_EINTEILUNG_GENERATORS, ...UM_WALZEN_GENERATORS, ...UM_GEFUEGE_GENERATORS, ...UM_GRAD_GENERATORS, ...UM_ARBEIT_GENERATORS],
   'kon-umformteile': [...BLECH_MASSE_GENERATORS, ...BLECH_STELLEN_GENERATORS],
@@ -88,7 +98,7 @@ const GENERATORS: Readonly<Record<string, readonly KonGenerator[]>> = {
 }
 export const KON_CALCS = calcRegistry('kon', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
 
-const BANKS: readonly QuestionBank[] = [GIESS_BANK, GUSS_BANK, KOSTEN_BANK, MONTAGE_BANK, PRODUKTION_BANK, SPANTEILE_BANK, UMFORM_BANK, BIEGEN_BANK, UMFORMTEILE_BANK, SCHWEISSTEILE_BANK, LOETEN_BANK, DIN_BANK, GRUND_BANK]
+const BANKS: readonly QuestionBank[] = [GIESS_BANK, GUSS_BANK, KOSTEN_BANK, MONTAGE_BANK, PRODUKTION_BANK, SPANTEILE_BANK, UMFORM_BANK, BIEGEN_BANK, UMFORMTEILE_BANK, SCHWEISSTEILE_BANK, LOETEN_BANK, DIN_BANK, GRUND_BANK, ADDITIV_BANK, DRUCKTEILE_BANK]
 
 export const KON_TOPICS: readonly QuizTopic[] = BANKS.map((bank) => {
   const { names, why } = KON_MISCONCEPTIONS[bank.course]

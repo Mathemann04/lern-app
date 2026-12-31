@@ -4583,3 +4583,12 @@ Neue Entscheidungen unten anfügen.
   - **Drehsinn nur bei zwei Walzen:** Bei mehr Walzen hängt er von der Bauart ab.
   - **Walzen, Schmieden und Tiefziehen im Einzelnen** kommen erst mit Schritt 13.
   - **Klausuraufgabe 6 mischt nur Teile, die sich nicht gegenseitig verraten,** z. B. nie Zwischenglühen neben Blech mit Textur.
+- 31.12.2026: **M15 Schritt 9** („Additive Fertigungsverfahren“, „Gestaltung von 3D-Druck-Teilen“, Klausuraufgabe 5, Probeklausur Teil Fertigungsverfahren). Entschieden beim Bauen:
+  - **Winkel am Überhang immer gegen die Waagerechte** (90° = gerade Wand); wer von der Senkrechten aus misst, muss umrechnen, das ist ein eigener Fehler.
+  - **Strittige Zahlen stehen in der Aufgabe,** nie als Frage: Grenzwinkel, Länge von Brücken, Toleranz, Spalt, Anteil der Düse. Kleinste Wände als Zahl und PETG kommen nicht vor.
+  - **Norm:** Die sechs Kategorien heißen auf Deutsch in eigenen Worten mit den englischen Kürzeln; nur der Titel von DIN EN ISO/ASTM 52900 ließ sich frei nachlesen. Das Laminieren von Schichten (SHL) fragt die App nicht.
+  - **Stützen beim Laserschmelzen von Metall:** nötig für Halt, Gewicht und Wärme, obwohl Pulver darunter liegt. Quellen: VTT-R-03160-16, Fraunhofer ILT (Auftragschweißen), Leitfaden der Universität Zürich zu SLS.
+  - **Große flache Teile verziehen sich auch:** Die App sagt nur „eine große Auflage haftet besser, ein warmes Bett hilft“, nicht „verzieht sich weniger“.
+  - **Skizze der Schichten im Bauteil** gehört zu Klausuraufgabe 8 (Schritt 11), **Sintern** zu Schritt 13.
+  - **Probeklausur zuerst nur Teil Fertigungsverfahren,** halb so lang wie die Klausur. Offene Antworten hakt man nach der Abgabe selbst ab, die Uhr steht dann. Bestanden ab 40 % bleibt eine Schätzung.
+  - **Beträge und Zahlen runden kaufmännisch** (eine 5 wird aufgerundet), auch wenn der Rechner sie knapp verfehlt.

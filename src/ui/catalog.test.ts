@@ -356,7 +356,22 @@ describe('Klausuraufgaben im Katalog (S4c)', () => {
     for (const area of kon.areas) for (const block of areaExamBlocks(kon, area)) expect(block.tone, block.title).toBe(area.tone)
     expect(examSubjectOf('konstruktion')).toBe(kon)
     expect(examTaskOf('konstruktion', 12)?.title).toBe('Montage')
-    expect(examTaskOf('konstruktion', 5)).toBeUndefined()
+    expect(examTaskOf('konstruktion', 5)?.title).toBe('Additive Fertigung oder Sintern')
+    expect(examTaskOf('konstruktion', 8)).toBeUndefined()
+  })
+
+  it('Konstruktion 1 (M15 Schritt 9): Probeklausur wie in der Engine, nur aus fertigen Aufgaben, eine Hälfte der Klausur', async () => {
+    const { KON_MOCKS, konMockExam } = await import('../engine/kon/exam/mock.ts')
+    const { mockMax } = await import('../engine/exam/mock.ts')
+    const kon = subjectById('konstruktion')!
+    const mocks = mocksOf(kon)
+    expect(mocks.map(({ key, minutes, points, blocks }) => ({ key, minutes, points, blocks }))).toEqual(KON_MOCKS.map(({ key, minutes, points, blocks }) => ({ key, minutes, points, blocks })))
+    for (const [i, m] of mocks.entries()) {
+      for (const b of m.blocks) expect(kon.examBlocks!.blocks.find((x) => x.task === b)?.ready, `${m.key}: ${b}`).toBe(true)
+      expect(mockMax(konMockExam(KON_MOCKS[i], 1))).toBe(m.points)
+      expect(m.points / kon.examBlocks!.points).toBe(m.minutes / kon.examBlocks!.minutes)
+      expect(mockInfoOf(m.key)?.subject.id).toBe('konstruktion')
+    }
   })
 })
 
@@ -488,11 +503,11 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
 describe('Gliederung von Konstruktion (M15)', () => {
   const kon = subjectById('konstruktion')!
 
-  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar sind die Themen aus den Schritten 1 bis 8', () => {
+  it('zeigt die fünf Gebiete in der Reihenfolge des Buchs mit allen Themen, spielbar sind die Themen aus den Schritten 1 bis 9', () => {
     expect(kon.outline).toBe(true)
     expect(kon.areas.map((a) => a.title)).toEqual(['Einteilung und Grundlagen', 'Urformen', 'Umformen', 'Trennen', 'Fügen'])
     expect(kon.areas.map((a) => a.courses.length)).toEqual([5, 7, 5, 5, 4])
-    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-din8580', 'kon-produktion', 'kon-kosten', 'kon-grundsaetze', 'kon-gusswerkstoffe', 'kon-giessverfahren', 'kon-umformgrundlagen', 'kon-biegen', 'kon-umformteile', 'kon-spanteile', 'kon-schweissteile', 'kon-loeten', 'kon-montage'])
+    expect(kon.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.id))).toEqual(['kon-din8580', 'kon-produktion', 'kon-kosten', 'kon-grundsaetze', 'kon-gusswerkstoffe', 'kon-giessverfahren', 'kon-additiv', 'kon-druckteile', 'kon-umformgrundlagen', 'kon-biegen', 'kon-umformteile', 'kon-spanteile', 'kon-schweissteile', 'kon-loeten', 'kon-montage'])
     expect(kon.areas.filter(isAreaAvailable).map((a) => a.id)).toEqual(['kon-grundlagen', 'kon-urformen', 'kon-umformen', 'kon-trennen', 'kon-fuegen'])
     // je Gebiet eine eigene Farbe
     expect(new Set(kon.areas.map((a) => a.tone)).size).toBe(5)

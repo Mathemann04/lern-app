@@ -66,7 +66,7 @@ export const METAL_CASES: readonly MetalCase[] = [
   { id: 'radnabe', part: 'Radnabe eines Lastwagens', needs: ['zaeh', 'giessbar', 'heiss'], best: 'gjs', because: 'Sie muss Schlaglöcher und die Hitze der Bremse aushalten. Kugelgraphit macht das Gusseisen dafür zäh genug.', skip: ['gjm'] },
   { id: 'rohr', part: 'Rohr für Trinkwasser unter der Straße', needs: ['zaeh', 'eisen'], best: 'gjs', because: 'Lastwagen rütteln daran: Kugelgraphit macht das Gusseisen zäh, und es bleibt billig.' },
   { id: 'haken', part: 'Öse, die an einen Stahlrahmen geschweißt wird', needs: ['zaeh', 'schweissen'], best: 'gs', because: 'Nur Stahlguss ist zäh und lässt sich gut mit dem Stahlrahmen verschweißen.' },
-  { id: 'turbine', part: 'Gehäuse einer Dampfturbine mit angeschweißten Rohren', needs: ['heiss', 'schweissen'], best: 'gs', because: 'Das Gehäuse wird heiß und bekommt Rohre angeschweißt. Beides verträgt Stahlguss.' },
+  { id: 'turbine', part: 'Gehäuse einer Dampfturbine mit angeschweißten Rohren', needs: ['heiss', 'schweissen'], best: 'gs', because: 'Das Gehäuse wird heiß und bekommt Rohre angeschweißt. Beides verträgt Stahlguss.', skip: ['gjm'] },
   { id: 'knoten', part: 'Knoten für ein Dach aus Stahlrohren', needs: ['zaeh', 'schweissen'], best: 'gs', because: 'An den Knoten werden Rohre aus Stahl geschweißt. Das geht mit Stahlguss.' },
   { id: 'getriebe', part: 'Gehäuse für das Getriebe eines Motorrads', needs: ['leicht', 'giessbar'], best: 'al', because: 'Jedes Kilogramm zählt, und Aluminium füllt dünne Wände gut.' },
   { id: 'felge', part: 'Felge für ein Auto', needs: ['leicht', 'zaeh'], best: 'al', because: 'Eine leichte Felge fährt sich besser. Aluminiumguss ist leicht und trotzdem zäh genug.' },

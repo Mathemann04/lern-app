@@ -19,8 +19,8 @@ const FROM_OTHERS = 0.03
 const TOO_BIG = 1e9
 
 // s, min, h, stueckzahl: Montage (Schritt 3a, generators/montage….ts); mm, n, kg, prozent, mm2: Dreh- und Schleifteile (3b, generators/span….ts); mm3: Schweißgut (6, generators/schweissNaht.ts); phi,
-// nmm2, kj: Umformgrad, Fließspannung und Umformarbeit (8, generators/um….ts)
-export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'mm3' | 'n' | 'kg' | 'prozent' | 'phi' | 'nmm2' | 'kj'
+// grad: Winkel einer Schräge (9, generators/dtUeberhang.ts); nmm2, kj: Umformgrad, Fließspannung und Umformarbeit (8, generators/um….ts)
+export type AmountUnit = 'jahr' | 'stueck' | 'menge' | 'euro' | 'jahre' | 's' | 'min' | 'h' | 'stueckzahl' | 'mm' | 'mm2' | 'mm3' | 'n' | 'kg' | 'prozent' | 'phi' | 'nmm2' | 'kj' | 'grad'
 // signed: auch Werte unter null sind brauchbar; tolerance, note: eigene Genauigkeit beim Eintippen
 type UnitSpec = { readonly show: (r: Rational) => string; readonly plain?: string; readonly unit: string; readonly signed?: true } & Pick<NumericAnswer, 'tolerance' | 'note'>
 const UNITS: Readonly<Record<AmountUnit, UnitSpec>> = {
@@ -41,6 +41,7 @@ const UNITS: Readonly<Record<AmountUnit, UnitSpec>> = {
   prozent: { show: (r) => withUnit(ratToNumber(r), '%', 1), plain: '%', unit: '\\%' },
   phi: { show: (r) => `$${phiNumber(r)}$`, unit: '', signed: true, tolerance: { share: 0.01, absolute: 0.002 }, note: 'mit Vorzeichen, auf drei Stellen nach dem Komma' },
   nmm2: { show: (r) => `$${numberTex(ratToNumber(r), 1)}\\,\\text{N/mm}^2$`, plain: 'N/mm²', unit: '\\text{N/mm}^2' },
+  grad: { show: (r) => `$${numberTex(ratToNumber(r), 1)}^{\\circ}$`, plain: '°', unit: '^{\\circ}' },
   kj: { show: (r) => withUnit(ratToNumber(r), 'kJ'), plain: 'kJ', unit: '\\text{kJ}', tolerance: { share: 0.01, absolute: 0.006 }, note: 'auf zwei Stellen nach dem Komma' },
 }
 export const showAmount = (unit: AmountUnit, r: Rational | number) => UNITS[unit].show(typeof r === 'number' ? rat(Math.round(r * 100), 100) : r)

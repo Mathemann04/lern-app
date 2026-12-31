@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { type ItemResult, type ItemState, OPEN_PREFIX, SEQUENCE_PREFIX, openAnswer, openPoints, sequenceAnswer, sequenceIds, sequenceText, tickedIds } from '../../engine/exam/grade.ts'
-import type { ExamAnswers, SequenceAnswer } from '../../engine/exam/types.ts'
+import type { ExamAnswers, ExamPart, SequenceAnswer } from '../../engine/exam/types.ts'
 import { RichText } from '../RichText.tsx'
 import { decimal, points, pointsOf } from './examText.ts'
 
@@ -114,10 +114,46 @@ export function SequenceResult({ sequence, answer }: { sequence: SequenceAnswer;
 
 const pointsLabel = (n: number) => `${decimal(n)} P.`
 
-// Zwischenseite nach der Abgabe: Was davon steht auf deinem Blatt? Nur Fragen, die man beantwortet hat.
-export function KeyPointCheck({ states, answers, onTick }: { states: readonly ItemState[]; answers: ExamAnswers; onTick: (itemId: string, answer: string) => void }) {
+type KeyPointProps = { parts: readonly ExamPart[]; states: readonly ItemState[]; answers: ExamAnswers; onTick: (itemId: string, answer: string) => void }
+
+// Bilder eines Teils, von denen seine offenen Fragen sprechen (alle bis zur letzten davon), jedes einmal; keine Musterlösung
+function partFigures(part: ExamPart, states: readonly ItemState[]): string[] {
+  const last = part.items.findLastIndex((x) => states.some((s) => s.item.id === x.id))
+  const solutions = states.map((s) => s.build!.open!.figure)
+  return [...new Set(part.items.slice(0, last + 1).flatMap((x) => (x.figure && !solutions.includes(x.figure) ? [x.figure] : [])))]
+}
+
+// Zwischenseite nach der Abgabe: Was davon steht auf deinem Blatt? Nur Fragen, die man beantwortet hat, je Teil mit seinem Text und Bild.
+export function KeyPointCheck({ parts, states, answers, onTick }: KeyPointProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {parts.map((part) => {
+        const own = states.filter((s) => part.items.some((x) => x.id === s.item.id))
+        if (own.length === 0) return null
+        return (
+          <div key={part.id} className="space-y-3">
+            <div className="flex gap-2 text-zinc-700">
+              <span className="font-semibold">{part.id})</span>
+              <div className="min-w-0 flex-1">
+                <RichText text={part.prompt} />
+              </div>
+            </div>
+            {partFigures(part, own).map((id) => (
+              <Suspense key={id} fallback={null}>
+                <FigureById id={id} />
+              </Suspense>
+            ))}
+            <PartKeyPoints states={own} answers={answers} onTick={onTick} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function PartKeyPoints({ states, answers, onTick }: Omit<KeyPointProps, 'parts'>) {
+  return (
+    <div className="space-y-4">
       {states.map(({ item, build }) => {
         const open = build!.open!
         const ticked = tickedIds(answers[item.id]) ?? []

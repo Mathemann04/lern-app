@@ -4,6 +4,8 @@ import type { Card } from './cards.ts'
 import { KON_BIEGEN_CARDS } from './konBiegenCards.ts'
 import { KON_KOSTEN_CARDS } from './konKostenCards.ts'
 import { KON_MONTAGE_CARDS } from './konMontageCards.ts'
+import { KON_ADDITIV_CARDS } from './konDruckCards.ts'
+import { KON_DRUCKTEILE_CARDS } from './konDruckteilCards.ts'
 import { KON_DIN_CARDS } from './konDinCards.ts'
 import { KON_GRUND_CARDS } from './konGrundCards.ts'
 import { KON_FUEGEN_CARDS } from './konFuegenCards.ts'
@@ -564,6 +566,8 @@ export const KON_CARD_LIST: readonly Card[] = [
   ...KON_KOSTEN_CARDS,
   ...KON_MONTAGE_CARDS,
   ...KON_SPANTEILE_CARDS,
+  ...KON_ADDITIV_CARDS,
+  ...KON_DRUCKTEILE_CARDS,
   ...KON_UMFORM_CARDS,
   ...KON_BIEGEN_CARDS,
   ...KON_FUEGEN_CARDS,

@@ -2,8 +2,9 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { CHEM_MOCK } from '../../engine/chem/exam/mock.ts'
 import { cardById } from '../../engine/explain/cards.ts'
 import { mockExamFor, mockFormsFor, pickMockIdFor } from '../../engine/exam/bySubject.ts'
-import { examState, truthOf, withAnswer } from '../../engine/exam/grade.ts'
+import { type ItemState, examState, tickedIds, truthOf, withAnswer } from '../../engine/exam/grade.ts'
 import {
+  ESTIMATED_PASS_SHARE,
   type MockExam,
   type MockResult,
   type MockTask,
@@ -20,6 +21,7 @@ import {
   type MockRecord,
   type MockSession,
   addMockRecord,
+  finishMockSession,
   recentMockForms,
   recentMockIds,
   setMockAnswers,
@@ -36,6 +38,7 @@ import { courseHref, examOverviewHref, examTaskHref, mockHref, subjectHref } fro
 import { PracticeBlocksLink, PracticeTopicsLink } from './ExamOverviewPage.tsx'
 import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
 import { ExamTools } from './ExamTools.tsx'
+import { KeyPointCheck } from './OpenAnswers.tsx'
 import { MATH_FORMULA_CARDS } from './formulaCards.ts'
 import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 
@@ -50,6 +53,9 @@ import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 // Analysis“ (mathe-an) mit eigener Formelsammlung; gespeichert ist immer nur eine Probeklausur, darum warnt das Deckblatt,
 // wenn noch eine andere läuft. Seit Schritt 9 die ganze Probeklausur (mathe-ganz, 90 Minuten, 100 Punkte, 11 bis 13 Aufgaben)
 // mit beiden Formelsammlungen und ohne Hochrechnung.
+// Seit M15 Schritt 9 auch Konstruktion (konstruktion-fv, „Teil Fertigungsverfahren“): mit Taschenrechner, ohne Formelsammlung, Bestehen
+// geschätzt. Hat man offene Fragen auf Papier beantwortet, kommt nach der Abgabe (oder wenn die Zeit um ist) erst die Seite „Stichpunkte
+// abhaken“ (MockCompare, session.finishedAt): Die Uhr steht, neu laden verliert nichts, bewertet wird danach.
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 // „44:59"
@@ -59,8 +65,9 @@ const clock = (ms: number) => {
 }
 const minutes = (n: number) => `${n} ${n === 1 ? 'Minute' : 'Minuten'}`
 // gebrauchte Zeit in Minuten (mit Uhr höchstens die Zeit der Klausur)
+// ohne das Abhaken der Stichpunkte danach
 const usedMinutes = (session: MockSession, total: number) =>
-  Math.min(Math.round(((session.submittedAt ?? session.startedAt) - session.startedAt) / 60_000), session.timed ? total : Infinity)
+  Math.min(Math.round(((session.finishedAt ?? session.submittedAt ?? session.startedAt) - session.startedAt) / 60_000), session.timed ? total : Infinity)
 const dateOf = (at: number) => {
   const d = new Date(at)
   return `${twoDigits(d.getDate())}.${twoDigits(d.getMonth() + 1)}.${d.getFullYear()}`
@@ -79,8 +86,10 @@ function useNow(): number {
 // Titel der Klausuraufgabe bzw. des Bausteins N aus dem Katalog
 const taskTitle = (subject: Subject, block: number) => examTaskOf(subject.id, block)?.title ?? `Aufgabe ${block}`
 
-// Mathe: Probeklausur aus Bausteinen (ohne Teil der Klausur)
+// Probeklausur aus Klausuraufgaben des Katalogs (examBlocks: Mathe, Konstruktion), sonst Chemie mit einem Teil der Klausur
 const isBlockMock = (info: MockInfo) => info.subject.examBlocks !== undefined
+// Mathe: ohne Taschenrechner, mit Formelsammlung; ganze Klausuraufgaben kommen in die Wiederholung
+const isMathMock = (info: MockInfo) => info.subject.examBlocks !== undefined && !info.subject.examBlocks.reviewQuestions
 
 export default function MockExamPage({ mockKey, id }: { mockKey: string; id: number | null }) {
   const info = mockInfoOf(mockKey)!
@@ -98,7 +107,8 @@ type CoverProps = { info: MockInfo; id: number | null; session: MockSession | nu
 
 function Cover({ info, id, session, other }: CoverProps) {
   const { subject } = info
-  const math = isBlockMock(info)
+  const math = isMathMock(info)
+  const examBlocks = subject.examBlocks
   const [timed, setTimed] = useState(true)
   const [confirming, setConfirming] = useState(false)
   const { practiceMode } = useSettings()
@@ -147,22 +157,30 @@ function Cover({ info, id, session, other }: CoverProps) {
         <p className="text-pretty text-zinc-600">
           {math && info.points < MATH_PASS.total
             ? `Wie die echte Klausur, nur mit den Aufgaben zur ${info.scope ?? 'Hälfte der Klausur'}: alle am Stück, mit Uhr, Punkten und Auswertung.`
-            : 'Wie die echte Klausur: alle Aufgaben am Stück, mit Uhr, Punkten und Auswertung.'}
+            : !math && info.scope
+              ? `Wie die echte Klausur, nur der Teil „${info.scope}“: alle Aufgaben am Stück, mit Uhr, Punkten und Auswertung.`
+              : 'Wie die echte Klausur: alle Aufgaben am Stück, mit Uhr, Punkten und Auswertung.'}
         </p>
       </div>
 
       {running && (
         <section className="space-y-3 rounded-2xl border-2 border-accent-600 bg-accent-50 px-4 py-4" aria-label="Offene Probeklausur">
-          <p className="font-semibold">Du schreibst gerade die Probeklausur Nr. {running.id}.</p>
+          <p className="font-semibold">
+            {running.finishedAt === null ? `Du schreibst gerade die Probeklausur Nr. ${running.id}.` : `Die Probeklausur Nr. ${running.id} ist abgegeben.`}
+          </p>
           <p className="text-sm text-zinc-600">
-            {running.timed ? `Noch ${minutes(Math.ceil(remainingMs(running.startedAt, info.minutes, now) / 60_000))}.` : 'Ohne Zeitdruck.'} Dein Stand
-            ist gespeichert.
+            {running.finishedAt !== null
+              ? 'Es fehlt nur noch der Vergleich mit deinem Blatt.'
+              : running.timed
+                ? `Noch ${minutes(Math.ceil(remainingMs(running.startedAt, info.minutes, now) / 60_000))}.`
+                : 'Ohne Zeitdruck.'}{' '}
+            Dein Stand ist gespeichert.
           </p>
           <a
             href={mockHref(info.key, running.id)}
             className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-4 font-semibold text-on-accent hover:bg-accent-800"
           >
-            Weiterschreiben
+            {running.finishedAt === null ? 'Weiterschreiben' : 'Weiter zum Vergleich'}
           </a>
         </section>
       )}
@@ -219,6 +237,14 @@ function Cover({ info, id, session, other }: CoverProps) {
         <ul className="list-disc space-y-1 pl-5 text-sm text-pretty text-zinc-600">
           {math ? (
             <li>Ohne Taschenrechner. Hilfsmittel: die Formelsammlung, die du in der Klausur über den Knopf oben öffnest. Rechne auf Papier nebenher.</li>
+          ) : examBlocks ? (
+            <>
+              <li>Hilfsmittel: dein Taschenrechner, dazu Papier und Stift. Eine Formelsammlung gibt es hier nicht.</li>
+              <li>
+                Manche Antworten schreibst du selbst, auf Papier. Nach der Abgabe vergleichst du sie mit der Musterlösung und hakst ab, was sinngemäß
+                dasteht. Die Uhr steht dann schon.
+              </li>
+            </>
           ) : (
             <li>Hilfsmittel: dein Taschenrechner. Periodensystem und Formelsammlung öffnest du in der Klausur über die Knöpfe oben.</li>
           )}
@@ -230,6 +256,12 @@ function Cover({ info, id, session, other }: CoverProps) {
               Bestanden ist sie ab {MATH_PASS.passTotal} Punkten, für eine 1,0 brauchst du etwa {MATH_PASS.best}.
               {optional.length > 0 &&
                 ` Wie in den Altklausuren ${optional.length === 1 ? 'kommt ein Baustein' : `kommen ${optional.length === 2 ? 'zwei' : optional.length} Bausteine`} nicht jedes Mal dran; die übrigen Aufgaben gleichen die Punkte aus.`}
+            </li>
+          ) : examBlocks ? (
+            <li>
+              Die echte Klausur hat {examBlocks.minutes} Minuten und {examBlocks.points} Punkte. Bestanden ist sie vermutlich ab{' '}
+              {Math.round(ESTIMATED_PASS_SHARE * 100)} %, das wären {examBlocks.points * ESTIMATED_PASS_SHARE} Punkte. Diese Grenze und die Punkte je Aufgabe
+              sind geschätzt.
             </li>
           ) : (
             <li>
@@ -245,7 +277,7 @@ function Cover({ info, id, session, other }: CoverProps) {
           <span>Ohne Zeitdruck (die Uhr zählt nur mit)</span>
         </label>
         <div className="space-y-1">
-          <p className="text-sm text-zinc-600">{math ? 'Antworten' : 'Zahlen in Rechnungen'}</p>
+          <p className="text-sm text-zinc-600">{examBlocks ? 'Antworten' : 'Zahlen in Rechnungen'}</p>
           <ModeSwitch mode={practiceMode} />
         </div>
         {confirming && open && (
@@ -280,7 +312,23 @@ function Cover({ info, id, session, other }: CoverProps) {
 function MockRun({ info, session }: { info: MockInfo; session: MockSession }) {
   const exam = useMemo(() => mockExamFor(info.key, session.id)!, [info.key, session.id])
   if (session.submittedAt !== null) return <MockResultView info={info} session={session} exam={exam} />
+  if (session.finishedAt !== null) return <MockCompare info={info} session={session} exam={exam} />
   return <MockWriting info={info} session={session} exam={exam} />
+}
+
+// offene Fragen, die auf Papier beantwortet sind, je Aufgabe
+type Written = { readonly task: MockTask; readonly states: readonly ItemState[] }
+const writtenOf = (exam: MockExam, session: MockSession): Written[] =>
+  exam.tasks.flatMap((task) => {
+    const answers = answersOf(session.answers, task)
+    const states = examState(task.task, answers).filter((s) => s.build?.open && tickedIds(answers[s.item.id]) !== null)
+    return states.length > 0 ? [{ task, states }] : []
+  })
+
+// Schreiben beenden: Mit Antworten auf Papier kommt erst der Vergleich, sonst gleich die Auswertung
+function finish(info: MockInfo, exam: MockExam, session: MockSession, timeUp: boolean) {
+  if (writtenOf(exam, session).length === 0) submit(info, exam, session, timeUp)
+  else if (finishMockSession(timeUp)) window.scrollTo(0, 0)
 }
 
 // Abgeben: bewerten, erkannte Fehler und Wissensfragen nachführen, in Mathe die Aufgaben in die Wiederholung, Ergebnis in
@@ -289,13 +337,14 @@ function submit(info: MockInfo, exam: MockExam, session: MockSession, timeUp: bo
   const now = Date.now()
   if (!submitMockSession(timeUp, now)) return
   const result = gradeMock(exam, session.answers)
-  const math = isBlockMock(info)
+  const blocks = isBlockMock(info)
+  const review = isMathMock(info)
   for (const t of result.tasks) {
     recordExamResult(t.result)
-    if (math) recordExamTaskReview(info.subject.id, t.task.block, t.result.points, t.result.max, now)
+    if (review) recordExamTaskReview(info.subject.id, t.task.block, t.result.points, t.result.max, now)
   }
-  // Mathe: grobe Formen der Aufgaben, damit die nächste Nummer diese Klausur nicht neu bauen muss
-  const forms = math ? mockFormsFor(session.subject, exam) : null
+  // grobe Formen der Aufgaben, damit die nächste Nummer diese Klausur nicht neu bauen muss
+  const forms = blocks ? mockFormsFor(session.subject, exam) : null
   addMockRecord({
     subject: session.subject,
     id: session.id,
@@ -305,8 +354,8 @@ function submit(info: MockInfo, exam: MockExam, session: MockSession, timeUp: bo
     tasks: result.tasks.map((t) => t.result.points),
     timed: session.timed,
     minutes: usedMinutes({ ...session, submittedAt: now }, exam.minutes),
-    timeUp,
-    ...(math ? { blocks: exam.tasks.map((t) => t.block), maxes: result.tasks.map((t) => t.result.max) } : {}),
+    timeUp: session.finishedAt === null ? timeUp : session.timeUp,
+    ...(blocks ? { blocks: exam.tasks.map((t) => t.block), maxes: result.tasks.map((t) => t.result.max) } : {}),
     ...(forms ? { forms } : {}),
   })
   window.scrollTo(0, 0)
@@ -314,7 +363,6 @@ function submit(info: MockInfo, exam: MockExam, session: MockSession, timeUp: bo
 
 function MockWriting({ info, session, exam }: { info: MockInfo; session: MockSession; exam: MockExam }) {
   const { subject } = info
-  const math = isBlockMock(info)
   const now = useNow()
   const [leaving, setLeaving] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -327,7 +375,7 @@ function MockWriting({ info, session, exam }: { info: MockInfo; session: MockSes
 
   // Zeit um: abgeben (auch, wenn die App erst danach wieder geöffnet wird)
   useEffect(() => {
-    if (timeUp) submit(info, exam, session, true)
+    if (timeUp) finish(info, exam, session, true)
   }, [timeUp, info, exam, session])
 
   const go = (no: number) => {
@@ -375,14 +423,14 @@ function MockWriting({ info, session, exam }: { info: MockInfo; session: MockSes
             >
               Weiterschreiben
             </button>
-            <a href={math ? subjectHref(subject.id) : '#/'} className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-accent-700 hover:bg-accent-50">
+            <a href={isBlockMock(info) ? subjectHref(subject.id) : '#/'} className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-accent-700 hover:bg-accent-50">
               Unterbrechen
             </a>
           </div>
         </section>
       )}
 
-      {math ? <ExamTools periodic={false} cards={MATH_FORMULA_CARDS[info.key] ?? []} /> : <ExamTools />}
+      {isMathMock(info) ? <ExamTools periodic={false} cards={MATH_FORMULA_CARDS[info.key] ?? []} /> : !isBlockMock(info) && <ExamTools />}
       <TaskHeader subject={subject} task={current} />
       <TaskWriting key={current.no} task={current} answers={answersOf(session.answers, current)} free={practiceMode === 'free'} onChange={() => setConfirming(false)} />
 
@@ -413,12 +461,67 @@ function MockWriting({ info, session, exam }: { info: MockInfo; session: MockSes
         )}
         <button
           type="button"
-          onClick={() => (open > 0 && !confirming ? setConfirming(true) : submit(info, exam, session, false))}
+          onClick={() => (open > 0 && !confirming ? setConfirming(true) : finish(info, exam, session, false))}
           className="min-h-11 w-full rounded-2xl bg-accent-700 px-4 py-3 font-semibold text-on-accent hover:bg-accent-800"
         >
           {confirming && open > 0 ? 'Ja, abgeben' : 'Klausur abgeben'}
         </button>
       </div>
+    </main>
+  )
+}
+
+// Zwischenseite nach der Abgabe (offene Antworten, M15 Schritt 9): Was davon steht auf deinem Blatt? Jeder Haken liegt gleich auf dem
+// Gerät; erst „Auswertung zeigen“ bewertet und schreibt in den Verlauf
+function MockCompare({ info, session, exam }: { info: MockInfo; session: MockSession; exam: MockExam }) {
+  const { subject } = info
+  const written = useMemo(() => writtenOf(exam, session), [exam, session])
+  return (
+    <main className="space-y-8">
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <a
+            href={subjectHref(subject.id)}
+            aria-label="Vergleich unterbrechen"
+            className="-my-1 -ml-3 rounded-lg p-3 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </a>
+          <p className="text-sm text-zinc-500">
+            {subject.title} · {info.label} · Probeklausur Nr. {session.id}
+          </p>
+        </div>
+        <h1 className="text-3xl font-semibold tracking-tight">Vergleiche dein Blatt</h1>
+        {session.timeUp && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-zinc-800">Die Zeit war um. Die App hat deine Klausur abgegeben.</p>}
+        <p className="text-pretty text-zinc-600">
+          {session.timeUp ? '' : 'Abgegeben. '}Hake bei jeder Antwort ab, was sinngemäß auf deinem Blatt steht. Sei ehrlich zu dir: Was fehlt, übst du danach.
+        </p>
+      </div>
+      {written.map(({ task, states }) => (
+        <section key={task.no} className="space-y-4" aria-label={`Aufgabe ${task.no}`}>
+          <div className="space-y-3">
+            <h2 className="text-xl font-semibold">
+              Aufgabe {task.no}: {taskTitle(subject, task.block)}
+            </h2>
+            <TaskGiven task={task.task} solved={false} />
+          </div>
+          <KeyPointCheck
+            parts={task.task.parts}
+            states={states}
+            answers={answersOf(session.answers, task)}
+            onTick={(itemId, answer) => setMockAnswers(task.no, withAnswer(task.task, answersOf(session.answers, task), itemId, answer))}
+          />
+        </section>
+      ))}
+      <button
+        type="button"
+        onClick={() => submit(info, exam, session, session.timeUp)}
+        className="min-h-11 w-full rounded-2xl bg-accent-700 px-4 py-3 font-semibold text-on-accent hover:bg-accent-800"
+      >
+        Auswertung zeigen
+      </button>
     </main>
   )
 }
@@ -519,7 +622,8 @@ function TaskWriting({ task, answers, free, onChange }: { task: MockTask; answer
 
 function MockResultView({ info, session, exam }: { info: MockInfo; session: MockSession; exam: MockExam }) {
   const { subject } = info
-  const math = isBlockMock(info)
+  const math = isMathMock(info)
+  const blocks = isBlockMock(info)
   const result = useMemo(() => gradeMock(exam, session.answers), [exam, session.answers])
   const [shown, setShown] = useState(exam.tasks[0].no)
   const detailsRef = useRef<HTMLDivElement>(null)
@@ -555,11 +659,11 @@ function MockResultView({ info, session, exam }: { info: MockInfo; session: Mock
           ))}
         </ul>
         <p className="text-pretty text-zinc-800" data-testid="mock-pass">
-          {math ? mathPassText(result) : chemPassText(result, info)}
+          {math ? mathPassText(result) : blocks ? estimatedPassText(result, info) : chemPassText(result, info)}
         </p>
         <p className="text-pretty text-sm text-zinc-600" data-testid="mock-choice-note">
-          Bedenke: Auswählen ist leichter als selbst schreiben. In der echten Klausur schreibst du Formeln, Gleichungen und
-          Rechenwege selbst hin; rechne dort mit etwas weniger Punkten.
+          Bedenke: Auswählen ist leichter als selbst schreiben. In der echten Klausur schreibst du{' '}
+          {blocks && !math ? 'Begriffe, Begründungen und Rechenwege' : 'Formeln, Gleichungen und Rechenwege'} selbst hin; rechne dort mit etwas weniger Punkten.
         </p>
         <p className="text-sm text-zinc-500">
           {session.timed ? `Gebraucht: ${minutes(used)} von ${exam.minutes}.` : `Ohne Zeitdruck, gebraucht: ${minutes(used)}.`} Punkte nach dem Schema der App,
@@ -570,11 +674,13 @@ function MockResultView({ info, session, exam }: { info: MockInfo; session: Mock
 
       <section className="space-y-3" aria-label="Das solltest du üben">
         <h2 className="text-xl font-semibold">Das solltest du üben</h2>
-        {math ? <BlockHints subject={subject} result={result} /> : <CourseHints result={result} />}
+        {blocks ? <BlockHints subject={subject} result={result} /> : <CourseHints result={result} />}
         <p className="text-sm text-pretty text-zinc-600">
           {math
             ? 'Aufgaben mit weniger als 80 % der Punkte kommen morgen in die Wiederholung, mit neuen Zahlen (Kachel „Wiederholen“ auf der Seite des Fachs). Erkannte Fehler zählen in deine Fehlerstatistik.'
-            : 'Falsch beantwortete Wissensfragen kommen beim Üben ihres Themas wieder. Erkannte Fehler zählen in deine Fehlerstatistik.'}
+            : blocks
+              ? 'Erkannte Fehler zählen in deine Fehlerstatistik. Auf der Seite „Fortschritt“ kannst du sie gezielt üben.'
+              : 'Falsch beantwortete Wissensfragen kommen beim Üben ihres Themas wieder. Erkannte Fehler zählen in deine Fehlerstatistik.'}
         </p>
       </section>
 
@@ -617,6 +723,17 @@ function chemPassText(result: MockResult, info: MockInfo): string {
     : `Bestanden ist die Klausur mit ${CHEM_MOCK.passTotal} von ${CHEM_MOCK.total} Punkten aus beiden Teilen. Mit diesem Ergebnis bräuchtest du in Teil 2 noch ${pointsOf(missing, info.points)}.`
 }
 
+// Konstruktion: Anteil der Punkte, hochgerechnet auf die ganze Klausur; die Grenze zum Bestehen ist geschätzt
+function estimatedPassText(result: MockResult, info: MockInfo): string {
+  const all = info.subject.examBlocks!.points
+  const pass = all * ESTIMATED_PASS_SHARE
+  const share = result.max > 0 ? result.points / result.max : 0
+  const total = Math.round(share * all)
+  const missing = pass - total
+  const verdict = missing <= 0 ? 'Das würde reichen.' : `Dazu fehlen hochgerechnet noch ${missing === 1 ? 'ein Punkt' : `${missing} Punkte`}.`
+  return `Das sind ${Math.round(share * 100)} % der Punkte. Hochgerechnet auf die ganze Klausur wären das etwa ${total} von ${all} Punkten. Bestanden ist sie vermutlich ab ${pass} (geschätzt). ${verdict}`
+}
+
 // Mathe, Teil-Probeklausur: Anteil der Punkte, hochgerechnet auf die ganze Klausur (100 Punkte); ganze Probeklausur
 // (Schritt 9): die Punkte selbst. Eine Note erst, wenn der ganze Notenschlüssel bekannt ist (Plan M13)
 function mathPassText(result: MockResult): string {
@@ -638,7 +755,7 @@ function mathPassText(result: MockResult): string {
       : total >= MATH_PASS.passTotal
         ? 'Das reicht zum Bestehen.'
         : `Zum Bestehen fehlen hochgerechnet noch ${total === MATH_PASS.passTotal - 1 ? 'ein Punkt' : `${MATH_PASS.passTotal - total} Punkte`}.`
-  return `Das sind ${Math.round(share * 100)} % der Punkte. Hochgerechnet auf die ganze Klausur wären das etwa ${total} von ${MATH_PASS.total} Punkten: bestanden ist sie ab ${MATH_PASS.passTotal}, für eine 1,0 brauchst du etwa ${MATH_PASS.best}. ${verdict}`
+  return `Das sind ${Math.round(share * 100)} % der Punkte. Hochgerechnet auf die ganze Klausur wären das etwa ${total} von ${MATH_PASS.total} Punkten: bestanden ist sie ab ${MATH_PASS.passTotal}, für eine 1,0 brauchst du etwa ${MATH_PASS.best}. ${verdict}`
 }
 
 // Chemie: Themen mit den meisten verlorenen Punkten
@@ -669,7 +786,7 @@ function CourseHints({ result }: { result: MockResult }) {
   )
 }
 
-// Mathe: die drei Bausteine mit den meisten verlorenen Punkten, je mit „Klausuraufgabe üben“ und „Bausteine üben“
+// Mathe, Konstruktion: die drei Klausuraufgaben mit den meisten verlorenen Punkten, je mit „Klausuraufgabe üben“ und „Bausteine üben“
 function BlockHints({ subject, result }: { subject: Subject; result: MockResult }) {
   const hints = useMemo(() => blockHints(result), [result])
   if (hints.length === 0) return <p className="text-zinc-700">Keine Punkte verloren. Stark!</p>
@@ -701,7 +818,6 @@ function BlockHints({ subject, result }: { subject: Subject; result: MockResult 
 }
 
 function MockLinks({ info, session }: { info: MockInfo; session: MockSession }) {
-  const math = isBlockMock(info)
   return (
     <div className="flex flex-wrap gap-2">
       <a href={mockHref(info.key)} className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-4 font-semibold text-on-accent hover:bg-accent-800">
@@ -717,7 +833,7 @@ function MockLinks({ info, session }: { info: MockInfo; session: MockSession }) 
       >
         Diese Klausur noch einmal
       </button>
-      {math ? (
+      {isBlockMock(info) ? (
         <a href={examOverviewHref(info.subject.id)} className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-accent-700 hover:bg-accent-50">
           Zum Klausur-Überblick
         </a>

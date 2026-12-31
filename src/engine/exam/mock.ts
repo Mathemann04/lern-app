@@ -47,6 +47,9 @@ export function gradeMock(exam: MockExam, answers: MockAnswers): MockResult {
 // verbleibende Zeit in Millisekunden (nie unter null); die Uhr läuft ab dem Start weiter, auch wenn die App zu ist
 export const remainingMs = (startedAt: number, minutes: number, now: number) => Math.max(0, startedAt + minutes * 60_000 - now)
 
+// Anteil der Punkte zum Bestehen, wenn die Klausur ihn nicht nennt (Konstruktion, Plan M15: geschätzt wie bei den anderen Fächern)
+export const ESTIMATED_PASS_SHARE = 0.4
+
 // Punkte, die im anderen Teil der Klausur noch zum Bestehen fehlen (nie unter null)
 export const missingToPass = (points: number, passTotal: number) => Math.max(0, passTotal - points)
 

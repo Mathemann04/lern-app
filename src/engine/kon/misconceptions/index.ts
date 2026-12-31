@@ -1,5 +1,9 @@
 import type { Explanation, MisconceptionName } from '../../quiz/types.ts'
 import { KON_ERROR_RULES } from '../errorRules.ts'
+import { ADDITIV_MISCONCEPTIONS } from './additiv.ts'
+import { ADDITIV_WHY } from './additivWhy.ts'
+import { DRUCKTEILE_MISCONCEPTIONS } from './druckteile.ts'
+import { DRUCKTEILE_WHY } from './druckteileWhy.ts'
 import { BIEGEN_MISCONCEPTIONS } from './biegen.ts'
 import { BIEGEN_WHY } from './biegenWhy.ts'
 import { DIN_MISCONCEPTIONS } from './din8580.ts'
@@ -33,6 +37,8 @@ import { UMFORMTEILE_WHY } from './umformteileWhy.ts'
 export type KonMisconceptions = { readonly names: readonly MisconceptionName[]; readonly why: Readonly<Record<string, Explanation>> }
 
 export const KON_MISCONCEPTIONS: Readonly<Record<string, KonMisconceptions>> = {
+  'kon-additiv': { names: ADDITIV_MISCONCEPTIONS, why: ADDITIV_WHY },
+  'kon-druckteile': { names: DRUCKTEILE_MISCONCEPTIONS, why: DRUCKTEILE_WHY },
   'kon-biegen': { names: BIEGEN_MISCONCEPTIONS, why: BIEGEN_WHY },
   'kon-din8580': { names: DIN_MISCONCEPTIONS, why: DIN_WHY },
   'kon-giessverfahren': { names: GIESS_MISCONCEPTIONS, why: GIESS_WHY },

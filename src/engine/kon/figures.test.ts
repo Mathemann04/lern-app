@@ -89,6 +89,14 @@ describe('Konstruktion: Ids der Bilder', () => {
       'kon-stauchen', 'kon-stauchen:30-25-40', 'kon-stauchen:20-50-30', 'kon-stauchen:30-40', 'kon-stauchen:30-40-25,x', 'kon-stauchen-spiel:30', 'kon-quader:40-60-100', 'kon-quader:40-60-100,30-66', 'kon-walzart', 'kon-walzart:krumm', 'kon-walzart-lauf:krumm',
       'kon-walzenform:topf', 'kon-fasern', 'kon-fasern:gegossen', 'kon-fliesskurve:stahl', 'kon-fliesskurve:topf-0.5', 'kon-fliesskurve:stahl-0', 'kon-fliesskurve:stahl-1.5', 'kon-fliesskurve:stahl-0.5,x', 'kon-kornbild:topf', 'kon-kornbild:gitter,99', 'kon-textur-spiel:x',
       'kon-proben:400-420', 'kon-napf', 'kon-napf:eckig', 'kon-versetzungen:halb',
+      // Additive Fertigung (Schritt 9): unbekannte Kategorie, Schicht dicker als erlaubt oder höher als das Teil, doppelte Nummern, Druck je Stück billiger als Spritzguss
+      'kon-druckprinzip', 'kon-druckprinzip:topf', 'kon-druckprinzip:mex,vpp', 'kon-druckprinzip-lauf', 'kon-druckprinzip-lauf:topf', 'kon-druckweg:x', 'kon-pyramide:topf', 'kon-pyramide:felder,achsen', 'kon-schichtstapel', 'kon-schichtstapel:40',
+      'kon-schichtstapel:40-2', 'kon-schichtstapel:0-0.2', 'kon-schichtstapel:40-0.2,x', 'kon-stufen', 'kon-stufen:0.1-0.2-0.3', 'kon-stufen:3', 'kon-stufen-spiel:x', 'kon-stueckkosten:dz', 'kon-stueckkosten:ddz', 'kon-stueckkosten:dzx',
+      'kon-werkzeugkosten', 'kon-werkzeugkosten:12000-1', 'kon-werkzeugkosten:12000-9-1', 'kon-werkzeugkosten:12000-1-9,x',
+      // Druckteile (Schritt 9): Winkel außerhalb, unbekanntes Teil, unbekannte oder doppelte Lage, zu wenige Kacheln, dieselbe Kachel zweimal
+      'kon-pruefkoerper', 'kon-pruefkoerper:30-20', 'kon-pruefkoerper:0-20-5', 'kon-pruefkoerper:30-20-5,x', 'kon-pruefkoerper:30-20-5,s45-10', 'kon-ueberhang-spiel:x', 'kon-schraege:30', 'kon-schraege:30-20,x', 'kon-schraege-winkel:0', 'kon-schraege-winkel:90',
+      'kon-drucklage', 'kon-drucklage:topf-0', 'kon-drucklage:topf', 'kon-drucklagen:topf-0.1.2', 'kon-drucklage-spiel', 'kon-drucklage-spiel:topf', 'kon-druckstelle', 'kon-druckstelle:topf-gut', 'kon-druckstelle:tropfen-mittel', 'kon-druckstelle:tropfen-gut,fase-gut',
+      'kon-druckstellen:tropfen-gut,fase-gut,mutter-gut', 'kon-druckstellen:tropfen-gut,tropfen-gut,fase-gut,mutter-gut', 'kon-bahnen', 'kon-bahnen:3', 'kon-bahnen:3-0.4,x', 'kon-zapfen:10', 'kon-zapfen:10-0.2,x', 'kon-fuellung:x',
     ]
     for (const id of wrong) expect(konFigure(id), id).toBeNull()
   })
