@@ -4599,3 +4599,11 @@ Neue Entscheidungen unten anfügen.
   - **Bei zwei Teilen nur die zwei Momentengleichungen** ohne weitere Unbekannte (oder der eingehängte Teil allein), nie das volle System mit sechs Zeilen.
   - **Immer auch die Stützkraft dicht neben dem Ausnahmewinkel:** Erst die riesige Zahl zeigt, warum man auch in der Nähe nicht bauen darf.
   - **Bild zum Drehen mit Kurve** statt nur „So wackelt es“: Man sieht, dass die Kraft auf beiden Seiten mit verschiedenem Vorzeichen wächst.
+- 01.01.2027: **M11 Schritt 4a** (Klausurmodus Mechanik, Teil 1). Entschieden beim Bauen:
+  - **Schritt 4 geteilt:** erst die Klausuraufgaben (4a), die kurzen Fragen für jeden Tag danach (4b). Beides zusammen wäre zu groß für eine Sitzung.
+  - **98 Punkte statt glatter 100:** Die neun geschätzten Punktzahlen aus dem Plan bleiben, wie sie sind; der Überblick nennt deshalb nur die 90 Minuten.
+  - **„wie Übungsblatt 11 und 12“,** nicht „aus“: Die Aufgaben sind eigene, nur die Art stammt von den Blättern.
+  - **Freikörperbild zuerst:** Was die Unbekannten verrät, erscheint erst nach der Wahl des Bildes.
+  - **Zu grob gerundet zählt beim Üben voll,** mit dem Hinweis auf die Rundung; erst in der Probeklausur gibt es dafür die halben Punkte, wie in den anderen Fächern. Danach rechnet die App mit der eingetippten Zahl weiter, sonst kostete eine grobe Rundung Folgepunkte.
+  - **Gelenkkräfte an einem genannten Teil:** Mit einer falschen Lagerkraft liefern die beiden Teile verschiedene Werte, darum sagt die Frage, wo gerechnet wird.
+  - **Abzählen vor dem Rechnen** kostet in Aufgabe 4 zwei Punkte; wer sich verzählt und dazu passend urteilt, bekommt den zweiten.

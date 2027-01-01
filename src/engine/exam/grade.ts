@@ -132,9 +132,16 @@ export function enteredOption(build: ExamItemBuild, answer: string | undefined):
   const byId = (id: string) => build.options.find((o) => o.id === id)!
   const other = build.correctEntries && build.correct !== build.expected ? build.correctEntries : null
   const otherVerdict = other?.check(input)
-  if (otherVerdict?.kind === 'correct') return { option: byId(build.correct), close: false }
+  // die Antwort der App, mit der eingetippten Zahl für spätere Fragen (keepsValue)
+  const asTyped = (id: string) => {
+    const typed = entries.keepsValue ? entries.valueOf?.(input) : undefined
+    return typed === undefined || typed === null ? byId(id) : { ...byId(id), value: typed }
+  }
+  if (otherVerdict?.kind === 'correct') return { option: asTyped(build.correct), close: false }
   const verdict = entries.check(input)
-  if (verdict.kind === 'correct') return { option: byId(build.expected), close: false }
+  if (verdict.kind === 'correct') return { option: asTyped(build.expected), close: false }
+  if (entries.close?.(input)) return { option: asTyped(build.expected), close: true }
+  if (other?.close?.(input)) return { option: asTyped(build.correct), close: true }
   if (verdict.kind === 'unreadable') return { option: null, close: false }
   const content = entriesContent(entries.groups, input)
   const value = entries.valueOf?.(input) ?? null

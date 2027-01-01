@@ -236,6 +236,8 @@ export type ExamBlock = {
   readonly title: string
   // in so vielen der ausgewerteten Klausuren (ExamBlocks.of); ohne: Bauplan geschätzt
   readonly count?: number
+  // ohne Altklausuren: woher die Aufgabe kommt, steht statt der Häufigkeit da (Mechanik, M11 Schritt 4a)
+  readonly sheets?: string
   // Punkte von–bis; [0, 0]: noch offen (das Kapitel fehlt noch)
   readonly points: readonly [number, number]
   readonly tone: Tone
@@ -256,7 +258,8 @@ export type ExamBlocks = {
   // Zahl der ausgewerteten Klausuren; ohne: Bauplan geschätzt, es liegen keine Altklausuren vor (Werkstoffkunde)
   readonly of?: number
   // geschätzter Bauplan mit eigener Begründung im Klausur-Überblick (Konstruktion 1, M15 Schritt 4: drei Prüfungen lagen vor)
-  readonly basis?: { readonly title: string; readonly text: string }
+  // lead: erster Satz statt „<Fach>: … Minuten, … Punkte.“, wenn die Punkte der ganzen Klausur nicht feststehen (Mechanik, M11 Schritt 4a)
+  readonly basis?: { readonly title: string; readonly text: string; readonly lead?: string }
   readonly blocks: readonly ExamBlock[]
   // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“, Schritt 8b-5: „Nur Analysis“, Schritt 9: „Ganze Klausur“, steht
   // zuerst); ein Test vergleicht mit der Engine
@@ -3229,7 +3232,50 @@ export const SUBJECTS: readonly Subject[] = [
     icon: 'statics',
     tone: 'cyan',
     activities: true,
-    soon: ['Kräfte und Momente', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik', 'Klausur-Überblick'],
+    soon: ['Kräfte und Momente', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik'],
+    // Klausur-Karte und Klausur-Überblick seit M11 Schritt 4a: neun Bausteine nach den Übungsblättern (docs/PLAN-M11.md,
+    // „Klausurmodus“), Punkte geschätzt; Altklausuren liegen nicht vor
+    examBlocks: {
+      minutes: 90,
+      points: 98,
+      basis: {
+        title: 'Bauplan geschätzt: Es liegen keine Altklausuren vor.',
+        lead: 'Technische Mechanik 1: 90 Minuten.',
+        text: 'Die neun Aufgaben folgen den Übungsblättern 8 bis 19, die Punkte je Aufgabe sind geschätzt. Taschenrechner und Formelsammlung sind erlaubt.',
+      },
+      mockNote: 'Eine vorläufige Übungsklausur (90 Minuten) kommt, sobald alle neun Aufgaben da sind.',
+      blocks: [
+        { task: 1, title: 'Zentrales Kräftesystem', sheets: 'wie Übungsblatt 8', points: [8, 8], tone: 'blue', icon: 'forces', practice: null, where: 'kommt mit „Kräfte und Momente“', ready: false },
+        { task: 2, title: 'Kräftesystem reduzieren', sheets: 'wie Übungsblatt 9 und 10', points: [8, 8], tone: 'blue', icon: 'vectors', practice: null, where: 'kommt mit „Kräfte und Momente“', ready: false },
+        {
+          task: 3,
+          title: 'Lagerreaktionen',
+          sheets: 'wie Übungsblatt 11 und 12',
+          points: [10, 10],
+          tone: 'cyan',
+          icon: 'statics',
+          practice: { course: MECH_LAGER, parts: ['einzelkraft', 'einzelmoment', 'streckenlast', 'einspannung', 'schraeglager', 'seil', 'rahmen'] },
+          where: 'Lagerkräfte und Freischneiden',
+          ready: true,
+        },
+        {
+          task: 4,
+          title: 'Mehrteiliges Tragwerk',
+          sheets: 'wie Übungsblatt 12',
+          points: [12, 12],
+          tone: 'cyan',
+          icon: 'statics',
+          practice: { course: MECH_LAGER, parts: ['bestimmt', 'mehrteilig'] },
+          where: 'Lagerkräfte, Bausteine „Statische Bestimmtheit“ und „Mehrteilig mit Gelenk“',
+          ready: true,
+        },
+        { task: 5, title: 'Fachwerk', sheets: 'wie Übungsblatt 13', points: [12, 12], tone: 'emerald', icon: 'statics', practice: null, where: 'kommt mit „Fachwerke“', ready: false },
+        { task: 6, title: 'Räumliche Statik', sheets: 'wie Übungsblatt 14 und 15', points: [12, 12], tone: 'violet', icon: 'vectors', practice: null, where: 'kommt mit „Räumliche Statik“', ready: false },
+        { task: 7, title: 'Schwerpunkt', sheets: 'wie Übungsblatt 16', points: [10, 10], tone: 'pink', icon: 'rigid', practice: null, where: 'kommt mit „Schwerpunkte“', ready: false },
+        { task: 8, title: 'Schnittgrößen', sheets: 'wie Übungsblatt 17', points: [14, 14], tone: 'fuchsia', icon: 'diagram', practice: null, where: 'kommt mit „Schnittgrößen“', ready: false },
+        { task: 9, title: 'Reibung', sheets: 'wie Übungsblatt 18 und 19', points: [12, 12], tone: 'orange', icon: 'forces', practice: null, where: 'kommt mit „Reibung“', ready: false },
+      ],
+    },
     areas: [
       {
         id: 'statik',

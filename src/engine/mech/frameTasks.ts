@@ -56,6 +56,11 @@ export type FrameTask = GuidedTaskBase & {
   // gesuchte Größe der Momentengleichung, Momentenpunkt und Punkt der Probe
   readonly target: { readonly name: string; readonly value: number; readonly about: string; readonly probe: string }
   readonly names: readonly { readonly name: string; readonly at: Pt }[]
+  // für die Klausuraufgabe „Lagerreaktionen“ (M11 Schritt 4a, mechExam/supportReactions.ts): alles über die Aufgabe, die
+  // Momentengleichung des Lösungswegs und die falschen Gleichungen aus typischen Fehlern
+  readonly ctx: Ctx
+  readonly equation: readonly Term[]
+  readonly equationWrongs: readonly Wrong[]
   readonly blocks: readonly MechBlock[]
   readonly form: string
   // freier Modus (Schritt 1b-2a): die gesuchten Größen zum Eintippen
@@ -438,7 +443,7 @@ export const choice = (id: string, content: string, correct: boolean, rule?: str
 export type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: number; readonly how?: string; readonly load?: number; readonly terms?: readonly Term[] }
 
 // Zwei Werte sind als Antworten verschieden, wenn sie mindestens 2 % (und 0,02) auseinanderliegen
-const apart = (a: number, b: number) => Math.abs(a - b) >= Math.max(0.02 * Math.abs(b), 0.02)
+export const apart = (a: number, b: number) => Math.abs(a - b) >= Math.max(0.02 * Math.abs(b), 0.02)
 
 // richtige Antwort und bis zu drei falsche, ohne doppelte; null, wenn weniger als drei Antworten zusammenkommen
 export function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctValue?: number, max = 3): Choice[] | null {
@@ -463,7 +468,7 @@ export const CARD_STRECKE = 'tm-streckenlast'
 export const CARD_SCHRAEGES_LAGER = 'tm-schraeges-lager'
 const CARD_ROLLE = 'tm-rolle'
 export const CARD_RAHMEN = 'tm-rahmen'
-const CARD_BETRAG = 'tm-betrag-richtung'
+export const CARD_BETRAG = 'tm-betrag-richtung'
 
 export const UNITS_NOTE = 'Längen in m, Kräfte in kN, gegen den Uhrzeigersinn positiv.'
 
@@ -795,9 +800,27 @@ function forceTerms(c: Ctx, axis: 'x' | 'y'): FTerm[] {
 const sumTex = (name: string, terms: readonly FTerm[]) => `${name}${terms.map((t) => `${t.sign < 0 ? ' - ' : ' + '}${magTex(t.mag)}${trigTex(t.trig)}`).join('')} = 0`
 const solveSum = (terms: readonly FTerm[]) => -terms.reduce((acc, t) => acc + fValue(t), 0)
 
-// Index 0 des freien Modus ist die gesuchte Größe (Lagerkraft des zweiten Lagers bzw. Einspannmoment): Mit einem falschen
-// Wert dort richtig weitergerechnet ändert sich die Summe um dessen Anteil in dieser Richtung
-function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
+// Dieselbe Aufgabe mit einem eigenen (falschen) Wert der gesuchten Größe richtig weitergerechnet (Folgefehler in der
+// Klausuraufgabe, M11 Schritt 4a): Die Kräfte im Festlager bzw. in der Einspannung kommen neu aus den Kräftegleichungen
+export function withTarget(c: Ctx, own: number): Ctx {
+  const sum = (name: string) => solveSum(forceTerms(next, name.endsWith('x}') ? 'x' : 'y'))
+  const next: Ctx = {
+    ...c,
+    targetValue: own,
+    value: (name) => (name === c.target.name ? own : sum(name)),
+    shown: (name) => roundTo(name === c.target.name ? own : sum(name)),
+  }
+  return next
+}
+
+// Kraftsumme mit ihren typischen Fehlern: special die zu dieser Aufgabe typischen, wrongs die allgemeinen. Index 0 des freien
+// Modus ist die gesuchte Größe (Lagerkraft des zweiten Lagers bzw. Einspannmoment): Mit einem falschen Wert dort richtig
+// weitergerechnet ändert sich die Summe um dessen Anteil in dieser Richtung
+export function forceSum(
+  c: Ctx,
+  axis: 'x' | 'y',
+  rng: Rng,
+): { readonly special: readonly Wrong[]; readonly wrongs: readonly Wrong[]; readonly answer: MechAnswer; readonly tex: string; readonly lager: FTerm | null; readonly cards: readonly string[] } {
   const name = `F_{${c.p.name}${axis}}`
   const terms = forceTerms(c, axis)
   const value = c.shown(name)
@@ -852,8 +875,6 @@ function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): { readonly step: GuidedSt
     }
   if (lager && !near(lager.mag, 0)) alt(terms.map((t, i) => (i === lagerIdx ? { ...t, sign: (t.sign * -1) as 1 | -1 } : t)), 'tm-fy-vorzeichen')
   if (!near(value, 0)) wrongs.push({ content: fmt(-value), rule: 'tm-aufloesen', value: -value })
-  const choices = options(rng, fmt(value), [...rng.shuffle(special).slice(0, 2), ...rng.shuffle(wrongs), ...special.slice(2)], value)
-  if (!choices) return null
   // im freien Modus jede vergessene bzw. nicht zerlegte Last (die Auswahl zeigt nur eine)
   const extra: Wrong[] = loadIdx.flatMap((i) => {
     const out: Wrong[] = [{ content: '', rule: axis === 'x' && terms[i].trig ? 'tm-fx-vergessen' : 'tm-last-vergessen', value: solveSum(terms.filter((_, k) => k !== i)) }]
@@ -862,7 +883,16 @@ function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): { readonly step: GuidedSt
   })
   const follow: MechFollow | undefined = lager ? { kind: 'linear', from: 0, slope: -lager.sign * trigValue(lager.trig) } : undefined
   const answer = roundedAnswer(name, UNIT_KN, value, c.value(name), [...special, ...wrongs, ...extra], follow ? { follow } : undefined)
-  const tex = sumTex(name, terms)
+  const cards = [CARD_GLEICHGEWICHT, ...(lager?.trig ? [CARD_SCHRAEGES_LAGER] : []), ...(hasSlanted(c.frame) ? [CARD_SCHRAEG] : [])]
+  return { special, wrongs, answer, tex: sumTex(name, terms), lager, cards }
+}
+
+function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
+  const name = `F_{${c.p.name}${axis}}`
+  const { special, wrongs, answer, tex, lager, cards } = forceSum(c, axis, rng)
+  const value = c.shown(name)
+  const choices = options(rng, `$${name} = ${kNd(value)}$`, [...rng.shuffle(special).slice(0, 2), ...rng.shuffle(wrongs), ...special.slice(2)], value)
+  if (!choices) return null
   const known = c.sol.unknowns.find((u) => u.kind === 'along')
   const insert = known && lager ? T` Setze $${known.name}$ mit Vorzeichen ein.` : ''
   const step: GuidedStep = {
@@ -876,7 +906,7 @@ function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): { readonly step: GuidedSt
         : 'Alle senkrechten Anteile: nach oben positiv. Lasten nach unten negativ, eine Streckenlast mit ihrer Ersatzkraft, schräge Kräfte mit ihrem senkrechten Anteil.',
     explanation: { detailed: T`$${tex}$, also $${name} = ${kNd(value)}$.`, short: T`$${name} = ${kNd(value)}$` },
     established: [tex, `${name} = ${kNd(value)}`],
-    cards: [CARD_GLEICHGEWICHT, ...(lager?.trig ? [CARD_SCHRAEGES_LAGER] : []), ...(hasSlanted(c.frame) ? [CARD_SCHRAEG] : [])],
+    cards,
   }
   return { step, answer }
 }
@@ -1340,6 +1370,9 @@ function attempt(ref: TaskRef, blocks: readonly MechBlock[], geo: Rng, rng: Rng)
     solution: sol,
     target: { name: target.name, value: targetValue, about: pName, probe: q.name },
     names,
+    ctx: c,
+    equation: eq,
+    equationWrongs: es.wrongs,
     blocks,
     form: formOf(frame, layout, blocks),
     answers,

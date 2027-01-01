@@ -70,7 +70,7 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1e-9
 // (2,665 · 100 ist im Rechner 266,49999…)
 export const round2 = (v: number): number => (Math.sign(v) * Math.round(Number((Math.abs(v) * 100).toPrecision(12)))) / 100 || 0
 export const CARD_MEHRTEILIG = 'tm-mehrteilig'
-const CARD_BESTIMMT = 'tm-bestimmt'
+export const CARD_BESTIMMT = 'tm-bestimmt'
 
 // ---------------------------------------------------------------- Gestalten und Lasten
 
@@ -325,11 +325,11 @@ function knownLoad(u: Unknown, s: 1 | -1, v: number): PLoad {
 
 // inserted: eingesetzte bekannte Größen (im Text genannt); deps: alle bekannten Größen mit Hebelarm, auch die mit dem Wert null (sie
 // stehen nicht da, aber wer einen falschen Wert einsetzt, rechnet mit ihm weiter: Folgefehler)
-type MomentEq = { readonly eq: Term[]; readonly loads: PLoad[]; readonly inserted: Unknown[]; readonly deps: readonly { readonly u: Unknown; readonly s: 1 | -1 }[] }
+export type MomentEq = { readonly eq: Term[]; readonly loads: PLoad[]; readonly inserted: Unknown[]; readonly deps: readonly { readonly u: Unknown; readonly s: 1 | -1 }[] }
 
 // Momentengleichung: die offenen Unbekannten (Gelenkkräfte am anderen Teil mit Minus), dann die Lasten des Körpers, dann die
 // eingesetzten bekannten Größen
-function momentEq(m: GelenkModel, spec: MomentSpec, known: ReadonlyMap<string, number>): MomentEq {
+export function momentEq(m: GelenkModel, spec: MomentSpec, known: ReadonlyMap<string, number>): MomentEq {
   const loads: PLoad[] = [...bodyLoads(m, spec.body)]
   const inserted: Unknown[] = []
   const deps: { u: Unknown; s: 1 | -1 }[] = []
@@ -366,22 +366,32 @@ export const sideWord = (k: Side) => (k === 0 ? 'linken' : 'rechten')
 // Lager in Worten ohne Artikel: „Festlager in $A$“, „schräges Loslager in $C$“
 const bare = (j: Joint) => whatOf(j).replace(/^das schräge /, 'schräges ').replace(/^(das|die|der) /, '')
 
+// falsch abgezählt: Teile, Lagerreaktionen und Zwischenreaktionen mit ihrem Fehler (in keiner Reihenfolge; auch in der Klausuraufgabe
+// „Mehrteiliges Tragwerk“, M11 Schritt 4a)
+export type Count = { readonly n: number; readonly a: number; readonly z: number; readonly rule: string }
+export function wrongCounts(m: GelenkModel): Count[] {
+  const a = m.sups.reduce((n, s) => n + s.us.length, 0)
+  return [
+    { n: 2, a, z: 4, rule: 'tm-bestimmt-z-doppelt' },
+    { n: 2, a, z: 3, rule: 'tm-bestimmt-gelenk-moment' },
+    { n: 1, a, z: 0, rule: 'tm-bestimmt-gelenk-uebersehen' },
+    { n: 2, a, z: 0, rule: 'tm-bestimmt-z-vergessen' },
+    { n: 2, a: m.sups.length, z: 2, rule: 'tm-bestimmt-lager-gezaehlt' },
+    ...(m.sups.some((s) => s.joint.kind === 'einspannung') ? [{ n: 2, a: a - 1, z: 2, rule: 'tm-bestimmt-einspannung' }] : []),
+  ]
+}
+export const verdictOf = (f: number) => (f === 0 ? 'statisch bestimmt' : f < 0 ? `${-f}-fach statisch unbestimmt` : 'verschieblich')
+
 // Erst prüfen: n, a, z abzählen
 export function bestimmtStep(m: GelenkModel, rng: Rng): GuidedStep | null {
   const a = m.sups.reduce((n, s) => n + s.us.length, 0)
   if (a !== 4) throw new Error('Mehrteilig: nicht vier Lagerreaktionen')
-  const verdict = (f: number) => (f === 0 ? 'statisch bestimmt' : f < 0 ? `${-f}-fach statisch unbestimmt` : 'verschieblich')
   const fmt = (n: number, aa: number, z: number, word?: string) => {
     const f = 3 * n - aa - z
-    return T`$n = ${n},\ a = ${aa},\ z = ${z}$: $f = ${n === 1 ? '3' : T`3\cdot ${n}`} - ${aa}${z > 0 ? ` - ${z}` : ''} = ${f}$, ${word ?? verdict(f)}`
+    return T`$n = ${n},\ a = ${aa},\ z = ${z}$: $f = ${n === 1 ? '3' : T`3\cdot ${n}`} - ${aa}${z > 0 ? ` - ${z}` : ''} = ${f}$, ${word ?? verdictOf(f)}`
   }
   const wrongs: Wrong[] = [
-    { content: fmt(2, a, 4), rule: 'tm-bestimmt-z-doppelt' },
-    { content: fmt(2, a, 3), rule: 'tm-bestimmt-gelenk-moment' },
-    { content: fmt(1, a, 0), rule: 'tm-bestimmt-gelenk-uebersehen' },
-    { content: fmt(2, a, 0), rule: 'tm-bestimmt-z-vergessen' },
-    { content: fmt(2, m.sups.length, 2), rule: 'tm-bestimmt-lager-gezaehlt' },
-    ...(m.sups.some((s) => s.joint.kind === 'einspannung') ? [{ content: fmt(2, a - 1, 2), rule: 'tm-bestimmt-einspannung' }] : []),
+    ...wrongCounts(m).map((w) => ({ content: fmt(w.n, w.a, w.z), rule: w.rule })),
     { content: fmt(2, a, 2, 'statisch unbestimmt'), rule: 'tm-bestimmt-abzaehlen' },
   ]
   const choices = options(rng, fmt(2, a, 2), rng.shuffle(wrongs))
@@ -490,7 +500,7 @@ export function systemStartStep(m: GelenkModel, specs: readonly [MomentSpec, Mom
 
 // Kontext für die falschen Gleichungen aus frameTasks.ts: ein Tragwerk nur mit den Lasten dieser Gleichung (die eingesetzten
 // Größen als Lasten), q = Punkt, von dem aus man den Hebelarm fälschlich misst
-function ctxOf(m: GelenkModel, spec: MomentSpec, me: MomentEq, target: Unknown, value: number): Ctx {
+export function ctxOf(m: GelenkModel, spec: MomentSpec, me: MomentEq, target: Unknown, value: number): Ctx {
   return {
     frame: { shape: 'rahmen', members: [], supports: [target.support], loads: me.loads },
     sol: { unknowns: [target], values: [value], det: 1 },
@@ -505,14 +515,14 @@ function ctxOf(m: GelenkModel, spec: MomentSpec, me: MomentEq, target: Unknown, 
 }
 
 // falsch: am getrennten Teil eine Last des anderen Teils mitgerechnet
-function foreignWrong(m: GelenkModel, spec: MomentSpec, eq: readonly Term[], rng: Rng): Wrong | null {
+export function foreignWrong(m: GelenkModel, spec: MomentSpec, eq: readonly Term[], rng: Rng): Wrong | null {
   if (spec.body === 'ganz') return null
   const other = otherSide(spec.body)
   for (const i of rng.shuffle(m.scene.loads.map((_, k) => k).filter((k) => m.scene.loadPart[k] === other))) {
     const ts = loadTerms(m.scene.loads[i], -1, spec.about.at)
     if (ts.length === 0) continue
     const terms = [...eq, ...ts]
-    return { content: `$${eqTex(terms)}$`, rule: 'tm-gelenk-fremde-last', value: solveTerms(terms) ?? undefined }
+    return { content: `$${eqTex(terms)}$`, rule: 'tm-gelenk-fremde-last', value: solveTerms(terms) ?? undefined, terms }
   }
   return null
 }
@@ -576,13 +586,13 @@ function compOf(u: Unknown, s: 1 | -1, axis: 'x' | 'y'): { readonly sign: 1 | -1
 }
 
 // deps: alle bekannten Größen mit einem Anteil in dieser Richtung, auch die mit dem Wert null (für Folgefehler, wie bei MomentEq)
-type SumEq = {
+export type SumEq = {
   readonly target: { readonly u: Unknown; readonly sign: 1 | -1; readonly trig: Trig | null }
   readonly terms: STerm[]
   readonly deps: readonly { readonly u: Unknown; readonly sign: 1 | -1; readonly trig: Trig | null }[]
 }
 
-function sumEq(m: GelenkModel, body: Body, axis: 'x' | 'y', target: Unknown, known: ReadonlyMap<string, number>): SumEq {
+export function sumEq(m: GelenkModel, body: Body, axis: 'x' | 'y', target: Unknown, known: ReadonlyMap<string, number>): SumEq {
   let tgt: SumEq['target'] | null = null
   const terms: STerm[] = []
   const deps: { u: Unknown; sign: 1 | -1; trig: Trig | null }[] = []
@@ -613,12 +623,12 @@ function sumEq(m: GelenkModel, body: Body, axis: 'x' | 'y', target: Unknown, kno
 }
 
 const sumCoef = (e: SumEq) => e.target.sign * trigValue(e.target.trig)
-const solveSum = (e: SumEq, terms: readonly STerm[] = e.terms) => -terms.reduce((acc, t) => acc + sValue(t), 0) / sumCoef(e)
-const sumTex = (e: SumEq, terms: readonly STerm[] = e.terms) =>
+export const solveSum = (e: SumEq, terms: readonly STerm[] = e.terms) => -terms.reduce((acc, t) => acc + sValue(t), 0) / sumCoef(e)
+export const sumTex = (e: SumEq, terms: readonly STerm[] = e.terms) =>
   `${e.target.sign < 0 ? '{-}' : ''}${e.target.u.name}${trigTex(e.target.trig)}${terms.map((t) => `${t.sign < 0 ? ' - ' : ' + '}${magTex(t.mag)}${trigTex(t.trig)}`).join('')} = 0`
 
 // falsche Werte einer Kräftesumme aus typischen Fehlern; special: zur Aufgabe passende zuerst
-function sumWrongs(e: SumEq, axis: 'x' | 'y', rng: Rng): { readonly special: Wrong[]; readonly general: Wrong[]; readonly extra: Wrong[] } {
+export function sumWrongs(e: SumEq, axis: 'x' | 'y', rng: Rng): { readonly special: Wrong[]; readonly general: Wrong[]; readonly extra: Wrong[] } {
   const special: Wrong[] = []
   const general: Wrong[] = []
   const w = (terms: readonly STerm[], rule: string): Wrong => ({ content: '', rule, value: solveSum(e, terms) })
@@ -748,7 +758,7 @@ function hingeStep(
 }
 
 // Lösung zweier Gleichungen mit zwei Unbekannten (Cramer); null, wenn sie nicht eindeutig ist
-function solveTwo(eqs: readonly (readonly Term[])[], names: readonly [string, string]): [number, number] | null {
+export function solveTwo(eqs: readonly (readonly Term[])[], names: readonly [string, string]): [number, number] | null {
   const row = (eq: readonly Term[]) => {
     const c = names.map((n) => eq.reduce((acc, t) => acc + (t.kind === 'unknown' && t.name === n ? coefValue(t) : 0), 0))
     const r = -eq.reduce((acc, t) => acc + termValue(t), 0)
@@ -823,6 +833,9 @@ export type MehrteiligTask = GuidedTaskBase & {
   readonly model: GelenkModel
   // gezeigte (gerundete) Werte aller Unbekannten, wie sie im Lösungsweg stehen
   readonly shown: ReadonlyMap<string, number>
+  // für die Klausuraufgabe (M11 Schritt 4a): Reihenfolge der Gleichungen und die falschen Momentengleichungen je Schritt momente-1, momente-2
+  readonly stages: readonly Stage[]
+  readonly equationWrongs: readonly (readonly Wrong[])[]
   readonly blocks: readonly string[]
   readonly form: string
   readonly answers: readonly MechAnswer[]
@@ -902,6 +915,7 @@ function attempt(ref: TaskRef, shape: Shape, rng: Rng): MehrteiligTask | null {
   const answers: MechAnswer[] = []
   const index = new Map<string, number>()
   const used: EqSpec[] = []
+  const equationWrongs: (readonly Wrong[])[] = []
   const answer = (u: Unknown, value: number, wrongs: readonly Wrong[], deps: readonly { readonly u: Unknown; readonly slope: number }[]) => {
     const terms = deps.flatMap((d) => {
       const i = index.get(d.u.name)
@@ -952,6 +966,7 @@ function attempt(ref: TaskRef, shape: Shape, rng: Rng): MehrteiligTask | null {
       const ms = momentStep(m, spec, me, u, shown, wrongs, value, rng, `momente-${n}`)
       if (!ms) return null
       steps.push(ms)
+      equationWrongs.push(wrongs)
       // gezeigt gerundet wie von Hand (valueStep rundet selbst nur mit Math.round)
       const vs = valueStep({ ...c, targetValue: round2(value) }, me.eq, wrongs, rng)
       if (!vs) return null
@@ -990,6 +1005,7 @@ function attempt(ref: TaskRef, shape: Shape, rng: Rng): MehrteiligTask | null {
         const ms = momentStep(m, spec, mes[k], st.targets[1], shown, ws, undefined, rng, `momente-${k + 1}`)
         if (!ms) return null
         steps.push(ms)
+        equationWrongs.push(ws)
         // je Gleichung und Fehler die falsche Gleichung mit der richtigen anderen gelöst
         for (const w of ws) {
           if (!w.terms || wrongPairs.some((p) => p.rule === w.rule)) continue
@@ -1067,6 +1083,8 @@ function attempt(ref: TaskRef, shape: Shape, rng: Rng): MehrteiligTask | null {
     partsScene: scene,
     model: m,
     shown,
+    stages,
+    equationWrongs,
     blocks: [MEHRTEILIG_BLOCK],
     form: shape.form,
     answers,

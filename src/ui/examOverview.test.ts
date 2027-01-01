@@ -106,6 +106,24 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(topicsSelection(kon, rows[10].topics!)!.skipParts).toEqual([{ course: 'kon-schweissteile', skip: [] }, { course: 'kon-loeten', skip: [] }])
   })
 
+  it('Technische Mechanik 1 (M11 Schritt 4a): neun Klausuraufgaben, zwei fertig, mit Übungsblatt statt Häufigkeit', () => {
+    const mech = subjectById('mechanik')!
+    const rows = examTasksOf(mech)
+    expect(rows.map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([3, 4])
+    expect(rows[2].count).toBe('wie Übungsblatt 11 und 12')
+    expect(rows[2].pointsText).toBe('10 Punkte')
+    // Lagerreaktionen: alle Bausteine aus einem Teil; mehrteilig: nur die beiden Bausteine mit Gelenk
+    const single = practiceSelection(mech, rows[2].practice!)!
+    expect(single.skip).toContain('mehrteilig')
+    expect(single.skip).not.toContain('rahmen')
+    const multi = practiceSelection(mech, rows[3].practice!)!
+    expect(multi.course).toBe('tm-lager')
+    expect(multi.skip).toContain('einzelkraft')
+    expect(multi.skip).not.toContain('bestimmt')
+    expect(multi.skip).not.toContain('mehrteilig')
+  })
+
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
     const mathe = subjectById('mathe')!
     // Klausuraufgabe 8 (Inverse einer 3×3-Matrix): im Thema Matrizen (seit M14 Schritt 2) nur „Inverse Matrix“
