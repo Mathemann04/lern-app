@@ -4,6 +4,7 @@ import type { DiscSketch } from '../curve/discSketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
+import type { StaticsFigure } from '../mech/figure.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { Rational } from '../rational.ts'
 
@@ -28,6 +29,8 @@ export type ExamOption = {
   readonly figure?: string
   // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, Klausuraufgabe 1 e); content beschreibt sie in Worten
   readonly curveSketch?: SketchChoice | DiscSketch
+  // Antwort als Freikörperbild (M11 Schritt 4a, Klausuraufgaben der Mechanik); content beschreibt es in Worten
+  readonly statics?: StaticsFigure
   // „Warum ist das falsch?" nur für diese Antwort (sonst der Text des Fehlers)
   readonly why?: Explanation
 }
@@ -98,6 +101,11 @@ export type ExamEntries = {
   valueOf?(input: readonly (readonly string[])[]): unknown
   // genau die richtigen Werte (auch ungekürzt), nicht nur gerundet: Bedingung für halbe Punkte bei „nicht fertig"
   exact?(input: readonly (readonly string[])[]): boolean
+  // knapp daneben, nur zu grob gerundet (M11 Schritt 4a, Rechnen mit dem Taschenrechner): zählt wie eine eingetippte Zahl, die „fast“ stimmt
+  close?(input: readonly (readonly string[])[]): boolean
+  // Spätere Fragen rechnen mit der eingetippten Zahl weiter, auch wenn sie (fast) stimmt: Grobe Rundung setzt sich sonst fort und
+  // kostet Folgepunkte (M11 Schritt 4a)
+  readonly keepsValue?: true
   // Hinweis über den Kästchen, wie man eintippt (Text mit Formeln), z. B. mehrere Zahlen mit Semikolon (M13 Schritt 6b-2)
   readonly hint?: string
 }
@@ -121,6 +129,8 @@ export type ExamItem = {
   // In der echten Klausur selbst geschrieben (Salzformel, Lewis-Formel, Gleichung, Massenwirkungsgesetz): Die Antworten
   // erscheinen erst, wenn man die Frage auf Papier gelöst hat und sie aufdeckt (ui/exam/ExamParts.tsx)
   readonly paperFirst?: boolean
+  // lange Gleichungen als Antworten: auch am Laptop untereinander, in zwei Spalten wären sie zu klein (M11 Schritt 4a)
+  readonly wide?: true
   readonly cards: readonly string[]
   // Bild zu dieser Frage auf dem Aufgabenblatt (Id, ui/FigureById.tsx), z. B. eine Zeichnung mit Nummern (M15 Schritt 4)
   readonly figure?: string
@@ -136,6 +146,9 @@ export type ExamPart = {
   // Aufgabe des Teils (Text mit Formeln)
   readonly prompt: string
   readonly points: number
+  // Solange noch keine Frage des Teils dran ist, steht nur ein Satz statt der einzelnen Fragen da: Schon ihre Zahl verriete etwas
+  // (M11 Schritt 4a, Zahl der Lager- und Gelenkkräfte)
+  readonly hideItems?: true
   readonly items: readonly ExamItem[]
 }
 
@@ -155,6 +168,9 @@ export type ExamTask = {
   // unbeschriftetes Zustandsdiagramm, danach beschriftet mit Punkt und Konode und die Abkühlkurve)
   readonly figure?: string
   readonly resultFigures?: readonly string[]
+  // Tragwerk auf dem Aufgabenblatt und nach der Abgabe dazu das richtige Freikörperbild (M11 Schritt 4a)
+  readonly statics?: StaticsFigure
+  readonly resultStatics?: StaticsFigure
   readonly parts: readonly ExamPart[]
   // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
   readonly form?: string

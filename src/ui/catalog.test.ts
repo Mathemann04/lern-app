@@ -360,6 +360,35 @@ describe('Klausuraufgaben im Katalog (S4c)', () => {
     expect(examTaskOf('konstruktion', 8)).toBeUndefined()
   })
 
+  it('Technische Mechanik 1 (M11 Schritt 4a): neun Aufgaben nach den Übungsblättern, fertige wie in der Engine, Bausteine spielbar', async () => {
+    const { MECH_EXAM_TASKS, mechExamTask } = await import('../engine/mechExam/index.ts')
+    const { totalPoints } = await import('../engine/exam/grade.ts')
+    const mech = subjectById('mechanik')!
+    const { blocks, points, minutes, of, basis } = mech.examBlocks!
+    expect(of).toBeUndefined()
+    expect(basis?.title).toMatch(/^Bauplan geschätzt/)
+    expect(minutes).toBe(90)
+    expect(blocks.map((b) => b.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect(blocks.reduce((s, b) => s + b.points[1], 0)).toBe(points)
+    expect(blocks.filter((b) => b.ready).map((b) => b.task)).toEqual(MECH_EXAM_TASKS)
+    const courses = mech.areas.flatMap((a) => a.courses)
+    for (const block of blocks) {
+      expect(block.points[0]).toBe(block.points[1])
+      expect(block.sheets, block.title).toMatch(/^wie Übungsblatt \d/)
+      expect(block.practice !== null, block.title).toBe(block.ready)
+      if (!block.ready) continue
+      for (let seed = 1; seed <= 20; seed++) expect(totalPoints(mechExamTask(block.task, seed)!)).toBe(block.points[1])
+      const course = courses.find((c) => c.id === block.practice!.course)
+      expect(course && isCourseAvailable(course), block.title).toBe(true)
+      for (const part of block.practice!.parts) expect(course!.parts?.map((x) => x.id), `${block.title}: ${part}`).toContain(part)
+    }
+    expect(examSubjectOf('mechanik')).toBe(mech)
+    expect(examTaskOf('mechanik', 3)?.title).toBe('Lagerreaktionen')
+    expect(examTaskOf('mechanik', 4)?.title).toBe('Mehrteiliges Tragwerk')
+    expect(examTaskOf('mechanik', 5)).toBeUndefined()
+    expect(mocksOf(mech)).toEqual([])
+  })
+
   it('Konstruktion 1 (M15 Schritt 9): Probeklausur wie in der Engine, nur aus fertigen Aufgaben, eine Hälfte der Klausur', async () => {
     const { KON_MOCKS, konMockExam } = await import('../engine/kon/exam/mock.ts')
     const { mockMax } = await import('../engine/exam/mock.ts')

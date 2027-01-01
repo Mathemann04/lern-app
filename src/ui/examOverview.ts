@@ -37,7 +37,7 @@ export type ExamTaskInfo = {
   readonly icon: AreaIcon
   // Klausuraufgabe schon da (sonst grau mit „kommt noch")
   readonly ready: boolean
-  // Mathe: „in 16 von 16 Klausuren", wo üben, Tätigkeit mit passenden Bausteinen
+  // Mathe: „in 16 von 16 Klausuren" (Mechanik: „wie Übungsblatt 11 und 12“), wo üben, Tätigkeit mit passenden Bausteinen
   readonly count?: string
   readonly where?: string
   readonly practice?: ExamBlock['practice']
@@ -60,7 +60,7 @@ export function examTasksOf(subject: Subject): ExamTaskInfo[] {
       tone: b.tone,
       icon: b.icon,
       ready: b.ready,
-      ...(b.count !== undefined && of !== undefined ? { count: `in ${b.count} von ${of} Klausuren` } : {}),
+      ...(b.count !== undefined && of !== undefined ? { count: `in ${b.count} von ${of} Klausuren` } : b.sheets ? { count: b.sheets } : {}),
       where: b.where,
       practice: b.practice,
       ...(b.topics ? { topics: b.topics } : {}),

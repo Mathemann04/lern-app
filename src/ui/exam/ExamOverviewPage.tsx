@@ -60,7 +60,7 @@ export default function ExamOverviewPage({ subject: subjectId }: { subject: stri
               </p>
               {blocks.basis ? (
                 <p>
-                  {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. {blocks.basis.text} Aufgaben, die noch fehlen, stehen grau da. Wie sicher
+                  {blocks.basis.lead ?? `${subject.title}: ${blocks.minutes} Minuten, ${blocks.points} Punkte.`} {blocks.basis.text} Aufgaben, die noch fehlen, stehen grau da. Wie sicher
                   du bist, zählt aus deinen letzten drei Versuchen.
                 </p>
               ) : (

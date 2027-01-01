@@ -6,7 +6,8 @@ Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritt
 fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
 Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fertig (04.12.2026, zwei Teile mit Gelenk in Stufe 5
 mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), 3c-2b fertig (07.12.2026,
-drei Teile mit schrägem Loslager in Stufe 5), 3c-3 fertig (01.01.2027, Ausnahmewinkel), als Nächstes 4 (Klausurmodus, Teil 1).
+drei Teile mit schrägem Loslager in Stufe 5), 3c-3 fertig (01.01.2027, Ausnahmewinkel), 4a fertig
+(01.01.2027, Klausur-Karte, Klausur-Überblick, Klausuraufgaben 3 und 4), als Nächstes 4b (kurze Fragen für jeden Tag).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -639,7 +640,15 @@ dunkel), Pull Request.
        beim Ausnahmewinkel aus dem Bild. Frei zwei Kästchen ($\varphi_0$ und die Kraft dicht daneben) mit typischen Fehlern. 18 neue
        Fehler, Lernkarte „Ausnahmewinkel (nur im Lehrbuch)“.
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
-   „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
+   „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung. Beim Bauen in zwei Teile geteilt:
+   - **4a:** Klausur-Karte, Klausur-Überblick, Klausuraufgaben 3 und 4, Wiederholung ganzer Aufgaben. **Gebaut (01.01.2027):**
+     `src/engine/mechExam/`. Aufgabe 3 (10 Punkte): Freikörperbild wählen, Gleichung für die erste Unbekannte, Momentengleichung,
+     alle Lagerkräfte, Betrag und Winkel der Lagerkraft, Probe. Aufgabe 4 (12 Punkte): abzählen und
+     urteilen, Freikörperbilder der Teile, Anfang und Momentengleichung (auch als Gleichungssystem), vier Lagerreaktionen,
+     Gelenkkraft. Auswählen oder eintippen, Folgefehler werden nachgerechnet, nach der Abgabe „Lösung im Bild“. Aufgaben unter
+     80 % kommen am nächsten Tag mit neuen Zahlen wieder. Später: Aufgabe 3 auch mit Buchstaben.
+   - **4b:** kurze Fragen für jeden Tag in der Wiederholung des Fachs (Wertigkeit, bestimmt oder nicht, welche Gleichung zuerst),
+     wie bei Mathe und Chemie.
 5. **Fachwerke**
    - **5a:** Fachwerke erzeugen und zeichnen, Aufbau und Bestimmtheit, Nullstäbe antippen, Knotenpunktverfahren mit
      Stabkrafttabelle.

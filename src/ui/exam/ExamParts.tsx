@@ -20,6 +20,7 @@ import type { DiscSketch } from '../../engine/curve/discSketch.ts'
 import { type SketchChoice, sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
+import type { StaticsFigure as StaticsPicture } from '../../engine/mech/figure.ts'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
@@ -34,6 +35,10 @@ const EntryEditor = lazy(() => import('./EntryEditor.tsx'))
 // Bilder der Werkstoffkunde auf dem Aufgabenblatt (M5 Schritt 3c) erst bei Bedarf laden
 const FigureById = lazy(() => import('../FigureById.tsx').then((m) => ({ default: m.FigureById })))
 const FigureChoice = lazy(() => import('../FigureById.tsx').then((m) => ({ default: m.FigureChoice })))
+// Tragwerke und Freikörperbilder der Mechanik (M11 Schritt 4a) erst bei Bedarf laden
+const StaticsFigure = lazy(() => import('../draw/StaticsFigure.tsx').then((m) => ({ default: m.StaticsFigure })))
+// Beschreibung eines Bilds für Vorlesehilfen, ohne Formelzeichen
+const spoken = (text: string) => text.replace(/\$/g, '')
 
 // Ausgangslage einer Klausuraufgabe auf dem Aufgabenblatt: Text, Angabe als Formel, Hinweise und (M13 Schritt 5b-2a, „Graph
 // ablesen“) der Graph, nach der Abgabe mit den abgelesenen Maßen
@@ -51,6 +56,18 @@ export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean })
       {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
       {/* nach der Abgabe die ganze Kurve (gebrochen-rationale Funktion, M13 Schritt 6b-2) */}
       {solved && task.resultSketch && <CurveSketch input={task.resultSketch} />}
+      {/* Tragwerk auf dem Blatt, nach der Abgabe dazu das richtige Freikörperbild (Mechanik, M11 Schritt 4a) */}
+      {task.statics && (
+        <Suspense fallback={null}>
+          <StaticsFigure figure={task.statics} />
+          {solved && task.resultStatics && (
+            <div className="space-y-3" data-testid="result-statics">
+              <p className="text-sm font-semibold text-zinc-700">Lösung im Bild</p>
+              <StaticsFigure figure={task.resultStatics} />
+            </div>
+          )}
+        </Suspense>
+      )}
       {/* Bild auf dem Blatt und nach der Abgabe die Lösung im Bild (Werkstoffkunde, M5 Schritt 3c: Zustandsdiagramm) */}
       {(task.figure || (solved && task.resultFigures)) && (
         <Suspense fallback={null}>
@@ -116,10 +133,13 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
   const [editing, setEditing] = useState<string | null>(null)
   // aufgedeckte Fragen, die man zuerst auf Papier löst (paperFirst); beantwortete bleiben aufgedeckt
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set())
+  // Teil, dessen Zahl an Fragen etwas verriete: erst zeigen, wenn die erste dran ist
+  const shown = part.hideItems && states.every((s) => !s.build) ? [] : states
   return (
     <section className="space-y-4" aria-label={`Teil ${part.id}`}>
       <PartHeader part={part} />
-      {states.map(({ item, build, chosen }) => (
+      {shown.length === 0 && <p className="text-sm text-zinc-500">Die Fragen kommen, sobald du die Teile davor beantwortet hast.</p>}
+      {shown.map(({ item, build, chosen }) => (
         <div key={item.id} className="space-y-2" data-testid="exam-item">
           <p className="font-medium">
             <RichText text={item.hideQuestion && !build ? item.title : item.question} inline />
@@ -209,7 +229,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
               </button>
             </div>
           ) : build ? (
-            <div className={`grid gap-2 ${build.options.every((o) => o.curveSketch || (o.figure && isKonFigureId(o.figure))) ? 'grid-cols-2' : 'sm:grid-cols-2'}`} role="group" aria-label="Antworten">
+            <div className={`grid gap-2 ${build.options.every((o) => o.curveSketch || (o.figure && isKonFigureId(o.figure))) ? 'grid-cols-2' : item.wide || build.options.some((o) => o.statics) ? '' : 'sm:grid-cols-2'}`} role="group" aria-label="Antworten">
               {build.options.map((option) => {
                 const selected = chosen?.id === option.id
                 return (
@@ -227,6 +247,13 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                       // Skizze eines Graphen (M13 Schritt 6b-3)
                       <span className="block w-full py-1">
                         <CurveChoice choice={option.curveSketch} label={sketchLabel(option.content)} />
+                      </span>
+                    ) : option.statics ? (
+                      // Freikörperbild (M11 Schritt 4a), untereinander: nebeneinander wären die Pfeile am Handy zu klein
+                      <span className="block w-full py-1">
+                        <Suspense fallback={null}>
+                          <StaticsFigure figure={option.statics} label={spoken(option.content)} />
+                        </Suspense>
                       </span>
                     ) : option.figure && isKonFigureId(option.figure) ? (
                       // Bild der Konstruktion (M15 Schritt 4): content nennt für Vorlesehilfen, was zu sehen ist
@@ -311,7 +338,7 @@ function ItemResultView({ result: r, typed, answer, sequence }: { result: ItemRe
       {r.open && <OpenResultList open={r.open} answered={r.status !== 'offen'} />}
       {sequence && <SequenceResult sequence={sequence} answer={answer} />}
       {!r.open && !sequence && r.chosen && (
-        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} sketch={typed === null ? r.chosen.curveSketch : undefined} figure={r.chosen.figure} marked={r.status === 'falsch'} />
+        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} sketch={typed === null ? r.chosen.curveSketch : undefined} figure={r.chosen.figure} statics={r.chosen.statics} marked={r.status === 'falsch'} />
       )}
       {r.close && (
         <p className="text-sm text-amber-800">
@@ -321,7 +348,7 @@ function ItemResultView({ result: r, typed, answer, sequence }: { result: ItemRe
         </p>
       )}
       {!r.open && !sequence && r.status !== 'richtig' && (
-        <LabeledAnswer label="Richtig" text={r.correct.content} sketch={r.correct.curveSketch} figure={r.correct.figure} />
+        <LabeledAnswer label="Richtig" text={r.correct.content} sketch={r.correct.curveSketch} figure={r.correct.figure} statics={r.correct.statics} />
       )}
       {r.status === 'teilweise' && r.chosen?.share && (
         <p className="text-sm text-zinc-600">
@@ -352,7 +379,19 @@ function ItemResultView({ result: r, typed, answer, sequence }: { result: ItemRe
 }
 
 // Antwort mit Namen davor; eine einzelne Formel (Tabelle, Matrix) steht darunter und setzt sich kleiner, bis sie passt
-function LabeledAnswer({ label, text, sketch, figure, marked = false }: { label: string; text: string; sketch?: SketchChoice | DiscSketch; figure?: string; marked?: boolean }) {
+function LabeledAnswer({ label, text, sketch, figure, statics, marked = false }: { label: string; text: string; sketch?: SketchChoice | DiscSketch; figure?: string; statics?: StaticsPicture; marked?: boolean }) {
+  // Freikörperbild (M11 Schritt 4a)
+  if (statics)
+    return (
+      <div className="text-zinc-700">
+        <p>{label}:</p>
+        <div className="max-w-md">
+          <Suspense fallback={null}>
+            <StaticsFigure figure={statics} label={spoken(text)} />
+          </Suspense>
+        </div>
+      </div>
+    )
   // Bild der Konstruktion als Antwort (M15 Schritt 4)
   if (figure && isKonFigureId(figure))
     return (

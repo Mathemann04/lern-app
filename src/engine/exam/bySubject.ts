@@ -5,6 +5,7 @@ import { konErrorInfo, konExamTask } from '../kon/exam/index.ts'
 import { KON_MOCKS, konMockExam, konMockForms, pickKonMockId } from '../kon/exam/mock.ts'
 import { mathErrorInfo, mathExamTask } from '../mathExam/index.ts'
 import { MATH_MOCKS, mathMockExam, mathMockForms, pickMathMockId } from '../mathExam/mock.ts'
+import { mechErrorInfo, mechExamTask } from '../mechExam/index.ts'
 import { wkErrorInfo, wkExamTask } from '../wk/exam/index.ts'
 import type { MockExam } from './mock.ts'
 import type { ExamTask } from './types.ts'
@@ -15,12 +16,13 @@ export function examTaskFor(subject: string, task: number, seed: number): ExamTa
   if (subject === 'mathe') return mathExamTask(task, seed)
   if (subject === 'werkstoffkunde') return wkExamTask(task, seed)
   if (subject === 'konstruktion') return konExamTask(task, seed)
+  if (subject === 'mechanik') return mechExamTask(task, seed)
   return null
 }
 
 // Name und „Warum ist das falsch?" eines typischen Fehlers, gleich aus welchem Fach
 export function examErrorInfo(id: string): { name: string; why?: Explanation } | null {
-  return chemErrorInfo(id) ?? mathErrorInfo(id) ?? wkErrorInfo(id) ?? konErrorInfo(id)
+  return chemErrorInfo(id) ?? mathErrorInfo(id) ?? wkErrorInfo(id) ?? konErrorInfo(id) ?? mechErrorInfo(id)
 }
 
 // Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“, „mathe-ganz“, „mathe-la“, „mathe-an“ oder „konstruktion-fv“) und dieser Nummer
