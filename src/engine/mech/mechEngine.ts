@@ -1,4 +1,5 @@
 import type { FreeTask } from '../check/freeTask.ts'
+import { AUSNAHME_BLOCK, type AusnahmeTask, buildAusnahmeTask, isAusnahmeRef } from './ausnahmeTasks.ts'
 import { BESTIMMT_BLOCK, type BestimmtTask, buildBestimmtTask, isBestimmtRef } from './bestimmtTasks.ts'
 import type { GuidedTaskBase } from '../guided/types.ts'
 import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
@@ -61,24 +62,24 @@ const buildMehrteilig = (ref: TaskRef): MehrteiligTask | MehrteiligLetterTask | 
 
 export const buildMechTask = (
   ref: TaskRef,
-): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask =>
+): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask | AusnahmeTask =>
   isFreiRef(ref)
     ? buildFrei(ref)
     : isBestimmtRef(ref)
       ? buildBestimmtTask(ref)
       : isMehrteiligRef(ref)
         ? buildMehrteilig(ref)
-        : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
-// „Statische Bestimmtheit“ (Schritt 3a) und „Mehrteilig mit Gelenk“ (Schritt 3b) sind immer allein
+        : isAusnahmeRef(ref) ? buildAusnahmeTask(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
+// „Statische Bestimmtheit“ (Schritt 3a), „Mehrteilig mit Gelenk“ (Schritt 3b) und „Ausnahmewinkel“ (Schritt 3c-3) sind immer allein
 export const mechTaskBlocks = (ref: TaskRef): readonly string[] =>
-  isBestimmtRef(ref) ? [BESTIMMT_BLOCK] : isMehrteiligRef(ref) ? [MEHRTEILIG_BLOCK] : ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref)
+  isBestimmtRef(ref) ? [BESTIMMT_BLOCK] : isMehrteiligRef(ref) ? [MEHRTEILIG_BLOCK] : isAusnahmeRef(ref) ? [AUSNAHME_BLOCK] : ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref)
 
 export const planLagerTask = (ref: TaskRef): GuidedTaskBase => buildMechTask(ref)
 export const lagerForm = (ref: TaskRef): string => buildMechTask(ref).form
 export const lagerExampleFigure = (ref: TaskRef): StaticsFigure => buildMechTask(ref).statics
 
-// Bausteine, die es in der Stufe gibt (die Bestimmtheit in jeder, „Mehrteilig mit Gelenk“ ab Stufe 4)
-const blocksAt = (level: Level): readonly string[] => [...(level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS), BESTIMMT_BLOCK, ...(level >= 4 ? [MEHRTEILIG_BLOCK] : [])]
+// Bausteine, die es in der Stufe gibt (die Bestimmtheit in jeder, „Mehrteilig mit Gelenk“ ab Stufe 4, „Ausnahmewinkel“ nur in Stufe 5)
+const blocksAt = (level: Level): readonly string[] => [...(level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS), BESTIMMT_BLOCK, ...(level >= 4 ? [MEHRTEILIG_BLOCK] : []), ...(level === 5 ? [AUSNAHME_BLOCK] : [])]
 
 export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number {
   const all = blocksAt(level)
@@ -100,6 +101,10 @@ export function prepareLagerFree(ref: TaskRef): FreeTask {
     if (ref.level !== 5) return prepareMechFreeTask(buildMehrteiligTask(ref).answers)
     const task = buildMehrteilig5(ref)
     return prepareLetterFreeTask(task.answers, task.letters, 'a')
+  }
+  if (isAusnahmeRef(ref)) {
+    const task = buildAusnahmeTask(ref)
+    return { ...prepareMechFreeTask(task.answers), instruction: task.freeInstruction }
   }
   if (ref.level === 5) {
     const task = buildLetterTask(ref)

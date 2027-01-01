@@ -9,6 +9,7 @@ import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { DiagramFigure } from '../phys/DiagramFigure.tsx'
+import { AngleFigure } from '../mech/AngleFigure.tsx'
 import { SecantFigure } from '../phys/SecantFigure.tsx'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
@@ -318,6 +319,7 @@ function MechExample({ example }: { example: MechCardExample }) {
       <TaskLines task={task} />
       <RichText text={task.resultText ?? ''} className="text-lg" />
       <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />
+      {'resultAngle' in task && task.resultAngle && <AngleFigure sweep={task.resultAngle} />}
     </>
   )
 }

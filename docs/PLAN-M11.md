@@ -6,7 +6,7 @@ Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritt
 fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
 Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fertig (04.12.2026, zwei Teile mit Gelenk in Stufe 5
 mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), 3c-2b fertig (07.12.2026,
-drei Teile mit schrägem Loslager in Stufe 5), als Nächstes 3c-3 (Ausnahmewinkel).
+drei Teile mit schrägem Loslager in Stufe 5), 3c-3 fertig (01.01.2027, Ausnahmewinkel), als Nächstes 4 (Klausurmodus, Teil 1).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -228,7 +228,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 3b, 88 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 3c-3, 106 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -290,6 +290,13 @@ je Schritt.
   gewählt). Dazu kommen dort die Fehler der Lagerkräfte (Drehsinn, Hebelarm, Last vergessen …), der Bestimmtheit (abzählen) und beim
   Trennen im Gelenk `tm-frei-gleich` (auch: Gelenkkraft mit dem Vorzeichen des anderen Teils), `tm-frei-gelenk-moment`,
   `tm-frei-ein-teil` (`MEHRTEILIG_CUT_RULES`, ebenfalls im Katalog `tm-lager`).
+- Ausnahmewinkel (Schritt 3c-3, 18 Fehler mit Vorsilbe `tm-ausnahme-`, Katalog `tm-lager`): Anfang `koerper` (am falschen Teil
+  freigeschnitten); Matrix `hebel` (Hebelarme der beiden Anteile vertauscht), `vorzeichen` (Drehsinn eines Anteils), `anteile` (sin und
+  cos vertauscht), `vergessen` (Moment eines Anteils vergessen); Determinante `det` (Plus statt Minus), `produkt` (nur die Diagonale),
+  `laenge` (Hochzahl der Länge); Winkel `kehrwert`, `tan` (Sinus oder Kosinus statt Tangens), `einzeln` (Summanden einzeln null),
+  `bogenmass`, `nullstelle` (Nullstelle von Sinus und Kosinus verwechselt); Bedeutung `linie` (falsche Wirkungslinie), `last` (an der
+  Last festgemacht), `null` (Kraft wird null statt beliebig groß); Stützkraft `nenner` (mal statt durch die Determinante), `rechts`
+  (rechte Seite ohne Vorzeichenwechsel).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -621,7 +628,16 @@ dunkel), Pull Request.
          weiter?“ und der Rest wie bei zwei Teilen (am mittleren Teil die Kräfte aus $H$ beim Namen, am Ganzen die Kraft im
          schrägen Loslager), Gelenkkräfte in $G$, Probe. Frei alle neun Größen als Terme mit Folgefehlern. Lernkarte „Mehrere
          Gelenke“ mit Satz zur Reihenfolge und Beispiel `mehrteilig.5-76`.
-     - **3c-3:** Ausnahmewinkel (bei welchem Winkel ist die Determinante null?).
+     - **3c-3:** Ausnahmewinkel (bei welchem Winkel ist die Determinante null?). **Gebaut (01.01.2027):** `mech/ausnahmeScene.ts` und
+       `mech/ausnahmeTasks.ts`, eigener Baustein `ausnahmewinkel` „Ausnahmewinkel“ (Code 67, Gruppe „Tragwerke“, nur Stufe 5, immer
+       allein, nur im Lehrbuch). Eine Pendelstütze oder ein Loslager lässt sich unter jedem Winkel $\varphi$ zwischen $0^\circ$ und
+       $90^\circ$ einbauen. Vier Arten: ein Teil mit Festlager (Wirkungslinie durch das Festlager), ein Teil mit drei Lagerkräften
+       (alle durch einen Punkt oder alle parallel, dann $90^\circ$), eingehängter Teil (Wirkungslinie durch das Gelenk), zwei Teile mit
+       Gelenk (Festlager, Gelenk und Schnittpunkt auf einer Geraden). Schritte: Womit anfangen (nur bei zwei Teilen), Gleichungen als
+       Matrix $K$, $\det K$, $\varphi_0$, was der Winkel bedeutet, Stützkraft $F_B(\varphi)$ mit $\det K$ im Nenner, Kraft dicht
+       daneben. Beim Ergebnis „So wackelt es“ und ein Bild zum Anfassen: Stütze mit dem Regler drehen, die Kurve der Stützkraft läuft
+       beim Ausnahmewinkel aus dem Bild. Frei zwei Kästchen ($\varphi_0$ und die Kraft dicht daneben) mit typischen Fehlern. 18 neue
+       Fehler, Lernkarte „Ausnahmewinkel (nur im Lehrbuch)“.
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
    „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
 5. **Fachwerke**

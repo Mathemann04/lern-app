@@ -702,7 +702,7 @@ function figSupport(s: KSupport): PlanarSupport {
 const sortedUnique = (xs: readonly number[]) => [...new Set(xs.map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
 
 // Ausschlag der Bewegung: höchstens 12 % der Größe des Tragwerks (höchstens 0,6 m), Drehung höchstens 0,2 (gut 11°)
-function wobbleOf(b: Built, memberParts: readonly number[], hingeParts: readonly number[]): Wobble {
+export function wobbleOf(b: Pick<Built, 'struct' | 'analysis'>, memberParts: readonly number[], hingeParts: readonly number[]): Wobble {
   const mode = b.analysis.mode!
   const pts = b.struct.parts.flat().flatMap(([p, q]) => [p, q])
   const span = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)))

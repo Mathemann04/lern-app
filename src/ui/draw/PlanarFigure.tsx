@@ -160,7 +160,9 @@ function angleMark(at: V, line: V, angle: FigAngle, box: Box, labels: Label[], e
   const sweep = ref.x * d.y - ref.y * d.x > 0 ? 1 : 0
   const mid = { x: ref.x + d.x, y: ref.y + d.y }
   const ml = Math.hypot(mid.x, mid.y) || 1
-  labels.push({ ...add(at, { x: mid.x / ml, y: mid.y / ml }, rad + 10), tex: `${angle.deg}^\\circ`, kind: 'small' })
+  // ein Formelzeichen (Ausnahmewinkel, Schritt 3c-3) hinter dem Ende der Hilfslinie: Der Winkel ist manchmal so spitz, dass es im
+  // Bogen auf der Stütze oder der Schraffur stünde
+  labels.push(angle.name ? { ...add(at, ref, rad + 22), tex: angle.name, kind: 'small' } : { ...add(at, { x: mid.x / ml, y: mid.y / ml }, rad + 10), tex: `${angle.deg}^\\circ`, kind: 'small' })
   box.add(end)
   if (extend) box.add(ext)
   return (
@@ -284,7 +286,7 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
       const [low, high] = g1.y > g2.y ? [g1, g2] : [g2, g1]
       c.box.add(g1)
       c.box.add(g2)
-      mark = angleMark(low, { x: high.x - low.x, y: high.y - low.y }, { ref: 'h', deg: tilt, ...(s.slope ? { slope: s.slope } : {}) }, c.box, c.labels, false, 11)
+      mark = angleMark(low, { x: high.x - low.x, y: high.y - low.y }, { ref: 'h', deg: tilt, ...(s.slope ? { slope: s.slope } : {}), ...(s.angleName ? { name: s.angleName } : {}) }, c.box, c.labels, false, 11)
     }
     return (
       <g data-support="los" data-tilt={tilt}>
@@ -1003,6 +1005,8 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
     const rc: Ctx = { ...c, labels: scratch, hits: undefined, segs: reserveSegs }
     for (const re of figure.reserve) reaction(re, rc)
   }
+  // Stütze drehen (Schritt 3c-3): Platz für alle Stellungen, nichts davon gezeichnet
+  for (const sup of figure.room ?? []) support(sup, { ...c, labels: scratch, hits: undefined })
   for (const l of scratch) {
     const { w, h } = labelSize(l)
     box.add({ x: l.x - w / 2, y: l.y - h / 2 })
@@ -1020,7 +1024,7 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       labels.push({ x: q.x + ((m.x - q.x) * 12) / L, y: q.y + ((m.y - q.y) * 12) / L, tex: p.name, kind: 'point' })
       continue
     }
-    const busy = occupied(figure, p.at, q, X, c)
+    const busy = occupied(figure.room ? { ...figure, supports: [...figure.supports, ...figure.room] } : figure, p.at, q, X, c)
     // außerhalb des Drehpfeils, wenn am Punkt ein Moment angreift (Schritt 2a: Ausschnitt mit Einspannung)
     const arc = (figure.reserve ?? figure.reactions ?? []).some((re) => re.kind === 'm' && Math.abs(re.at.x - p.at.x) < 1e-9 && Math.abs(re.at.y - p.at.y) < 1e-9)
     const rad = arc ? 25 : 16

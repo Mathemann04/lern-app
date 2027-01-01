@@ -42,6 +42,7 @@ import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { DiagramFigure } from '../phys/DiagramFigure.tsx'
+import { AngleFigure } from '../mech/AngleFigure.tsx'
 import { SecantFigure } from '../phys/SecantFigure.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { MotionSketch } from '../phys/MotionSketch.tsx'
@@ -1241,6 +1242,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultForces && <ForceFigure figure={task.resultForces} label={`Freikörperbild: ${task.resultForces.body}`} />}
           {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}
+          {task.resultAngle && <AngleFigure sweep={task.resultAngle} />}
           {task.steps
             .filter((st) => st.estimate && estimates[st.id])
             .map((st) => (

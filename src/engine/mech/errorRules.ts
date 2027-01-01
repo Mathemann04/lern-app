@@ -827,6 +827,169 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Teil für Teil prüfen, ob es gehalten ist.',
     },
   },
+  // ---------------------------------------------------------------- Ausnahmewinkel (Stufe 5, Schritt 3c-3, nur im Lehrbuch)
+  {
+    id: 'tm-ausnahme-koerper',
+    name: 'Körper mit zu vielen Unbekannten gewählt',
+    wrongFormula: T`4\ \text{Unbekannte},\ 3\ \text{Gleichungen}`,
+    why: {
+      detailed: T`Ein Körper hat in der Ebene **drei Gleichungen**. Zähl an ihm alle Unbekannten, auch die zwei Gelenkkräfte, wenn du ihn im Gelenk freischneidest. Erst wenn es genau drei sind und die gesuchte Kraft dabei ist, reicht dieser Körper allein.`,
+      short: 'Drei Gleichungen reichen nur für drei Unbekannte.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-hebel',
+    name: 'Hebelarme der Anteile vertauscht',
+    wrongFormula: T`M = F_x\cdot x - F_y\cdot y`,
+    why: {
+      detailed: T`Der senkrechte Anteil hat den **waagrechten** Abstand als Hebelarm, der waagrechte Anteil den **senkrechten**: $M = x\cdot F_y - y\cdot F_x$. Hier sind die beiden Abstände vertauscht.`,
+      short: T`$M = x\cdot F_y - y\cdot F_x$.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-vorzeichen',
+    name: 'Drehsinn eines Anteils falsch',
+    wrongFormula: T`M = x\cdot F_y + y\cdot F_x`,
+    why: {
+      detailed: T`Jeder Anteil dreht für sich. Halt den Bezugspunkt in Gedanken fest und schau für **jeden Anteil einzeln**, ob er gegen den Uhrzeigersinn (plus) oder mit ihm (minus) dreht. Hier stimmt das Vorzeichen eines Anteils nicht.`,
+      short: 'Drehsinn für jeden Anteil einzeln prüfen.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-anteile',
+    name: 'Sinus und Kosinus der Stützkraft vertauscht',
+    wrongFormula: T`F_x = F\sin\varphi\ \text{bei}\ \varphi\ \text{zur Waagrechten}`,
+    why: {
+      detailed: T`Welcher Anteil den Kosinus bekommt, hängt davon ab, wo $\varphi$ liegt. Bei einer **Stütze** mit $\varphi$ zur Waagrechten ist der waagrechte Anteil der am Winkel, also Kosinus. Beim **Loslager** steht die Kraft senkrecht zur Gleitfläche: Dort bekommt der senkrechte Anteil den Kosinus. Probe mit $\varphi = 0^\circ$: Liegt die Kraft dann waagrecht oder senkrecht?`,
+      short: T`Probe mit $\varphi = 0^\circ$.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-vergessen',
+    name: 'Moment eines Anteils vergessen',
+    wrongFormula: T`M = x\cdot F_y`,
+    why: {
+      detailed: T`Die Stützkraft hat einen waagrechten und einen senkrechten Anteil. **Jeder** mit einem Abstand zum Bezugspunkt dreht und gehört in die Momentenzeile. Hier fehlt ein Anteil.`,
+      short: 'Beide Anteile können drehen.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-det',
+    name: 'Vorzeichen in der Determinante falsch',
+    wrongFormula: T`\det\begin{pmatrix} p & q \\ r & s \end{pmatrix} = ps + qr`,
+    why: {
+      detailed: T`In jeder Determinante haben die Produkte feste Vorzeichen: nach rechts unten **plus**, nach links unten **minus**. Dazu kommt das Vorzeichen der Einträge selbst. Hier ist ein Vorzeichen unterwegs verloren gegangen.`,
+      short: 'Nach rechts unten plus, nach links unten minus.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-produkt',
+    name: 'Ein Produkt der Determinante vergessen',
+    wrongFormula: T`\det\begin{pmatrix} p & q \\ r & s \end{pmatrix} = ps`,
+    why: {
+      detailed: T`Weg fällt ein Produkt nur, wenn einer seiner Faktoren **null** ist. Geh alle Produkte der Reihe nach durch und rechne Einträge mit zwei Gliedern ganz aus. Hier fehlt ein Glied, das nicht null ist.`,
+      short: 'Nur Produkte mit einer Null fallen weg.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-laenge',
+    name: 'Länge in der Determinante vergessen',
+    wrongFormula: T`2a\,\sin\varphi \to 2\,\sin\varphi`,
+    why: {
+      detailed: T`In den Momentenzeilen steht bei jedem Hebelarm die Länge $a$. Sie geht als Faktor in jedes Produkt ein und bleibt in $\det K$ stehen. Für den Ausnahmewinkel kürzt sie sich später weg, im Wert der Determinante fehlt sie hier.`,
+      short: T`Jede Momentenzeile bringt ein $a$ mit.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-kehrwert',
+    name: 'Kehrwert beim Tangens',
+    wrongFormula: T`p\,\sin\varphi = q\,\cos\varphi \Rightarrow \tan\varphi = \tfrac{p}{q}`,
+    why: {
+      detailed: T`Tangens ist **Sinus durch Kosinus**. Teil die Gleichung erst durch $\cos\varphi_0$ und dann durch die Zahl, die beim **Sinus** steht. Hier steht der Bruch auf dem Kopf. Probe: Setz deinen Winkel in $\det K$ ein, es muss null herauskommen.`,
+      short: T`$\tan\varphi = \tfrac{\sin\varphi}{\cos\varphi}$; durch die Zahl beim Sinus teilen.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-tan',
+    name: 'Sinus oder Kosinus statt Tangens',
+    wrongFormula: T`\sin\varphi = \tfrac{q}{p}\,\cos\varphi \Rightarrow \sin\varphi = \tfrac{q}{p}`,
+    why: {
+      detailed: T`In der Gleichung stehen Sinus **und** Kosinus. Du darfst keinen von beiden einfach weglassen. Teil durch $\cos\varphi_0$, dann bleibt nur noch eine Winkelfunktion übrig: Sinus durch Kosinus.`,
+      short: 'Sinus durch Kosinus ergibt den Tangens.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-einzeln',
+    name: 'Summanden einzeln null gesetzt',
+    wrongFormula: T`p\,\sin\varphi - q\,\cos\varphi = 0 \Rightarrow \sin\varphi = 0`,
+    why: {
+      detailed: T`Einzeln null setzen darfst du nur die Faktoren eines **Produkts**. Hier steht eine Summe: Sie ist null, wenn sich beide Glieder aufheben, nicht wenn eines davon null ist.`,
+      short: 'Das geht nur bei einem Produkt, nicht bei einer Summe.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-bogenmass',
+    name: 'Taschenrechner im Bogenmaß',
+    wrongFormula: T`\arctan 2 \approx 1{,}1^\circ`,
+    why: {
+      detailed: T`Die Zahl gehört zum **Bogenmaß** (RAD). Stell den Taschenrechner auf Grad (DEG). Schnelle Probe: $\tan 45^\circ$ muss $1$ ergeben.`,
+      short: 'Taschenrechner auf Grad stellen.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-nullstelle',
+    name: 'Nullstelle des Kosinus übersehen',
+    wrongFormula: T`\cos\varphi = 0 \Rightarrow \varphi = 0^\circ`,
+    why: {
+      detailed: T`Der Kosinus selbst wird null, auch wenn eine Zahl davorsteht. Denk an den Einheitskreis: Der Kosinus ist der waagrechte Anteil. Bei $0^\circ$ ist er am größten. Bei welchem Winkel bleibt waagrecht nichts übrig?`,
+      short: 'Kosinus ist der waagrechte Anteil am Einheitskreis.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-linie',
+    name: 'Falsche Lage der Wirkungslinien',
+    wrongFormula: T`F_B \perp \overline{AB}\ \Rightarrow\ \text{beweglich}`,
+    why: {
+      detailed: T`Beweglich wird das Tragwerk, wenn die Lagerkräfte eine Bewegung **nicht bremsen** können. Das ist so, wenn es einen Punkt gibt, um den keine von ihnen einen Hebelarm hat, oder wenn alle dieselbe Richtung haben. Verlängere die Wirkungslinien im Bild und schau, was davon hier zutrifft.`,
+      short: 'Wirkungslinien im Bild verlängern und vergleichen.',
+    },
+  },
+  {
+    id: 'tm-ausnahme-last',
+    name: 'Last mit dem Ausnahmewinkel verwechselt',
+    wrongFormula: T`\varphi_0\ \text{hängt von}\ F\ \text{ab}`,
+    why: {
+      detailed: T`Die Last steht nur auf der rechten Seite $\vec b$, nicht in $K$. Wo sie angreift, ist für $\varphi_0$ egal. Ob das Tragwerk beweglich ist, entscheiden allein die **Lager** und ihre Richtungen.`,
+      short: T`In $K$ stehen nur die Lager, nicht die Last.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-null',
+    name: 'Kraft null statt unendlich groß',
+    wrongFormula: T`\det K = 0 \Rightarrow F_B = 0`,
+    why: {
+      detailed: T`$\det K$ steht im **Nenner** der Stützkraft. Wird ein Nenner null, wird der Bruch nicht null, sondern wächst über jede Grenze. Kein endlicher Wert hält das Gleichgewicht mehr.`,
+      short: T`$\det K$ steht im Nenner.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-nenner',
+    name: 'Mit der Determinante malgenommen',
+    wrongFormula: T`F_B = \det K_B\cdot\det K`,
+    why: {
+      detailed: T`Nach der Cramerschen Regel wird durch $\det K$ **geteilt**. Probe: Je näher $\varphi$ an $\varphi_0$ liegt, desto größer muss die Kraft werden.`,
+      short: T`$F_B = \dfrac{\det K_B}{\det K}$.`,
+    },
+  },
+  {
+    id: 'tm-ausnahme-rechts',
+    name: 'Last ohne Vorzeichenwechsel nach rechts gebracht',
+    wrongFormula: T`F_y - F = 0 \Rightarrow F_y = -F`,
+    why: {
+      detailed: T`Im Gleichgewicht stehen Lagerkräfte und Lasten auf **derselben** Seite und ergeben null. Kommt die Last nach rechts in $\vec b$, dreht sich ihr Vorzeichen um. Der Betrag stimmt, die Richtung nicht.`,
+      short: 'Beim Hinüberbringen dreht sich das Vorzeichen um.',
+    },
+  },
 ]
 
 // Fehler beim Freischneiden, die seit Schritt 2d-3 auch in den Lagerkraft-Aufgaben vorkommen (erster Schritt ab Stufe 3,

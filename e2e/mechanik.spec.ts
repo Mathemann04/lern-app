@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3, 3b, 3c-1, 3c-2a, 3c-2b): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3, 3b, 3c-1, 3c-2a, 3c-2b, 3c-3): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -75,14 +75,14 @@ async function solveWholeTask(page: Page) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Fach „Technische Mechanik 1“ mit der Tätigkeit „Lagerkräfte“, acht Bausteine und Beispielbild', async ({ page }) => {
+test('Fach „Technische Mechanik 1“ mit der Tätigkeit „Lagerkräfte“, ihren Bausteinen und Beispielbild', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mechanik')
   await expect(page.getByRole('heading', { name: 'Technische Mechanik 1', level: 1 })).toBeVisible()
   await expect(page.getByText(/Fachwerke/)).toBeVisible()
   await page.getByRole('link', { name: /Lagerkräfte/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Lagerkräfte', level: 1 })).toBeVisible()
-  for (const name of ['Einzelkräfte', 'Einzelmomente', 'Streckenlasten', 'Einspannung', 'Schräges Loslager und Pendelstütze', 'Seile und Rollen', 'Winkel und Rahmen', 'Statische Bestimmtheit'])
+  for (const name of ['Einzelkräfte', 'Einzelmomente', 'Streckenlasten', 'Einspannung', 'Schräges Loslager und Pendelstütze', 'Seile und Rollen', 'Winkel und Rahmen', 'Statische Bestimmtheit', 'Mehrteilig mit Gelenk', 'Ausnahmewinkel'])
     await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   // Beispielbild mit Namen der Punkte und Lasten
   const example = page.getByTestId('statics').first()
@@ -1410,5 +1410,74 @@ test('Lernkarte „Mehrteilige Tragwerke berechnen“ mit Beispiel', async ({ pa
   await expect(page.getByRole('heading', { name: 'Mehrteilige Tragwerke berechnen' })).toBeVisible()
   await expect(page.locator('[data-testid="statics"][data-kind="planar"] [data-hinge]').first()).toBeAttached()
   await expectCleanPage(page, 'Karte mehrteilig')
+  expect(errors).toEqual([])
+})
+
+// Ausnahmewinkel (Schritt 3c-3): geführt lösen mit Pendelstütze an einem Teil, schrägem Loslager und zwei Teilen mit Gelenk; am Ende
+// „So wackelt es“ und das Bild zum Drehen mit Kurve; frei mit typischem Fehler; Lernkarte
+for (const [id, slider, goal] of [
+  ['ausnahmewinkel.5-1', 'Stütze drehen', '45'],
+  ['ausnahmewinkel.5-3', 'Gleitfläche neigen', '33.7'],
+  ['ausnahmewinkel.5-8', 'Stütze drehen', ''],
+] as const)
+  test(`Ausnahmewinkel ${id}: Matrix, Determinante, Winkel, „So wackelt es“ und selbst drehen`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-lager/${id}`)
+    await expect(page.getByTestId('statics').first().locator('.katex').first()).toBeVisible()
+    await expect(page.getByTestId('angle-figure')).toHaveCount(0)
+    await expectCleanPage(page, id)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `${id} fertig`)
+    const result = page.locator('[data-testid="statics"][data-wobble]').first()
+    await expect(result.locator('[data-guide]').first()).toBeAttached()
+    await page.getByTestId('wobble-play').click()
+    await expect(result).toHaveAttribute('data-wobble', 'done', { timeout: 6000 })
+    // Bild zum Anfassen: erst fest, auf Knopfdruck zum Ausnahmewinkel, mit dem Regler wieder weg
+    const figure = page.getByTestId('angle-figure')
+    await expect(figure).toHaveAttribute('data-hit', 'false')
+    await expect(figure.locator('[data-curve]').first()).toBeAttached()
+    await expect(figure.locator('[data-point]')).toHaveCount(1)
+    await figure.getByRole('button', { name: 'Zum Ausnahmewinkel drehen' }).click()
+    await expect(figure).toHaveAttribute('data-hit', 'true', { timeout: 8000 })
+    await expect(figure).toHaveAttribute('data-running', 'false', { timeout: 8000 })
+    if (goal) await expect(figure).toHaveAttribute('data-deg', goal)
+    await expect(page.getByTestId('angle-readout')).toContainText('beweglich')
+    await expect(figure.locator('[data-point]')).toHaveCount(0)
+    await expectCleanPage(page, `${id} beim Ausnahmewinkel`)
+    await figure.getByLabel(slider).fill('0')
+    await expect(figure).toHaveAttribute('data-deg', '0')
+    await expect(figure).toHaveAttribute('data-hit', 'false')
+    await expect(figure.locator('[data-point]')).toHaveCount(1)
+    await expectCleanPage(page, `${id} bei 0 Grad`)
+    expect(errors).toEqual([])
+  })
+
+test('Ausnahmewinkel frei: Kehrwert beim Tangens, dann richtig mit dem Bild zum Drehen', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // φ₀ = arctan 2/3 = 33,7°; F_B(30°) = 25,86 F
+  await page.goto('./#/frei/tm-lager/ausnahmewinkel.5-3')
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(2)
+  await expectCleanPage(page, 'Ausnahmewinkel frei')
+  await typeInto(page, 'Dein Ergebnis von Teil 1', '56,3')
+  await typeInto(page, 'Dein Ergebnis von Teil 2', '25,86')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kehrwert beim Tangens.')).toBeVisible()
+  await expect(page.locator('[data-testid="entry"][data-marked]')).toHaveCount(1)
+  await typeInto(page, 'Dein Ergebnis von Teil 1', '33,7')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('angle-figure')).toBeVisible()
+  await expectCleanPage(page, 'Ausnahmewinkel frei gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Ausnahmewinkel“ mit Beispiel und Bild zum Drehen', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-ausnahmewinkel')
+  await expect(page.getByRole('heading', { name: /^Ausnahmewinkel/ }).first()).toBeVisible()
+  await expect(page.getByTestId('angle-figure').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Ausnahmewinkel')
   expect(errors).toEqual([])
 })
