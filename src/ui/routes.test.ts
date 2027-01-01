@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ATOMBAU, MECH_LAGER, SUBJECTS, isCourseAvailable } from './catalog.ts'
-import { areaHref, cardFolderHref, subjectHref, courseHref, examOverviewHref, examTaskHref, mixHref, mockHref, mixPracticeHref, parseRoute, playgroundHref, practiceHref, reviewHref, sectionOf, taskHref } from './routes.ts'
+import { ATOMBAU, MECH_KURZ, MECH_LAGER, SUBJECTS, isCourseAvailable } from './catalog.ts'
+import { areaHref, cardFolderHref, subjectHref, courseHref, examOverviewHref, examTaskHref, mixHref, mockHref, mixPracticeHref, parseRoute, playgroundHref, practiceHref, reviewHref, sectionOf, taskExitHref, taskHref } from './routes.ts'
 
 describe('parseRoute', () => {
   it('erkennt die Seiten', () => {
@@ -22,6 +22,18 @@ describe('parseRoute', () => {
       expect(parseRoute(practiceHref(id, 1, 'free').slice(1)), id).toMatchObject({ page: 'practice', course: id, mode: 'free' })
       expect(parseRoute(taskHref(id, { level: 1, seed: 4711 }).slice(1)), id).toMatchObject({ page: 'practice', course: id, seed: 4711 })
     }
+  })
+
+  it('kurze Fragen für jeden Tag (M11 Schritt 4b): immer geführt in der Wiederholung des Fachs, keine eigene Themenseite', () => {
+    const task = { page: 'practice', course: MECH_KURZ, mode: 'guided', level: 1, seed: 505050, focus: null, mix: null, review: 'mechanik' }
+    expect(parseRoute(taskHref(MECH_KURZ, { level: 1, seed: 505050 }, 'guided', null, null, 'mechanik').slice(1))).toEqual(task)
+    for (const path of ['/ueben/mech-kurz/1-505050', '/frei/mech-kurz/1-505050', '/ueben/mech-kurz/3-505050?fokus=tm-wertigkeit', '/ueben/mech-kurz/1-505050?mischen=mechanik&wiederholen=chemie'])
+      expect(parseRoute(path), path).toEqual(task)
+    expect(parseRoute('/ueben/mech-kurz/1')).toEqual({ ...task, seed: null })
+    expect(parseRoute('/ueben/mech-kurz/rahmen.1-7')).toEqual({ page: 'home' })
+    expect(parseRoute('/thema/mech-kurz')).toEqual({ page: 'subject', id: 'mechanik' })
+    expect(taskExitHref(MECH_KURZ, null, 'mechanik')).toBe('#/fach/mechanik')
+    expect(taskExitHref(ATOMBAU, null, 'chemie')).toBe('#/')
   })
 
   it('erkennt Fächer, aber nur solche mit spielbarem Gebiet', () => {

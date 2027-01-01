@@ -41,6 +41,12 @@ export function showsSkipNotice(course: string, seed: number): boolean {
   return skipped !== null && !isSkipped(course, seed)
 }
 
+// Nach dem Überspringen gibt es nichts anderes (ReviewPage.tsx, „Nur noch die übersprungene Frage ist fällig“): Das Überspringen ist
+// erledigt, beim nächsten „Wiederholen“ kommt die Frage wieder
+export function forgetSkipped() {
+  skipped = null
+}
+
 // Eine Aufgabe wird gezeigt: Ist es eine andere als die übersprungene, ist das Überspringen erledigt
 export function taskShown(course: string, seed: number) {
   if (skipped !== null && !isSkipped(course, seed)) skipped = null

@@ -14,7 +14,7 @@ import {
   playableLevel,
   savedLevel,
   subjectById,
-  subjectCourseIds,
+  reviewCourseIds,
   subjectLevelName,
 } from './catalog.ts'
 import { RecentDots } from './RecentDots.tsx'
@@ -59,7 +59,7 @@ export function HomeScreen() {
 // Große Kachel eines Fachs mit Bild, Untertitel und der Zahl der gelösten Aufgaben
 function SubjectTile({ subject }: { subject: Subject }) {
   const progress = useProgress()
-  const ids = new Set(subjectCourseIds(subject))
+  const ids = new Set(reviewCourseIds(subject))
   const solved = progress.attempts.filter((a) => ids.has(a.course)).length
   return (
     <a

@@ -4,6 +4,7 @@ import { SUGGEST_WINDOW, levelSummary, resetProgress, topErrors, useProgress } f
 import { clearRounds } from '../state/questionRounds.ts'
 import { clearExamPractice, useExamPractice } from '../state/examPractice.ts'
 import { clearMockHistory, clearMockSession, useMockHistory } from '../state/mockExam.ts'
+import { clearDaily } from '../state/daily.ts'
 import { clearReviews } from '../state/reviews.ts'
 import { useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
@@ -59,6 +60,7 @@ export function ProgressScreen() {
                     // Ergebnisse der Klausuraufgaben sind leer; gemeldete Fragen bleiben
                     clearRounds()
                     clearReviews()
+                    clearDaily()
                     clearMockSession()
                     clearMockHistory()
                     clearExamPractice()
@@ -90,7 +92,8 @@ function SubjectProgress({ subject }: { subject: Subject }) {
   const courses = subject.areas.flatMap((area) => area.courses.filter(isCourseAvailable))
   const lastAt = (course: Course) => Math.max(-1, ...progress.attempts.filter((a) => a.course === course.id).map((a) => a.at))
   const hasErrors = (course: Course) => Object.keys(progress.errors).some((id) => isErrorOf(course.id, id) && findError(id))
-  const practiced = courses.filter((course) => lastAt(course) >= 0 || hasErrors(course)).sort((a, b) => lastAt(b) - lastAt(a))
+  // Kurze Fragen für jeden Tag (M11 Schritt 4b) stehen nur da, wenn es schon welche gab
+  const practiced = [...courses, ...(subject.daily ? [subject.daily.course] : [])].filter((course) => lastAt(course) >= 0 || hasErrors(course)).sort((a, b) => lastAt(b) - lastAt(a))
   const rest = courses.filter((course) => !practiced.includes(course))
   return (
     <section aria-labelledby={`subject-${subject.id}`} className="space-y-4">

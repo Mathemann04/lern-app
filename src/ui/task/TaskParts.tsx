@@ -1,11 +1,13 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
 import { type TaskRef, formatTaskNumber } from '../../engine/tasks/taskNumber.ts'
+import { answeredToday } from '../../state/daily.ts'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { type ExplanationMode, MODE_LABEL } from './explanationMode.ts'
 import { RichText } from '../RichText.tsx'
-import { courseById, levelName } from '../catalog.ts'
+import { courseById, isDailyCourse, levelName } from '../catalog.ts'
+import { dailyPosition } from '../daily.ts'
 import { taskExitHref } from '../routes.ts'
 import { showsSkipNotice, skipTask } from '../skip.ts'
 
@@ -52,19 +54,23 @@ export function CheckBadge({ large = false }: { large?: boolean }) {
 
 // „Stufe 2 · Leite ab" (in Chemie „Vertiefung · …") und die Funktion; ohne
 // functionLatex (Wissensfragen) keine Formel; note: Zusatz darunter, z. B. Bedingungen. In der
-// Mischung (mix) und in der Wiederholung (review) steht darüber, aus welchem Thema die Aufgabe kommt.
+// Mischung (mix) und in der Wiederholung (review) steht darüber, aus welchem Thema die Aufgabe kommt. Kurze Fragen für
+// jeden Tag (M11 Schritt 4b) zeigen „Kurze Fragen · heute 2 von 5“ statt der Stufe.
 type IntroProps = { course: string; mix?: string | null; review?: string | null; taskRef: TaskRef; functionLatex?: string; instruction: string; note?: string; situation?: string }
 
 export function TaskIntro({ course, mix = null, review = null, taskRef, functionLatex, instruction, note, situation }: IntroProps) {
+  const daily = isDailyCourse(course)
   return (
     <>
-      {(mix || review) && (
+      {daily && <DailyLine course={course} seed={taskRef.seed} />}
+      {(mix || review) && !daily && (
         <p className="text-sm font-semibold text-accent-700">
           {mix ? 'Themen mischen' : 'Wiederholen'} · {courseById(course)?.course.title}
         </p>
       )}
       <p className="text-sm text-zinc-500">
-        {levelName(course, taskRef.level)} · <RichText text={instruction} inline />
+        {daily ? '' : `${levelName(course, taskRef.level)} · `}
+        <RichText text={instruction} inline />
       </p>
       {/* lange Gleichungen werden am Handy kleiner statt umzubrechen oder seitlich zu wischen (Chemie seit S4a, Mathe seit
           M6 Schritt 4: vorher brach KaTeX nach dem Gleichheitszeichen um) */}
@@ -80,6 +86,17 @@ export function TaskIntro({ course, mix = null, review = null, taskRef, function
         </div>
       )}
     </>
+  )
+}
+
+function DailyLine({ course, seed }: { course: string; seed: number }) {
+  const { course: entry, subject } = courseById(course)!
+  // beim Öffnen gelesen: bleibt stehen, auch wenn die Frage beantwortet ist
+  const [position] = useState(() => dailyPosition(answeredToday(course), seed, subject.daily!.kinds.length))
+  return (
+    <p className="text-sm font-semibold text-accent-700" data-testid="daily-position">
+      {entry.title} · {position}
+    </p>
   )
 }
 

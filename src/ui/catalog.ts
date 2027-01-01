@@ -322,6 +322,9 @@ export type Subject = {
   // Klausuraufgaben, kommende blass mit „kommt noch“ an ihrem Platz; Seiten der Gebiete mit allen Themen der Gliederung
   // (kommende blass, mit „bis dahin in …“) und Klausuraufgaben; „Zurück“ von einem Thema führt zu seinem Gebiet
   readonly outline?: boolean
+  // Kurze Fragen für jeden Tag (M11 Schritt 4b, Mechanik): eigenes Thema, das nur über „Wiederholen“ erreichbar ist (keine Kachel,
+  // keine Mischung); kinds: Art der 1., 2., … neuen Frage des Tages (Unterthemen der Engine), so viele gibt es am Tag
+  readonly daily?: { readonly course: Course; readonly kinds: readonly string[] }
   readonly areas: readonly Area[]
 }
 
@@ -356,6 +359,8 @@ export const RATIONAL = 'rationale-funktionen'
 export const TANGENTS = 'tangenten'
 // Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
 export const MECH_LAGER = 'tm-lager'
+// Kurze Fragen für jeden Tag (M11 Schritt 4b); ohne „tm-“, weil kein Thema der Auswahl
+export const MECH_KURZ = 'mech-kurz'
 // seit Schritt 2a
 export const MECH_FREI = 'tm-frei'
 // Physik (M10): Tätigkeiten mit der Vorsilbe „phys-“, Engine aus Wissensfragen und Rechnungen (engine/phys/)
@@ -3233,6 +3238,20 @@ export const SUBJECTS: readonly Subject[] = [
     tone: 'cyan',
     activities: true,
     soon: ['Kräfte und Momente', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik'],
+    // fünf kurze Fragen am Tag (M11 Schritt 4b), Fragen in engine/mech/quickQuestions.ts
+    daily: {
+      kinds: ['wertigkeit', 'bestimmt', 'gleichung', 'bestimmt', 'gleichung'],
+      course: {
+        id: MECH_KURZ,
+        title: 'Kurze Fragen',
+        description: 'Wertigkeit, bestimmt oder nicht, welche Gleichung zuerst',
+        icon: 'statics',
+        cards: 'mechanik',
+        free: false,
+        focus: false,
+        levels: [{ level: 1, title: 'Fünf kurze Fragen am Tag', examples: [], available: true }],
+      },
+    },
     // Klausur-Karte und Klausur-Überblick seit M11 Schritt 4a: neun Bausteine nach den Übungsblättern (docs/PLAN-M11.md,
     // „Klausurmodus“), Punkte geschätzt; Altklausuren liegen nicht vor
     examBlocks: {
@@ -3651,14 +3670,19 @@ export const isFreeAt = (course: Course, level: Level) => course.free && (course
 
 const AREAS = SUBJECTS.flatMap((subject) => subject.areas.map((area) => ({ subject, area })))
 const COURSES = AREAS.flatMap(({ subject, area }) => area.courses.map((course) => ({ subject, area, course })))
+// Kurze Fragen für jeden Tag (Subject.daily): stehen in keinem Gebiet, für Farbe und Name zählt das erste des Fachs
+const DAILY_COURSES = SUBJECTS.flatMap((subject) => (subject.daily ? [{ subject, area: subject.areas[0], course: subject.daily.course }] : []))
 
 export function areaById(id: string): { subject: Subject; area: Area } | undefined {
   return AREAS.find((entry) => entry.area.id === id)
 }
 
 export function courseById(id: string): { subject: Subject; area: Area; course: Course } | undefined {
-  return COURSES.find((entry) => entry.course.id === id)
+  return COURSES.find((entry) => entry.course.id === id) ?? DAILY_COURSES.find((entry) => entry.course.id === id)
 }
+
+// Ist das Thema die kurzen Fragen für jeden Tag seines Fachs (Subject.daily, M11 Schritt 4b)?
+export const isDailyCourse = (id: string): boolean => DAILY_COURSES.some((entry) => entry.course.id === id)
 
 // Farbe eines Themas: seine eigene, sonst die seines Gebiets
 export function courseTone(id: string): Tone | undefined {
@@ -3829,3 +3853,6 @@ export function examTasksText(tasks: readonly number[]): string {
 export function subjectCourseIds(subject: Subject): string[] {
   return subject.areas.flatMap((area) => area.courses.filter(isCourseAvailable).map((course) => course.id))
 }
+
+// … und dazu die kurzen Fragen für jeden Tag (daily)
+export const reviewCourseIds = (subject: Subject): string[] => [...(subject.daily ? [subject.daily.course.id] : []), ...subjectCourseIds(subject)]

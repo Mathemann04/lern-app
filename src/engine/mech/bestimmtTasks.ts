@@ -639,6 +639,8 @@ const aSum = (b: Built) =>
     .sort((p, q) => p[1].localeCompare(q[1]))
     .map(([s]) => supportValence(s))
     .join(' + ')
+// „a = 2 + 1 = 3“, bei einem einzigen Lager nur „a = 3“
+const aTex = (b: Built) => (b.struct.supports.length > 1 ? `a = ${aSum(b)} = ${b.analysis.a}` : `a = ${b.analysis.a}`)
 const hingeNames = (b: Built) => b.linkNames.filter((n): n is string => n !== null)
 const ties = (b: Built) => b.struct.links.filter((l) => l.kind === 'stab').length
 const fTex = (b: Built) => {
@@ -843,8 +845,8 @@ function lagerStep(rng: Rng, b: Built, cards: readonly string[]): GuidedStep {
     question: 'Wie viele Lagerreaktionen hat das Tragwerk?',
     choices: options(rng, T`$a = ${a}$`, cands.filter((c) => !c.content.includes('= 0$') && !c.content.includes('= -'))),
     hint: 'Zähl je Lager, wie viele Kräfte und Momente es überträgt: Wie viele Bewegungen verhindert es?',
-    explanation: { detailed: `${lagerList(b)}. Zusammen $a = ${aSum(b)} = ${a}$.`, short: T`$a = ${a}$` },
-    established: [T`a = ${aSum(b)} = ${a}`],
+    explanation: { detailed: `${lagerList(b)}. Zusammen $${aTex(b)}$.`, short: T`$a = ${a}$` },
+    established: [aTex(b)],
     cards: [...cards],
   }
 }
@@ -905,6 +907,18 @@ function verdictWhy(b: Built, v: Verdict): string {
   if (v.kind === 'verschieblich') return `${count}: Es ${f === 1 ? 'fehlt eine Reaktion' : `fehlen ${f} Reaktionen`}, das Tragwerk ist verschieblich. ${motionText(b)}`
   const reason = f === 0 ? 'so viele Unbekannte wie Gleichungen' : 'sogar mehr Unbekannte als Gleichungen'
   return `${count}: ${reason}. Trotzdem: ${WHY_TEXT[v.why]}. ${motionText(b)} Das Tragwerk ist kinematisch unbestimmt und taugt so nicht.`
+}
+
+// Woher a, n und z kommen, in Worten (kurze Fragen, quickQuestions.ts: Dort fehlen die Schritte davor)
+export function countWhy(b: Built): string {
+  const { n, z } = b.analysis
+  const lager = `${lagerList(b)}: $${aTex(b)}$.`
+  if (n === 1) return lager
+  const hs = hingeNames(b)
+  const names = hs.map((h) => `$${h}$`).join(' und ')
+  const gelenk = hs.length === 1 ? `das Gelenk ${names} überträgt zwei Kräfte` : `die Gelenke ${names} übertragen je zwei Kräfte`
+  const tie = ties(b) > 0 ? ', das Zugband nur eine längs des Stabs (es zählt nicht als Teil)' : ''
+  return `${lager} ${{ 2: 'Zwei', 3: 'Drei' }[n] ?? n} starre Teile: $n = ${n}$; ${gelenk}${tie}: $z = ${z}$.`
 }
 
 // Stufe 1: f = 3 − a deuten
