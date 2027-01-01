@@ -15,6 +15,7 @@ import type { LadderFigure } from '../logs/ladder.ts'
 import type { SketchInput } from '../curve/sketch.ts'
 import type { DiscSketch } from '../curve/discSketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
+import type { AngleSweep } from '../mech/ausnahmeScene.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
@@ -274,6 +275,9 @@ export type GuidedTaskBase = {
   // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
   readonly statics?: StaticsFigure
   readonly resultStatics?: StaticsFigure
+  // Bild „Stütze drehen“ zum Ergebnis (M11 Schritt 3c-3, Ausnahmewinkel): Regler für den Winkel, Tragwerk und Kurve der Stützkraft
+  // (engine/mech/ausnahmeScene.ts, ui/mech/AngleFigure.tsx)
+  readonly resultAngle?: AngleSweep
   // Tipp für die ganze Aufgabe (im freien Modus)
   readonly ruleHint?: Explanation
   // Name des gesuchten Ergebnisses im freien Modus

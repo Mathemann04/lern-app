@@ -4,6 +4,8 @@ import { MotionFigure } from '../phys/MotionFigure.tsx'
 import type { DiagramFigure as DiagramFigureData } from '../../engine/phys/diagram.ts'
 import { DiagramFigure } from '../phys/DiagramFigure.tsx'
 import type { SecantFigure as SecantFigureData } from '../../engine/phys/secant.ts'
+import type { AngleSweep } from '../../engine/mech/ausnahmeScene.ts'
+import { AngleFigure } from '../mech/AngleFigure.tsx'
 import { SecantFigure } from '../phys/SecantFigure.tsx'
 import type { ForceFigure as ForceFigureData } from '../../engine/phys/forces.ts'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
@@ -323,6 +325,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             motion={plan.resultMotion}
             diagram={plan.resultDiagram}
             secant={plan.resultSecant}
+            angle={plan.resultAngle}
             forces={plan.resultForces}
             detail={detail}
             mode={mode}
@@ -415,6 +418,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultMotion={plan.resultMotion}
           resultDiagram={plan.resultDiagram}
           resultSecant={plan.resultSecant}
+          resultAngle={plan.resultAngle}
           resultForces={plan.resultForces}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
@@ -448,13 +452,15 @@ type FeedbackProps = {
   diagram?: DiagramFigureData
   // Sekante wird zur Tangente (Physik, M10 Schritt 4a-2), wenn die Antwort stimmt
   secant?: SecantFigureData
+  // Stütze drehen (Ausnahmewinkel, M11 Schritt 3c-3), wenn die Antwort stimmt
+  angle?: AngleSweep
   // Freikörperbild zum Ergebnis (Physik, seit M10 Schritt 3a-3 auch frei), wenn die Antwort stimmt
   forces?: ForceFigureData
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, diagram, secant, forces, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, diagram, secant, angle, forces, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -481,6 +487,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {motion && <MotionFigure figure={motion} />}
           {diagram && <DiagramFigure figure={diagram} />}
           {secant && <SecantFigure figure={secant} />}
+          {angle && <AngleFigure sweep={angle} />}
           {forces && <ForceFigure figure={forces} />}
         </>
       )}
@@ -573,6 +580,7 @@ function SolutionPath({
   resultMotion,
   resultDiagram,
   resultSecant,
+  resultAngle,
   resultForces,
   mode,
   onNext,
@@ -591,6 +599,7 @@ function SolutionPath({
   resultMotion?: MotionFigureData
   resultDiagram?: DiagramFigureData
   resultSecant?: SecantFigureData
+  resultAngle?: AngleSweep
   resultForces?: ForceFigureData
   mode: ExplanationMode
   onNext: () => void
@@ -638,6 +647,7 @@ function SolutionPath({
           {resultMotion && <MotionFigure figure={resultMotion} />}
           {resultDiagram && <DiagramFigure figure={resultDiagram} />}
           {resultSecant && <SecantFigure figure={resultSecant} />}
+          {resultAngle && <AngleFigure sweep={resultAngle} />}
           {resultForces && <ForceFigure figure={resultForces} />}
         </div>
       ) : (

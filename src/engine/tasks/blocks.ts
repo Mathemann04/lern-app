@@ -330,6 +330,8 @@ export const LAGER_BLOCKS: readonly Block[] = [
   { id: 'bestimmt', title: 'Statische Bestimmtheit', note: 'Teile, Lager- und Zwischenreaktionen abzählen, Ausnahmefälle: parallel, durch einen Punkt, auf einer Geraden, ein Teil ohne Halt; Gelenkträger entwerfen', group: 'tm-tragwerk' },
   // Schritt 3b: ab Stufe 4, immer allein (mech/gelenkTasks.ts); Stufe 5 mit Buchstaben seit Schritt 3c-1 (mech/gelenkLetters.ts)
   { id: 'mehrteilig', title: 'Mehrteilig mit Gelenk', note: 'Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen: im Gelenk trennen, am Teil um das Gelenk, am Ganzen um ein Lager, Gelenkkräfte; in Stufe 5 mit Buchstaben, auch Streckenlast über dem Gelenk', group: 'tm-tragwerk' },
+  // Schritt 3c-3: nur Stufe 5, immer allein (mech/ausnahmeTasks.ts), nur im Lehrbuch
+  { id: 'ausnahmewinkel', title: 'Ausnahmewinkel', note: 'nur Stufe 5 und nur im Lehrbuch: Bei welchem Winkel der Stütze ist die Determinante null und das Tragwerk beweglich? Dicht daneben werden die Kräfte riesig', group: 'tm-tragwerk' },
 ]
 
 // „Statische Bestimmtheit“ (Schritt 3a): in jeder Stufe, nie mit anderen Bausteinen zusammen
@@ -352,7 +354,7 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES, LAGER_BESTIMMT],
   // „Mehrteilig mit Gelenk“: immer allein, in Stufe 4 mit Zahlen (Schritt 3b), in Stufe 5 mit Buchstaben (Schritt 3c-1)
   4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig'],
-  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig'],
+  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig', 'ausnahmewinkel'],
 }
 
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
@@ -572,6 +574,7 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   bestimmt: 65,
   // Lagerkräfte, „Mehrteilig mit Gelenk“ (M11 Schritt 3b): „mehrteilig.4-4711“
   mehrteilig: 66,
+  ausnahmewinkel: 67,
   // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
   // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
   bereiche: 70,

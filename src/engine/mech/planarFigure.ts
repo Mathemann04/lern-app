@@ -7,15 +7,16 @@ import { type Frame, type FrameSolution, type PSupport, type Pt } from './planar
 // Pendelstütze und Seil ziehend); ein Seil über eine Rolle ist dort durchgeschnitten und zieht mit G in Seilrichtung.
 
 // slope: statt eines Winkels ein Steigungsdreieck mit den Seiten h (waagrecht) und v (senkrecht), Stufe 5 (Schritt 1b-2c)
-export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number; readonly slope?: { readonly h: number; readonly v: number } }
+// name: Formelzeichen statt der Gradzahl (Ausnahmewinkel, Schritt 3c-3: \varphi)
+export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number; readonly slope?: { readonly h: number; readonly v: number }; readonly name?: string }
 
 export type PlanarSupport =
   // toward (Schritt 2d-1): Richtung von der Befestigung zum Bolzen, ohne Angabe 90 (Boden darunter); 0 bzw. 180: an einer Wand
   // links bzw. rechts (Scharnier, Bolzen an der Wand)
   | { readonly kind: 'fest'; readonly at: Pt; readonly toward?: number }
   // normal: Richtung der Lagerkraft senkrecht zur Gleitfläche (90: waagrechter Boden); slope: Steigungsdreieck der
-  // Gleitfläche (Stufe 5)
-  | { readonly kind: 'los'; readonly at: Pt; readonly normal: number; readonly slope?: { readonly h: number; readonly v: number } }
+  // Gleitfläche (Stufe 5); angleName: Formelzeichen am Winkel der Gleitfläche statt der Gradzahl (Schritt 3c-3)
+  | { readonly kind: 'los'; readonly at: Pt; readonly normal: number; readonly slope?: { readonly h: number; readonly v: number }; readonly angleName?: string }
   | { readonly kind: 'einspannung'; readonly at: Pt; readonly wall: 'left' | 'right' | 'down' }
   // anchor: Gelenk am Boden bzw. Aufhängung des Seils; angle: Winkel im Bild (null: senkrecht)
   | { readonly kind: 'pendel' | 'seil'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
@@ -90,6 +91,9 @@ export type PlanarFigure = {
   readonly wobble?: Wobble
   // Hilfslinien (Schritt 3a): gestrichelt und grau, z. B. die Wirkungslinien durch ihren gemeinsamen Punkt
   readonly guides?: readonly { readonly a: Pt; readonly b: Pt }[]
+  // Stütze drehen (Schritt 3c-3): Lager in anderen Stellungen, nicht gezeichnet, aber im Maßstab, im Ausschnitt und bei den Namen
+  // der Punkte mitgezählt, damit das Bild beim Drehen nicht springt
+  readonly room?: readonly PlanarSupport[]
   // Name des Bilds für Vorlesehilfen, wenn es kein Freikörperbild ist (Schritt 3a)
   readonly title?: string
 }
@@ -123,7 +127,7 @@ export function wobbleAt(part: WobblePart | null, p: Pt, s: number): Pt {
 export function scalePoints(fig: PlanarFigure): Pt[] {
   const pts: Pt[] = [...fig.members.flatMap((m) => [m.a, m.b])]
   for (const d of fig.discs ?? []) pts.push({ x: d.c.x - d.r, y: d.c.y - d.r }, { x: d.c.x + d.r, y: d.c.y + d.r })
-  for (const s of [...fig.supports, ...(fig.release ?? []), ...(fig.ghosts ?? [])]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
+  for (const s of [...fig.supports, ...(fig.release ?? []), ...(fig.ghosts ?? []), ...(fig.room ?? [])]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
   for (const l of [...fig.loads, ...(fig.ghostLoads ?? [])]) if (l.kind === 'rope') pts.push(l.pulley)
   return pts
 }

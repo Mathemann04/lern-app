@@ -4592,3 +4592,10 @@ Neue Entscheidungen unten anfügen.
   - **Skizze der Schichten im Bauteil** gehört zu Klausuraufgabe 8 (Schritt 11), **Sintern** zu Schritt 13.
   - **Probeklausur zuerst nur Teil Fertigungsverfahren,** halb so lang wie die Klausur. Offene Antworten hakt man nach der Abgabe selbst ab, die Uhr steht dann. Bestanden ab 40 % bleibt eine Schätzung.
   - **Beträge und Zahlen runden kaufmännisch** (eine 5 wird aufgerundet), auch wenn der Rechner sie knapp verfehlt.
+- 01.01.2027: **M11 Schritt 3c-3** (Ausnahmewinkel, Stufe 5). Entschieden beim Bauen:
+  - **Eigener Baustein** statt eines Anteils von „Mehrteilig mit Gelenk“: Das Thema steht nur im Lehrbuch, so lässt es sich abwählen.
+  - **Die Matrix heißt $K$,** nicht $A$ wie im Buch, weil $A$ schon ein Lager ist.
+  - **Nur Winkel von $0^\circ$ bis $90^\circ$,** gemessen zur Waagrechten; in diesem Bereich gibt es genau einen Ausnahmewinkel. Das Bild der Aufgabe steht mindestens $15^\circ$ daneben, damit es nichts verrät.
+  - **Bei zwei Teilen nur die zwei Momentengleichungen** ohne weitere Unbekannte (oder der eingehängte Teil allein), nie das volle System mit sechs Zeilen.
+  - **Immer auch die Stützkraft dicht neben dem Ausnahmewinkel:** Erst die riesige Zahl zeigt, warum man auch in der Nähe nicht bauen darf.
+  - **Bild zum Drehen mit Kurve** statt nur „So wackelt es“: Man sieht, dass die Kraft auf beiden Seiten mit verschiedenem Vorzeichen wächst.
