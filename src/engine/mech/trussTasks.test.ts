@@ -670,7 +670,7 @@ describe('Fachwerke: Fehler, Karten, Auswahl', () => {
     for (const t of examples('tm-fachwerk-beweglich')) expect(countTruss(t.truss).f === 0 && countTruss(t.truss).mobility > 0).toBe(true)
     expect(examples('tm-nullstab').every((t) => t.steps.some((s) => s.multi))).toBe(true)
     expect(examples('tm-knotenpunkt').at(-1)!.steps.at(-1)!.id).toBe('grenze')
-    expect(examples('tm-fachwerk-last')[0].steps[0].id).toBe('aufteilen')
+    for (const t of examples('tm-fachwerk-last')) expect(t.steps[0].id).toBe('aufteilen')
   })
 
   it('Bausteine: jede Aufgabe liegt in einer spielbaren Menge, gezogen wird nur Angekreuztes', () => {

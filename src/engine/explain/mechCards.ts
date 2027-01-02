@@ -469,7 +469,7 @@ export const MECH_CARD_LIST: readonly Card[] = [
       T`\text{2 Stäbe, Kraft längs } S_1 \Rightarrow S_2 = 0`,
       T`\text{3 Stäbe, } S_1 \parallel S_2\text{, unbelastet} \Rightarrow S_3 = 0`,
     ],
-    memo: 'Ein Nullstab hat bei der gegebenen Last keine Kraft. Man sieht ihn ohne Rechnung. Regel 1: An einem unbelasteten Knoten treffen sich nur zwei Stäbe, nicht in einer Linie: beide sind null. Regel 2: Zwei Stäbe, und die äußere Kraft wirkt genau in Richtung des einen: der andere ist null. Regel 3: An einem unbelasteten Knoten treffen sich drei Stäbe, zwei davon in einer Linie: der dritte ist null. Dann die gefundenen wegdenken und von vorn prüfen, bis nichts mehr dazukommt.',
+    memo: 'Ein Nullstab hat bei der gegebenen Last keine Kraft. Man sieht ihn ohne Rechnung. Regel 1: An einem unbelasteten Knoten treffen sich nur zwei Stäbe, nicht in einer Linie: beide sind Nullstäbe. Regel 2: Zwei Stäbe, und die äußere Kraft wirkt genau in Richtung des einen: der andere ist ein Nullstab. Regel 3: An einem unbelasteten Knoten treffen sich drei Stäbe, zwei davon in einer Linie: der dritte ist ein Nullstab. Dann die gefundenen wegdenken und von vorn prüfen, bis nichts mehr dazukommt.',
     note: 'Unbelastet heißt: keine Last und keine Lagerkraft. Ein Lagerknoten ist also fast nie unbelastet. Nullstäbe lässt man nur beim Rechnen weg, nicht beim Bauen: Sie halten Knoten in ihrer Lage, und bei einer anderen Last tragen sie mit.',
     when: 'Vor dem Knotenpunktverfahren: Jeder Nullstab spart Rechnung.',
     examples: [{ mech: { block: 'nullstab', level: 1, seed: 1 } }, { mech: { block: 'nullstab', level: 3, seed: 1 } }],
@@ -509,7 +509,7 @@ export const MECH_CARD_LIST: readonly Card[] = [
     memo: T`Im idealen Fachwerk greifen Kräfte nur an Knoten an. Steht eine Last auf einem Stab, verteilst du sie vorher auf seine beiden Knoten, so wie ein Balken auf zwei Lagern sie verteilen würde: $x$ ist der Abstand vom Knoten $I$, $l$ die Länge des Stabs. Der nähere Knoten bekommt mehr, beide zusammen die ganze Last. Steht die Last genau in der Mitte, bekommt jeder die Hälfte.`,
     note: 'Auch das Eigengewicht eines Stabs verteilt man so: je zur Hälfte auf seine Endknoten. Im belasteten Stab selbst kommt zur Stabkraft noch eine Biegung dazu, die das ideale Fachwerk nicht erfasst.',
     when: 'Wenn eine Last, ein Gewicht oder ein Rad nicht genau über einem Knoten steht.',
-    examples: [{ mech: { block: 'knoten', level: 5, seed: 2 } }],
+    examples: [{ mech: { block: 'knoten', level: 5, seed: 2 } }, { mech: { block: 'knoten', level: 5, seed: 5 } }],
     errors: ['tm-fachwerk-aufteilen'],
   },
 ]
