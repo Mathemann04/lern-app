@@ -7,6 +7,7 @@ import type { Expr } from '../../engine/expr/types.ts'
 import { type TaskRef, formatTaskNumber } from '../../engine/tasks/taskNumber.ts'
 import { recordAttempt, recordError } from '../../state/progress.ts'
 import { addReport } from '../../state/reports.ts'
+import { recordDaily } from '../../state/daily.ts'
 import { isInReview, recordReview } from '../../state/reviews.ts'
 import { questionNoOf } from '../practice.ts'
 import type { ExplanationDetail, PracticeMode } from '../../state/storage.ts'
@@ -19,6 +20,7 @@ import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { CardSheetButton, TaskCardLinks } from '../cards/CardSheet.tsx'
 import type { CourseEngine } from '../courseEngines.ts'
+import { isDailyCourse } from '../catalog.ts'
 import { nextTaskHref, taskExitHref } from '../routes.ts'
 import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
 import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar } from '../task/TaskParts.tsx'
@@ -94,6 +96,8 @@ export function TaskScreen({ course, engine, taskRef, focus = null, mix = null, 
     recorded.current = true
     recordAttempt({ course, level, mode: practiceMode, clean: mistakes === 0 })
     if (isQuestion) recordReview(course, seed, mistakes === 0)
+    // Kurze Fragen für jeden Tag (M11 Schritt 4b): „heute 2 von 5“
+    if (isDailyCourse(course)) recordDaily(course, seed)
   }, [finished, course, level, seed, isQuestion, mistakes, practiceMode])
 
   return (
@@ -1260,7 +1264,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           href={nextTaskHref(course, task.ref.level, practiceMode, focus, mix, review)}
           className="flex-1 rounded-xl bg-accent-700 px-4 py-3 text-center text-lg font-medium text-on-accent hover:bg-accent-800"
         >
-          Nächste Aufgabe
+          {isDailyCourse(course) ? 'Weiter' : 'Nächste Aufgabe'}
         </a>
         <a
           href={taskExitHref(course, mix, review)}

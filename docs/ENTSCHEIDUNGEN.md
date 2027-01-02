@@ -4607,3 +4607,11 @@ Neue Entscheidungen unten anfügen.
   - **Zu grob gerundet zählt beim Üben voll,** mit dem Hinweis auf die Rundung; erst in der Probeklausur gibt es dafür die halben Punkte, wie in den anderen Fächern. Danach rechnet die App mit der eingetippten Zahl weiter, sonst kostete eine grobe Rundung Folgepunkte.
   - **Gelenkkräfte an einem genannten Teil:** Mit einer falschen Lagerkraft liefern die beiden Teile verschiedene Werte, darum sagt die Frage, wo gerechnet wird.
   - **Abzählen vor dem Rechnen** kostet in Aufgabe 4 zwei Punkte; wer sich verzählt und dazu passend urteilt, bekommt den zweiten.
+- 02.01.2027: **M11 Schritt 4b** (kurze Fragen für jeden Tag). Entschieden beim Bauen:
+  - **Fünf am Tag,** in fester Mischung: eine zur Wertigkeit, je zwei zu „bestimmt oder nicht“ und „welche Gleichung zuerst“, weil darin mehr verschiedene Fälle stecken.
+  - **Fällige Wiederholungen zählen mit:** Wer zwei falsche vom Vortag wiederholt, bekommt noch drei neue. Nur wenn mehr fällig sind, werden es mehr als fünf.
+  - **Keine eigene Kachel:** Die Fragen stehen nur hinter „Wiederholen“ auf der Klausur-Karte und im Klausur-Überblick, damit die Liste der Tätigkeiten übersichtlich bleibt.
+  - **Eine falsche Frage kommt mit einem anderen Tragwerk wieder,** nie mit demselben Bild, sonst merkt man sich nur die Antwort.
+  - **Alle Urteile gleich oft:** Bei „bestimmt oder nicht“ kommen bestimmt, unbestimmt, verschieblich und die Ausnahmefälle etwa gleich oft vor, Raten lohnt sich nicht.
+  - **Der Tag wechselt um Mitternacht** nach der Uhr des Geräts. Übersprungene Fragen zählen nicht.
+  - **Klausuraufgaben zur Wiederholung bleiben davon getrennt:** Sie dauern viel länger und haben einen eigenen Knopf.

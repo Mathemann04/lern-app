@@ -32,6 +32,6 @@ Allgemeines zum Klausurmodus in `klausur.md`, Bauplan mit neun Aufgaben in docs/
   Abgabe), `ExamOption.statics` ein Freikörperbild als Antwort (dann eine Spalte). `ExamItem.wide`: lange Gleichungen auch am Laptop
   in einer Spalte, sonst werden sie zu klein. Gezeichnet mit `StaticsFigure`, nachgeladen wie in der Tätigkeit.
 - **Wiederholung:** ganze Aufgaben unter 80 % der Punkte kommen am nächsten Tag mit neuen Zahlen (allgemein,
-  `recordExamTaskReview`). Die kurzen Fragen für jeden Tag folgen in Schritt 4b.
+  `recordExamTaskReview`). Kurze Fragen für jeden Tag: `mechanik-kurz.md`.
 - **Tests:** `mechExam.test.ts` prüft das Gleichgewicht unabhängig (Summen an allen Teilen), Folgefehler, Eintippen, dass nichts
   verraten wird, und die Abwechslung; `e2e/mechanik-klausur.spec.ts` spielt beide Aufgaben durch.

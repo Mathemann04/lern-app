@@ -9,6 +9,7 @@ import {
   examSubjectOf,
   examTaskOf,
   hasBlockNumbers,
+  isDailyCourse,
   mockInfoOf,
   isAreaAvailable,
   isCourseAvailable,
@@ -101,6 +102,8 @@ export function parseRoute(fullPath: string): Route {
     const [, kind, id] = catalog
     if (kind === 'thema') {
       const found = courseById(id)
+      // Kurze Fragen für jeden Tag haben keine eigene Seite: zum Fach
+      if (found && isDailyCourse(id)) return { page: 'subject', id: found.subject.id }
       return found && isCourseAvailable(found.course) ? { page: 'course', id } : { page: 'home' }
     }
     const found = areaById(id)
@@ -157,6 +160,12 @@ export function parseRoute(fullPath: string): Route {
     const course = own ? courseForBlock(given, own.block) : given
     const found = courseById(course)
     if (!found || !isCourseAvailable(found.course)) return { page: 'home' }
+    // Kurze Fragen für jeden Tag (M11 Schritt 4b) gehören immer zu „Wiederholen“ ihres Fachs, geführt
+    if (isDailyCourse(course)) {
+      const plain = { page: 'practice', course, mode: 'guided', level: 1, focus: null, mix: null, review: found.subject.id } as const
+      if (ref && !own) return { ...plain, seed: ref.seed }
+      return number === '1' ? { ...plain, seed: null } : { page: 'home' }
+    }
     const mode: PracticeMode = prefix === 'frei' ? 'free' : 'guided'
     const params = new URLSearchParams(query)
     const focus = params.get('fokus') || null
@@ -193,9 +202,10 @@ export const nextTaskHref = (course: string, level: Level, mode: PracticeMode, f
 export const mixHref = (subject: string) => `#/mischen/${subject}`
 export const mixPracticeHref = (subject: string, level: Level) => `#/mischen/${subject}/${level}`
 
-// Wohin X und „Zur Übersicht" einer Aufgabe führen: aus der Wiederholung zur Startseite, aus der Mischung zur
-// Mischung, sonst zum Thema
-export const taskExitHref = (course: string, mix?: string | null, review?: string | null) => (review ? '#/' : mix ? mixHref(mix) : courseHref(course))
+// Wohin X und „Zur Übersicht" einer Aufgabe führen: aus der Wiederholung zur Startseite (kurze Fragen für jeden Tag: zum
+// Fach, dort steht „Wiederholen“), aus der Mischung zur Mischung, sonst zum Thema
+export const taskExitHref = (course: string, mix?: string | null, review?: string | null) =>
+  review ? (isDailyCourse(course) ? subjectHref(review) : '#/') : mix ? mixHref(mix) : courseHref(course)
 
 export const subjectHref = (id: string) => `#/fach/${id}`
 export const areaHref = (id: string) => `#/gebiet/${id}`

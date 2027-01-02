@@ -7,7 +7,8 @@ fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fert
 Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fertig (04.12.2026, zwei Teile mit Gelenk in Stufe 5
 mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), 3c-2b fertig (07.12.2026,
 drei Teile mit schrägem Loslager in Stufe 5), 3c-3 fertig (01.01.2027, Ausnahmewinkel), 4a fertig
-(01.01.2027, Klausur-Karte, Klausur-Überblick, Klausuraufgaben 3 und 4), als Nächstes 4b (kurze Fragen für jeden Tag).
+(01.01.2027, Klausur-Karte, Klausur-Überblick, Klausuraufgaben 3 und 4), 4b fertig (02.01.2027, kurze Fragen für jeden Tag),
+als Nächstes 5a (Fachwerke, Teil 1).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -648,7 +649,10 @@ dunkel), Pull Request.
      Gelenkkraft. Auswählen oder eintippen, Folgefehler werden nachgerechnet, nach der Abgabe „Lösung im Bild“. Aufgaben unter
      80 % kommen am nächsten Tag mit neuen Zahlen wieder. Später: Aufgabe 3 auch mit Buchstaben.
    - **4b:** kurze Fragen für jeden Tag in der Wiederholung des Fachs (Wertigkeit, bestimmt oder nicht, welche Gleichung zuerst),
-     wie bei Mathe und Chemie.
+     wie bei Mathe und Chemie. **Gebaut (02.01.2027):** `src/engine/mech/quickQuestions.ts`, 29 Fragen mit je 50 Tragwerken. Fünf
+     am Tag (eine zur Wertigkeit, zwei „bestimmt oder nicht“, zwei „welche Gleichung“) über „Wiederholen“ auf der Klausur-Karte und
+     im Klausur-Überblick. Falsche kommen mit anderem Tragwerk nach drei Aufgaben, dann nach 1, 3, 7 und 21 Tagen wieder und zählen
+     zu den fünf. Danach „Für heute ist alles wiederholt“, mit dem Weg zu einer fälligen Klausuraufgabe.
 5. **Fachwerke**
    - **5a:** Fachwerke erzeugen und zeichnen, Aufbau und Bestimmtheit, Nullstäbe antippen, Knotenpunktverfahren mit
      Stabkrafttabelle.

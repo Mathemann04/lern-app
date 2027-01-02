@@ -5,6 +5,7 @@ import { setCourseLevel, setMixLevel, setMixSkipped, setSkippedParts } from '../
 import { AreaIcon } from '../AreaIcon.tsx'
 import { BackLink } from '../BackLink.tsx'
 import { type MockInfo, type Subject, mocksOf, subjectById, subjectCourseIds } from '../catalog.ts'
+import { useDailyState, questionsText } from '../daily.ts'
 import {
   CONFIDENCE_LABEL,
   type Confidence,
@@ -268,9 +269,11 @@ function ReviewSection({ subject }: { subject: Subject }) {
   )
 }
 
-// Mathe (M13 Schritt 2): fällige Klausuraufgaben (unter 80 % der Punkte, am nächsten Tag wieder)
+// Mathe (M13 Schritt 2): fällige Klausuraufgaben (unter 80 % der Punkte, am nächsten Tag wieder); Mechanik dazu die kurzen
+// Fragen für heute (M11 Schritt 4b)
 function ExamReviewSection({ subject }: { subject: Subject }) {
   const { due, waiting } = examTaskReviews(subject.id)
+  const daily = useDailyState(subject)
   return (
     <section aria-labelledby="overview-review" className="space-y-3 rounded-2xl bg-accent-50 p-4">
       <h2 id="overview-review" className="text-xl font-semibold">
@@ -278,15 +281,31 @@ function ExamReviewSection({ subject }: { subject: Subject }) {
       </h2>
       <p className="text-pretty text-zinc-700" data-testid="overview-review-text">
         {due.length > 0
-          ? `Heute ${due.length === 1 ? 'ist 1 Klausuraufgabe' : `sind ${due.length} Klausuraufgaben`} fällig, bei denen du weniger als 80 % der Punkte hattest.`
+          ? `Heute ${due.length === 1 ? 'ist 1 Klausuraufgabe' : `sind ${due.length} Klausuraufgaben`} fällig, bei ${due.length === 1 ? 'der' : 'denen'} du weniger als 80 % der Punkte hattest.`
           : waiting > 0
-            ? `Heute ist nichts fällig. ${waiting === 1 ? '1 Klausuraufgabe kommt' : `${waiting} Klausuraufgaben kommen`} später wieder, mit neuen Zahlen.`
-            : 'Heute ist nichts fällig. Klausuraufgaben mit weniger als 80 % der Punkte kommen hier am nächsten Tag wieder, mit neuen Zahlen.'}
+            ? `${daily ? 'Heute ist keine Klausuraufgabe fällig.' : 'Heute ist nichts fällig.'} ${waiting === 1 ? '1 Klausuraufgabe kommt' : `${waiting} Klausuraufgaben kommen`} später wieder, mit neuen Zahlen.`
+            : `${daily ? 'Heute ist keine Klausuraufgabe fällig.' : 'Heute ist nichts fällig.'} Klausuraufgaben mit weniger als 80 % der Punkte kommen hier am nächsten Tag wieder, mit neuen Zahlen.`}
       </p>
-      {due.length > 0 && (
-        <a href={examTaskHref(subject.id, due[0])} className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800">
-          Wiederholen
-        </a>
+      {daily && (
+        <p className="text-pretty text-zinc-700" data-testid="overview-daily-text">
+          {daily.open > 0
+            ? `Für heute ${daily.open === 1 ? 'ist' : 'sind'} ${daily.done > 0 ? 'noch ' : ''}${questionsText(daily.open)} offen: ${subject.daily!.course.description}.`
+            : 'Die kurzen Fragen für heute sind erledigt.'}
+        </p>
+      )}
+      {(due.length > 0 || (daily && daily.open > 0)) && (
+        <div className="flex flex-wrap gap-2">
+          {daily && daily.open > 0 && (
+            <a href={reviewHref(subject.id)} className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800">
+              Kurze Fragen
+            </a>
+          )}
+          {due.length > 0 && (
+            <a href={examTaskHref(subject.id, due[0])} className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800">
+              {daily ? 'Klausuraufgabe wiederholen' : 'Wiederholen'}
+            </a>
+          )}
+        </div>
       )}
     </section>
   )

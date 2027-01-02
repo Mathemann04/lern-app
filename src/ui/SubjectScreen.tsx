@@ -4,6 +4,7 @@ import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
 import { CourseTile } from './AreaScreen.tsx'
 import { type Area, type Subject, examTasksText, hasMixTile, isAreaAvailable, isCourseAvailable, mocksOf, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
+import { useDailyState, questionsText } from './daily.ts'
 import { mockSummary, pointsText } from './examOverview.ts'
 import { areaHref, examOverviewHref, examTaskHref, mixHref, mockHref, reviewHref } from './routes.ts'
 
@@ -227,6 +228,9 @@ function BlockExamCard({ subject }: { subject: Subject }) {
   const { due } = examTaskReviews(subject.id)
   // Werkstoffkunde (M5 Schritt 3c): wie Chemie die heute fälligen Fragen aller Themen
   const questions = subject.examBlocks?.reviewQuestions ? dueReviewsOf(subjectCourseIds(subject)).length : null
+  // Mechanik (M11 Schritt 4b): jeden Tag fünf kurze Fragen; fällige Klausuraufgaben stehen dabei
+  const daily = useDailyState(subject)
+  const examDue = due.length === 0 ? '' : due.length === 1 ? '1 Klausuraufgabe fällig' : `${due.length} Klausuraufgaben fällig`
   return (
     <section aria-labelledby={`exam-${subject.id}`} data-tone="teal" className="space-y-3 rounded-2xl border border-accent-200 bg-accent-50 p-4">
       <div className="flex items-center gap-3">
@@ -237,7 +241,15 @@ function BlockExamCard({ subject }: { subject: Subject }) {
       </div>
       <ul className={`grid gap-2 ${mocks.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         <li>
-          {questions !== null ? (
+          {daily && daily.open > 0 ? (
+            <a href={reviewHref(subject.id)} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`} data-testid="review-due">
+              <span className="font-semibold">Wiederholen</span>
+              <span className="text-sm text-pretty">
+                {daily.done > 0 ? `noch ${questionsText(daily.open)}` : questionsText(daily.open)}
+                {examDue && `, ${examDue}`}
+              </span>
+            </a>
+          ) : questions !== null ? (
             questions > 0 ? (
               <a href={reviewHref(subject.id)} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`} data-testid="review-due">
                 <span className="font-semibold">Wiederholen</span>
@@ -252,12 +264,12 @@ function BlockExamCard({ subject }: { subject: Subject }) {
           ) : due.length > 0 ? (
             <a href={examTaskHref(subject.id, due[0])} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`} data-testid="review-due">
               <span className="font-semibold">Wiederholen</span>
-              <span className="text-sm">{due.length === 1 ? '1 Klausuraufgabe fällig' : `${due.length} Klausuraufgaben fällig`}</span>
+              <span className="text-sm">{examDue}</span>
             </a>
           ) : (
             <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="review-none">
               <span className="font-semibold text-zinc-600">Wiederholen</span>
-              <span className="text-sm text-zinc-500">nichts fällig</span>
+              <span className="text-sm text-zinc-500">{daily ? 'für heute erledigt' : 'nichts fällig'}</span>
             </div>
           )}
         </li>

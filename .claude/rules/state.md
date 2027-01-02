@@ -37,3 +37,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 8b-5: `MockRecord.forms` (grobe Formen je Aufgabe, nur mit `blocks`, je höchstens `MAX_FORM_LENGTH` 500 Zeichen,
   sonst fehlen nur sie), `recentMockForms(key)` für die Wahl einer neuen Nummer. Gespeichert ist weiter nur eine laufende
   Probeklausur für alle Schlüssel.
+- Kurze Fragen für jeden Tag (M11 Schritt 4b): `daily.ts`, Schlüssel `rechenweg-taeglich` (je Thema Tag in Ortszeit und heute
+  beantwortete Nummern), „Fortschritt löschen“ leert ihn; mehr in `mechanik-kurz.md`.
