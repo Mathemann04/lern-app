@@ -28,6 +28,7 @@ import { FigureDrawing } from '../chem/ChemFigure.tsx'
 import { FigureById, FigureChoice } from '../FigureById.tsx'
 import type { SpotTap } from './SpotTap.tsx'
 import { PictureOrder } from './PictureOrder.tsx'
+import { RodPick } from './RodPick.tsx'
 import { SpotLabels } from './SpotLabels.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
 import { isKonFigureId } from '../../engine/kon/figures.ts'
@@ -161,7 +162,7 @@ function TaskHeader({ course, mix, review, task, stepIndex }: { course: string; 
   return (
     <section className="space-y-3">
       <TaskIntro course={course} mix={mix} review={review} taskRef={task.ref} functionLatex={task.functionLatex} instruction={task.instruction} note={task.note} situation={task.situation} />
-      {task.statics && <StaticsFigure figure={task.statics} />}
+      {task.statics && !task.staticsInSteps && <StaticsFigure figure={task.statics} />}
       {task.graph && <FunctionGraph graph={task.graph} />}
       {established.length > 0 && (
         <div className="space-y-2 rounded-xl bg-zinc-50 px-4 py-3" aria-label="Bisher">
@@ -339,6 +340,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
   const lastWrong = step.choices.find((c) => c.id === wrongPicks.at(-1))
   // Antworten als Bilder (M7, „Bild wählen“; M11 Schritt 2a: Freikörperbilder) in zwei Spalten
   const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch || isPictureFigure(c.figure))
+  // Stäbe eines Fachwerks antippen (M11 Schritt 5a): RodPick zeichnet das Bild selbst
+  const rods = step.multi && step.statics?.kind === 'truss' && step.choices.every((c) => c.rod !== undefined) ? step.statics : null
   // Antworten sind Pfeile im Bild (M11 Schritt 2b-1): im Bild antippen oder als kurze Knöpfe in einem Raster
   const arrows = step.statics !== undefined && step.choices.length > 0 && step.choices.every((c) => c.arrow !== undefined)
   const tap = arrows
@@ -390,9 +393,9 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {step.series && <SeriesChart key={step.id} figure={step.series} solved={solved} />}
       {step.target && <TargetFigure key={step.id} figure={step.target} solved={solved} />}
       {step.gauss && <GaussCurve key={step.id} figure={step.gauss} solved={solved} />}
-      {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} tap={tap} />}
+      {step.statics && !rods && <StaticsFigure key={step.id} figure={step.statics} label={step.title} tap={tap} />}
       {step.forces && !step.multi && <ForceFigure key={step.id} figure={step.forces} />}
-      {arrows && !solved && <p className="text-sm text-zinc-600">Tippe den Pfeil im Bild an oder wähle seinen Namen.</p>}
+      {arrows && !solved && <p className="text-sm text-zinc-600">{step.statics?.kind === 'truss' ? (step.choices[0].arrow!.startsWith('n') ? 'Tippe den Knoten im Bild an oder wähle ihn unten.' : 'Tippe den Stab im Bild an oder wähle ihn unten.') : 'Tippe den Pfeil im Bild an oder wähle seinen Namen.'}</p>}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}
 
       {step.drag && step.drawing ? (
@@ -421,6 +424,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
         <MatchAnswers match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
       ) : step.forces && step.multi ? (
         <ForcePick figure={step.forces} choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
+      ) : rods ? (
+        <RodPick key={step.id} figure={rods} choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : step.multi ? (
         <MultiAnswers choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : (
@@ -517,6 +522,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
                 ? pictureOrder
                   ? 'Oben stehen die Bilder jetzt in der richtigen Reihenfolge.'
                   : 'Oben steht bei jedem Eintrag, an welche Stelle er gehört.'
+                : rods
+                  ? 'Oben steht zu jedem falschen und jedem vergessenen Stab der Grund.'
                 : `Oben steht bei jeder ${labels ? 'Nummer' : step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
               {/* Nur Wissensfragen kommen wieder (erzeugte Aufgaben wie Freikörperbilder oder „Beschriften“ nicht) */}
               {report && ' Die Frage kommt später noch einmal.'}
@@ -1187,7 +1194,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
         <p className="text-zinc-600">
           {mistakes === 0
             ? 'Alles beim ersten Versuch richtig.'
-            : task.steps.some((st) => st.forces && st.multi) || (task.steps.some((st) => st.order || st.match) && task.steps.some((st) => st.choices.length > 0 && !st.multi))
+            : task.steps.some((st) => (st.forces || st.statics) && st.multi) || (task.steps.some((st) => st.order || st.match) && task.steps.some((st) => st.choices.length > 0 && !st.multi))
               ? // auch gemischte Aufgaben (Bilder ordnen, dann eine Frage): der Fehler kann in jedem Schritt liegen
                 'Nicht alles beim ersten Versuch richtig.'
               : task.steps.some((st) => st.multi)
@@ -1217,7 +1224,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
                   <RichText text={task.resultQuestion} className="text-zinc-800" />
                 </div>
               )}
-              <p className="text-sm text-zinc-600">{task.steps.some((st) => st.forces && st.multi)
+              <p className="text-sm text-zinc-600">{task.steps.some((st) => (st.forces || st.statics) && st.multi)
                   ? 'Lösung'
                   : task.steps.some((st) => st.multi)
                   ? 'Richtige Aussagen'

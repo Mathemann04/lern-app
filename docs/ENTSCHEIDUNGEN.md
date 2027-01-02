@@ -4615,3 +4615,10 @@ Neue Entscheidungen unten anfügen.
   - **Alle Urteile gleich oft:** Bei „bestimmt oder nicht“ kommen bestimmt, unbestimmt, verschieblich und die Ausnahmefälle etwa gleich oft vor, Raten lohnt sich nicht.
   - **Der Tag wechselt um Mitternacht** nach der Uhr des Geräts. Übersprungene Fragen zählen nicht.
   - **Klausuraufgaben zur Wiederholung bleiben davon getrennt:** Sie dauern viel länger und haben einen eigenen Knopf.
+- 02.01.2027: **M11 Schritt 5a** (Fachwerke, Teil 1). Entschieden beim Bauen:
+  - **Drei Bausteine, jeder in allen fünf Stufen:** So lässt sich auch nur „Nullstäbe“ üben. Ab Stufe 3 kommen sie auch zusammen in einer Aufgabe vor.
+  - **Nullstäbe werden einmal geprüft,** nicht einzeln beim Antippen, sonst findet man sie durch Probieren. Danach steht zu jedem falschen und jedem vergessenen Stab der Grund.
+  - **Das Bild steht bei den Nullstäben nur einmal da,** direkt zum Antippen unter der Frage.
+  - **Nur Nullstäbe, die man mit den drei Regeln findet:** Fachwerke, in denen ein Stab nur zufällig null ist, kommen nicht vor.
+  - **Große Fachwerke rechnet die geführte Aufgabe nicht ganz durch:** Gefragt sind zwei bis drei Knoten, der Rest steht in der Tabelle und läuft mit „Knoten für Knoten“ ab.
+  - **Zug und Druck immer mit Farbe und Wort,** damit es auch ohne Farbensehen klar ist.

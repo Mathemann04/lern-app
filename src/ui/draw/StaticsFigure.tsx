@@ -5,6 +5,7 @@ import { RichText } from '../RichText.tsx'
 import { type ArrowTap, type Highlight, PlanarStatics } from './PlanarFigure.tsx'
 import { STATICS_MARGIN, STATICS_W } from './staticsLayout.ts'
 import { ThingFigure } from './ThingFigure.tsx'
+import { JointStatics, TrussFigure } from './TrussFigure.tsx'
 
 // Tragwerk als Bild (M11, docs/PLAN-M11.md „Bilder“): Balken, Lager wie im Skript (Festlager direkt auf der Schraffur,
 // Loslager mit Strich und Spalt, Einspannung als Wand), Lasten, Maßkette und Achsenkreuz mit Drehsinn. Im Freikörperbild
@@ -399,6 +400,13 @@ type Props = { figure: Figure; label?: string; tap?: ArrowTap }
 // Balken (Stufen 1 bis 3) oder ebenes Tragwerk (ab Stufe 4, PlanarFigure.tsx); mit typischem Fehler darunter der Knopf
 // „Typischen Fehler zeigen“ und, eingeblendet, die Erklärung
 export function StaticsFigure({ figure, label, tap }: Props) {
+  // Fachwerk oder freigeschnittener Knoten (Schritt 5a): eigenes Bild mit eigenem Namen
+  if (figure.kind === 'truss') return <TrussFigure figure={figure} tap={tap} />
+  if (figure.kind === 'joint') return <JointStatics figure={figure} />
+  return <FrameStatics figure={figure} label={label} tap={tap} />
+}
+
+function FrameStatics({ figure, label, tap }: { figure: Exclude<Figure, { kind: 'truss' | 'joint' }>; label?: string; tap?: ArrowTap }) {
   // gilt nur für dieses Bild: Bei einer neuen Aufgabe ist der Fehler wieder ausgeblendet
   const [shownFor, setShownFor] = useState<Figure | null>(null)
   // ein echtes Ding (Schritt 2d-1) hat keinen typischen Fehler zum Einblenden

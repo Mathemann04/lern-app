@@ -72,6 +72,9 @@ export type Choice = {
   // Vorlesehilfen („Feld 3“). Haben alle Antworten eine Stelle, lässt sich jede im Bild antippen; dieselben Antworten stehen
   // als Knöpfe darunter. Das Bild muss jede Stelle zeichnen (Tests der Fächer)
   readonly spot?: string
+  // Fachwerk (M11 Schritt 5a, „Nullstäbe antippen“): Nummer des Stabs (ab 0) in step.statics; mit multi lassen sich alle Stäbe im
+  // Bild antippen, dieselbe Wahl steht als Knöpfe darunter. Übersehene Stäbe zählen wie bei den Kräften (missedRuleId, whyMissed)
+  readonly rod?: number
 }
 
 export type GuidedStep = {
@@ -274,6 +277,8 @@ export type GuidedTaskBase = {
   readonly resultSketch?: SketchInput
   // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
   readonly statics?: StaticsFigure
+  // Jeder Schritt zeigt das Bild schon selbst (Nullstäbe antippen, M11 Schritt 5a): oben in der Aufgabe dann nicht noch einmal
+  readonly staticsInSteps?: true
   readonly resultStatics?: StaticsFigure
   // Bild „Stütze drehen“ zum Ergebnis (M11 Schritt 3c-3, Ausnahmewinkel): Regler für den Winkel, Tragwerk und Kurve der Stützkraft
   // (engine/mech/ausnahmeScene.ts, ui/mech/AngleFigure.tsx)

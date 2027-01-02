@@ -70,6 +70,7 @@ import type { MechBlock } from '../mech/frameTasks.ts'
 import type { PartsBlock } from '../mech/freeBodyParts.ts'
 import type { MODELL_BLOCK } from '../mech/thingTasks.ts'
 import type { BESTIMMT_BLOCK } from '../mech/bestimmtTasks.ts'
+import type { FachwerkBlock } from '../mech/trussTasks.ts'
 import type { AUSNAHME_BLOCK } from '../mech/ausnahmeTasks.ts'
 import type { MEHRTEILIG_BLOCK } from '../mech/gelenkTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
@@ -113,7 +114,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
   // M13 Schritt 6a-1
   { id: 'untersuchen', title: 'Funktion untersuchen', description: 'Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten, Polynomdivision, Tangenten' },
-  { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
+  { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten, Fachwerke' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'phys-bewegung', title: 'Physik: Bewegungen', description: 'Gleichförmige Bewegung, Ortsfunktion auf einer Achse, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg, Faktorfragen, freier Fall, senkrechter Wurf, quadratische Gleichung in der Zeit, Einholen und Treffen, Bewegung in Abschnitten, Fahrt mit zwei Grenzen, Ortsfunktion ableiten, Geschwindigkeit integrieren, Umkehrpunkt, Messpunkte' },
   { id: 'phys-diagramme', title: 'Physik: Diagramme', description: 'x-t-, v-t- und a-t-Diagramme lesen, Steigung als Geschwindigkeit oder Beschleunigung, Fläche unter der Kurve als Verschiebung oder Änderung der Geschwindigkeit, Flächen unter der Zeitachse, Weg und Verschiebung, Anfangswert, mittlere Geschwindigkeit, über das Diagramm hinaus rechnen' },
@@ -190,7 +191,7 @@ export type FunctionCardExample = {
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
 // block: Baustein der Lagerkräfte oder (seit Schritt 2a) des Freischneidens
-export type MechCardExample = { readonly mech: { readonly block: MechBlock | PartsBlock | typeof MODELL_BLOCK | typeof BESTIMMT_BLOCK | typeof MEHRTEILIG_BLOCK | typeof AUSNAHME_BLOCK; readonly level: Level; readonly seed: number } }
+export type MechCardExample = { readonly mech: { readonly block: MechBlock | PartsBlock | typeof MODELL_BLOCK | typeof BESTIMMT_BLOCK | typeof MEHRTEILIG_BLOCK | typeof AUSNAHME_BLOCK | FachwerkBlock; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Physik-Karte (M10): eine Rechnung des Baukastens (Tätigkeit, Rechenart, Stufe, Startwert, wahlweise
 // Untertyp wie eine Umrechnung oder Situation); den Rechenweg rechnet die Engine (phys/engine.ts, physCardExample)

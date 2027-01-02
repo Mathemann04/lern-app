@@ -87,7 +87,7 @@ export function beamPlanar(fig: BeamFigure): PlanarFigure {
 
 const planarOf = (fig: StaticsFigure): PlanarFigure => {
   if (fig.kind === 'planar') return fig
-  if (fig.kind === 'thing') throw new Error('Kein Tragwerk')
+  if (fig.kind === 'thing' || fig.kind === 'truss' || fig.kind === 'joint') throw new Error('Kein Tragwerk')
   return beamPlanar(fig)
 }
 

@@ -310,15 +310,16 @@ function FunctionExample({ example }: { example: FunctionCardExample }) {
 function MechExample({ example }: { example: MechCardExample }) {
   const task = useMemo(() => buildMechTask({ level: example.mech.level, seed: blockSeed(example.mech.block, example.mech.seed) }), [example])
   // „Welcher Pfeil ist falsch?“ (Schritt 2b-1): das geprüfte Freikörperbild mit dem falschen Pfeil in Rot
-  const check = task.steps.find((s) => s.statics && s.choices.some((c) => c.arrow !== undefined))
+  const check = task.steps.find((s) => s.statics && s.statics.kind !== 'truss' && s.choices.some((c) => c.arrow !== undefined))
   const wrong = check?.choices.find((c) => c.correct)?.arrow
   return (
     <>
       <StaticsFigure figure={task.statics} />
       {check?.statics && wrong && <StaticsFigure figure={check.statics} label="Freikörperbild mit einem falschen Pfeil (rot)" tap={{ labels: new Set(), onTap: () => {}, found: wrong }} />}
-      <TaskLines task={task} />
+      {/* „An welchem Knoten geht es weiter?“ (Fachwerke) hat kein Ergebnis zum Aufschreiben */}
+      <TaskLines task={{ ...task, steps: task.steps.filter((s) => !s.id.startsWith('wahl-')) }} />
       <RichText text={task.resultText ?? ''} className="text-lg" />
-      <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />
+      <StaticsFigure figure={task.resultStatics} label={task.resultStatics.kind === 'truss' ? undefined : 'Freikörperbild mit den Lagerkräften'} />
       {'resultAngle' in task && task.resultAngle && <AngleFigure sweep={task.resultAngle} />}
     </>
   )
