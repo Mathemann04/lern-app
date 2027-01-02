@@ -321,10 +321,10 @@ describe('Klausur-Start (S11)', () => {
 describe('Spielwiese (M11 Schritt 1b-3)', () => {
   it('nur Tätigkeiten mit Spielwiese, sonst Startseite; gehört zum Bereich Start', () => {
     expect(playgroundHref(MECH_LAGER)).toBe('#/spielwiese/tm-lager')
-    expect(parseRoute(playgroundHref(MECH_LAGER).slice(1))).toEqual({ page: 'playground', course: MECH_LAGER })
+    expect(parseRoute(playgroundHref(MECH_LAGER).slice(1))).toEqual({ page: 'playground', course: MECH_LAGER, tools: false })
     expect(parseRoute('/spielwiese/brueche')).toEqual({ page: 'home' })
     expect(parseRoute('/spielwiese/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(parseRoute('/spielwiese/tm-lager/1')).toEqual({ page: 'home' })
-    expect(sectionOf({ page: 'playground', course: MECH_LAGER })).toBe('home')
+    expect(sectionOf({ page: 'playground', course: MECH_LAGER, tools: false })).toBe('home')
   })
 })

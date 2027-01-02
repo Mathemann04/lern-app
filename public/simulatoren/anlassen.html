@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anlassen, Vergüten, Randschichthärten</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan.
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Becherglas: Bühne im Format 3 zu 2, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+/* Säuren und Basen */
+.stage .hud { grid-template-columns: auto; }
+.stage .hud b { font-size: 1.05rem; line-height: 1.35rem; font-weight: 600; }
+.bar { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); }
+.bar span { display: block; min-width: 0; }
+.bars { display: flex; flex-direction: column; gap: 0.75rem; }
+.bars .small b { font-weight: 600; color: var(--z900); }
+.chip { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
+.chart.strip { height: 4.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.panel .grid3 .choice { padding: 0.375rem 0.375rem; text-align: center; }
+.panel .grid3 .choice small { font-size: 0.6875rem; line-height: 0.875rem; overflow-wrap: anywhere; }
+.panel .grid3 .choice { min-width: 0; }
+.todo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.todo li { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--z200); }
+.todo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo .secondary { align-self: flex-start; font-size: 0.875rem; }
+details.fold > .todo { padding: 0.125rem 0.875rem 0.875rem; }
+.try { order: 1; padding: 0.75rem 1rem; border-bottom: 1px solid var(--z200); }
+.try > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+.try summary { font-weight: 600; }
+.app.closed .try { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) { .try { order: 0; padding: 0; border-bottom: 0; } .try > * { max-width: none; } }
+/* Chemisches Gleichgewicht */
+.chart.qk { height: 5.5rem; }
+.zeile { display: flex; align-items: center; gap: 0.5rem; }
+.zeile > span { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; }
+.zeile > span b { font-weight: 600; color: var(--z900); }
+.zeile .stepbtn { flex: 0 0 auto; width: auto; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0.8125rem; }
+.mengen { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Eisen-Kohlenstoff-Diagramm: Bühne mit zwei Hälften (Diagramm und Gefügebild) */
+.stage .half { position: absolute; inset: 0; }
+#h-diag { background: var(--surface); box-shadow: inset 0 0 0 1px var(--z200); border-radius: 0.75rem; }
+#diag { touch-action: pan-y; cursor: crosshair; }
+.stage:not(.zwei).nur-diag #h-bild, .stage:not(.zwei).nur-bild #h-diag { display: none; }
+.stage.zwei { aspect-ratio: 2 / 1; width: min(100%, 110vh); }
+@supports (height: 1dvh) { .stage.zwei { width: min(100%, 110dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage.zwei { width: min(100%, max(24rem, calc((100vh - 16rem) * 2))); }
+  @supports (height: 1dvh) { .stage.zwei { width: min(100%, max(24rem, calc((100dvh - 16rem) * 2))); } }
+}
+.stage.zwei .half { width: 50%; }
+.stage.zwei #h-bild { left: 50%; }
+.stage.zwei #h-diag { border-radius: 0.75rem 0 0 0.75rem; }
+.stage #gitter { display: none; }
+.stage.gitter #gitter { display: block; }
+.stage.gitter #stage { visibility: hidden; }
+.stage .hud { display: block; left: auto; right: 0.5rem; top: 0.5rem; max-width: min(15rem, 62%); white-space: normal; text-align: right; }
+.stage .hud b, .stage .hud span { display: block; }
+.stage .badge { top: auto; bottom: 0.5rem; right: 0.5rem; left: auto; }
+.stage.nur-diag:not(.zwei) .hud, .stage.nur-diag:not(.zwei) .badge { display: none; }
+.satz b { font-weight: 600; color: var(--z900); }
+.satz { margin: 0; min-height: 2.5rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z700); }
+.balken { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); box-shadow: inset 0 0 0 1px var(--z300); }
+.balken span { display: block; min-width: 0; box-shadow: inset -1px 0 0 rgb(0 0 0 / 0.25); }
+.paar { display: flex; flex-direction: column; gap: 0.375rem; }
+.paar h3 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.chart.hebel { height: 6.5rem; }
+#verfahren .choice, #stahl .choice { min-width: 0; overflow-wrap: anywhere; }
+#mittel .choice, #staehle .choice { min-width: 0; overflow-wrap: anywhere; }
+.chart.mittel { height: 9rem; }
+.farbtafel { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.375rem; }
+.farbtafel span { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; overflow-wrap: anywhere; font-size: 0.75rem; line-height: 1rem; color: var(--z600); border-radius: 0.5rem; padding: 0.25rem; border: 1px solid transparent; }
+.farbtafel span::before { content: ''; display: block; height: 1.25rem; border-radius: 0.375rem; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+.farbtafel span b { font-weight: 600; color: var(--z900); font-variant-numeric: tabular-nums; }
+.farbtafel span.jetzt { border-color: var(--accent-600); background: var(--accent-50); }
+.chart.gitter { height: 11rem; }
+#staehle0 .choice, #staehle2 .choice { min-width: 0; overflow-wrap: anywhere; }
+.merk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.merk .secondary { min-height: 2.75rem; padding: 0 0.875rem; font-size: 0.875rem; }
+.warn { border-left: 2px solid #d97706; padding-left: 0.75rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z700); }
+.warn:empty { display: none; }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Anlassen, Vergüten, Randschichthärten</h1>
+      <p class="lead">Lass gehärteten Stahl an und tausche Härte gegen Zähigkeit. Oder bau eine harte Randschicht über einem zähen Kern.</p>
+    </header>
+
+    <div class="pin" id="pin">
+      <div class="stage nur-diag" id="stagebox">
+        <div class="half" id="h-diag">
+          <canvas id="diag" aria-label="Schaubild zum gewählten Versuch"></canvas>
+        </div>
+        <div class="half" id="h-bild">
+          <canvas id="stage" aria-label="Aufgeschnittener Rundstab in 3D"></canvas>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2. Schaubild und Zahlen funktionieren trotzdem.</div>
+        </div>
+        <div class="hud" id="hud" aria-hidden="true"><b></b><span></span><span></span></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <p class="satz" id="satz" role="status"></p>
+      <div class="actions four">
+        <button type="button" class="primary" id="go">Anlassen</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="seite">Stab zeigen</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="try">
+      <details class="fold" id="probier">
+        <summary>Probier mal</summary>
+        <ul class="todo">
+          <li><p>Gleiche Härte in kürzerer Zeit? Stell 550 °C und 2 h ein, merk dir die Einstellung und such dann bei 600 °C die Zeit mit gleicher Härte.</p><button type="button" class="secondary" id="try-0">Dazu einstellen</button></li>
+          <li><p>Warum heißt hohes Anlassen Vergüten? Vergleiche R<sub>m</sub> und Bruchdehnung bei 200 °C und bei 600 °C.</p><button type="button" class="secondary" id="try-1">Dazu einstellen</button></li>
+          <li><p>Doppelte Aufkohlzeit, doppelte Tiefe? Probier 4 h und 8 h.</p><button type="button" class="secondary" id="try-2">Dazu einstellen</button></li>
+          <li><p>Welche Frequenz nimmst du für eine dünne Härteschicht an einem kleinen Zahnrad? Probier es an der Welle mit 20 mm: erst 10 kHz, dann 300 kHz.</p><button type="button" class="secondary" id="try-3">Dazu einstellen</button></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="out" id="out">
+      <p class="caption" id="caption"></p>
+      <div class="legend" id="diag-legend" aria-label="Linien im Schaubild"></div>
+      <div class="legend" id="farben" aria-label="Farben im Bild"></div>
+
+      <!-- Versuch Anlassen -->
+      <section class="card m0" aria-labelledby="h-kenn">
+        <h2 id="h-kenn">Kennwerte nach dem Anlassen</h2>
+        <div class="scroll"><table class="facts" id="kenn-tab"></table></div>
+        <p class="note" id="kenn-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Nach dem Abschrecken ist Martensit sehr hart, aber spröde. Beim <b>Anlassen</b> wird der Stahl noch einmal erwärmt, weit unter der Härtetemperatur. Ein Teil des zwangsgelösten Kohlenstoffs wandert aus dem Gitter. Härte und Festigkeit sinken, die Zähigkeit steigt stark.</p>
+          <p class="small">Niedrig angelassen bleibt der Stahl hart: Das nennt man <b>Härten</b>. Hoch angelassen wird er fest und zäh zugleich: Das nennt man <b>Vergüten</b>.</p>
+          <p class="small">Die Kerbschlagarbeit zeigt, wie viel Schlag ein gekerbter Stab aushält. Mehr dazu im Simulator zum Kerbschlagbiegeversuch.</p>
+        </details>
+      </section>
+
+      <section class="card m0" aria-labelledby="h-stab">
+        <h2 id="h-stab">Härte im Stab: vor und nach dem Anlassen</h2>
+        <div class="chart mittel"><canvas id="c-stab" aria-labelledby="h-stab"></canvas></div>
+        <div class="legend" id="stab-legend" aria-hidden="true"></div>
+        <div class="scroll"><table class="facts" id="stab-tab"></table></div>
+        <p class="note" id="stab-note"></p>
+      </section>
+
+      <section class="card m0" aria-labelledby="h-hj">
+        <h2 id="h-hj">Gleiche Wirkung: Zeit gegen Temperatur</h2>
+        <p class="small">Heißer und kürzer wirkt wie kühler und länger. Nach Hollomon und Jaffe zählt nur die Zahl <i>P</i> = <i>T</i> · (20 + lg <i>t</i>), mit <i>T</i> in K und <i>t</i> in h.</p>
+        <div class="scroll"><table class="facts" id="hj-tab"></table></div>
+        <div class="merk"><button type="button" class="secondary" id="merken">Einstellung merken</button><p class="small" id="merk-text"></p></div>
+      </section>
+
+      <section class="card m0" aria-labelledby="h-farbe">
+        <h2 id="h-farbe">Anlassfarbe</h2>
+        <div class="farbtafel" id="tafel"></div>
+        <p class="note" id="farb-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Auf blankem Stahl wächst beim Erwärmen eine hauchdünne Oxidschicht, nur einige Nanometer dick. Licht wird an ihrer Ober- und Unterseite zurückgeworfen und überlagert sich. Je nach Dicke bleibt eine andere Farbe übrig, wie bei einem Ölfilm auf Wasser.</p>
+          <p class="small">Die Farbe zeigt also grob, wie heiß das Teil war. Sie hängt aber auch von der Zeit, der Oberfläche und der Luft ab.</p>
+        </details>
+      </section>
+
+      <section class="card m0" aria-labelledby="h-gitter">
+        <h2 id="h-gitter">Was im Gitter passiert</h2>
+        <div class="chart gitter"><canvas id="c-gitter" aria-labelledby="h-gitter"></canvas></div>
+        <div class="legend" id="gitter-legend" aria-hidden="true"></div>
+        <p class="note" id="gitter-note"></p>
+      </section>
+
+      <!-- Versuch Einsatzhärten -->
+      <section class="card m1" aria-labelledby="h-ein" hidden>
+        <h2 id="h-ein">Ergebnis</h2>
+        <div class="scroll"><table class="facts" id="ein-tab"></table></div>
+        <div class="paar"><h3>Gefüge am Rand</h3><div class="balken" id="b-rand" aria-hidden="true"></div><div class="legend" id="l-rand"></div></div>
+        <div class="paar"><h3>Gefüge im Kern</h3><div class="balken" id="b-kern" aria-hidden="true"></div><div class="legend" id="l-kern"></div></div>
+        <p class="note" id="ein-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Einsatzstahl</b> hat wenig Kohlenstoff (unter 0,25 %). So bleibt der Kern zäh. Damit der Rand hart werden kann, bekommt er beim <b>Aufkohlen</b> Kohlenstoff von außen, oft etwa 0,8 %. Danach wird das Teil gehärtet und niedrig angelassen.</p>
+          <p class="small">Die <b>Einsatzhärtungstiefe (CHD)</b> ist der Abstand vom Rand, an dem die Härte unter die Grenzhärte von 550 HV fällt.</p>
+        </details>
+      </section>
+
+      <section class="card m1" aria-labelledby="h-auf" hidden>
+        <h2 id="h-auf">Aufkohlen</h2>
+        <ul class="values" id="auf-werte"></ul>
+        <p class="note" id="auf-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Der Kohlenstoff wandert durch Diffusion in den Stahl. Wie weit er kommt, wächst mit der Wurzel aus der Zeit: Für die doppelte Tiefe braucht man die vierfache Zeit.</p>
+          <p class="small">Heißer geht es schneller, weil der Diffusionskoeffizient <i>D</i> mit der Temperatur stark steigt. Dieselben Werte benutzt der Simulator zur Diffusion.</p>
+        </details>
+      </section>
+
+      <!-- Versuch Induktionshärten -->
+      <section class="card m2" aria-labelledby="h-ind" hidden>
+        <h2 id="h-ind">Ergebnis</h2>
+        <div class="scroll"><table class="facts" id="ind-tab"></table></div>
+        <p class="warn" id="ind-warn"></p>
+        <p class="note" id="ind-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Eine Spule mit Wechselstrom erzeugt im Stahl <b>Wirbelströme</b>. Sie fließen nur in einer dünnen Schicht am Rand und erwärmen sie. Je höher die Frequenz, desto dünner die Schicht.</p>
+          <p class="small">Sofort danach kühlt eine Wasserbrause den Rand ab. Hart wird nur, was vorher Austenit war. Der Kern bleibt, wie er war.</p>
+        </details>
+      </section>
+
+      <section class="card m2" aria-labelledby="h-delta" hidden>
+        <h2 id="h-delta">Eindringtiefe des Stroms</h2>
+        <p class="small"><i>δ</i> = 503 · √(<i>ρ</i> / (<i>μ</i><sub>r</sub> · <i>f</i>)) in m, mit <i>ρ</i> in Ω · m und <i>f</i> in Hz.</p>
+        <div class="scroll"><table class="facts" id="delta-tab"></table></div>
+        <p class="note" id="delta-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Kalter Stahl ist magnetisch. Dann bleibt der Strom in einer hauchdünnen Schicht. Über der Curie-Temperatur (769 °C) ist der Stahl unmagnetisch, und der Strom dringt viel tiefer ein.</p>
+          <p class="small">Die Randschicht wird also zuerst unmagnetisch. Der Strom fließt dann durch sie hindurch und heizt vor allem an der Grenze zum noch magnetischen Stahl. So wandert die Wärme schnell nach innen, bis etwa zur heißen Eindringtiefe.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="dim">
+      <h3>Versuch</h3>
+      <div class="seg wrap" role="group" aria-label="Versuch">
+        <button type="button" id="modus-0" aria-pressed="true">Anlassen</button>
+        <button type="button" id="modus-1" aria-pressed="false">Einsatz&shy;härten</button>
+        <button type="button" id="modus-2" aria-pressed="false">Induktions&shy;härten</button>
+      </div>
+    </div>
+
+    <div id="blk-0" class="stack">
+      <div class="dim">
+        <h3>Gehärteter Stab</h3>
+        <div class="grid2" id="staehle0"></div>
+        <div id="s-d0"></div>
+        <p class="note" id="d0-note"></p>
+      </div>
+      <div class="dim">
+        <h3>Anlassen</h3>
+        <div id="s-tan"></div>
+        <div id="s-iz"></div>
+        <p class="note" id="an-note"></p>
+      </div>
+    </div>
+
+    <div id="blk-1" class="stack" hidden>
+      <div class="dim">
+        <h3>Welle aus 16MnCr5</h3>
+        <div id="s-d1"></div>
+      </div>
+      <div class="dim">
+        <h3>Aufkohlen</h3>
+        <div id="s-tauf"></div>
+        <div id="s-zauf"></div>
+        <div id="s-cs"></div>
+      </div>
+      <div class="dim">
+        <h3>Härten und Anlassen</h3>
+        <p class="note">Nach dem Aufkohlen wird die Welle aus 860 °C in Öl abgeschreckt und 2 h angelassen.</p>
+        <div id="s-tan1"></div>
+      </div>
+    </div>
+
+    <div id="blk-2" class="stack" hidden>
+      <div class="dim">
+        <h3>Welle</h3>
+        <div class="grid2" id="staehle2"></div>
+        <div id="s-d2"></div>
+      </div>
+      <div class="dim">
+        <h3>Erwärmen</h3>
+        <div id="s-ifr"></div>
+        <div id="s-ih"></div>
+        <p class="note">Die Spule ist so eingestellt, dass die Oberfläche am Ende der Heizzeit 900 °C hat. Danach kühlt eine Wasserbrause.</p>
+      </div>
+    </div>
+
+    <details class="fold">
+      <summary><span>So rechnet der Simulator</span></summary>
+      <ul class="small">
+        <li><b>Zeit gegen Temperatur:</b> <i>P</i> = <i>T</i> · (20 + lg <i>t</i>) nach Hollomon und Jaffe, <i>T</i> in K, <i>t</i> in h. Zwei Einstellungen mit gleichem <i>P</i> wirken gleich.</li>
+        <li><b>Anlassschaubild:</b> Die Werte stehen im Datenblatt für einen Rundstab mit 10 mm. Die Stützstellen sind in <i>P</i> umgerechnet, dazwischen wird geradlinig gerechnet. So gilt jede Zeit und Temperatur.</li>
+        <li><b>Festigkeit:</b> R<sub>m</sub> ist aus der Härte umgewertet (DIN EN ISO 18265). R<sub>p0,2</sub> und A kommen aus dem Datenblatt.</li>
+        <li><b>Dicker Stab:</b> Das Härten rechnet der Kern des Simulators „Härten“. Beim Anlassen bleibt kein Gefügebestandteil härter als angelassener Martensit. Bainit, Ferrit und Perlit, die schon weicher sind, bleiben wie sie sind.</li>
+        <li><b>Aufkohlen:</b> C(<i>x</i>, <i>t</i>) = C<sub>s</sub> − (C<sub>s</sub> − C<sub>0</sub>) · erf(<i>x</i> / (2 · √(<i>D</i> · <i>t</i>))), mit <i>D</i> = <i>D</i><sub>0</sub> · exp(−<i>Q</i> / (<i>R</i> · <i>T</i>)), <i>D</i><sub>0</sub> = 2,0 · 10⁻⁵ m²/s und <i>Q</i> = 142 kJ/mol.</li>
+        <li><b>Härten nach dem Aufkohlen:</b> An jeder Stelle wird die Umwandlung mit dem Kohlenstoffgehalt dieser Stelle gerechnet. Martensit hat höchstens 64 HRC (Datenblatt). Wie viel die Randschicht beim Anlassen nachlässt, steht ebenfalls im Datenblatt.</li>
+        <li><b>CHD:</b> Abstand vom Rand, an dem die Härte unter 550 HV fällt.</li>
+        <li><b>Eindringtiefe:</b> heiß mit <i>ρ</i> = 1,2 · 10⁻⁶ Ω · m und <i>μ</i><sub>r</sub> = 1, kalt mit <i>ρ</i> = 0,23 · 10⁻⁶ Ω · m und <i>μ</i><sub>r</sub> = 100.</li>
+        <li><b>Induktionshärten:</b> Wärmeleitung im Rundstab. Die Wärme entsteht dort, wo der Strom fließt: über 769 °C verteilt über die heiße Eindringtiefe, im magnetischen Stahl darunter in einer sehr dünnen Schicht, die 4,4-mal so viel Leistung aufnimmt. Das Magnetfeld bleibt gleich und ist so gewählt, dass die Oberfläche am Ende 900 °C hat. Danach Brause und Umwandlung.</li>
+        <li><b>Härtetiefe beim Induktionshärten:</b> Abstand vom Rand, an dem die Härte unter 80 % der Randhärte fällt.</li>
+        <li><b>Rechenzeit:</b> Nach jeder Änderung rechnet die Seite neu. Braucht dein Gerät dafür länger als 50 ms, rechnet sie erst, wenn du den Regler loslässt.</li>
+        <li><b>Angepasst</b> ist wie im Simulator „Härten“ genau ein Faktor: Die Zeit für den Bainit ist mit 0,3 malgenommen.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Wie verlässlich ist das?</span></summary>
+      <ul class="small">
+        <li><b>Anlassschaubilder:</b> Datenblätter eines Herstellers für 42CrMo4, 34CrMo4, C45E und 16MnCr5. Sie nennen keine Anlassdauer; angenommen sind 2 h. Mit 1 h läge die Härte höchstens 1,2 HRC anders.</li>
+        <li><b>Zeit gegen Temperatur:</b> Die Zahl 20 ist der übliche Wert. Für 0,15 bis 0,45 % C nennt die Quelle 19,5. Der Unterschied ist klein: 550 °C und 2 h entsprechen bei 600 °C 8,3 oder 8,8 min. Die Regel gilt für angelassenen Martensit. Die Sekundärhärte von Werkzeugstählen fehlt.</li>
+        <li><b>Festigkeit:</b> R<sub>m</sub> aus der Umwertung liegt bei hoher Härte bis 7 % unter dem R<sub>m</sub> des Datenblatts. Beide stehen in der Tabelle.</li>
+        <li><b>Dicke Stäbe:</b> Nach dem Anlassen bei 680 °C liegt die Rechnung bis 2 % über der Normklasse (200 mm: 915 statt höchstens 900 MPa), weil Bainit und Perlit im Modell nicht weicher werden.</li>
+        <li><b>Kerbschlagarbeit:</b> nur als Richtung, als Kurve ohne Zahlen nach dem Datenblatt. Für C45 nennt das Datenblatt keine.</li>
+        <li><b>Anlassfarben:</b> Temperaturen „etwa“ nach einer Farbtafel. Die Farbe hängt auch von der Zeit, der Oberfläche und der Luft ab. Die Farbtöne auf dem Bildschirm sind nachempfunden.</li>
+        <li><b>Gitterbild:</b> schematisch. Die Verzerrung ist stark übertrieben.</li>
+        <li><b>Aufkohlen:</b> fester Gehalt am Rand, eben gerechnet, <i>D</i> unabhängig vom Kohlenstoffgehalt. In echt steigt <i>D</i> mit dem Kohlenstoffgehalt, die Schicht wächst dann schneller.</li>
+        <li><b>Grenzhärte:</b> 550 HV nach DIN EN ISO 18203. Laut dem Fachverband AWT gehört sie zu Martensit mit 0,35 % C. Die Rechnung landet bei 0,38 %.</li>
+        <li><b>Kern von 16MnCr5:</b> liegt im Bereich des Datenblatts. Ein Stab mit 10 mm in Öl hat in der Rechnung aber 36 statt 42 HRC. Die Kernfestigkeit liegt bis 8 % unter den Mindestwerten eines zweiten Datenblatts.</li>
+        <li><b>Restaustenit</b> in der aufgekohlten Randschicht wird nicht gerechnet. Er zählt wie Martensit.</li>
+        <li><b>Induktionshärten:</b> stark vereinfacht. <i>ρ</i> und <i>μ</i><sub>r</sub> sind Richtwerte; <i>μ</i><sub>r</sub> hängt in echt von der Feldstärke ab (mit 20 bis 400 ändert sich die Härtetiefe um 17 %). Strom und Temperatur sind nur grob gekoppelt. Beim schnellen Erwärmen liegt die Umwandlung in echt höher; das fehlt. Bei 10 kHz liegt die Rechnung mit 2,7 bis 3,6 mm über Beispielen aus Quellen (1,5 bis 3 mm).</li>
+        <li><b>Ausgangszustand beim Induktionshärten:</b> angenommen, C45 normalgeglüht mit 200 HV, 42CrMo4 vergütet mit 330 HV.</li>
+        <li><b>Stoffwerte:</b> wie im Simulator „Härten“ fest für alle Temperaturen. Spannungen, Verzug und Risse werden nicht gerechnet.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Tabelle: Zahlenwerte</span></summary>
+      <div class="scroll"><table class="facts" id="facts"></table></div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Umwertung nach DIN EN ISO 18265, herausgezogen aus web/haerte/haerte.js */
+var Haerte = (function () { var SPALTE = { rm: 0, hv: 1, hbw: 2, hrb: 3, hrc: 4 }, TAB = [[255,80,76,null,null],[270,85,80.7,41,null],[285,90,85.5,48,null],[305,95,90.2,52,null],[320,100,95,56.2,null],[335,105,99.8,null,null],[350,110,105,62.3,null],[370,115,109,null,null],[385,120,114,66.7,null],[400,125,119,null,null],[415,130,124,71.2,null],[430,135,128,null,null],[450,140,133,75,null],[465,145,138,null,null],[480,150,143,78.7,null],[495,155,147,81.7,null],[510,160,152,null,null],[530,165,156,85,null],[545,170,162,null,null],[560,175,166,null,null],[575,180,171,87.1,null],[595,185,176,null,null],[610,190,181,89.5,null],[625,195,185,null,null],[640,200,190,91.5,null],[660,205,195,92.5,null],[675,210,199,93.5,null],[690,215,204,94,null],[705,220,209,95,null],[720,225,214,96,null],[740,230,219,96.7,null],[755,235,223,null,null],[770,240,228,98.1,20.3],[785,245,233,null,21.3],[800,250,238,99.5,22.2],[820,255,242,null,23.1],[835,260,247,null,24],[850,265,252,null,24.8],[865,270,257,null,25.6],[880,275,261,null,26.4],[900,280,266,null,27.1],[915,285,271,null,27.8],[930,290,276,null,28.5],[950,295,280,null,29.2],[965,300,285,null,29.8],[995,310,295,null,31],[1030,320,304,null,32.2],[1060,330,314,null,33.3],[1095,340,323,null,34.4],[1125,350,333,null,35.5],[1155,360,342,null,36.6],[1190,370,352,null,37.7],[1220,380,361,null,38.8],[1255,390,371,null,39.8],[1290,400,380,null,40.8],[1320,410,390,null,41.8],[1350,420,399,null,42.7],[1385,430,409,null,43.6],[1420,440,418,null,44.5],[1455,450,428,null,45.3],[1485,460,437,null,46.1],[1520,470,447,null,46.9],[1555,480,456,null,47.7],[1595,490,466,null,48.4],[1630,500,475,null,49.1],[1665,510,485,null,49.8],[1700,520,494,null,50.5],[1740,530,504,null,51.1],[1775,540,513,null,51.7],[1810,550,523,null,52.3],[1845,560,532,null,53],[1880,570,542,null,53.6],[1920,580,551,null,54.1],[1955,590,561,null,54.7],[1995,600,570,null,55.2],[2030,610,580,null,55.7],[2070,620,589,null,56.3],[2105,630,599,null,56.8],[2145,640,608,null,57.3],[2180,650,618,null,57.8],[null,660,null,null,58.3],[null,670,null,null,58.8],[null,680,null,null,59.2],[null,690,null,null,59.7],[null,700,null,null,60.1],[null,740,null,null,61.8],[null,760,null,null,62.5],[null,780,null,null,63.3],[null,800,null,null,64],[null,820,null,null,64.7],[null,840,null,null,65.3],[null,860,null,null,65.9],[null,880,null,null,66.4],[null,900,null,null,67],[null,920,null,null,67.5],[null,940,null,null,68]];
+  function umwerten(von, nach, wert) {
+    var a = SPALTE[von], b = SPALTE[nach], rows = TAB.filter(function (r) { return r[a] !== null && r[b] !== null; }), i;
+    if (!rows.length || wert < rows[0][a] || wert > rows[rows.length - 1][a]) return NaN;      // außerhalb der Tabelle: keine Umwertung
+    for (i = 1; i < rows.length; i++) if (wert <= rows[i][a]) return rows[i - 1][b] + (rows[i][b] - rows[i - 1][b]) * (wert - rows[i - 1][a]) / (rows[i][a] - rows[i - 1][a]);
+    return rows[rows.length - 1][b];
+  }
+  return { TAB: TAB, umwerten: umwerten }; })();
+</script>
+<script>
+/* Rechenkern „Härten“ (Auftrag 13): Umwandlung des Austenits beim Abkühlen, Härte, Wärmeleitung im Rundstab. Ohne Oberfläche.
+   Umwandlung nach Li, Niebuhr, Meekisho, Atteridge (1998), Martensit nach Koistinen und Marburger, Härte nach Maynier (1978),
+   Umwandlungstemperaturen nach Andrews (1965). Gehalte in Masseprozent, Temperaturen in Grad Celsius, Zeiten in s. */
+(function (root) {
+  'use strict';
+  var STAHL = {
+    'C45':     { C: 0.45, Si: 0.25, Mn: 0.65, Cr: 0, Mo: 0, Ni: 0 },
+    '42CrMo4': { C: 0.42, Si: 0.25, Mn: 0.75, Cr: 1.05, Mo: 0.22, Ni: 0 },
+    '34CrMo4': { C: 0.34, Si: 0.25, Mn: 0.75, Cr: 1.05, Mo: 0.22, Ni: 0 },
+    '16MnCr5': { C: 0.16, Si: 0.25, Mn: 1.15, Cr: 0.95, Mo: 0, Ni: 0 }
+  };
+  /* Abschreckmittel, von ruhiger Luft bis Wasser und stärker. Wärmeübergang h in W/(m² K) über der Oberflächentemperatur, in drei Phasen:
+     Dampfhaut (über TL: film), Sieden (Spitze max bei Tmax), Konvektion (unter Tk: konv). Alles Richtwerte.
+     Gelesen: Wasser 20 bis 30 °C mit Spitze 8000 bis 12 000 bei 200 bis 300 °C; Öl mit 300 bis 700 in der Dampfhaut und einigen Tausend danach. */
+  var MITTEL = [
+    { key: 'luft', name: 'Luft, ruhig', fest: 43 },
+    { key: 'luftb', name: 'Luft, bewegt', fest: 105 },
+    { key: 'oel', name: 'Öl', TL: 600, film: 500, Tmax: 500, max: 3000, Tk: 300, konv: 400 },
+    { key: 'poly', name: 'Polymerlösung', TL: 650, film: 450, Tmax: 400, max: 6000, Tk: 150, konv: 700 },
+    { key: 'wasser', name: 'Wasser', TL: 700, film: 400, Tmax: 300, max: 10000, Tk: 100, konv: 1000 },
+    { key: 'salz', name: 'Salzlösung', TL: 950, film: 400, Tmax: 350, max: 14000, Tk: 100, konv: 1500 }
+  ];
+  var BEWEGT = { dTL: 100, faktor: 1.4 };                              /* „Bad bewegt“: Dampfhaut reißt 100 K früher, h 1,4-fach */
+  function hBei(m, Ts, bewegt) {
+    if (typeof m === 'number') return hVon(m);                          /* fester Wert aus der Grossmann-Zahl H */
+    if (m.fest) return m.fest;
+    var TL = m.TL + (bewegt ? BEWEGT.dTL : 0), h;
+    if (Ts >= TL) h = m.film;
+    else if (Ts >= m.Tmax) h = m.film + (m.max - m.film) * (TL - Ts) / (TL - m.Tmax);
+    else if (Ts >= m.Tk) h = m.konv + (m.max - m.konv) * (Ts - m.Tk) / (m.Tmax - m.Tk);
+    else h = m.konv;
+    return h * (bewegt ? BEWEGT.faktor : 1);
+  }
+  var WAERME = { lambda: 27, rho: 7800, cp: 600 };                    /* heißer Stahl, Richtwerte */
+  function hVon(H) { return 2 * WAERME.lambda * H * 39.37; }           /* Wärmeübergang in W/(m² K) */
+
+  /* ---- Umwandlungstemperaturen ---- */
+  function temps(s) {
+    var rest = 44.7 * s.Si - 15.2 * s.Ni + 31.5 * s.Mo, t = {
+      Ae3: 910 - 203 * Math.sqrt(s.C) + rest,
+      Ae1: 723 - 10.7 * s.Mn - 16.9 * s.Ni + 29.1 * s.Si + 16.9 * s.Cr,
+      Bs: 637 - 58 * s.C - 35 * s.Mn - 15 * s.Ni - 34 * s.Cr - 41 * s.Mo,
+      Ms: 539 - 423 * s.C - 30.4 * s.Mn - 17.7 * s.Ni - 12.1 * s.Cr - 7.5 * s.Mo };
+    t.cEut = Math.pow((910 + rest - t.Ae1) / 203, 2);                  /* Kohlenstoff im Austenit bei Ae1 */
+    t.rest = rest;
+    t.Ae3 = Math.max(t.Ae3, t.Ae1);
+    return t;
+  }
+  function ferritGleichgewicht(s, t, T) {                              /* Anteil Ferrit, der bei T höchstens entsteht */
+    var cg = T >= t.Ae1 ? Math.pow(Math.max(0, 910 + t.rest - T) / 203, 2) : t.cEut;
+    return s.C >= cg ? 0 : (cg - s.C) / (cg - 0.02);
+  }
+
+  /* ---- Li-Modell: Zeit bis zum Anteil X ist S(X) / rate(T) ---- */
+  var NS = 4000, XS = new Float64Array(NS + 1), SS = new Float64Array(NS + 1);
+  (function () {
+    var k, a, b, m, sum = 0, j, x, n = 8;
+    for (k = 0; k <= NS; k++) XS[k] = 0.5 * (1 - Math.cos(Math.PI * k / NS));
+    for (k = 1; k <= NS; k++) {
+      a = XS[k - 1]; b = XS[k]; m = 0;
+      for (j = 0; j < n; j++) { x = a + (b - a) * (j + 0.5) / n; m += 1 / (Math.pow(x, 0.4 * (1 - x)) * Math.pow(1 - x, 0.4 * x)); }
+      sum += m * (b - a) / n; SS[k] = sum;
+    }
+  })();
+  function S(x) {
+    if (x <= 0) return 0; if (x >= 1) return SS[NS];
+    var k = Math.min(NS - 1, Math.floor(Math.acos(1 - 2 * x) / Math.PI * NS)), f;
+    while (k > 0 && XS[k] > x) k--; while (k < NS - 1 && XS[k + 1] < x) k++;
+    f = (x - XS[k]) / (XS[k + 1] - XS[k]); return SS[k] + f * (SS[k + 1] - SS[k]);
+  }
+  function Sinv(s) {
+    if (s <= 0) return 0; if (s >= SS[NS]) return 1;
+    var lo = 0, hi = NS, m; while (hi - lo > 1) { m = (lo + hi) >> 1; if (SS[m] <= s) lo = m; else hi = m; }
+    return XS[lo] + (XS[hi] - XS[lo]) * (s - SS[lo]) / (SS[hi] - SS[lo]);
+  }
+  function kinetik(s, G, kB) {
+    var t = temps(s);
+    return { t: t, s: s, G: G, kB: kB === undefined ? 1 : kB,
+      FC: Math.exp(1.00 + 6.31 * s.C + 1.78 * s.Mn + 0.31 * s.Si + 1.12 * s.Ni + 2.70 * s.Cr + 4.06 * s.Mo) / Math.pow(2, 0.41 * G),
+      PC: Math.exp(-4.25 + 4.12 * s.C + 4.36 * s.Mn + 0.44 * s.Si + 1.71 * s.Ni + 3.33 * s.Cr + 5.19 * Math.sqrt(s.Mo)) / Math.pow(2, 0.32 * G),
+      BC: Math.exp(-10.23 + 10.18 * s.C + 0.85 * s.Mn + 0.55 * s.Ni + 0.90 * s.Cr + 0.36 * s.Mo) / Math.pow(2, 0.29 * G) };
+  }
+  function arr(T) { return Math.exp(-27500 / (1.987 * (T + 273.15))); }
+  function rate(k, art, T) {                                           /* 1/s; Zeit bis X: S(X) / rate */
+    var t = k.t, a = arr(T);
+    if (art === 'F') return T < t.Ae3 ? Math.pow(t.Ae3 - T, 3) * a / k.FC : 0;
+    if (art === 'P') return T < t.Ae1 ? Math.pow(t.Ae1 - T, 3) * a / k.PC : 0;
+    return T < t.Bs ? Math.pow(t.Bs - T, 2) * a / (k.BC * k.kB) : 0;
+  }
+  function zeitBis(k, art, T, X) { var r = rate(k, art, T); return r > 0 ? S(X) / r : Infinity; }   /* isotherm, für ZTU-Bilder */
+
+  /* ---- Ein Stück Werkstoff: Anteile und Schritt bei Temperatur T über die Zeit dt (Additivität nach Scheil) ---- */
+  function neu(F0) { return { F0: F0 || 0, F: F0 || 0, P: 0, B: 0, M: 0, xF: 0, xP: 0, xB: 0, aMs: -1, v700: 0, v85: 0, t8: null, T8: 0, Tvor: null, start: {} }; }
+  function schritt(k, z, T, dt, t0) {
+    var t = k.t, A = 1 - z.F - z.P - z.B - z.M, alt, x, d, feq;
+    if (z.Tvor !== null && z.Tvor > 700 && T <= 700 && dt > 0) z.v700 = (z.Tvor - T) / dt;
+    if (z.t8 === null && (T <= 800 || z.Tvor === null)) { z.t8 = t0; z.T8 = Math.min(T, 800); }           /* Beginn der Messstrecke: 800 Grad oder die Starttemperatur */
+    if (z.v85 === 0 && z.t8 !== null && T <= 500 && z.Tvor > 500 && t0 > z.t8) z.v85 = (z.T8 - 500) / (t0 - z.t8);
+    z.Tvor = T;
+    if (A <= 1e-9) return;
+    if (T > t.Ms) {
+      if (T < t.Ae3 && T > t.Bs) {
+        feq = ferritGleichgewicht(k.s, t, T);
+        if (feq > z.F0 && z.xF < 1) { z.xF = Sinv(S(z.xF) + rate(k, 'F', T) * dt); d = Math.min(A, Math.max(0, z.F0 + z.xF * (feq - z.F0) - z.F)); z.F += d; A -= d; if (z.F > 0.01 && z.start.F === undefined) z.start.F = [t0, T]; }
+      }
+      if (T < t.Ae1 && T > t.Bs && z.xP < 1 && A > 1e-9) {
+        alt = z.xP; z.xP = Sinv(S(alt) + rate(k, 'P', T) * dt); d = A * (z.xP - alt) / (1 - alt); z.P += d; A -= d; if (z.P > 0.01 && z.start.P === undefined) z.start.P = [t0, T];
+      }
+      if (T <= t.Bs && z.xB < 1 && A > 1e-9) {
+        alt = z.xB; z.xB = Sinv(S(alt) + rate(k, 'B', T) * dt); d = A * (z.xB - alt) / (1 - alt); z.B += d; A -= d; if (z.B > 0.01 && z.start.B === undefined) z.start.B = [t0, T];
+      }
+    } else {
+      if (z.aMs < 0) { z.aMs = A; z.start.M = [t0, T]; }
+      z.M = Math.max(z.M, z.aMs * (1 - Math.exp(-0.011 * (t.Ms - T))));
+    }
+  }
+  function restFerrit(k, TA) { return TA < k.t.Ae3 ? ferritGleichgewicht(k.s, k.t, TA) : 0; }      /* zu kalt austenitisiert: dieser Ferrit bleibt */
+  /* ---- Härte nach Maynier; v700 in K/s ---- */
+  function haerteTeile(s, v700) {
+    var lg = Math.log(Math.max(1, v700 * 3600)) / Math.LN10;
+    return { M: 127 + 949 * s.C + 27 * s.Si + 11 * s.Mn + 8 * s.Ni + 16 * s.Cr + 21 * lg,
+      B: -323 + 185 * s.C + 330 * s.Si + 153 * s.Mn + 65 * s.Ni + 144 * s.Cr + 191 * s.Mo + (89 + 53 * s.C - 55 * s.Si - 22 * s.Mn - 10 * s.Ni - 20 * s.Cr - 33 * s.Mo) * lg,
+      FP: 42 + 223 * s.C + 53 * s.Si + 30 * s.Mn + 12.6 * s.Ni + 7 * s.Cr + 19 * s.Mo + (10 - 19 * s.Si + 4 * s.Ni + 8 * s.Cr) * lg };
+  }
+  /* Maynier verlangt die Abkühlgeschwindigkeit bei 700 Grad. Weil dort die Dampfhaut endet, zählt hier der Mittelwert von 800 bis 500 Grad. */
+  function haerte(s, z) {                                               /* Rest (Austenit unter Ms) zählt wie Martensit */
+    var h = haerteTeile(s, z.v85 || z.v700), m = 1 - z.F - z.P - z.B;
+    return (z.F + z.P) * h.FP + z.B * h.B + m * h.M;
+  }
+  function hrcMartensit(C) { return 20 + 60 * Math.sqrt(C); }
+  /* Umwertung HV in HRC nach DIN EN ISO 18265, Tabelle A.1 (Stützwerte aus dem Rechenkern der Härteprüfung). Unter 240 HV gibt es keine HRC-Zahl. */
+  var HVHRC = [[240,20.3],[260,24.0],[280,27.1],[300,29.8],[320,32.2],[340,34.4],[360,36.6],[380,38.8],[400,40.8],[420,42.7],[440,44.5],[460,46.1],[480,47.7],[500,49.1],[520,50.5],[540,51.7],[560,53.0],[580,54.1],[600,55.2],[620,56.3],[640,57.3],[660,58.3],[680,59.2],[700,60.1],[720,61.0],[740,61.8],[760,62.5],[780,63.3],[800,64.0],[820,64.7],[840,65.3],[860,65.9],[880,66.4],[900,67.0],[920,67.5],[940,68.0]];
+  function hrc(hv) {
+    var i = 0, n = HVHRC.length;
+    if (hv < HVHRC[0][0]) return NaN; if (hv >= HVHRC[n - 1][0]) return HVHRC[n - 1][1];
+    while (HVHRC[i + 1][0] < hv) i++;
+    return HVHRC[i][1] + (HVHRC[i + 1][1] - HVHRC[i][1]) * (hv - HVHRC[i][0]) / (HVHRC[i + 1][0] - HVHRC[i][0]);
+  }
+  /* Tabelle der Abkühlgeschwindigkeit bei 700 Grad über dem Abstand von der Stirnfläche in mm (Richtwert, keine Quelle gefunden) */
+  var JOMINY = [[1.6, 272], [3.2, 170], [4.8, 108], [6.4, 70], [7.9, 43], [9.5, 31], [11.1, 23], [12.7, 18], [15.9, 12], [19.1, 9], [22.2, 7], [25.4, 5.6], [31.8, 3.9], [38.1, 2.8], [50.8, 1.9]];
+  function jominyV(x) {                                                /* zwischen den Stützstellen geradlinig in doppelt logarithmischer Auftragung */
+    var i = 0, n = JOMINY.length, f;
+    x = Math.max(JOMINY[0][0], Math.min(JOMINY[n - 1][0], x)); while (i < n - 2 && JOMINY[i + 1][0] < x) i++;
+    f = Math.log(x / JOMINY[i][0]) / Math.log(JOMINY[i + 1][0] / JOMINY[i][0]);
+    return JOMINY[i][1] * Math.pow(JOMINY[i + 1][1] / JOMINY[i][1], f);
+  }
+  /* Streubänder aus der Norm, nachgelesen: Abstand in mm, kleinste und größte Härte in HRC */
+  var BAND = {
+    '42CrMo4': { x: [1.5, 3, 5, 7, 9, 11, 13, 15, 20, 25, 30, 35, 40], lo: [53, 53, 52, 51, 49, 43, 40, 37, 34, 32, 31, 30, 30], hi: [61, 61, 61, 60, 60, 59, 59, 58, 56, 53, 51, 48, 47], quelle: 'EN 10083-3 (Datenblatt)' },
+    'C45': { x: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15], lo: [55, 51, 37, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20], hi: [62, 61, 61, 60, 57, 51, 44, 37, 34, 33, 32, 31, 30], quelle: 'EN 10083-2 für C45E (Datenblatt)' }
+  };
+
+  /* ---- Abkühlen nach Newton: Kurve, deren Geschwindigkeit bei 700 Grad v700 ist ---- */
+  function newton(k, TA, v700, Tbad, Tende) {
+    var tau = (700 - Tbad) / v700, z = neu(restFerrit(k, TA)), T = TA, t = 0, dt, Tn;
+    Tende = Tende === undefined ? 30 : Tende;
+    schritt(k, z, T, 0, 0);
+    while (T > Tende) { dt = Math.min(tau * 0.004, 2 * tau / Math.max(1, T - Tbad)); Tn = Tbad + (T - Tbad) * Math.exp(-dt / tau); t += dt; schritt(k, z, Tn, dt, t); T = Tn; }
+    z.v700 = v700; z.zeit = t; return z;
+  }
+
+  /* ---- Rundstab: Wärmeleitung radial, außen Wärmeübergang h. Rückgabe mit Gefüge und Härte je Stelle. ---- */
+  function stab(k, D, mittel, TA, opt) {
+    opt = opt || {};
+    var n = opt.n || 31, Rr = D / 2, dr = Rr / (n - 1), al = WAERME.lambda / (WAERME.rho * WAERME.cp), h, Tb = opt.Tbad === undefined ? 20 : opt.Tbad;
+    var T = new Float64Array(n).fill(TA), Z = [], i, t = 0, dt = 0.02 * dr * dr / al, a = new Float64Array(n), b = new Float64Array(n), c = new Float64Array(n), d = new Float64Array(n), w, dTmax = 0, schritte = 0, verlauf = [], lim, m;
+    for (i = 0; i < n; i++) { Z.push(neu(restFerrit(k, TA))); schritt(k, Z[i], TA, 0, 0); }
+    lim = opt.bis === undefined ? 60 : opt.bis;
+    while (T[0] > lim && schritte < 200000) {
+      h = hBei(mittel, T[n - 1], opt.bewegt);
+      /* implizit: (T_neu - T) / dt = al * (T'' + T'/r) */
+      for (i = 1; i < n - 1; i++) { w = al * dt / (dr * dr); a[i] = -w * (1 - 0.5 / i); c[i] = -w * (1 + 0.5 / i); b[i] = 1 + 2 * w; d[i] = T[i]; }
+      w = al * dt / (dr * dr); b[0] = 1 + 4 * w; c[0] = -4 * w; d[0] = T[0];                                   /* Mitte: T'' + T'/r wird zu 2 T'' */
+      m = h * dr / WAERME.lambda; a[n - 1] = -2 * w; b[n - 1] = 1 + 2 * w + 2 * w * m * (1 + 0.5 / (n - 1)); d[n - 1] = T[n - 1] + 2 * w * m * (1 + 0.5 / (n - 1)) * Tb;   /* Rand mit gedachtem Nachbarpunkt */
+      for (i = 1; i < n; i++) { w = a[i] / b[i - 1]; b[i] -= w * c[i - 1]; d[i] -= w * d[i - 1]; }
+      var neuT = new Float64Array(n), big = 0; neuT[n - 1] = d[n - 1] / b[n - 1];
+      for (i = n - 2; i >= 0; i--) neuT[i] = (d[i] - c[i] * neuT[i + 1]) / b[i];
+      for (i = 0; i < n; i++) big = Math.max(big, T[i] - neuT[i]);
+      if ((big > 4 || Math.abs(hBei(mittel, neuT[n - 1], opt.bewegt) - h) > 0.25 * h + 50) && dt > 2e-4) { dt *= 0.5; continue; }                                                       /* Schritt zu grob: halbieren */
+      t += dt; schritte++;
+      for (i = 0; i < n; i++) { schritt(k, Z[i], neuT[i], dt, t); T[i] = neuT[i]; }
+      dTmax = Math.max(dTmax, T[0] - T[n - 1]);
+      if (opt.verlauf) verlauf.push([t, T[0], T[n >> 1], T[n - 1]]);
+      if (opt.feld) opt.feld.push(Float32Array.from(T));
+      if (big < 1.5) dt *= 1.25;
+    }
+    return { n: n, r: Array.from({ length: n }, function (q, j) { return j * dr; }), Z: Z, hv: Z.map(function (z) { return haerte(k.s, z); }), zeit: t, schritte: schritte, dTmax: dTmax, verlauf: verlauf };
+  }
+  /* ---- Stirnabschreckprobe, eindimensional: Stirnfläche mit hStirn, Mantel verliert an Luft ---- */
+  function jominyModell(TA, hStirn, opt) {
+    opt = opt || {};
+    var n = 201, L = 0.1, dx = L / (n - 1), al = WAERME.lambda / (WAERME.rho * WAERME.cp), T = new Float64Array(n).fill(TA), vor = new Float64Array(n), v700 = new Float64Array(n), t = 0, dt = 0.2 * dx * dx / al, i, k2 = 4 * (opt.hLuft === undefined ? 40 : opt.hLuft) / (0.025 * WAERME.rho * WAERME.cp), w = al * dt / (dx * dx), m = hStirn * dx / WAERME.lambda, nT;
+    while (T[n >> 1] > 690 && t < 2000) {
+      vor.set(T); nT = new Float64Array(n);
+      for (i = 1; i < n - 1; i++) nT[i] = T[i] + w * (T[i + 1] - 2 * T[i] + T[i - 1]) - k2 * dt * (T[i] - 20);
+      nT[0] = T[0] + 2 * w * (T[1] - T[0] - m * (T[0] - 20)); nT[n - 1] = T[n - 1] + 2 * w * (T[n - 2] - T[n - 1]) - k2 * dt * (T[n - 1] - 20);
+      t += dt; T = nT;
+      for (i = 0; i < n; i++) if (vor[i] > 700 && T[i] <= 700) v700[i] = (vor[i] - T[i]) / dt;
+    }
+    return { dx: dx, v700: v700 };
+  }
+  var api = { STAHL: STAHL, MITTEL: MITTEL, BEWEGT: BEWEGT, hBei: hBei, WAERME: WAERME, hVon: hVon, temps: temps, ferritGleichgewicht: ferritGleichgewicht, S: S, Sinv: Sinv, kinetik: kinetik, rate: rate, zeitBis: zeitBis, restFerrit: restFerrit,
+    neu: neu, schritt: schritt, haerteTeile: haerteTeile, haerte: haerte, hrcMartensit: hrcMartensit, hrc: hrc, JOMINY: JOMINY, jominyV: jominyV, BAND: BAND, newton: newton, stab: stab, jominyModell: jominyModell };
+  root.Haerten = api;
+})(this);
+</script>
+<script>
+/* Anlassen, Vergüten, Randschichthärten (Auftrag 14): Rechenkern ohne Oberfläche.
+   Baut auf Haerten (haerten.js: Umwandlung, Wärmeübergang, Rundstab) und Haerte (haerte.js: Umwertung nach DIN EN ISO 18265) auf.
+   Einheiten: Temperaturen in °C; Zeiten beim Anlassen und Aufkohlen in h, beim Erwärmen und Abschrecken in s;
+   Längen in m; Härte in HV; Gehalte in Masseprozent; Frequenz in Hz. */
+(function (root) {
+  var H = root.Haerten, HA = root.Haerte;
+  function lg(x) { return Math.log(x) / Math.LN10; }
+  function grenzen(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+  /* ---------- 1 Hollomon und Jaffe: P = T · (C + lg t), T in K, t in h ---------- */
+  var HJ = 20;                                   /* in der Praxis üblich; für 0,15 bis 0,45 % C nennt die Quelle 19,5 */
+  function parameter(T, t, C) { return (T + 273.15) * ((C === undefined ? HJ : C) + lg(t)); }
+  function zeitFuer(P, T, C) { return Math.pow(10, P / (T + 273.15) - (C === undefined ? HJ : C)); }
+  function tempFuer(P, t, C) { return P / ((C === undefined ? HJ : C) + lg(t)) - 273.15; }
+  function cNachGehalt(c) { return 21.3 - 5.8 * c; }                      /* Hollomon und Jaffe 1945, so zitiert in ISIJ International 64 (2024) */
+
+  /* ---------- 2 Anlassschaubilder aus Datenblättern (Lucefin, gelesen am 08.12.2026) ----------
+     Rundstab 10 mm, gehärtet wie angegeben. Die Datenblätter nennen keine Anlassdauer; angenommen sind TZEIT Stunden.
+     HRC, HB, Rm und Rp in MPa, A in %, KV in J. null: im Datenblatt steht nichts. */
+  var TZEIT = 2;
+  var BLATT = {
+    '42CrMo4': { quelle: 'Datenblatt Lucefin 42CrMo4 (ISO 683-2: 2018)', probe: 'Rundstab 10 mm, bei 850 °C in Öl gehärtet', norm: [540, 680],
+      T: [100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700],
+      HRC: [57, 56.5, 54.5, 52.5, 51, 49, 47, 45, 42, 39, 36, 31, 27],
+      HB: [595, 586, 550, 518, 496, 468, 442, 421, 390, 362, 336, 294, 264],
+      Rm: [2200, 2180, 2030, 1910, 1800, 1700, 1590, 1480, 1350, 1220, 1100, 980, 880],
+      Rp: [1520, 1600, 1620, 1590, 1560, 1510, 1440, 1340, 1230, 1110, 1000, 870, 710],
+      A: [null, 7.0, 9.5, 10.0, 10.0, 10.0, 10.4, 11.0, 12.0, 13.5, 15.8, 19.0, 21.5],
+      KV: [24, 27, 28, 27, 26, 26, 26, 27, 31, 42, 75, 114, 135] },
+    '34CrMo4': { quelle: 'Datenblatt Lucefin 34CrMo4 (ISO 683-2: 2018)', probe: 'Rundstab 10 mm, bei 850 °C in Öl gehärtet', norm: [540, 680],
+      T: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700],
+      HRC: [55.5, 55, 54, 53, 51.5, 49.5, 47.5, 45, 43, 40.5, 36.5, 32.5, 28, null],
+      HB: [568, 560, 543, 525, 504, 475, 448, 421, 400, 376, 340, 306, 271, null],
+      Rm: [2100, 2070, 2020, 1960, 1850, 1740, 1610, 1490, 1380, 1270, 1130, 1020, 900, 780],
+      Rp: [1340, 1410, 1530, 1540, 1520, 1460, 1400, 1340, 1230, 1140, 1040, 930, 820, 680],
+      A: [8.0, 8.2, 9.0, 9.6, 10.0, 10.4, 10.8, 11.0, 11.4, 12.2, 14.0, 17.5, 20.0, 21.8],
+      KV: [27, 28, 31, 34, 31, 28, 27, 28, 32, 42, 75, 94, 127, 148] },
+    'C45': { quelle: 'Datenblatt Lucefin C45E (ISO 683-1: 2018)', probe: 'Rundstab 10 mm, bei 850 °C in Wasser gehärtet', norm: [550, 660],
+      T: [100, 200, 300, 400, 500, 600, 620, 650, 700],
+      HRC: [58, 57, 52, 43, 33, 23, null, null, null],
+      HB: [615, 597, 510, 401, 311, 242, null, null, null],
+      Rm: [2330, 2240, 1880, 1390, 1030, 810, 740, 600, 540],
+      Rp: [null, null, null, null, null, null, 480, 400, 320],
+      A: [null, null, null, null, null, null, 22, 23, 24], KV: null },
+    '16MnCr5': { quelle: 'Datenblatt Lucefin 16MnCr5 (ISO 683-3: 2018)', probe: 'Rundstab 10 mm, bei 870 °C in Öl gehärtet (Kern, nicht aufgekohlt)', norm: [150, 200],
+      T: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700],
+      HRC: [42, 41.5, 41.5, 41.5, 41.5, 41, 40.5, 39, 37.5, 34, 30, 22.5, null, null],
+      HB: [390, 385, 385, 385, 385, 381, 376, 362, 348, 319, 286, 240, 213, 200],
+      Rm: [1340, 1335, 1330, 1330, 1320, 1300, 1260, 1210, 1150, 1050, 950, 800, 700, 650],
+      Rp: [1020, 1060, 1110, 1140, 1145, 1140, 1110, 1070, 1010, 930, 830, 710, 620, 560],
+      A: [12.0, 12.5, 12.5, 12.5, 12.0, 12.0, 12.5, 13.0, 14.0, 15.5, 17.5, 20.0, 23.0, 25.5],
+      KV: [42, 46, 46, 45, 42, 40, 42, 62, 90, 124, 135, 155, 180, 194],
+      rand: { T: [50, 100, 150, 200, 250, 300], HRC: [64, 63, 62, 60.5, 59, 57] } }   /* aufgekohlte Randschicht */
+  };
+  /* Härte in HV je Zeile: aus HB (für alle Zeilen angegeben), sonst aus Rm, über die Umwertungstabelle */
+  Object.keys(BLATT).forEach(function (n) {
+    var b = BLATT[n];
+    b.HV = b.T.map(function (T, i) { return b.HB[i] !== null ? HA.umwerten('hbw', 'hv', b.HB[i]) : HA.umwerten('rm', 'hv', b.Rm[i]); });
+    if (b.rand) b.rand.HV = b.rand.HRC.map(function (v) { return HA.umwerten('hrc', 'hv', v); });
+  });
+  /* Wert einer Spalte nach dem Anlassen bei T für t Stunden: Stützpunkte in P umgerechnet, dazwischen geradlinig, außerhalb der Randwert. */
+  function ausTabelle(Ts, werte, T, t, C) {
+    var P = parameter(T, t, C), pts = [], i, f;
+    for (i = 0; i < Ts.length; i++) if (werte[i] !== null) pts.push([parameter(Ts[i], TZEIT, C), werte[i]]);
+    if (!pts.length) return NaN;
+    if (P <= pts[0][0]) return pts[0][1];
+    for (i = 1; i < pts.length; i++) if (P <= pts[i][0]) { f = (P - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); return pts[i - 1][1] + f * (pts[i][1] - pts[i - 1][1]); }
+    return pts[pts.length - 1][1];
+  }
+  /* NaN, wenn das Datenblatt für diesen Bereich nichts nennt (Lücke am Anfang oder Ende der Spalte) */
+  function aus(name, spalte, T, t, C) {
+    var b = BLATT[name], w = b[spalte], P = parameter(T, t, C), i, j;
+    if (!w) return NaN;
+    for (i = 0; w[i] === null; i++); for (j = w.length - 1; w[j] === null; j--);
+    if ((i > 0 && P < parameter(b.T[i], TZEIT, C)) || (j < w.length - 1 && P > parameter(b.T[j], TZEIT, C))) return NaN;
+    return ausTabelle(b.T, w, T, t, C);
+  }
+  function ausserhalb(name, T, t, C) { var b = BLATT[name], P = parameter(T, t, C); return P < parameter(b.T[0], TZEIT, C) ? -1 : (P > parameter(b.T[b.T.length - 1], TZEIT, C) ? 1 : 0); }
+  /* Alle Kennwerte für eine durchgehärtete Probe (wie im Datenblatt) */
+  function kennwerte(name, T, t, C) {
+    var hv = aus(name, 'HV', T, t, C);
+    return { P: parameter(T, t, C), hv: hv, hrc: H.hrc(hv), Rm: HA.umwerten('hv', 'rm', hv), RmBlatt: aus(name, 'Rm', T, t, C), Rp: aus(name, 'Rp', T, t, C), A: aus(name, 'A', T, t, C),
+      KV: aus(name, 'KV', T, t, C), aussen: ausserhalb(name, T, t, C) };
+  }
+  /* Gefüge aus dem Härten (Zustand z aus haerten.js) nach dem Anlassen: Kein Bestandteil bleibt härter als angelassener Martensit.
+     Bainit, Ferrit und Perlit, die schon weicher sind, bleiben wie sie sind (Vereinfachung). */
+  function angelassen(name, s, z, T, t, C) {
+    var teile = H.haerteTeile(s, z.v85 || z.v700), g = aus(name, 'HV', T, t, C), m = 1 - z.F - z.P - z.B;
+    return (z.F + z.P) * Math.min(teile.FP, g) + z.B * Math.min(teile.B, g) + m * Math.min(teile.M, g);
+  }
+  /* Rundstab härten (haerten.js) und anlassen: Härte an jeder Stelle vorher und nachher */
+  function vergueten(o) {
+    var s = H.STAHL[o.stahl], k = H.kinetik(s, o.G === undefined ? 8 : o.G, o.kB === undefined ? 0.3 : o.kB), r = H.stab(k, o.D, o.mittel, o.TA, { bewegt: o.bewegt });
+    return { r: r.r, gehaertet: r.hv, hv: r.Z.map(function (z) { return angelassen(o.stahl, s, z, o.T, o.t, o.C); }), Z: r.Z, dTmax: r.dTmax };
+  }
+
+  /* ---------- 3 Anlassfarben: Temperatur „etwa“ und Name (Farbtafel hertsch.ch) ---------- */
+  var FARBEN = [[200, 'weißgelb'], [220, 'strohgelb'], [230, 'goldgelb'], [240, 'gelbbraun'], [250, 'hellbraun'], [260, 'braunrot'], [270, 'purpurrot'],
+    [280, 'violett'], [290, 'dunkelblau'], [300, 'kornblumenblau'], [320, 'hellblau'], [340, 'blaugrau'], [360, 'grau']];
+  function farbe(T) {                                    /* Stufe und Übergang zur nächsten (0 bis 1); unter 190 °C bleibt die Probe blank */
+    var i, n = FARBEN.length;
+    if (T < 190) return { name: 'blank', i: -1, f: 0 };
+    if (T < FARBEN[0][0]) return { name: FARBEN[0][1], i: -1, f: (T - 190) / 10 };
+    if (T >= FARBEN[n - 1][0]) return { name: FARBEN[n - 1][1], i: n - 1, f: 0 };
+    for (i = 0; FARBEN[i + 1][0] <= T; i++);
+    return { name: FARBEN[i][1], i: i, f: (T - FARBEN[i][0]) / (FARBEN[i + 1][0] - FARBEN[i][0]) };
+  }
+
+  /* ---------- 4 Aufkohlen und Einsatzhärten ---------- */
+  var DIFF = { D0: 2.0e-5, Q: 142e3 }, RGAS = 8.314462618;        /* Kohlenstoff im Austenit, wie in Simulator 2 */
+  function D(T) { return DIFF.D0 * Math.exp(-DIFF.Q / (RGAS * (T + 273.15))); }
+  function erf(x) {                                               /* Abramowitz und Stegun 7.1.26, Fehler unter 1,5 · 10⁻⁷ */
+    var s = x < 0 ? -1 : 1, t; x = Math.abs(x); t = 1 / (1 + 0.3275911 * x);
+    return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
+  }
+  function gehalt(x, T, t, Cs, C0) { var L = 2 * Math.sqrt(D(T) * t * 3600); return L > 0 ? Cs - (Cs - C0) * erf(x / L) : C0; }
+  function tiefeBis(c, T, t, Cs, C0) {                            /* Abstand vom Rand, an dem der Gehalt auf c gefallen ist */
+    var lo = 0, hi = 12 * Math.sqrt(D(T) * t * 3600), i, m;
+    if (c >= Cs) return 0; if (c <= C0) return Infinity;
+    for (i = 0; i < 60; i++) { m = 0.5 * (lo + hi); if (gehalt(m, T, t, Cs, C0) > c) lo = m; else hi = m; }
+    return 0.5 * (lo + hi);
+  }
+  /* Faustformel von Harris (1943) für die gesamte Aufkohltiefe: 31,6 · √t / 10^(6700 / T) in Zoll, T in Grad Rankine */
+  function harris(T, t) { return 0.0254 * 31.6 * Math.sqrt(t) / Math.pow(10, 6700 / (1.8 * (T + 273.15))); }
+  var EINSATZ = { randMax: 64, cVoll: 0.54, grenze: 550 };         /* höchste Randhärte in HRC (Datenblatt); ab cVoll gilt die Anlasskurve der Randschicht; Grenzhärte für CHD */
+  var HV_RANDMAX = HA.umwerten('hrc', 'hv', EINSATZ.randMax);
+  /* Verhältnis Härte nach dem Anlassen zu Härte nach dem Härten für 16MnCr5: Kern und Randschicht aus dem Datenblatt, dazwischen geradlinig über dem Kohlenstoffgehalt */
+  function anlassFaktor(c, T, t, C0) {
+    var b = BLATT['16MnCr5'], fk = aus('16MnCr5', 'HV', T, t) / b.HV[0], fr = ausTabelle(b.rand.T, b.rand.HV, T, t) / b.rand.HV[0];
+    var w = grenzen((c - (C0 === undefined ? 0.16 : C0)) / (EINSATZ.cVoll - (C0 === undefined ? 0.16 : C0)), 0, 1);
+    return fk + w * (fr - fk);
+  }
+  function linear(feld, pos) { var i = Math.min(feld.length - 2, Math.max(0, Math.floor(pos))), f = pos - i; return feld[i] + f * (feld[i + 1] - feld[i]); }
+  /* o: stahl (Name in Haerten.STAHL), D, TAuf, tAuf (h), Cs, TH (Härtetemperatur), mittel, bewegt, Tan, tan (h), G, kB, dx, xmax */
+  function einsatz(o) {
+    var s = H.STAHL[o.stahl || '16MnCr5'], G = o.G === undefined ? 8 : o.G, kB = o.kB === undefined ? 0.3 : o.kB, k0 = H.kinetik(s, G, kB), TH = o.TH === undefined ? 860 : o.TH;
+    var feld = [], res = H.stab(k0, o.D, o.mittel, TH, { feld: feld, verlauf: true, bewegt: o.bewegt }), R = o.D / 2, dr = R / (res.n - 1);
+    var L = 2 * Math.sqrt(D(o.TAuf) * o.tAuf * 3600), xmax = Math.min(R, o.xmax || Math.max(2e-3, 3.2 * L)), dx = o.dx || 0.05e-3, nx = Math.round(xmax / dx), j, n, x, c, sj, kj, z, t0, teile, m, hq, f;
+    var out = { x: [], c: [], gehaertet: [], hv: [], teil: [], L: L, D: D(o.TAuf), dTmax: res.dTmax, zeit: res.zeit, verlauf: res.verlauf, TH: TH };
+    for (j = 0; j <= nx; j++) {
+      x = j * dx; c = gehalt(x, o.TAuf, o.tAuf, o.Cs, s.C);
+      sj = { C: c, Si: s.Si, Mn: s.Mn, Cr: s.Cr, Mo: s.Mo, Ni: s.Ni }; kj = H.kinetik(sj, G, kB);
+      z = H.neu(H.restFerrit(kj, TH)); H.schritt(kj, z, TH, 0, 0); t0 = 0;
+      for (n = 0; n < feld.length; n++) { H.schritt(kj, z, linear(feld[n], (R - x) / dr), res.verlauf[n][0] - t0, res.verlauf[n][0]); t0 = res.verlauf[n][0]; }
+      teile = H.haerteTeile(sj, z.v85 || z.v700); m = 1 - z.F - z.P - z.B;
+      hq = (z.F + z.P) * teile.FP + z.B * teile.B + m * Math.min(teile.M, HV_RANDMAX);
+      f = o.Tan === undefined ? 1 : anlassFaktor(c, o.Tan, o.tan === undefined ? 2 : o.tan, s.C);
+      out.x.push(x); out.c.push(c); out.gehaertet.push(hq); out.hv.push(hq * f); out.teil.push({ F: z.F, P: z.P, B: z.B, M: m });
+    }
+    out.rand = out.hv[0]; out.kern = res.hv[0] * (o.Tan === undefined ? 1 : anlassFaktor(s.C, o.Tan, o.tan === undefined ? 2 : o.tan, s.C)); out.kernGehaertet = res.hv[0]; out.kernZ = res.Z[0];
+    out.chd = tiefeUnter(out.x, out.hv, EINSATZ.grenze);
+    return out;
+  }
+  function tiefeUnter(x, hv, grenze) {                             /* erster Abstand, an dem die Härte unter die Grenze fällt; 0: schon am Rand darunter; NaN: nie */
+    var i;
+    if (hv[0] < grenze) return 0;
+    for (i = 1; i < x.length; i++) if (hv[i] < grenze) return x[i - 1] + (x[i] - x[i - 1]) * (hv[i - 1] - grenze) / (hv[i - 1] - hv[i]);
+    return NaN;
+  }
+
+  /* ---------- 5 Induktionshärten ---------- */
+  var IND = { rhoHeiss: 1.2e-6, rhoKalt: 0.23e-6, muKalt: 100, curie: 769, Tziel: 900, basis: { 'C45': 200, '42CrMo4': 330 } };
+  function eindring(rho, mu, f) { return Math.sqrt(rho / (Math.PI * 4e-7 * Math.PI * mu * f)); }          /* = 503 · √(ρ / (μ_r · f)) */
+  /* Wärmeleitung im Rundstab, implizit, mit Wärmequelle q in W/m³ je Knoten (Knoten 0: Mitte). schritt(T, dt, q, faktor, h, Tb) gibt die neuen Temperaturen zurück. */
+  function leiter(n, dr) {
+    var W = H.WAERME, al = W.lambda / (W.rho * W.cp), a = new Float64Array(n), b = new Float64Array(n), c = new Float64Array(n), d = new Float64Array(n), puffer = [new Float64Array(n), new Float64Array(n)], welcher = 0;
+    return { al: al, schritt: function (T, dt, q, faktor, h, Tb) {
+      var w = al * dt / (dr * dr), m = h * dr / W.lambda, kq = q ? faktor * dt / (W.rho * W.cp) : 0, i, f, neu = puffer[welcher]; welcher = 1 - welcher;
+      for (i = 1; i < n - 1; i++) { a[i] = -w * (1 - 0.5 / i); c[i] = -w * (1 + 0.5 / i); b[i] = 1 + 2 * w; d[i] = T[i] + (q ? q[i] * kq : 0); }
+      b[0] = 1 + 4 * w; c[0] = -4 * w; d[0] = T[0] + (q ? q[0] * kq : 0);
+      f = 2 * w * m * (1 + 0.5 / (n - 1)); a[n - 1] = -2 * w; b[n - 1] = 1 + 2 * w + f; d[n - 1] = T[n - 1] + f * Tb + (q ? q[n - 1] * kq : 0);
+      for (i = 1; i < n; i++) { f = a[i] / b[i - 1]; b[i] -= f * c[i - 1]; d[i] -= f * d[i - 1]; }
+      neu[n - 1] = d[n - 1] / b[n - 1]; for (i = n - 2; i >= 0; i--) neu[i] = (d[i] - c[i] * neu[i + 1]) / b[i];
+      return neu;
+    } };
+  }
+  function zellen(n, dr) { var v = new Float64Array(n), i; for (i = 0; i < n; i++) v[i] = (i === 0 ? 0.125 : (i === n - 1 ? 0.5 * i - 0.125 : i)) * dr * dr; return v; }   /* Volumen je Umfang und Länge */
+  /* |I1((1 + j) · u)|²: So verteilt sich die Stromdichte im unmagnetischen Rundstab (u = r / δ) */
+  function besselQuadrat(u) {
+    var w = 0.5 * u * u, re = 0, im = 0, term = 1, k;
+    for (k = 0; k < 600; k++) {
+      if (k % 4 === 0) re += term; else if (k % 4 === 1) im += term; else if (k % 4 === 2) re -= term; else im -= term;
+      term *= w / ((k + 1) * (k + 2)); if (k > w && term < 1e-18 * (Math.abs(re) + Math.abs(im))) break;
+    }
+    return w * (re * re + im * im);
+  }
+  /* Anteil der aufgenommenen Leistung je Knoten, wenn der ganze Stab unmagnetisch ist (Summe 1) */
+  function verteilung(n, dr, delta) {
+    var R = (n - 1) * dr, v = zellen(n, dr), s = new Float64Array(n), i, r, sum = 0, g0 = R / delta > 20 ? 1 : besselQuadrat(R / delta);
+    for (i = 1; i < n; i++) { r = i * dr; s[i] = v[i] * (R / delta > 20 ? Math.exp(-2 * (R - r) / delta) * R / r : besselQuadrat(r / delta) / g0); sum += s[i]; }
+    for (i = 0; i < n; i++) s[i] /= sum;
+    return s;
+  }
+  /* Wärmequelle je Knoten in W/m³ für die Feldstärke 1 (= 1 W/m², wenn der ganze Stab unmagnetisch ist). Rückgabe: aufgenommene Leistung je Fläche.
+     Über der Curie-Temperatur ist der Stahl unmagnetisch und der Strom verteilt sich über die heiße Eindringtiefe. Der magnetische Grund darunter
+     nimmt den Rest auf, und zwar √(μ · ρ_kalt / ρ_heiß)-mal so viel (höherer Flächenwiderstand), in einer sehr dünnen Schicht. einfach: überall unmagnetisch. */
+  function quelle(T, dr, o, vert, vol, q) {
+    var n = T.length, R = (n - 1) * dr, i, ic = -1, Sh = 0, pk = 0, oben, da, db, anteil;
+    if (!o.einfach) for (ic = n - 1; ic >= 0 && T[ic] >= o.curie; ic--);                 /* ic: äußerster magnetischer Knoten */
+    for (i = 0; i < n; i++) { if (i > ic) { q[i] = vert[i] * R / vol[i]; Sh += vert[i]; } else q[i] = 0; }
+    if (ic >= 0) {
+      pk = (1 - Sh) * o.kaltFaktor; oben = ic === n - 1 ? R : (ic + 0.5) * dr;
+      for (i = ic; i >= 0; i--) {
+        da = oben - Math.min(oben, (i + 0.5) * dr); db = oben - Math.max(0, (i - 0.5) * dr);
+        anteil = Math.exp(-2 * da / o.dKalt) - (i === 0 ? 0 : Math.exp(-2 * db / o.dKalt));
+        q[i] += pk * anteil * R / vol[i];
+        if (2 * db / o.dKalt > 40) break;
+      }
+    }
+    return Sh + pk;
+  }
+  /* o: stahl, D, f, tHeiz (s), Tziel, mittel (Brause), G, kB, basisHV, muKalt, einfach, bilder (Anzahl gespeicherter Temperaturfelder beim Heizen) */
+  function induktion(o) {
+    var s = H.STAHL[o.stahl], k = H.kinetik(s, o.G === undefined ? 8 : o.G, o.kB === undefined ? 0.3 : o.kB), R = o.D / 2, n = grenzen(Math.round(R / 0.1e-3) + 1, 81, 321), dr = R / (n - 1);
+    var mu = o.muKalt || IND.muKalt, dH = eindring(IND.rhoHeiss, 1, o.f), dK = eindring(IND.rhoKalt, mu, o.f), Tziel = o.Tziel || IND.Tziel, nt = o.nt || 160, dt = o.tHeiz / nt;
+    var p = { curie: IND.curie, einfach: !!o.einfach, dKalt: dK, kaltFaktor: Math.sqrt(mu * IND.rhoKalt / IND.rhoHeiss) }, vert = verteilung(n, dr, dH), vol = zellen(n, dr), L = leiter(n, dr), q = new Float64Array(n);
+    var basis = o.basisHV || IND.basis[o.stahl] || 200, mittel = o.mittel || H.MITTEL[4], i, T, pStart = 0, pEnde = 0, energie = 0, bilder = null, laeufe = 0;
+    function heizen(feld, merken) {                                   /* gleiches Magnetfeld über die ganze Heizzeit */
+      var Tn = new Float64Array(n).fill(20), jj, auf; energie = 0; laeufe++;
+      if (merken) bilder = [];
+      for (jj = 0; jj < nt; jj++) {
+        auf = quelle(Tn, dr, p, vert, vol, q) * feld;
+        if (jj === 0) pStart = auf; pEnde = auf; energie += auf * dt;
+        Tn = L.schritt(Tn, dt, q, feld, 10, 20);
+        if (merken && (jj + 1) % Math.max(1, Math.round(nt / merken)) === 0) bilder.push(Float32Array.from(Tn));
+      }
+      return Float64Array.from(Tn);
+    }
+    /* Feldstärke suchen, bei der die Oberfläche am Ende der Heizzeit die Zieltemperatur hat (Regula falsi) */
+    var lo = 0, flo = 20 - Tziel, hi = H.WAERME.rho * H.WAERME.cp * (Tziel - 20) * (Math.sqrt(L.al * o.tHeiz) + 0.5 * dH) / o.tHeiz, fhi, mitte, fm;
+    T = heizen(hi); fhi = T[n - 1] - Tziel;
+    while (fhi < 0 && laeufe < 30) { lo = hi; flo = fhi; hi *= 2; T = heizen(hi); fhi = T[n - 1] - Tziel; }
+    for (i = 0; i < 40 && Math.abs(fhi) > 0.5; i++) {
+      mitte = hi - fhi * (hi - lo) / (fhi - flo); T = heizen(mitte); fm = T[n - 1] - Tziel;
+      if (Math.abs(fm) <= 0.5) { hi = mitte; fhi = fm; break; }
+      if (fm * fhi < 0) { lo = hi; flo = fhi; } else flo *= 0.5;
+      hi = mitte; fhi = fm;
+    }
+    if (o.bilder) T = heizen(hi, o.bilder);
+    var feldEnde = Float64Array.from(T);
+    /* Abschrecken mit der Brause; umgewandelt wird nur, was Austenit war */
+    var fA = new Float64Array(n), Z = [], t = 0, schritte = 0, neuT, big, h, tief = -1, dtq = Math.min(0.01, 0.2 * dr * dr / L.al), kuehl = o.bilder ? [] : null;
+    for (i = 0; i < n; i++) { fA[i] = grenzen((T[i] - k.t.Ae1) / Math.max(1, k.t.Ae3 - k.t.Ae1), 0, 1); Z.push(fA[i] > 0 ? H.neu(0) : null); if (Z[i]) { H.schritt(k, Z[i], T[i], 0, 0); if (tief < 0) tief = i; } }
+    while (tief >= 0 && schritte < 60000) {
+      h = H.hBei(mittel, T[n - 1], true);
+      neuT = L.schritt(T, dtq, null, 0, h, 20); big = 0;
+      for (i = 0; i < n; i++) big = Math.max(big, Math.abs(T[i] - neuT[i]));
+      if ((big > 5 || Math.abs(H.hBei(mittel, neuT[n - 1], true) - h) > 0.25 * h + 50) && dtq > 1e-4) { dtq *= 0.5; continue; }
+      t += dtq; schritte++;
+      for (i = tief; i < n; i++) H.schritt(k, Z[i], neuT[i], dtq, t);
+      T = Float64Array.from(neuT);
+      if (kuehl && schritte % 6 === 0) kuehl.push([t, Float32Array.from(T)]);
+      if (big < 2) dtq *= 1.25;
+      big = 0; for (i = tief; i < n; i++) big = Math.max(big, T[i]);
+      if (big < 60) break;
+    }
+    var x = [], hv = [], Tmax = [];
+    for (i = n - 1; i >= 0; i--) { x.push((n - 1 - i) * dr); Tmax.push(feldEnde[i]); hv.push(Z[i] ? fA[i] * H.haerte(s, Z[i]) + (1 - fA[i]) * basis : basis); }
+    var out = { x: x, hv: hv, Tmax: Tmax, dHeiss: dH, dKalt: dK, leistungStart: pStart, leistungEnde: pEnde, energie: energie, rand: hv[0], basis: basis, Z: Z, zeitAbschrecken: t, schritte: schritte, n: n, dr: dr, laeufe: laeufe, bilder: bilder, kuehl: kuehl, tHeiz: o.tHeiz, Ae3: k.t.Ae3, Ae1: k.t.Ae1,
+      durch: dH > o.D / 4 };                                             /* Faustregel: Durchmesser mindestens 4 · δ, sonst wird der Stab durchgewärmt */
+    out.tiefeA3 = tiefeUnter(x, Tmax, k.t.Ae3);                          /* so tief war der Stahl ganz Austenit */
+    out.shd = tiefeUnter(x, hv, 0.8 * hv[0]);                            /* Randschichthärtungstiefe: Grenzhärte 80 % der Randhärte */
+    return out;
+  }
+
+  var api = { HJ: HJ, parameter: parameter, zeitFuer: zeitFuer, tempFuer: tempFuer, cNachGehalt: cNachGehalt, TZEIT: TZEIT, BLATT: BLATT, aus: aus, ausserhalb: ausserhalb, kennwerte: kennwerte,
+    angelassen: angelassen, vergueten: vergueten, FARBEN: FARBEN, farbe: farbe, DIFF: DIFF, D: D, erf: erf, gehalt: gehalt, tiefeBis: tiefeBis, harris: harris, EINSATZ: EINSATZ, HV_RANDMAX: HV_RANDMAX,
+    anlassFaktor: anlassFaktor, einsatz: einsatz, tiefeUnter: tiefeUnter, IND: IND, eindring: eindring, leiter: leiter, verteilung: verteilung, besselQuadrat: besselQuadrat, quelle: quelle, induktion: induktion };
+  root.Anlassen = api;
+})(this);
+</script>
+<script>
+/* Gemeinsame Hilfen für die Bedienung der Simulator-Seiten: Zahlen als Text, Regler mit Minus und Plus, Wahlknöpfe, Leiste, Drehen, Diagrammfläche.
+   Kennt keine Rechnung. Wird unverändert von mehreren Seiten benutzt. */
+var Hilfen = (function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v, d) { return v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 3 : d }); }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+  function setValues(id, rows) { html(id, rows.map(function (r) { return '<li><span>' + r[0] + '</span><span>' + r[1] + '</span></li>'; }).join('')); }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.innerHTML = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max, step: step };
+    box.textContent = ''; box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn'; minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); box.appendChild(head); box.appendChild(row);
+    function show(text) { var v = +inp.value; out.textContent = text || fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * api.step) / api.step) * api.step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); }); plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v, text) { inp.value = v; show(text); };
+    api.range = function (lo, hi, st) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; if (st) { api.step = st; inp.step = st; } };
+    api.sperren = function (zu) { inp.disabled = zu; if (zu) { minus.disabled = plus.disabled = true; } else show(); };
+    api.wert = function () { return +inp.value; };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  function knoepfe(host, n, id, text, klick) {
+    var box = $(host), ids = [], i; box.textContent = '';
+    for (i = 0; i < n; i++) { var b = document.createElement('button'); b.type = 'button'; b.id = id + '-' + i; b.innerHTML = text(i); if (box.className.indexOf('seg') < 0) b.className = 'choice'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', klick.bind(null, i)); box.appendChild(b); ids.push(b.id); }
+    return ids;
+  }
+  // Leiste mit den Parametern auf- und zuklappen. key: Name für den Speicher des Browsers. onChange: wird danach gerufen.
+  function leiste(key, onChange) {
+    function setPanel(open, byUser) {
+      $('app').classList.toggle('closed', !open);
+      $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      onChange();
+      if (!byUser) return;
+      try { window.localStorage.setItem(key, open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+      if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+        var top = $('panel').offsetTop - $('pin').offsetHeight;
+        if (window.scrollY > top) window.scrollTo(0, top);
+      }
+    }
+    $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+    $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+    try { if (window.localStorage.getItem(key) === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', onChange); }
+    return setPanel;
+  }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  function drehen(overlay, st, lo, hi) {
+    var drag = null;
+    overlay.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+      try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+      overlay.classList.add('dragging');
+    });
+    overlay.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      st.yaw += (e.clientX - drag.x) * 0.008;
+      if (!drag.touch) st.pitch = Math.max(lo, Math.min(hi, st.pitch + (e.clientY - drag.y) * 0.008));
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    function ende() { drag = null; overlay.classList.remove('dragging'); }
+    overlay.addEventListener('pointerup', ende); overlay.addEventListener('pointercancel', ende);
+  }
+  // Zeichenflächen an die Bildpunkte des Geräts anpassen. Liefert true, wenn sich eine Größe geändert hat.
+  function passend(list) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    list.forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    return changed;
+  }
+  // Diagrammfläche mit Rändern m = { l, r, t, b } in CSS-Bildpunkten und den Farben der Seite
+  function flaeche(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement), f = cs.getPropertyValue('--font') || 'sans-serif';
+    var v = function (n) { return cs.getPropertyValue(n).trim(); };
+    ctx.clearRect(0, 0, W, H); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.font = (12 * d) + 'px ' + f;
+    return { ctx: ctx, W: W, H: H, d: d, l: m.l * d, r: W - m.r * d, t: m.t * d, b: H - m.b * d, font: f, axis: v('--z300'), grid: v('--z200'), text: v('--z600'), strong: v('--z900'), line: v('--accent-600'), soft: v('--accent-200'), mute: v('--z500'), bg: v('--surface'),
+      dunkel: v('--surface').indexOf('oklch(14') === 0 };
+  }
+  return { $: $, calm: calm, num: num, loose: loose, html: html, setValues: setValues, setLegend: setLegend, mkSlider: mkSlider, press: press, knoepfe: knoepfe, leiste: leiste, drehen: drehen, passend: passend, flaeche: flaeche };
+})();
+</script>
+<script>
+/* 3D-Bühne für einen Rundstab, aus dem ein Viertel herausgeschnitten ist. Die Farbe kommt aus einem Farbstreifen:
+   radial (Mitte bis Rand) oder entlang der Achse (unten bis oben). WebGL 2. Kennt keine Rechnung.
+   Erweiterte Fassung der Datei aus web/haerten (kann sie ersetzen): Die Außenhaut kann eine eigene Farbe bekommen (haut, deckel). */
+var Rund3D = (function () {
+  'use strict';
+  var VS = '#version 300 es\nin vec3 aP; in vec3 aN; uniform mat4 uM; uniform vec3 uS; out vec3 vP; out vec3 vN;\nvoid main(){ vP = aP; vN = aN; gl_Position = uM * vec4(aP * uS, 1.0); }';
+  var FS = ['#version 300 es', 'precision highp float;', 'in vec3 vP; in vec3 vN; out vec4 o; uniform sampler2D uF; uniform float uAxial, uGlut, uDeckel; uniform vec4 uHaut;',
+    'void main(){ float rr = length(vP.xz); float u = mix(rr, vP.y * 0.5 + 0.5, uAxial); vec3 c = texture(uF, vec2(clamp(u, 0.002, 0.998), 0.5)).rgb;',
+    '  vec3 n = normalize(vN); float licht = 0.62 + 0.38 * max(0.0, dot(n, normalize(vec3(0.35, 0.8, 0.5))));',
+    '  vec3 col = c * mix(licht, 0.86 + 0.14 * licht, uGlut);',
+    '  float aussen = max(step(0.995, rr) * step(abs(n.y), 0.5), step(0.5, abs(n.y)) * uDeckel);',
+    '  if (uHaut.a > 0.0 && aussen > 0.5) { float sp = pow(max(0.0, dot(n, normalize(vec3(0.15, 0.7, 0.7)))), 12.0); col = mix(col, uHaut.rgb * (0.5 + 0.5 * licht) + 0.2 * sp, uHaut.a); }',
+    '  o = vec4(col, 1.0); }'].join('\n');
+  function create(canvas) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return null;
+    function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    var v = [], N = 54, i, a0, a1, c0, s0, c1, s1;
+    function dreieck(p, q, r, n) { [p, q, r].forEach(function (x) { v.push(x[0], x[1], x[2], n[0], n[1], n[2]); }); }
+    for (i = 0; i < N; i++) {                                      /* Mantel und Deckel über 270 Grad; das Viertel von 0 bis 90 Grad fehlt */
+      a0 = Math.PI / 2 + 1.5 * Math.PI * i / N; a1 = Math.PI / 2 + 1.5 * Math.PI * (i + 1) / N; c0 = Math.cos(a0); s0 = Math.sin(a0); c1 = Math.cos(a1); s1 = Math.sin(a1);
+      dreieck([c0, -1, s0], [c1, -1, s1], [c1, 1, s1], [c0, 0, s0]); dreieck([c0, -1, s0], [c1, 1, s1], [c0, 1, s0], [c0, 0, s0]);
+      dreieck([0, 1, 0], [c0, 1, s0], [c1, 1, s1], [0, 1, 0]); dreieck([0, -1, 0], [c1, -1, s1], [c0, -1, s0], [0, -1, 0]);
+    }
+    dreieck([0, -1, 0], [1, -1, 0], [1, 1, 0], [0, 0, 1]); dreieck([0, -1, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1]);        /* Schnittfläche bei 0 Grad */
+    dreieck([0, -1, 0], [0, 1, 1], [0, -1, 1], [1, 0, 0]); dreieck([0, -1, 0], [0, 1, 0], [0, 1, 1], [1, 0, 0]);        /* Schnittfläche bei 90 Grad */
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    var lp = gl.getAttribLocation(pr, 'aP'), ln = gl.getAttribLocation(pr, 'aN');
+    gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 24, 12);
+    var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(1024));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var U = {}; ['uM', 'uS', 'uF', 'uAxial', 'uGlut', 'uDeckel', 'uHaut'].forEach(function (x) { U[x] = gl.getUniformLocation(pr, x); });
+    gl.uniform1i(U.uF, 0); gl.enable(gl.DEPTH_TEST);
+    var api = { ok: true, yaw: 0.6, pitch: 0.45, bilder: 0, ecken: v.length / 6 };
+    /* p: { farben: Uint8Array(1024) als 256 Farben, axial, rx, hy, glut, grund, haut: [r, g, b, Deckkraft] je 0 bis 1 für Mantel (und Deckel, wenn deckel gesetzt ist) } */
+    api.draw = function (p) {
+      var asp = canvas.width / Math.max(1, canvas.height), cy = Math.cos(api.yaw), sy = Math.sin(api.yaw), cp = Math.cos(api.pitch), sp = Math.sin(api.pitch), dist = asp < 1.25 ? 4.6 / Math.max(0.6, asp) : 3.7, f = 1 / Math.tan(0.26), nah = 0.5, fern = 20;
+      var V = [cy, sp * sy, -cp * sy, 0, 0, cp, sp, 0, sy, -sp * cy, cp * cy, 0, 0, 0, -dist, 1], P = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fern + nah) / (nah - fern), -1, 0, 0, 2 * fern * nah / (nah - fern), 0], M = new Float32Array(16), r, c, q, k;
+      for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) { q = 0; for (k = 0; k < 4; k++) q += P[k * 4 + r] * V[c * 4 + k]; M[c * 4 + r] = q; }
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(p.grund[0], p.grund[1], p.grund[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 1, gl.RGBA, gl.UNSIGNED_BYTE, p.farben);
+      gl.uniformMatrix4fv(U.uM, false, M); gl.uniform3f(U.uS, p.rx, p.hy, p.rx); gl.uniform1f(U.uAxial, p.axial ? 1 : 0); gl.uniform1f(U.uGlut, p.glut || 0); gl.uniform1f(U.uDeckel, p.deckel ? 1 : 0); gl.uniform4f(U.uHaut, p.haut ? p.haut[0] : 0, p.haut ? p.haut[1] : 0, p.haut ? p.haut[2] : 0, p.haut ? p.haut[3] : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, api.ecken); api.bilder++;
+    };
+    return api;
+  }
+  return { create: create };
+})();
+</script>
+<script>
+/* Bedienung und Bilder der Seite „Anlassen, Vergüten, Randschichthärten“ (Auftrag 14).
+   Gerechnet wird in anlassen.js und haerten.js. Bühne: rund3d.js. Hilfen: hilfen.js. Nichts bewegt sich, bevor ein Knopf gedrückt wurde. */
+(function () {
+  'use strict';
+  var A = Anlassen, H = Haerten, U = Haerte, X = Hilfen, $ = X.$, html = X.html;
+  function num(v, d) { return X.num(v, d).replace(/\./g, '\u202f'); }                 /* Tausender mit schmalem Leerzeichen: 16 711 */
+  var glCanvas = $('stage'), overlay = $('overlay'), box = $('stagebox'), view = null;
+  try { view = Rund3D.create(glCanvas); } catch (err) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+
+  var KB = 0.3, GRUND = [0.02, 0.024, 0.05];
+  var ST0 = ['42CrMo4', '34CrMo4', 'C45'], ST2 = ['C45', '42CrMo4'], MED = { '42CrMo4': 2, '34CrMo4': 2, 'C45': 4 };       /* gehärtet wie im Datenblatt: Öl oder Wasser */
+  var ZEITEN = [5 / 60, 8 / 60, 10 / 60, 0.25, 20 / 60, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40, 50];             /* Anlassdauer in h */
+  var FREQ = [1e3, 2e3, 3e3, 5e3, 1e4, 2e4, 3e4, 5e4, 1e5, 2e5, 3e5, 5e5, 1e6], HEIZ = [0.2, 0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 7, 10];
+  var PH = [['F', 'Ferrit', '#ece9dc'], ['P', 'Perlit', '#a16207'], ['B', 'Bainit', '#16a34a'], ['M', 'Martensit', '#1d4ed8']];
+  var GLUT = [[20, 150, 155, 165], [200, 96, 86, 88], [400, 118, 34, 30], [550, 205, 52, 30], [700, 255, 138, 40], [900, 255, 214, 110]];
+  var HART = [[150, 233, 228, 212], [350, 159, 184, 207], [550, 74, 120, 184], [750, 30, 58, 138]];                          /* Härte als Farbe */
+  var CFARBE = [[0.16, 208, 212, 218], [0.4, 150, 120, 105], [0.7, 84, 52, 44], [1.0, 36, 22, 20]];                                              /* Kohlenstoff als Farbe */
+  var TAFEL = ['#f3eec9', '#ead27c', '#dfae3c', '#c58a3a', '#ad7032', '#96492f', '#8a2f55', '#6b3a8a', '#2c3f96', '#3c6fc0', '#62a8dc', '#7b93a6', '#8d9299'];   /* eigene Farbtöne zu den 13 Stufen */
+  var BLANK = [186, 192, 200], FARBE = { rm: '#0891b2', rp: '#7c3aed', a: '#16a34a', hrc: '#d97706', c: '#57534e', t: '#dc2626' };
+  var NORM42 = [[16, 900, 1100, 1300, 10], [40, 750, 1000, 1200, 11], [100, 650, 900, 1100, 12], [160, 550, 800, 950, 13], [250, 500, 750, 900, 14]];   /* bis Durchmesser: Re, Rm von bis, A */
+  var KERN16 = [[16, 1000], [40, 900], [100, 700]];                                                                           /* 16MnCr5, Rm mindestens (Datenblatt) */
+  var st = { modus: 0, stahl0: 0, D0: 10, Tan: 550, iz: 9, D1: 30, TAuf: 930, tAuf: 4, Cs: 0.8, Tan1: 180, stahl2: 0, D2: 30, ifr: 8, ih: 6, merk: null,
+    u: 0, run: false, fertig: false, seite: 0, zwei: null, yaw: -0.78, pitch: 0.5, ly: 9, lp: 9, dirty: { rechnen: true, alles: true, bild: true }, frames: 0,
+    /* langsames Gerät: Dauert das Rechnen im Mittel länger als grenze (ms), wird erst beim Loslassen des Reglers gerechnet */
+    grenze: 50, msGlatt: 0, traege: false, zieht: false };
+  var cur = {}, R = {}, farben = new Uint8Array(1024), DAUER = [6, 9, 7];
+
+  function gr(T) { return String(Math.round(T)) + ' °C'; }
+  function pz(a) { return num(100 * a, 0) + ' %'; }
+  function mm(x, d) { return num(x * 1000, d === undefined ? 2 : d) + ' mm'; }
+  function zeitH(h) { return h < 1 ? num(h * 60, 0) + ' min' : (h < 100 ? num(h, h < 10 && Math.abs(h - Math.round(h)) > 1e-9 ? 1 : 0) + ' h' : num(h / 24, 0) + ' Tage'); }
+  function zeitFrei(h) { return h < 1 / 60 ? num(h * 3600, 0) + ' s' : (h < 1 ? num(h * 60, h < 1 / 6 ? 1 : 0) + ' min' : (h < 48 ? num(h, 1) + ' h' : (h < 24 * 365 ? num(h / 24, 0) + ' Tage' : 'über 1 Jahr'))); }
+  function zeitS(s) { return num(s, s < 10 ? 1 : 0) + ' s'; }
+  function khz(f) { return f >= 1e6 ? num(f / 1e6, 0) + ' MHz' : num(f / 1000, 0) + ' kHz'; }
+  function hrcText(hv) { var v = H.hrc(hv); return isNaN(v) ? 'unter 20 HRC' : num(v, v >= 99.5 ? 0 : 1) + ' HRC'; }
+  function hrcKurz(hv) { var v = H.hrc(hv); return isNaN(v) ? num(hv, 0) + ' HV' : num(v, 0) + ' HRC'; }
+  function rmAus(hv) { var v = U.umwerten('hv', 'rm', hv); return isNaN(v) ? NaN : v; }
+  function hvAus(hrc) { var lo = 240, hi = 940, i, m; for (i = 0; i < 40; i++) { m = 0.5 * (lo + hi); if (H.hrc(m) < hrc) lo = m; else hi = m; } return 0.5 * (lo + hi); }
+  function rgb(hex) { return [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)]; }
+  function skala(tab, v) { var i = 0, n = tab.length, f; v = Math.max(tab[0][0], Math.min(tab[n - 1][0], v)); while (i < n - 2 && tab[i + 1][0] < v) i++; f = (v - tab[i][0]) / (tab[i + 1][0] - tab[i][0]); return [1, 2, 3].map(function (k) { return tab[i][k] + f * (tab[i + 1][k] - tab[i][k]); }); }
+  function mische(a, b, f) { return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2])]; }
+  function css(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+  function teile(z) { return [z.F, z.P, z.B, Math.max(0, 1 - z.F - z.P - z.B)]; }
+  function lin(xs, ys, x) { var i = 0, n = xs.length; if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1]; while (xs[i + 1] < x) i++; return ys[i] + (ys[i + 1] - ys[i]) * (x - xs[i]) / (xs[i + 1] - xs[i]); }
+  function tz() { return ZEITEN[st.iz]; }
+  function hrcBlatt(n, T, t) { var v = A.aus(n, 'HRC', T, t); return isNaN(v) ? H.hrc(A.aus(n, 'HV', T, t)) : v; }            /* HRC-Zeile des Datenblatts, sonst umgewertet */
+  function hrcZahl(v) { return isNaN(v) ? 'unter 20 HRC' : num(v, 1) + ' HRC'; }
+  function anlassFarbe(T) {                                 /* Farbe der Außenhaut nach dem Erwärmen auf T */
+    var f = A.farbe(T);
+    if (f.name === 'blank') return BLANK;
+    if (f.i < 0) return mische(BLANK, rgb(TAFEL[0]), f.f);
+    return f.i >= TAFEL.length - 1 ? rgb(TAFEL[TAFEL.length - 1]) : mische(rgb(TAFEL[f.i]), rgb(TAFEL[f.i + 1]), f.f);
+  }
+
+  /* ---------- Rechnen (nur wenn sich eine Einstellung ändert) ---------- */
+  function rechne() {
+    var n, key;
+    cur.stand = [st.modus, st.stahl0, st.D0, st.D1, st.TAuf, st.tAuf, st.Cs, st.stahl2, st.D2, st.ifr, st.ih].join('/');
+    if (st.modus === 0) {
+      n = ST0[st.stahl0]; key = n + '/' + st.D0;
+      if (cur.hartKey !== key) { cur.hart = H.stab(H.kinetik(H.STAHL[n], 8, KB), st.D0 / 1000, H.MITTEL[MED[n]], 850); cur.hartKey = key; }
+      cur.name = n; cur.s = H.STAHL[n];
+    } else if (st.modus === 1) cur.e = A.einsatz({ D: st.D1 / 1000, TAuf: st.TAuf, tAuf: st.tAuf, Cs: st.Cs, mittel: H.MITTEL[2], Tan: st.Tan1, tan: 2, xmax: Math.min(st.D1 / 2, Math.max(2, Math.ceil(6.4 * Math.sqrt(A.D(st.TAuf) * st.tAuf * 3600) * 1000))) / 1000 });
+    else cur.i = A.induktion({ stahl: ST2[st.stahl2], D: st.D2 / 1000, f: FREQ[st.ifr], tHeiz: HEIZ[st.ih], bilder: 40 });
+  }
+  /* ---------- Ablauf: wo steht der Versuch gerade? ---------- */
+  function lauf0() {                                        /* Anlassen: aufheizen, halten, abkühlen */
+    var u = st.u, T = st.Tan, w;
+    if (st.fertig) return { phase: 3, T: 20, Tmax: T, t: tz(), w: 1 };
+    if (u <= 0) return { phase: 0, T: 20, Tmax: 20, t: 0, w: 0 };
+    if (u < 0.25) { w = u / 0.25; return { phase: 1, T: 20 + (T - 20) * w, Tmax: 20 + (T - 20) * w, t: 0, w: 0 }; }
+    if (u < 0.8) { w = (u - 0.25) / 0.55; return { phase: 2, T: T, Tmax: T, t: tz() * w * w, w: w }; }
+    w = (u - 0.8) / 0.2; return { phase: 3, T: T - (T - 20) * w, Tmax: T, t: tz(), w: 1 };
+  }
+  function hvJetzt(z, gehaertet, l) {                       /* Härte einer Stelle im Lauf des Anlassens */
+    var ziel;
+    if (l.phase < 2) return gehaertet;
+    ziel = A.angelassen(cur.name, cur.s, z, st.Tan, Math.max(l.t, 0.02));
+    return gehaertet + (ziel - gehaertet) * Math.min(1, l.w * 4);
+  }
+  function lauf1() {                                        /* Einsatzhärten: aufkohlen, härten, anlassen */
+    var u = st.u, e = cur.e, w, v = e.verlauf, i, tq;
+    if (st.fertig) return { phase: 4, t: st.tAuf, w: 1 };
+    if (u <= 0) return { phase: 0, t: 0, w: 0 };
+    if (u < 0.5) return { phase: 1, t: st.tAuf * u / 0.5, w: u / 0.5 };
+    if (u < 0.72) { w = (u - 0.5) / 0.22; tq = e.zeit * w * w; for (i = 0; i < v.length - 1 && v[i][0] < tq; i++); return { phase: 2, t: st.tAuf, w: w, tq: tq, T: v[i] }; }
+    return { phase: 3, t: st.tAuf, w: (u - 0.72) / 0.28 };
+  }
+  function lauf2() {                                        /* Induktion: heizen, Brause */
+    var u = st.u, q = cur.i, w, nb = q.bilder.length, j, f, a, b, T = null, i, k = q.kuehl, tq, n = q.n;
+    if (st.fertig) return { phase: 3, T: null, t: 0 };
+    if (u <= 0) return { phase: 0, T: null, t: 0 };
+    if (u < 0.6) {
+      w = u / 0.6 * nb; j = Math.min(nb - 1, Math.floor(w)); f = w - j; b = q.bilder[j]; a = j > 0 ? q.bilder[j - 1] : null; T = new Float32Array(n);
+      for (i = 0; i < n; i++) T[i] = (a ? a[i] : 20) + f * (b[i] - (a ? a[i] : 20));
+      return { phase: 1, T: T, t: q.tHeiz * u / 0.6 };
+    }
+    w = (u - 0.6) / 0.4; tq = q.zeitAbschrecken * w * w; if (!k.length) return { phase: 2, T: null, t: tq };
+    for (j = 0; j < k.length - 1 && k[j][0] < tq; j++);
+    return { phase: 2, T: k[j][1], t: tq };
+  }
+  function stromTiefe(T) {                                  /* so tief fließt der Strom gerade */
+    var q = cur.i, n = q.n, i, xc;
+    if (!T) return q.dKalt;
+    for (i = n - 1; i >= 0 && T[i] >= A.IND.curie; i--);
+    xc = (n - 1 - i) * q.dr;
+    return xc <= 0 ? q.dKalt : Math.min(n * q.dr, xc < q.dHeiss ? xc + q.dKalt : q.dHeiss);
+  }
+  function tick(dt) { if (!st.run) return; st.u += dt / DAUER[st.modus]; if (st.u >= 1) { st.u = 1; st.run = false; st.fertig = true; } st.dirty.alles = true; }
+  function go() { if (st.run) st.run = false; else { if (st.u >= 1) { st.u = 0; st.fertig = false; } st.run = true; } st.dirty.alles = true; }
+  function neu() { st.run = false; st.u = 0; st.fertig = false; st.dirty.alles = true; }
+  function geaendert() { st.run = false; st.u = 0; st.fertig = false; st.dirty.rechnen = true; st.dirty.alles = true; }
+  function setModus(m) {
+    st.modus = m; X.press(['modus-0', 'modus-1', 'modus-2'], m);
+    [0, 1, 2].forEach(function (i) { $('blk-' + i).hidden = i !== m; Array.prototype.forEach.call(document.querySelectorAll('.m' + i), function (el) { el.hidden = i !== m; }); });
+    geaendert();
+  }
+  function setStahl0(i) { st.stahl0 = i; X.press(ids0, i); geaendert(); }
+  function setStahl2(i) { st.stahl2 = i; X.press(ids2, i); geaendert(); }
+
+  /* ---------- Stab in 3D ---------- */
+  function male() {
+    var i, q, c, l, p, R0, x, T, s, n, e, j, haut = null, rx = 0.82, hy = 0.5, gl = 0, deckel = false;
+    if (!view) return;
+    view.yaw = st.yaw; view.pitch = st.pitch;
+    if (st.modus === 0) {
+      l = lauf0(); p = cur.hart; n = p.hv.length; rx = 0.62; hy = 0.66; deckel = true; c = anlassFarbe(l.Tmax); haut = [c[0] / 255, c[1] / 255, c[2] / 255, 1];
+      s = p.hv.map(function (h, m) { return hvJetzt(p.Z[m], h, l); });
+      for (i = 0; i < 256; i++) { x = i / 255 * (n - 1); j = Math.min(n - 2, Math.floor(x)); c = skala(HART, s[j] + (s[j + 1] - s[j]) * (x - j)); farben.set([c[0], c[1], c[2], 255], 4 * i); }
+    } else if (st.modus === 1) {
+      l = lauf1(); e = cur.e; R0 = st.D1 / 2000;
+      for (i = 0; i < 256; i++) {
+        q = i / 255; x = (1 - q) * R0;
+        if (l.phase <= 1) c = skala(CFARBE, A.gehalt(x, st.TAuf, Math.max(l.t, 1e-6), st.Cs, 0.16));
+        else if (l.phase === 2) { T = q < 0.5 ? l.T[1] + (l.T[2] - l.T[1]) * q / 0.5 : l.T[2] + (l.T[3] - l.T[2]) * (q - 0.5) / 0.5; c = skala(GLUT, T); gl = 1; }
+        else { s = x <= e.x[e.x.length - 1] ? lin(e.x, e.gehaertet, x) + (lin(e.x, e.hv, x) - lin(e.x, e.gehaertet, x)) * l.w : e.kernGehaertet + (e.kern - e.kernGehaertet) * l.w; c = skala(HART, s); }
+        farben.set([c[0], c[1], c[2], 255], 4 * i);
+      }
+    } else {
+      l = lauf2(); e = cur.i; n = e.n; R0 = st.D2 / 2000; s = l.phase === 1 ? stromTiefe(l.T) : 0; s = s > 0 ? Math.max(s, 5.5 / 255 * R0) : 0; gl = l.phase === 1 || l.phase === 2 ? 1 : 0;
+      for (i = 0; i < 256; i++) {
+        q = i / 255; x = (1 - q) * R0;
+        if (l.phase === 3) c = skala(HART, lin(e.x, e.hv, x));
+        else { j = Math.min(n - 2, Math.floor(q * (n - 1))); T = l.T ? l.T[j] + (l.T[j + 1] - l.T[j]) * (q * (n - 1) - j) : 20; c = skala(GLUT, T); if (x <= s && (255 - i) % 6 >= 3) c = mische(c, [34, 211, 238], 0.8); }
+        farben.set([c[0], c[1], c[2], 255], 4 * i);
+      }
+    }
+    view.draw({ farben: farben, axial: false, rx: rx, hy: hy, glut: gl, grund: GRUND, haut: haut, deckel: deckel });
+  }
+
+  /* ---------- Schaubild links: je Versuch ein anderes ---------- */
+  function achsen(a, xs, xText, links, lText, rechts, rText, px) {
+    var ctx = a.ctx, d = a.d, n = links.length, i, y;
+    ctx.font = (11 * d) + 'px ' + a.font; ctx.lineWidth = d; ctx.strokeStyle = a.grid; ctx.fillStyle = a.text; ctx.textBaseline = 'middle';
+    for (i = 0; i < n; i++) { y = a.b - (a.b - a.t) * i / (n - 1); ctx.beginPath(); ctx.moveTo(a.l, y); ctx.lineTo(a.r, y); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(links[i], a.l - 4 * d, y); if (rechts) { ctx.textAlign = 'left'; ctx.fillText(rechts[i], a.r + 4 * d, y); } }
+    ctx.textBaseline = 'top'; ctx.textAlign = 'center'; xs.forEach(function (q) { ctx.fillText(q[1], px(q[0]), a.b + 5 * d); });
+    ctx.textAlign = 'right'; ctx.fillText(xText, a.r, a.b + 17 * d);
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(lText, 4 * d, a.t - 10 * d); if (rText) { ctx.textAlign = 'right'; ctx.fillText(rText, a.W - 3 * d, a.t - 10 * d); }
+  }
+  function teilung(xmax) { var st2 = [0.25, 0.5, 1, 2, 5, 10, 20, 25, 50], i = 0, v, out = []; while (xmax / st2[i] > 6.01) i++; for (v = 0; v <= xmax + 1e-9; v += st2[i]) out.push([v, num(v, st2[i] < 1 ? (st2[i] < 0.5 ? 2 : 1) : 0)]); return out; }
+  function kurve(ctx, pts, farbe, breite, strich) {         /* pts: [x, y] in Bildpunkten; NaN unterbricht die Linie */
+    var offen = false;
+    ctx.strokeStyle = farbe; ctx.lineWidth = breite; ctx.setLineDash(strich || []); ctx.beginPath();
+    pts.forEach(function (p) { if (isNaN(p[1])) { offen = false; return; } if (offen) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); offen = true; });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  function punkt(ctx, x, y, farbe, r) { if (isNaN(y)) return; ctx.fillStyle = farbe; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); }
+  function zeichneSchaubild() {
+    var a = X.flaeche('diag', { l: 38, r: 26, t: 26, b: 30 }), ctx = a.ctx, d = a.d, n = cur.name, b = A.BLATT[n], t = tz(), T, k, kvMax = b.KV ? Math.max.apply(null, b.KV) : 1, P = { rm: [], rp: [], a: [], hrc: [], kv: [] }, j, l;
+    function px(T) { return a.l + (a.r - a.l) * (T - 100) / 600; }
+    function yl(v) { return a.b - (a.b - a.t) * v / 2800; }
+    function yr(v) { return a.b - (a.b - a.t) * v / 70; }
+    ctx.fillStyle = a.line; ctx.globalAlpha = a.dunkel ? 0.16 : 0.1; ctx.fillRect(px(b.norm[0]), a.t, px(b.norm[1]) - px(b.norm[0]), a.b - a.t); ctx.globalAlpha = 1;
+    achsen(a, [100, 200, 300, 400, 500, 600, 700].map(function (v) { return [v, String(v)]; }), 'Anlasstemperatur in °C', ['0', '', '800', '', '1600', '', '2400', ''], 'MPa', ['0', '', '20', '', '40', '', '60', ''], 'HRC, %', px);
+    ctx.font = (10.5 * d) + 'px ' + a.font; ctx.fillStyle = a.line; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Vergüten', 0.5 * (px(b.norm[0]) + px(b.norm[1])), a.t + 3 * d);
+    for (T = 100; T <= 700; T += 10) {
+      k = A.kennwerte(n, T, t);
+      P.rm.push([px(T), yl(rmAus(k.hv))]); P.rp.push([px(T), yl(k.Rp)]); P.a.push([px(T), yr(k.A)]); P.hrc.push([px(T), yr(hrcBlatt(n, T, t))]); P.kv.push([px(T), b.KV ? a.b - (a.b - a.t) * 0.5 * k.KV / kvMax : NaN]);
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(a.l, a.t, a.r - a.l, a.b - a.t); ctx.clip();
+    kurve(ctx, P.kv, a.mute, 1.6 * d, [5 * d, 4 * d]); kurve(ctx, P.a, FARBE.a, 2 * d); kurve(ctx, P.hrc, FARBE.hrc, 2 * d); kurve(ctx, P.rp, FARBE.rp, 2 * d); kurve(ctx, P.rm, FARBE.rm, 2.6 * d);
+    if (st.merk && st.merk.name === n) { ctx.strokeStyle = a.mute; ctx.lineWidth = 1.2 * d; ctx.setLineDash([3 * d, 3 * d]); ctx.beginPath(); ctx.moveTo(px(st.merk.T), a.t); ctx.lineTo(px(st.merk.T), a.b); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.strokeStyle = a.strong; ctx.lineWidth = 1.4 * d; ctx.beginPath(); ctx.moveTo(px(st.Tan), a.t); ctx.lineTo(px(st.Tan), a.b); ctx.stroke();
+    j = Math.round((st.Tan - 100) / 10);
+    l = lauf0(); if (l.phase > 0 && !st.fertig && !isNaN(H.hrc(cur.jetztRand))) { ctx.strokeStyle = a.strong; ctx.fillStyle = a.bg; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.arc(px(Math.max(100, l.Tmax)), yr(H.hrc(cur.jetztRand)), 6 * d, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    punkt(ctx, P.rm[j][0], P.rm[j][1], FARBE.rm, 4.5 * d); punkt(ctx, P.rp[j][0], P.rp[j][1], FARBE.rp, 3.5 * d); punkt(ctx, P.a[j][0], P.a[j][1], FARBE.a, 3.5 * d); punkt(ctx, P.hrc[j][0], P.hrc[j][1], FARBE.hrc, 3.5 * d);
+    ctx.restore();
+  }
+  function zeichneEinsatz() {
+    var a = X.flaeche('diag', { l: 38, r: 30, t: 26, b: 30 }), ctx = a.ctx, d = a.d, e = cur.e, l = lauf1(), xmax = e.x[e.x.length - 1] * 1000, pts = [], i, x;
+    function px(v) { return a.l + (a.r - a.l) * v / xmax; }
+    function yl(v) { return a.b - (a.b - a.t) * v / 900; }
+    function yr(v) { return a.b - (a.b - a.t) * v / 1.2; }
+    achsen(a, teilung(xmax), 'Abstand vom Rand in mm', ['0', '300', '600', '900'], 'HV', ['0', '0,4', '0,8', '1,2'], '% C', px);
+    ctx.save(); ctx.beginPath(); ctx.rect(a.l, a.t, a.r - a.l, a.b - a.t); ctx.clip();
+    ctx.strokeStyle = a.mute; ctx.fillStyle = a.mute; ctx.lineWidth = 1.2 * d; ctx.setLineDash([5 * d, 4 * d]); ctx.beginPath(); ctx.moveTo(a.l, yl(550)); ctx.lineTo(a.r, yl(550)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = (10.5 * d) + 'px ' + a.font; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('Grenzhärte 550 HV', a.r - 4 * d, yl(550) - 2 * d);
+    for (i = 0; i <= 80; i++) { x = xmax * i / 80; pts.push([px(x), yr(A.gehalt(x / 1000, st.TAuf, Math.max(l.t, 1e-6), st.Cs, 0.16))]); }
+    kurve(ctx, pts, a.strong, 2.2 * d);
+    if (l.phase >= 3) {
+      kurve(ctx, e.x.map(function (v, j) { return [px(v * 1000), yl(e.gehaertet[j])]; }), a.line, 1.4 * d, [4 * d, 3 * d]);
+      kurve(ctx, e.x.map(function (v, j) { return [px(v * 1000), yl(e.gehaertet[j] + (e.hv[j] - e.gehaertet[j]) * l.w)]; }), a.line, 2.6 * d);
+    }
+    if (st.fertig && e.chd > 0) {
+      ctx.strokeStyle = a.strong; ctx.lineWidth = 1.4 * d; ctx.beginPath(); ctx.moveTo(px(e.chd * 1000), yl(550)); ctx.lineTo(px(e.chd * 1000), a.b); ctx.stroke(); punkt(ctx, px(e.chd * 1000), yl(550), a.strong, 4 * d);
+      ctx.fillStyle = a.strong; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.font = '600 ' + (11 * d) + 'px ' + a.font; ctx.fillText('CHD ' + mm(e.chd), px(e.chd * 1000) + 5 * d, a.b - 4 * d);
+    }
+    ctx.restore();
+  }
+  function xmaxInd() { var q = cur.i, r = st.D2 / 2, m = Math.max(q.dHeiss, isNaN(q.shd) ? r / 1000 : q.shd, isNaN(q.tiefeA3) ? 0 : q.tiefeA3) * 1000 * 2; return Math.min(r, Math.max(4, Math.ceil(m))); }
+  function zeichneInduktion() {
+    var a = X.flaeche('diag', { l: 38, r: 36, t: 26, b: 30 }), ctx = a.ctx, d = a.d, q = cur.i, l = lauf2(), xmax = xmaxInd(), s, i, pts = [], n = q.n;
+    function px(v) { return a.l + (a.r - a.l) * v / xmax; }
+    function yl(v) { return a.b - (a.b - a.t) * v / 1000; }
+    function yr(v) { return a.b - (a.b - a.t) * v / 1000; }
+    function senk(v, text, farbe, oben) { if (v > xmax) return; ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = 1.3 * d; ctx.setLineDash([2 * d, 3 * d]); ctx.beginPath(); ctx.moveTo(px(v), a.t); ctx.lineTo(px(v), a.b); ctx.stroke(); ctx.setLineDash([]); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(text, px(v) + 3 * d, a.t + oben * d); }
+    achsen(a, teilung(xmax), 'Abstand vom Rand in mm', ['0', '250', '500', '750', '1000'], '°C', ['0', '250', '500', '750', '1000'], 'HV', px);
+    ctx.save(); ctx.beginPath(); ctx.rect(a.l, a.t, a.r - a.l, a.b - a.t); ctx.clip(); ctx.font = (10.5 * d) + 'px ' + a.font;
+    if (l.phase === 1) { s = stromTiefe(l.T) * 1000; ctx.fillStyle = '#22d3ee'; ctx.globalAlpha = 0.28; ctx.fillRect(a.l, a.t, Math.max(2 * d, px(Math.min(s, xmax)) - a.l), a.b - a.t); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = a.mute; ctx.fillStyle = a.mute; ctx.lineWidth = 1.2 * d; ctx.setLineDash([5 * d, 4 * d]);
+    [[A.IND.curie, 'Curie-Temperatur 769 °C'], [q.Ae3, 'A₃ ' + gr(q.Ae3)]].forEach(function (z, j) { ctx.beginPath(); ctx.moveTo(a.l, yl(z[0])); ctx.lineTo(a.r, yl(z[0])); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = j ? 'bottom' : 'top'; ctx.fillText(z[1], a.r - 4 * d, yl(z[0]) + (j ? -2 : 2) * d); });
+    ctx.setLineDash([]);
+    senk(q.dHeiss * 1000, 'δ heiß', '#0e7490', 3); senk(q.dKalt * 1000, 'δ kalt', a.mute, 16);
+    if (l.phase === 1 || l.phase === 2) {
+      for (i = n - 1; i >= 0 && (n - 1 - i) * q.dr * 1000 <= xmax * 1.02; i--) pts.push([px((n - 1 - i) * q.dr * 1000), yl(l.T ? l.T[i] : 20)]);
+      kurve(ctx, pts, FARBE.t, 2.6 * d);
+    } else if (l.phase === 0) kurve(ctx, [[a.l, yl(20)], [a.r, yl(20)]], FARBE.t, 2.6 * d);
+    else {
+      kurve(ctx, q.x.map(function (v, j) { return [px(v * 1000), yl(q.Tmax[j])]; }).filter(function (p, j) { return q.x[j] * 1000 <= xmax * 1.02; }), FARBE.t, 1.4 * d, [4 * d, 3 * d]);
+      kurve(ctx, q.x.map(function (v, j) { return [px(v * 1000), yr(q.hv[j])]; }).filter(function (p, j) { return q.x[j] * 1000 <= xmax * 1.02; }), a.line, 2.6 * d);
+      if (!isNaN(q.shd)) { ctx.strokeStyle = a.strong; ctx.lineWidth = 1.4 * d; ctx.beginPath(); ctx.moveTo(px(q.shd * 1000), yr(0.8 * q.rand)); ctx.lineTo(px(q.shd * 1000), a.b); ctx.stroke(); punkt(ctx, px(q.shd * 1000), yr(0.8 * q.rand), a.strong, 4 * d);
+        ctx.fillStyle = a.strong; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.font = '600 ' + (11 * d) + 'px ' + a.font; ctx.fillText('Härtetiefe ' + mm(q.shd, 1), px(q.shd * 1000) + 5 * d, a.b - 4 * d); }
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Karten zum Anlassen ---------- */
+  function zeichneStab() {
+    var a = X.flaeche('c-stab', { l: 54, r: 50, t: 12, b: 30 }), ctx = a.ctx, d = a.d, p = cur.hart, R0 = st.D0 / 2, fertigL = { phase: 3, t: tz(), w: 1 };
+    function px(x) { return a.l + (a.r - a.l) * x / R0; }
+    function py(hv) { return a.b - (a.b - a.t) * (hv - 100) / 700; }
+    ctx.font = (11 * d) + 'px ' + a.font; ctx.lineWidth = d; ctx.strokeStyle = a.grid; ctx.fillStyle = a.text; ctx.textBaseline = 'middle';
+    [200, 400, 600, 800].forEach(function (i) { ctx.beginPath(); ctx.moveTo(a.l, py(i)); ctx.lineTo(a.r, py(i)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(i + ' HV', a.l - 4 * d, py(i)); });
+    [20, 40, 60].forEach(function (h) { ctx.textAlign = 'left'; ctx.fillText(h + ' HRC', a.r + 4 * d, py(hvAus(h))); });
+    ctx.textBaseline = 'top'; ctx.textAlign = 'center'; teilung(R0).forEach(function (q) { ctx.fillText(q[1], px(q[0]), a.b + 5 * d); });
+    ctx.textAlign = 'right'; ctx.fillText('Abstand vom Rand in mm (rechts: Kern)', a.r, a.b + 17 * d);
+    kurve(ctx, p.hv.map(function (h, j) { return [px(R0 - p.r[j] * 1000), py(h)]; }), a.mute, 1.6 * d, [5 * d, 4 * d]);
+    kurve(ctx, p.hv.map(function (h, j) { return [px(R0 - p.r[j] * 1000), py(hvJetzt(p.Z[j], h, fertigL))]; }), a.line, 2.6 * d);
+  }
+  function zeichneGitter() {
+    var a = X.flaeche('c-gitter', { l: 8, r: 8, t: 8, b: 8 }), ctx = a.ctx, d = a.d, l = lauf0(), Teq = l.phase >= 2 ? A.tempFuer(A.parameter(st.Tan, Math.max(l.t, 0.02)), 2) : 20, nx = 13, ny = 6, i, j, k, x, y;
+    var loes = l.phase < 2 ? 1 : Math.max(0, Math.min(1, 1 - (Teq - 100) / 330)), grob = Teq >= 500, s = 1 + 0.22 * loes;                 /* gelöster Anteil, grobe Karbide, Streckung des Gitters */
+    var w = a.r - a.l, h = a.b - a.t, ax = Math.min(w / (nx + 0.5), h / ((ny - 1) * 1.22 + 1.2)), ay = ax * s, x0 = a.l + 0.5 * (w - (nx - 1) * ax), y0 = a.t + 0.5 * (h - (ny - 1) * ay);
+    var NC = 14, orte = grob ? [[3.5, 2.5], [9.5, 2.5]] : [[2.5, 1.5], [9.5, 0.5], [5.5, 3.5], [11.5, 3.5], [1.5, 4.5]], aus = Math.round((1 - loes) * NC), gruppe = orte.map(function () { return []; }), g, r;
+    cur.gitter = { loes: loes, grob: grob, Teq: Teq };
+    function platz(k) { return [(k * 5 + 1) % (nx - 1), (k * 3 + (k % 2)) % (ny - 1) + 0.5]; }                                     /* Lücke auf einer senkrechten Kante */
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { ctx.fillStyle = a.dunkel ? '#a1a1aa' : '#9ca3af'; ctx.beginPath(); ctx.arc(x0 + i * ax, y0 + j * ay, ax * 0.27, 0, 2 * Math.PI); ctx.fill(); }
+    for (k = 0; k < NC; k++) {
+      if (k < aus) { gruppe[k % orte.length].push(k); continue; }
+      g = platz(k); ctx.fillStyle = a.dunkel ? '#fafafa' : '#18181b'; ctx.beginPath(); ctx.arc(x0 + g[0] * ax, y0 + g[1] * ay, ax * 0.13, 0, 2 * Math.PI); ctx.fill();
+    }
+    gruppe.forEach(function (m, q) {
+      if (!m.length) return;
+      x = x0 + orte[q][0] * ax; y = y0 + orte[q][1] * ay; r = ax * (0.3 + 0.2 * Math.sqrt(m.length));
+      ctx.fillStyle = a.dunkel ? '#a16207' : '#d6a13a'; ctx.strokeStyle = a.dunkel ? '#fde68a' : '#854d0e'; ctx.lineWidth = d; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      m.forEach(function (k2, n) { var w2 = 2 * Math.PI * n / m.length, rr = m.length > 1 ? r * 0.5 : 0; ctx.fillStyle = a.dunkel ? '#fafafa' : '#18181b'; ctx.beginPath(); ctx.arc(x + rr * Math.cos(w2), y + rr * Math.sin(w2), ax * 0.12, 0, 2 * Math.PI); ctx.fill(); });
+    });
+  }
+  function balken(id, lid, z) {
+    var t = teile(z);
+    html(id, PH.map(function (p, i) { return '<span style="flex:' + Math.max(0.0001, t[i]).toFixed(4) + ';background:' + p[2] + '"></span>'; }).join(''));
+    X.setLegend(lid, PH.map(function (p, i) { return [p[2], p[1] + ' ' + pz(t[i])]; }).filter(function (q, i) { return t[i] >= 0.005; }));
+  }
+  function zeile(a, b, c) { return '<tr><td>' + a + (c ? '<span class="name">' + c + '</span>' : '') + '</td><td class="num">' + b + '</td></tr>'; }      /* Vergleichswert klein unter dem Namen */
+  function normKlasse(D) { var i = 0; while (i < NORM42.length - 1 && D > NORM42[i][0]) i++; return NORM42[i]; }
+
+  function zeige0() {
+    var hud = $('hud').children, n = cur.name, b = A.BLATT[n], t = tz(), l = lauf0(), k = A.kennwerte(n, st.Tan, t), p = cur.hart, N = p.hv.length, fertigL = { phase: 3, t: t, w: 1 }, kopf, lang, satz, nk = n === '42CrMo4' ? normKlasse(st.D0) : null;
+    var rand = hvJetzt(p.Z[N - 1], p.hv[N - 1], fertigL), kern = hvJetzt(p.Z[0], p.hv[0], fertigL), jetzt, kv, T, rows, f, P = k.P, m, zf, stellen;
+    cur.jetztRand = hvJetzt(p.Z[N - 1], p.hv[N - 1], l);
+    zeichneSchaubild(); zeichneStab(); zeichneGitter();
+    jetzt = cur.jetztRand; kopf = n + ' · Ø ' + st.D0 + ' mm'; lang = kopf + ' · ' + gr(st.Tan) + ', ' + zeitH(t);
+    hud[0].textContent = kopf;
+    if (l.phase === 0) { hud[1].textContent = 'gehärtet: Rand ' + hrcKurz(p.hv[N - 1]); hud[2].textContent = 'noch nicht angelassen'; satz = 'Der Stab ist gehärtet: Rand ' + hrcText(p.hv[N - 1]) + ', Kern ' + hrcText(p.hv[0]) + '. Er ist hart, aber spröde. Drück auf „Anlassen“.'; }
+    else if (!st.fertig) {
+      hud[1].textContent = 'Ofen ' + gr(l.T) + (l.phase === 2 ? ' · ' + zeitFrei(l.t) : ''); hud[2].textContent = 'Rand jetzt ' + hrcKurz(jetzt);
+      satz = l.phase === 1 ? 'Der Stab wird warm: ' + gr(l.T) + '. ' + (l.Tmax >= 200 ? 'Die blanke Oberfläche läuft an: ' + A.farbe(l.Tmax).name + '.' : 'Unter 200 °C bleibt die Oberfläche blank.') : (l.phase === 2 ? 'Halten bei ' + gr(st.Tan) + ', bisher ' + zeitFrei(l.t) + '. Kohlenstoff wandert aus dem verzerrten Gitter, die Härte am Rand fällt auf ' + hrcText(jetzt) + '.' : 'Der Stab kühlt an der Luft ab. Die Härte bleibt bei ' + hrcText(jetzt) + '.');
+    } else {
+      hud[1].textContent = gr(st.Tan) + ', ' + zeitH(t) + ': Rand ' + hrcKurz(rand); hud[2].textContent = 'Kern ' + hrcKurz(kern) + (isNaN(rmAus(rand)) ? '' : ' · Rand Rₘ ' + num(rmAus(rand), 0) + ' MPa');
+      satz = 'Angelassen bei ' + gr(st.Tan) + ' für ' + zeitH(t) + ': Rand ' + hrcText(rand) + (isNaN(rmAus(rand)) ? '' : ', R<sub>m</sub> ' + num(rmAus(rand), 0) + ' MPa') + (isNaN(k.A) ? '' : ', Bruchdehnung ' + num(k.A, 1) + ' %') + '. Vorher: ' + hrcText(p.hv[N - 1]) + '.';
+    }
+    html('satz', (!st.zwei && !st.seite ? '<b>' + lang + '.</b> ' : '') + satz);
+    $('badge').textContent = st.run ? ['', 'wird warm', 'hält', 'kühlt ab'][l.phase] : (st.fertig ? 'angelassen' : (st.u > 0 ? 'angehalten' : 'gehärtet'));
+    $('go').textContent = st.run ? 'Anhalten' : (st.fertig ? 'Noch einmal anlassen' : (st.u > 0 ? 'Weiter' : 'Anlassen'));
+    html('caption', 'Stab mit herausgeschnittenem Viertel. Außen sieht man die Anlassfarbe der blanken Oberfläche, im Schnitt die Härte.');
+    X.setLegend('diag-legend', (l.phase > 0 && !st.fertig ? [['var(--z900)', 'Rand der Probe jetzt (Härte)']] : []).concat([[FARBE.rm, 'R<sub>m</sub> (links, MPa)', 'line'], [FARBE.rp, 'R<sub>p0,2</sub> (links, MPa)', 'line'], [FARBE.hrc, 'Härte (rechts, HRC)', 'line'], [FARBE.a, 'Bruchdehnung A (rechts, %)', 'line']]).concat(b.KV ? [['var(--z500)', 'Kerbschlagarbeit, nur Richtung', 'dash']] : []));
+    X.setLegend('farben', [[css(HART[3].slice(1)), 'hart (750 HV)'], [css(HART[2].slice(1)), '550 HV'], [css(HART[1].slice(1)), '350 HV'], [css(HART[0].slice(1)), 'weich (150 HV)']]);
+    /* Kennwerte der durchgehärteten Probe wie im Datenblatt */
+    T = A.tempFuer(P, 2); kv = !b.KV ? 'keine Angabe im Datenblatt' : (T < 460 ? 'niedrig' : (T < 560 ? 'steigt an' : 'hoch'));
+    html('kenn-tab', '<tr><th>Probe wie im Datenblatt (10 mm)</th><th class="num">' + gr(st.Tan) + ', ' + zeitH(t) + '</th></tr>'
+      + zeile('Härte', num(k.hv, 0) + ' HV = ' + hrcZahl(hrcBlatt(n, st.Tan, t)), 'gehärtet: ' + hrcZahl(b.HRC[0]))
+      + zeile('R<sub>m</sub>, aus der Härte umgewertet', isNaN(k.Rm) ? '–' : num(k.Rm, 0) + ' MPa', 'Datenblatt: ' + num(k.RmBlatt, 0) + ' MPa')
+      + zeile('R<sub>p0,2</sub>', isNaN(k.Rp) ? 'keine Angabe' : num(k.Rp, 0) + ' MPa', nk ? 'Norm bis ' + nk[0] + ' mm: mindestens ' + nk[1] + ' MPa' : '')
+      + zeile('Bruchdehnung A', isNaN(k.A) ? 'keine Angabe' : num(k.A, 1) + ' %', nk ? 'Norm: mindestens ' + nk[4] + ' %' : '')
+      + zeile('Kerbschlagarbeit', kv, 'nur als Richtung')
+      + zeile('Zahl <i>P</i> nach Hollomon und Jaffe', num(P, 0), ''));
+    html('kenn-note', (k.aussen > 0 ? 'Diese Einstellung liegt über dem Ende des Schaubilds (700 °C und 2 h). Die Werte bleiben dort stehen. ' : (k.aussen < 0 ? 'Diese Einstellung liegt unter dem Anfang des Schaubilds. Die Werte bleiben dort stehen. ' : ''))
+      + 'Die Norm empfiehlt für ' + n + ' zum Vergüten ' + b.norm[0] + ' bis ' + b.norm[1] + ' °C. Quelle der Kurven: ' + b.quelle + ', ' + b.probe + '.' + (n === 'C45' ? ' Für C45 nennt das Datenblatt R<sub>p0,2</sub> und A nur von 620 bis 700 °C und keine Kerbschlagarbeit.' : ''));
+    stellen = [[N - 1, 'Rand'], [Math.round((N - 1) / 2), 'halber Radius'], [0, 'Kern']];
+    html('stab-tab', '<tr><th>Stelle</th><th class="num">gehärtet</th><th class="num">angelassen</th><th class="num">R<sub>m</sub></th></tr>' + stellen.map(function (q) { var h = hvJetzt(p.Z[q[0]], p.hv[q[0]], fertigL); return '<tr><td>' + q[1] + '</td><td class="num">' + num(p.hv[q[0]], 0) + ' HV</td><td class="num">' + num(h, 0) + ' HV</td><td class="num">' + (isNaN(rmAus(h)) ? '–' : num(rmAus(h), 0) + ' MPa') + '</td></tr>'; }).join(''));
+    html('stab-note', 'Gehärtet wie im Datenblatt: aus 850 °C in ' + (MED[n] === 2 ? 'Öl' : 'Wasser') + '. ' + (nk ? 'Norm für vergüteten 42CrMo4 bis ' + nk[0] + ' mm: R<sub>m</sub> ' + nk[2] + ' bis ' + nk[3] + ' MPa. ' : '') + (p.hv[0] < 0.9 * p.hv[N - 1] ? 'Der Kern ist nicht durchgehärtet. Was schon weicher ist als angelassener Martensit, ändert sich beim Anlassen im Modell nicht.' : 'Der Stab ist durchgehärtet.'));
+    X.setLegend('stab-legend', [['var(--z500)', 'gehärtet', 'dash'], ['var(--accent-600)', 'nach dem Anlassen', 'line']]);
+    html('d0-note', 'Aus 850 °C in ' + (MED[n] === 2 ? 'Öl' : 'Wasser') + ' abgeschreckt, wie im Datenblatt. Das Schaubild gilt für 10 mm. Dickere Stäbe härten innen weniger.');
+    html('an-note', st.Tan >= 200 && st.Tan <= 360 ? 'Anlassfarbe etwa: ' + A.farbe(st.Tan).name + '.' : (st.Tan < 200 ? 'Unter 200 °C bleibt die blanke Oberfläche ohne Anlassfarbe.' : 'Über 360 °C ist die Oxidschicht zu dick für bunte Farben: grau.'));
+    /* gleiche Wirkung */
+    rows = [-50, -25, 0, 25, 50].map(function (dT) { return st.Tan + dT; }).filter(function (T2) { return T2 >= 100 && T2 <= 700; });
+    html('hj-tab', '<tr><th>Temperatur</th><th class="num">Zeit für dieselbe Wirkung</th></tr>' + rows.map(function (T2) { return '<tr' + (T2 === st.Tan ? ' class="now"' : '') + '><td>' + gr(T2) + '</td><td class="num">' + zeitFrei(A.zeitFuer(P, T2)) + '</td></tr>'; }).join(''));
+    m = st.merk;
+    $('merken').textContent = m ? 'Gemerktes löschen' : 'Einstellung merken';
+    html('merk-text', m ? 'Gemerkt: ' + m.name + ', ' + gr(m.T) + ', ' + zeitH(m.t) + ' → ' + hrcZahl(m.hrc) + ' (<i>P</i> = ' + num(m.P, 0) + '). Jetzt: ' + gr(st.Tan) + ', ' + zeitH(t) + ' → ' + hrcZahl(hrcBlatt(n, st.Tan, t)) + ' (<i>P</i> = ' + num(P, 0) + ').' : 'Merk dir eine Einstellung und such dann eine andere mit gleicher Härte.');
+    /* Farbtafel */
+    f = A.farbe(st.Tan);
+    html('tafel', A.FARBEN.map(function (q, i) { return '<span style="--c:' + TAFEL[i] + '"' + (f.name !== 'blank' && (f.i === i || (f.i < 0 && i === 0)) ? ' class="jetzt"' : '') + '><b>' + q[0] + ' °C</b>' + q[1].replace('kornblumenblau', 'kornblumen&shy;blau') + '</span>'; }).join(''));
+    html('farb-note', 'Die Temperaturen gelten „etwa“. Unter 200 °C bleibt die Oberfläche blank, über 360 °C wird sie grau. Die Farbe hängt auch von der Zeit, der Oberfläche und der Luft ab.');
+    zf = cur.gitter;
+    X.setLegend('gitter-legend', [['#9ca3af', 'Eisenatom'], ['var(--z900)', 'Kohlenstoffatom'], ['#d6a13a', 'Karbid']]);
+    html('gitter-note', (l.phase < 2 ? 'Gehärtet: Der Kohlenstoff sitzt zwangsgelöst im Gitter und zieht es in die Länge (tetragonal verzerrt). Das macht Martensit hart und spröde.' : (zf.Teq < 170 ? 'Bis etwa 160 °C: Der Kohlenstoff sammelt sich, erste sehr feine Karbide entstehen. Die Härte fällt kaum.' : (zf.Teq < 330 ? '200 bis etwa 320 °C: Immer mehr Kohlenstoff verlässt das Gitter. Die Verzerrung geht zurück.' : (zf.Teq < 510 ? 'Etwa 320 bis 520 °C: Aus dem Kohlenstoff wird Zementit. Die Härte fällt deutlich.' : 'Über etwa 500 °C: Die Karbide werden runder und gröber. Der Stahl wird zäh.'))))
+      + ' Das Bild ist schematisch, die Verzerrung stark übertrieben.' + (l.phase >= 2 ? ' Wirkung wie 2 h bei ' + gr(zf.Teq) + '.' : ''));
+    html('facts', '<tr><th>Anlassen bei</th><th class="num">HRC</th><th class="num">R<sub>m</sub></th><th class="num">R<sub>p0,2</sub></th><th class="num">A</th></tr>' + b.T.map(function (T2, i) { return '<tr><td>' + gr(T2) + '</td><td class="num">' + (b.HRC[i] === null ? '–' : num(b.HRC[i], 1)) + '</td><td class="num">' + b.Rm[i] + ' MPa</td><td class="num">' + (b.Rp[i] === null ? '–' : b.Rp[i] + ' MPa') + '</td><td class="num">' + (b.A[i] === null ? '–' : num(b.A[i], 1) + ' %') + '</td></tr>'; }).join('')
+      + '<tr><td colspan="5" class="wait">' + b.quelle + ', ' + b.probe + '. Anlassdauer dort nicht genannt, angenommen 2 h.</td></tr>');
+  }
+  function zeige1() {
+    var hud = $('hud').children, e = cur.e, l = lauf1(), kopf = '16MnCr5 · Ø ' + st.D1 + ' mm', lang = kopf + ' · ' + gr(st.TAuf) + ', ' + st.tAuf + ' h, ' + num(st.Cs, 2) + ' % C', satz, L = 2 * Math.sqrt(A.D(st.TAuf) * Math.max(l.t, 0) * 3600), cChd, nk, i = 0, rb = A.BLATT['16MnCr5'].rand, randBlatt = lin(rb.T, rb.HRC, st.Tan1), wahl;
+    zeichneEinsatz();
+    hud[0].textContent = kopf;
+    if (l.phase === 0) { hud[1].textContent = gr(st.TAuf) + ', ' + st.tAuf + ' h, ' + num(st.Cs, 2) + ' % C'; hud[2].textContent = 'noch nicht aufgekohlt'; satz = 'Die Welle hat überall 0,16 % C. So könnte der Rand nicht hart genug werden. Drück auf „Einsatzhärten“.'; }
+    else if (l.phase === 1) { hud[1].textContent = 'Aufkohlen: ' + num(l.t, 1) + ' h'; hud[2].textContent = '2 · √(D · t) = ' + mm(L); satz = 'Aufkohlen bei ' + gr(st.TAuf) + ', bisher ' + num(l.t, 1) + ' h: Kohlenstoff wandert vom Rand nach innen. Am Rand sind es ' + num(st.Cs, 2) + ' %, bei ' + mm(L) + ' noch ' + num(A.gehalt(L, st.TAuf, Math.max(l.t, 1e-6), st.Cs, 0.16), 2) + ' %.'; }
+    else if (l.phase === 2) { hud[1].textContent = 'Härten in Öl: ' + zeitS(l.tq); hud[2].textContent = 'Rand ' + gr(l.T[3]) + ' · Kern ' + gr(l.T[1]); satz = 'Abschrecken aus 860 °C in Öl. Der kohlenstoffreiche Rand wird zu hartem Martensit, der Kern mit wenig Kohlenstoff bleibt zäher.'; }
+    else if (!st.fertig) { hud[1].textContent = 'Anlassen bei ' + gr(st.Tan1); hud[2].textContent = 'Rand ' + hrcKurz(e.gehaertet[0] + (e.rand - e.gehaertet[0]) * l.w); satz = 'Anlassen bei ' + gr(st.Tan1) + ' für 2 h: Der Rand verliert wenig Härte und ist danach nicht mehr so spröde.'; }
+    else { hud[1].textContent = 'Rand ' + hrcKurz(e.rand) + ' · CHD ' + mm(e.chd); hud[2].textContent = 'Kern ' + num(e.kern, 0) + ' HV'; satz = 'Fertig: Rand ' + hrcText(e.rand) + ', Einsatzhärtungstiefe CHD ' + mm(e.chd) + ', Kern ' + num(e.kern, 0) + ' HV (R<sub>m</sub> ' + num(rmAus(e.kern), 0) + ' MPa).'; }
+    html('satz', (!st.zwei && !st.seite ? '<b>' + lang + '.</b> ' : '') + satz);
+    $('badge').textContent = st.run ? ['', 'Aufkohlen', 'Härten', 'Anlassen'][l.phase] : (st.fertig ? 'einsatzgehärtet' : (st.u > 0 ? 'angehalten' : 'bereit'));
+    $('go').textContent = st.run ? 'Anhalten' : (st.fertig ? 'Noch einmal' : (st.u > 0 ? 'Weiter' : 'Einsatzhärten'));
+    html('caption', 'Welle mit herausgeschnittenem Viertel, maßstäblich. ' + (st.fertig ? 'Die harte Randschicht von ' + mm(e.chd) + ' ist ' + num(100 * e.chd / (st.D1 / 2000), 0) + ' % des Radius.' : 'Der Schnitt zeigt, wie tief der Kohlenstoff eingedrungen ist.'));
+    X.setLegend('diag-legend', [['var(--z900)', 'Kohlenstoff (rechts, %)', 'line']].concat(l.phase >= 3 ? [['var(--accent-600)', 'Härte gehärtet (links, HV)', 'dash'], ['var(--accent-600)', 'Härte nach dem Anlassen', 'line']] : []));
+    X.setLegend('farben', l.phase <= 1 ? [[css(CFARBE[3].slice(1)), '1,0 % C'], [css(CFARBE[2].slice(1)), '0,7 % C'], [css(CFARBE[1].slice(1)), '0,4 % C'], [css(CFARBE[0].slice(1)), '0,16 % C']] : (l.phase === 2 ? [['#ffd66e', '900 °C'], ['#ff8a28', '700 °C'], ['#cd341e', '550 °C'], ['#76221e', '400 °C'], ['#969ba5', '20 °C']] : [[css(HART[3].slice(1)), 'hart (750 HV)'], [css(HART[2].slice(1)), '550 HV'], [css(HART[1].slice(1)), '350 HV'], [css(HART[0].slice(1)), 'weich (150 HV)']]));
+    while (i < KERN16.length - 1 && st.D1 > KERN16[i][0]) i++; nk = KERN16[i];
+    if (st.fertig) {
+      cChd = A.gehalt(e.chd, st.TAuf, st.tAuf, st.Cs, 0.16);
+      html('ein-tab', '<tr><th>Größe, darunter der Vergleichswert</th><th class="num">Rechnung</th></tr>'
+        + zeile('Randhärte', hrcText(e.rand) + ' (' + num(e.rand, 0) + ' HV)', 'Datenblatt: ' + num(randBlatt, 1) + ' HRC; üblich 58 bis 62')
+        + zeile('Einsatzhärtungstiefe CHD (Grenzhärte 550 HV)', e.chd > 0 ? mm(e.chd) : 'Rand unter 550 HV', 'üblich 0,3 bis 1,5 mm')
+        + zeile('Kohlenstoff an dieser Stelle', e.chd > 0 ? num(cChd, 2) + ' %' : '–', 'laut Fachverband: 0,35 %')
+        + zeile('Kernhärte', num(e.kern, 0) + ' HV' + (isNaN(H.hrc(e.kern)) ? '' : ' = ' + hrcText(e.kern)), '')
+        + zeile('Kernfestigkeit R<sub>m</sub>', num(rmAus(e.kern), 0) + ' MPa', 'Datenblatt bis ' + nk[0] + ' mm: mindestens ' + nk[1] + ' MPa'));
+      balken('b-rand', 'l-rand', e.teil[0]); balken('b-kern', 'l-kern', e.kernZ);
+    } else { html('ein-tab', '<tr><td class="wait">Erst einsatzhärten, dann stehen hier Randhärte, CHD und Kernfestigkeit.</td></tr>'); html('b-rand', ''); html('b-kern', ''); X.setLegend('l-rand', []); X.setLegend('l-kern', []); }
+    html('ein-note', 'Der Kern mit 0,16 % C wird nie so hart wie der Rand: Die größte Härte hängt vom Kohlenstoff ab. Dafür bleibt er zäh.');
+    X.setValues('auf-werte', [['Diffusionskoeffizient <i>D</i> bei ' + gr(st.TAuf), (A.D(st.TAuf) * 1e11).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' · 10⁻¹¹ m²/s'], ['2 · √(<i>D</i> · <i>t</i>) nach ' + st.tAuf + ' h', mm(e.L)],
+      ['Tiefe bis 0,35 % C', mm(A.tiefeBis(0.35, st.TAuf, st.tAuf, st.Cs, 0.16))], ['Gesamte Aufkohltiefe nach der Faustformel von Harris', mm(A.harris(st.TAuf, st.tAuf))]]);
+    html('auf-note', 'Die Einsatzhärtungstiefe ist kleiner als die gesamte Aufkohltiefe, weil nur der kohlenstoffreiche Teil über 550 HV kommt.');
+    wahl = [0, 4, 8, 12, 16, 20, 30, 40].filter(function (j) { return j < e.x.length; });
+    html('facts', '<tr><th>Abstand vom Rand</th><th class="num">Kohlenstoff</th><th class="num">Härte</th></tr>' + wahl.map(function (j) { return '<tr><td>' + mm(e.x[j], 1) + '</td><td class="num">' + num(e.c[j], 2) + ' %</td><td class="num">' + (st.fertig ? num(e.hv[j], 0) + ' HV' : '–') + '</td></tr>'; }).join('') + '<tr><td>Kern</td><td class="num">0,16 %</td><td class="num">' + (st.fertig ? num(e.kern, 0) + ' HV' : '–') + '</td></tr>');
+  }
+  function zeige2() {
+    var hud = $('hud').children, q = cur.i, l = lauf2(), n = ST2[st.stahl2], f = FREQ[st.ifr], kopf = n + ' · Ø ' + st.D2 + ' mm', lang = kopf + ' · ' + khz(f) + ', ' + zeitS(HEIZ[st.ih]), satz, Ts, v = q.shd / q.dHeiss, warn = '', wahl, s;
+    zeichneInduktion();
+    hud[0].textContent = kopf;
+    if (l.phase === 0) { hud[1].textContent = khz(f) + ', ' + zeitS(HEIZ[st.ih]); hud[2].textContent = 'δ kalt ' + mm(q.dKalt) + ' · heiß ' + mm(q.dHeiss); satz = 'Bei ' + khz(f) + ' fließt der Strom im kalten Stahl nur ' + mm(q.dKalt) + ' tief, im heißen ' + mm(q.dHeiss) + '. Drück auf „Erwärmen und abschrecken“.'; }
+    else if (l.phase === 1) { Ts = l.T[q.n - 1]; s = stromTiefe(l.T); hud[1].textContent = 'Heizen: ' + zeitS(l.t); hud[2].textContent = 'Rand ' + gr(Ts) + ' · Strom bis ' + mm(s); satz = Ts < A.IND.curie ? 'Der Rand ist noch magnetisch (' + gr(Ts) + '). Der Strom fließt nur in einer hauchdünnen Schicht und heizt sie sehr schnell.' : 'Der Rand ist über 769 °C und unmagnetisch. Jetzt dringt der Strom ' + mm(s) + ' tief ein und heizt an der Grenze zum magnetischen Stahl.'; }
+    else if (l.phase === 2) { hud[1].textContent = 'Brause: ' + zeitS(l.t); hud[2].textContent = 'Rand ' + gr(l.T ? l.T[q.n - 1] : 20); satz = 'Die Wasserbrause schreckt den Rand ab. Aus dem Austenit wird Martensit. Der Kern war nie heiß genug und bleibt, wie er war.'; }
+    else { hud[1].textContent = 'Rand ' + hrcKurz(q.rand) + (isNaN(q.shd) ? ' · durchgehärtet' : ' · Härtetiefe ' + mm(q.shd, 1)); hud[2].textContent = 'Kern ' + num(q.hv[q.hv.length - 1], 0) + ' HV'; satz = 'Fertig: Rand ' + hrcText(q.rand) + (isNaN(q.shd) ? '. Der Stab ist durchgehärtet, es gibt keine Randschicht.' : ', Härtetiefe ' + mm(q.shd) + ' (' + num(v, 2) + ' · δ heiß). Der Kern hat ' + num(q.hv[q.hv.length - 1], 0) + ' HV.'); }
+    html('satz', (!st.zwei && !st.seite ? '<b>' + lang + '.</b> ' : '') + satz);
+    $('badge').textContent = st.run ? ['', 'heizt', 'Brause'][l.phase] : (st.fertig ? 'gehärtet' : (st.u > 0 ? 'angehalten' : 'bereit'));
+    $('go').textContent = st.run ? 'Anhalten' : (st.fertig ? 'Noch einmal' : (st.u > 0 ? 'Weiter' : 'Erwärmen und abschrecken'));
+    html('caption', 'Welle mit herausgeschnittenem Viertel, maßstäblich. ' + (l.phase === 1 ? 'Türkis: Hier fließt gerade der Wirbelstrom.' : (st.fertig ? 'Die Farben zeigen die Härte.' : 'Die Farben zeigen die Temperatur.')));
+    X.setLegend('diag-legend', [[FARBE.t, st.fertig ? 'höchste Temperatur beim Heizen (links, °C)' : 'Temperatur (links, °C)', st.fertig ? 'dash' : 'line']].concat(st.fertig ? [['var(--accent-600)', 'Härte (rechts, HV)', 'line']] : []).concat(l.phase === 1 ? [['#22d3ee', 'hier fließt der Strom']] : []));
+    X.setLegend('farben', st.fertig ? [[css(HART[3].slice(1)), 'hart (750 HV)'], [css(HART[2].slice(1)), '550 HV'], [css(HART[1].slice(1)), '350 HV'], [css(HART[0].slice(1)), 'weich (150 HV)']] : [['#ffd66e', '900 °C'], ['#ff8a28', '700 °C'], ['#cd341e', '550 °C'], ['#76221e', '400 °C'], ['#969ba5', '20 °C']].concat(l.phase === 1 ? [['#22d3ee', 'Wirbelstrom']] : []));
+    if (q.durch) warn = 'δ heiß ist größer als ein Viertel des Durchmessers. Der Stab wird weit hinein erwärmt. Für eine dünne Schicht ist die Frequenz zu niedrig.';
+    else if (st.fertig && isNaN(q.shd)) warn = 'Der Stab wird durchgewärmt und härtet durch. Kürzer heizen oder eine höhere Frequenz nehmen.';
+    else if (st.fertig && v > 1) warn = 'Die Härtetiefe ist größer als δ heiß: Die Wärme ist durch Wärmeleitung weitergewandert. Für eine dünnere Schicht kürzer heizen.';
+    else if (st.fertig && v < 0.3) warn = 'Die Härtetiefe ist kleiner als 0,3 · δ heiß. Für eine so dünne Schicht wäre eine höhere Frequenz günstiger.';
+    html('ind-warn', warn);
+    if (st.fertig) html('ind-tab', '<tr><th>Größe, darunter der Vergleichswert</th><th class="num">Rechnung</th></tr>'
+      + zeile('Randhärte', hrcText(q.rand) + ' (' + num(q.rand, 0) + ' HV)', 'Kern: ' + num(q.basis, 0) + ' HV')
+      + zeile('Härtetiefe (Grenzhärte 80 % der Randhärte)', isNaN(q.shd) ? 'durchgehärtet' : mm(q.shd), 'guter Bereich: ' + mm(0.3 * q.dHeiss, 1) + ' bis ' + mm(q.dHeiss, 1))
+      + zeile('Härtetiefe geteilt durch δ heiß', isNaN(q.shd) ? '–' : num(v, 2), 'gut: 0,3 bis 1; günstig: 0,5')
+      + zeile('So tief war der Stahl ganz Austenit', isNaN(q.tiefeA3) ? 'bis zur Mitte' : mm(q.tiefeA3), '')
+      + zeile('Aufgenommene Leistung, Anfang und Ende', num(q.leistungStart / 1e7, 1) + ' und ' + num(q.leistungEnde / 1e7, 1) + ' kW/cm²', 'Richtwert')
+      + zeile('Energie je Fläche', num(q.energie / 1e7, 1) + ' kJ/cm²', '')
+      + zeile('Mitte des Stabs nach dem Heizen', gr(q.Tmax[q.Tmax.length - 1]), ''));
+    else html('ind-tab', '<tr><td class="wait">Erst erwärmen und abschrecken, dann stehen hier Randhärte und Härtetiefe.</td></tr>');
+    html('ind-note', 'Die Leistung fällt, sobald die Randschicht unmagnetisch ist: Der heiße Stahl nimmt bei gleichem Magnetfeld weniger auf. Ausgangszustand: ' + (n === 'C45' ? 'normalgeglüht, 200 HV' : 'vergütet, 330 HV') + ' (angenommen).');
+    html('delta-tab', '<tr><th>Frequenz</th><th class="num">δ kalt</th><th class="num">δ heiß</th></tr>' + [1e3, 1e4, 1e5, 1e6].concat([1e3, 1e4, 1e5, 1e6].indexOf(f) < 0 ? [f] : []).sort(function (x, y) { return x - y; }).map(function (ff) { return '<tr' + (ff === f ? ' class="now"' : '') + '><td>' + khz(ff) + '</td><td class="num">' + mm(A.eindring(A.IND.rhoKalt, A.IND.muKalt, ff)) + '</td><td class="num">' + mm(A.eindring(A.IND.rhoHeiss, 1, ff), ff >= 1e5 ? 2 : 1) + '</td></tr>'; }).join(''));
+    html('delta-note', 'Faustregel: Der Durchmesser soll mindestens 4 · δ heiß sein, hier also ' + mm(4 * q.dHeiss, 1) + '. Die Härtetiefe liegt gut zwischen 0,3 und 1 · δ heiß.');
+    wahl = q.x.map(function (x, j) { return j; }).filter(function (j) { return j % Math.max(1, Math.round(0.5e-3 / q.dr)) === 0 && q.x[j] <= Math.max(4e-3, 2 * (isNaN(q.shd) ? 0 : q.shd)) + 1e-9; }).slice(0, 12);
+    html('facts', '<tr><th>Abstand vom Rand</th><th class="num">höchste Temperatur</th><th class="num">Härte</th></tr>' + wahl.map(function (j) { return '<tr><td>' + mm(q.x[j], 1) + '</td><td class="num">' + gr(q.Tmax[j]) + '</td><td class="num">' + (st.fertig ? num(q.hv[j], 0) + ' HV' : '–') + '</td></tr>'; }).join(''));
+  }
+  function zeige() {
+    [zeige0, zeige1, zeige2][st.modus]();
+    $('seite').textContent = st.seite ? 'Schaubild zeigen' : 'Stab zeigen';
+  }
+
+  /* ---------- Bedienung ---------- */
+  var ids0 = X.knoepfe('staehle0', 3, 'stahl0', function (i) { return ST0[i] + '<small>in ' + (MED[ST0[i]] === 2 ? 'Öl' : 'Wasser') + ' gehärtet</small>'; }, setStahl0);
+  var ids2 = X.knoepfe('staehle2', 2, 'stahl2', function (i) { return ST2[i] + '<small>' + (i ? 'vergütet' : 'normalgeglüht') + '</small>'; }, setStahl2);
+  function mmT(v) { return v + ' mm'; }
+  R.d0 = X.mkSlider('s-d0', 'd-d0', 'Durchmesser', 10, 200, 10, st.D0, mmT, function (v) { st.D0 = v; geaendert(); });
+  R.tan = X.mkSlider('s-tan', 'd-tan', 'Anlasstemperatur', 100, 700, 10, st.Tan, gr, function (v) { st.Tan = v; geaendert(); });
+  R.iz = X.mkSlider('s-iz', 'd-iz', 'Anlassdauer', 0, ZEITEN.length - 1, 1, st.iz, function (v) { return zeitH(ZEITEN[v]); }, function (v) { st.iz = v; geaendert(); });
+  R.d1 = X.mkSlider('s-d1', 'd-d1', 'Durchmesser', 10, 100, 5, st.D1, mmT, function (v) { st.D1 = v; geaendert(); });
+  R.tauf = X.mkSlider('s-tauf', 'd-tauf', 'Aufkohltemperatur', 880, 950, 10, st.TAuf, gr, function (v) { st.TAuf = v; geaendert(); });
+  R.zauf = X.mkSlider('s-zauf', 'd-zauf', 'Aufkohlzeit', 1, 20, 1, st.tAuf, function (v) { return v + ' h'; }, function (v) { st.tAuf = v; geaendert(); });
+  R.cs = X.mkSlider('s-cs', 'd-cs', 'Kohlenstoff am Rand', 0.6, 1, 0.05, st.Cs, function (v) { return num(v, 2) + ' %'; }, function (v) { st.Cs = Math.round(v * 100) / 100; geaendert(); });
+  R.tan1 = X.mkSlider('s-tan1', 'd-tan1', 'Anlasstemperatur', 150, 200, 10, st.Tan1, gr, function (v) { st.Tan1 = v; geaendert(); });
+  R.d2 = X.mkSlider('s-d2', 'd-d2', 'Durchmesser', 20, 100, 5, st.D2, mmT, function (v) { st.D2 = v; geaendert(); });
+  R.ifr = X.mkSlider('s-ifr', 'd-ifr', 'Frequenz', 0, FREQ.length - 1, 1, st.ifr, function (v) { return khz(FREQ[v]); }, function (v) { st.ifr = v; geaendert(); });
+  R.ih = X.mkSlider('s-ih', 'd-ih', 'Heizzeit', 0, HEIZ.length - 1, 1, st.ih, function (v) { return zeitS(HEIZ[v]); }, function (v) { st.ih = v; geaendert(); });
+  X.press(ids0, 0); X.press(ids2, 0);
+  $('go').addEventListener('click', go); $('reset').addEventListener('click', neu);
+  $('seite').addEventListener('click', function () { st.seite = st.seite ? 0 : 1; st.dirty.alles = true; });
+  [0, 1, 2].forEach(function (i) { $('modus-' + i).addEventListener('click', function () { setModus(i); }); });
+  function merke() { var k = A.kennwerte(cur.name, st.Tan, tz()); st.merk = { name: cur.name, T: st.Tan, t: tz(), P: k.P, hv: k.hv, hrc: hrcBlatt(cur.name, st.Tan, tz()) }; }
+  $('merken').addEventListener('click', function () { if (st.merk) st.merk = null; else merke(); st.dirty.alles = true; });
+  function stell(r, v, name) { st[name] = v; r.set(v); }
+  $('try-0').addEventListener('click', function () { setModus(0); setStahl0(0); stell(R.d0, 10, 'D0'); stell(R.tan, 550, 'Tan'); stell(R.iz, 9, 'iz'); cur.name = ST0[0]; merke(); geaendert(); });
+  $('try-1').addEventListener('click', function () { setModus(0); setStahl0(0); stell(R.d0, 10, 'D0'); stell(R.tan, 200, 'Tan'); stell(R.iz, 9, 'iz'); st.merk = null; geaendert(); });
+  $('try-2').addEventListener('click', function () { setModus(1); stell(R.d1, 30, 'D1'); stell(R.tauf, 930, 'TAuf'); stell(R.zauf, 4, 'tAuf'); stell(R.cs, 0.8, 'Cs'); stell(R.tan1, 180, 'Tan1'); geaendert(); });
+  $('try-3').addEventListener('click', function () { setModus(2); setStahl2(0); stell(R.d2, 20, 'D2'); stell(R.ifr, 4, 'ifr'); stell(R.ih, 2, 'ih'); geaendert(); });
+  X.leiste('anlassen-parameter', function () { st.dirty.alles = true; });
+  X.drehen(overlay, st, -0.1, 1.3);
+  document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') st.zieht = true; }, true);
+  ['pointerup', 'pointercancel', 'change'].forEach(function (n) { document.addEventListener(n, function () { st.zieht = false; }, true); });
+  window.addEventListener('blur', function () { st.zieht = false; });
+
+  var last = 0;
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0), zwei = $('pin').clientWidth >= 620, kl = 'stage' + (zwei ? ' zwei' : (st.seite ? ' nur-bild' : ' nur-diag'));
+    last = now;
+    if (box.className !== kl) { box.className = kl; st.dirty.alles = true; }
+    if (zwei !== st.zwei) { st.zwei = zwei; $('seite').hidden = zwei; }
+    if (X.passend([glCanvas, overlay, $('diag'), $('c-stab'), $('c-gitter')])) st.dirty.alles = true;
+    tick(dt);
+    if (st.yaw !== st.ly || st.pitch !== st.lp) { st.ly = st.yaw; st.lp = st.pitch; st.dirty.bild = true; }
+    if (!(st.traege && st.zieht && st.dirty.rechnen)) {
+      if (st.dirty.rechnen) { var t0 = performance.now(); rechne(); cur.ms = performance.now() - t0; st.msGlatt = 0.5 * st.msGlatt + 0.5 * cur.ms; st.traege = st.msGlatt > st.grenze; st.dirty.rechnen = false; st.dirty.alles = true; }
+      if (st.dirty.alles) { zeige(); st.dirty.alles = false; st.dirty.bild = true; }
+      if (st.dirty.bild) { male(); st.dirty.bild = false; }
+    }
+    st.frames++;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.__an = { st: st, cur: function () { return cur; }, view: view, go: go, neu: neu, modus: setModus, stahl0: setStahl0, stahl2: setStahl2, ende: function () { st.u = 1; st.run = false; st.fertig = true; st.dirty.alles = true; }, lauf: function () { return [lauf0, lauf1, lauf2][st.modus](); } };
+})();
+</script>
+</body>
+</html>

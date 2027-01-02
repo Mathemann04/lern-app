@@ -14,6 +14,7 @@ import { PartPicker } from './PartPicker.tsx'
 import { RichText } from './RichText.tsx'
 import { areaHref, playgroundHref, practiceHref, subjectHref } from './routes.ts'
 import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, playableLevels, selectedParts } from './selection.ts'
+import { SimulatorLinks } from './ToolsScreen.tsx'
 
 // Seite einer Tätigkeit mit Bausteinen (M6 Schritt 3, docs/PLAN-M6.md „Bedienung"): „Was soll drankommen?" mit den Bausteinen
 // in Gruppen („Alle", „Keine", je Baustein „nur"), „Wie verschachtelt?" mit den Stufen 1 bis 5 und einem Beispiel aus der
@@ -198,6 +199,7 @@ export default function ActivityScreen({ id }: { id: string }) {
           </span>
         </a>
       )}
+      <SimulatorLinks topic={id} />
     </main>
   )
 }

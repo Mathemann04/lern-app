@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Härteprüfung</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan.
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Becherglas: Bühne im Format 3 zu 2, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+/* Säuren und Basen */
+.stage .hud { grid-template-columns: auto; }
+.stage .hud b { font-size: 1.05rem; line-height: 1.35rem; font-weight: 600; }
+.bar { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); }
+.bar span { display: block; min-width: 0; }
+.bars { display: flex; flex-direction: column; gap: 0.75rem; }
+.bars .small b { font-weight: 600; color: var(--z900); }
+.chip { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
+.chart.strip { height: 4.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.panel .grid3 .choice { padding: 0.375rem 0.375rem; text-align: center; }
+.panel .grid3 .choice small { font-size: 0.6875rem; line-height: 0.875rem; overflow-wrap: anywhere; }
+.panel .grid3 .choice { min-width: 0; }
+.todo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.todo li { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--z200); }
+.todo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo .secondary { align-self: flex-start; font-size: 0.875rem; }
+details.fold > .todo { padding: 0.125rem 0.875rem 0.875rem; }
+.try { order: 1; padding: 0.75rem 1rem; border-bottom: 1px solid var(--z200); }
+.try > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+.try summary { font-weight: 600; }
+.app.closed .try { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) { .try { order: 0; padding: 0; border-bottom: 0; } .try > * { max-width: none; } }
+/* Härteprüfung */
+.chart.mess { height: 16rem; }
+.norm { margin: 0; font-size: 1.5rem; line-height: 2rem; font-weight: 600; color: var(--z900); }
+.warn { margin: 0; padding-left: 1.125rem; display: flex; flex-direction: column; gap: 0.25rem; color: #b45309; font-size: 0.875rem; line-height: 1.25rem; }
+.warn.gut { list-style: none; padding-left: 0; color: var(--z600); }
+@media (prefers-color-scheme: dark) { .warn { color: #fbbf24; } .warn.gut { color: var(--z600); } }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Härteprüfung: Brinell, Vickers, Rockwell</h1>
+      <p class="lead">Ein harter Eindringkörper wird in die Probe gedrückt. Je kleiner der Eindruck bleibt, desto härter ist der Werkstoff.</p>
+    </header>
+
+    <div class="pin" id="pin">
+      <div class="stage">
+        <canvas id="stage" aria-label="Eindringkörper und Probe in 3D"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2. Messen und Rechnen funktionieren trotzdem.</div>
+        <div class="hud" id="hud" aria-hidden="true"><b></b><span></span><span></span></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <div class="actions four">
+        <button type="button" class="primary" id="go">Eindrücken</button>
+        <button type="button" class="secondary" id="mess">Messlinien anlegen</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="try">
+      <details class="fold" id="probier">
+        <summary>Probier mal</summary>
+        <ul class="todo">
+          <li><p>Aluminium EN AW-6082 mit der 10-mm-Kugel: Passt der Beanspruchungsgrad 30 wie bei Stahl? Erst vermuten, dann eindrücken und messen.</p><button type="button" class="secondary" id="try-0">Dazu einstellen</button></li>
+          <li><p>Gehärteter Stahl: Welches Verfahren passt, Brinell oder Rockwell C? Probier beide.</p><button type="button" class="secondary" id="try-1">Dazu einstellen</button></li>
+          <li><p>C45E nach Vickers, einmal mit HV 10 und einmal mit HV 100: Ändert sich der Härtewert? Und wie ändert sich der Eindruck?</p><button type="button" class="secondary" id="try-2">Dazu einstellen</button></li>
+          <li><p>Wie dünn darf ein Blech aus S235JR für die Prüfung mit der 2,5-mm-Kugel sein? Stell die Dicke herunter und sieh dir den Schnitt an.</p><button type="button" class="secondary" id="try-3">Dazu einstellen</button></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="out" id="out">
+      <p class="caption" id="caption"></p>
+
+      <section class="card" aria-labelledby="h-mess">
+        <h2 id="h-mess">Eindruck messen</h2>
+        <div class="chart mess"><canvas id="c-top" aria-labelledby="h-mess"></canvas></div>
+        <div id="mess-regler">
+          <div id="s-d1"></div>
+          <div id="s-d2"></div>
+        </div>
+        <p class="note" id="mess-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Brinell und Vickers:</b> Nach dem Entlasten misst man den Eindruck von oben mit dem Messmikroskop, in zwei Richtungen quer zueinander. Die Messlinien liegen richtig, wenn sie den Rand des Eindrucks gerade berühren. Gerechnet wird mit dem Mittelwert <i>d</i> = (<i>d</i>₁ + <i>d</i>₂) / 2.</p>
+          <p class="small"><b>Rockwell:</b> Hier wird nichts ausgemessen. Die Maschine misst, wie tief der Eindringkörper bleibend eingedrungen ist. Erst kommt die Vorkraft, dort wird die Tiefenmessung auf null gestellt. Dann kommt die Zusatzkraft dazu. Zuletzt geht es zurück auf die Vorkraft, und die bleibende Eindringtiefe <i>e</i> wird abgelesen.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-erg">
+        <h2 id="h-erg">Ergebnis</h2>
+        <p class="norm" id="norm"></p>
+        <div class="scroll"><table class="facts" id="erg"></table></div>
+        <ul class="warn" id="warn"></ul>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Brinell</b> (Kugel aus Hartmetall, Durchmesser <i>D</i>): Härte = Prüfkraft durch Oberfläche des Eindrucks. Im Skript: HB = <i>F</i> / <i>A</i> mit <i>F</i> in kp. Mit <i>F</i> in N: HBW = 0,102 · 2 · <i>F</i> / (π · <i>D</i> · (<i>D</i> − √(<i>D</i>² − <i>d</i>²))). Angabe: Härtewert, HBW, Kugeldurchmesser / Prüfkraft in kp, zum Beispiel 229 HBW 10/3000.</p>
+          <p class="small"><b>Vickers</b> (Diamantpyramide mit 136°): HV = <i>F</i> / <i>A</i> mit <i>A</i> = <i>d</i>² / (2 · cos 22°). Mit <i>F</i> in N: HV = 0,1891 · <i>F</i> / <i>d</i>². Angabe: zum Beispiel 222 HV 30. Die 30 ist die Prüfkraft in kp.</p>
+          <p class="small"><b>Rockwell C</b> (Diamantkegel mit 120°): HRC = (0,2 − <i>e</i>) · 500 mit <i>e</i> in mm. Das ist dasselbe wie HRC = 100 − <i>e</i> / 0,002 mm. Rockwell B (Stahlkugel) für weichere Werkstoffe: HRB = 130 − <i>e</i> / 0,002 mm.</p>
+          <p class="small"><b>Nicht im Skript, aber in den Normen:</b> Der Beanspruchungsgrad 0,102 · <i>F</i> / <i>D</i>² sorgt dafür, dass verschiedene Kugeln vergleichbare Eindrücke geben (30 für Stahl, 10 für Kupferlegierungen, 5 für Aluminium). Brinell gilt nur, wenn <i>d</i> zwischen 0,24 · <i>D</i> und 0,6 · <i>D</i> liegt. Die Probe muss dick genug sein (Brinell 8-mal die Eindringtiefe, Vickers 1,5 · <i>d</i>), und der Eindruck braucht Abstand zum Rand und zum Nachbarn (2,5 · <i>d</i> und 3 · <i>d</i>; bei Vickers an Leichtmetall 3 · <i>d</i> und 6 · <i>d</i>).</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-um">
+        <h2 id="h-um">Von der Härte zur Zugfestigkeit</h2>
+        <ul class="values" id="v-um"></ul>
+        <p class="note" id="um-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Härte und Zugfestigkeit hängen beide davon ab, wie schwer sich der Werkstoff bleibend verformen lässt. Für unlegierte und niedriglegierte Stähle gibt es deshalb eine Umwertungstabelle (DIN EN ISO 18265). Faustformel aus dem Skript: <i>R</i><sub>m</sub> ≈ 3,2 bis 3,4 · HV oder HB.</p>
+          <p class="small">Für nichtrostenden Stahl, Aluminium und Gusseisen gilt die Tabelle nicht. Dort zeigt die Seite nur den Wert aus dem Zugversuch.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-alle">
+        <h2 id="h-alle">Derselbe Werkstoff in allen Verfahren</h2>
+        <div class="scroll"><table class="facts" id="alle"></table></div>
+        <p class="note" id="alle-note"></p>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="dim">
+      <h3>Verfahren</h3>
+      <div class="grid2" id="verf"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Werkstoff</h3>
+      <div class="grid2" id="stoffe"></div>
+    </div>
+
+    <div class="dim" id="blk-brinell">
+      <h3>Kugel und Prüfkraft</h3>
+      <p class="small">Kugeldurchmesser <i>D</i> in mm</p>
+      <div class="seg" role="group" aria-label="Kugeldurchmesser" id="kugeln"></div>
+      <p class="small">Beanspruchungsgrad 0,102 · <i>F</i> / <i>D</i>²</p>
+      <div class="seg" role="group" aria-label="Beanspruchungsgrad" id="grade"></div>
+      <p class="small" id="kraft-text"></p>
+    </div>
+
+    <div class="dim" id="blk-vickers" hidden>
+      <h3>Prüfkraft</h3>
+      <div class="seg wrap" role="group" aria-label="Prüfkraft" id="kraefte"></div>
+      <p class="small" id="kraft-text-v"></p>
+    </div>
+
+    <div class="dim" id="blk-rock" hidden>
+      <h3>Prüfkraft</h3>
+      <p class="small" id="kraft-text-r"></p>
+    </div>
+
+    <div class="dim">
+      <h3>Probe</h3>
+      <div id="s-dicke"></div>
+      <div id="s-rand"></div>
+      <label class="switch"><span><b>Nachbareindruck</b><i>ein früherer Eindruck daneben</i></span><input type="checkbox" id="show-nachbar"></label>
+      <div id="s-nachbar"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Ansicht</h3>
+      <div class="seg" role="group" aria-label="Blick">
+        <button type="button" id="view-0" aria-pressed="true">Eindruck nah</button>
+        <button type="button" id="view-1" aria-pressed="false">Ganze Probe</button>
+      </div>
+      <div class="seg" role="group" aria-label="Tempo">
+        <button type="button" id="tempo-0" aria-pressed="false">langsam</button>
+        <button type="button" id="tempo-1" aria-pressed="true">normal</button>
+        <button type="button" id="tempo-2" aria-pressed="false">schnell</button>
+      </div>
+      <label class="switch"><span><b>Schnitt</b><i>Probe und Eindringkörper aufgeschnitten</i></span><input type="checkbox" id="show-schnitt"></label>
+      <label class="switch"><span><b>Bereich unter dem Eindruck</b><i>im Schnitt eingefärbt</i></span><input type="checkbox" id="show-zone" checked></label>
+    </div>
+
+    <details class="fold">
+      <summary>So rechnet der Simulator</summary>
+      <ul class="small">
+        <li><b>Wie groß der Eindruck wird,</b> folgt aus der Fließkurve desselben Werkstoffs im Zugversuch (Simulator „Zugversuch“). Faustregel von Tabor: Der Druck unter dem Eindringkörper ist rund das Dreifache der Fließspannung.</li>
+        <li><b>Vickers:</b> HV / 0,102 = 2,85 · Fließspannung bei 8 % Dehnung. Die 2,85 ist der eine Faktor, der angepasst wurde (Tabor nennt etwa 3). Damit treffen die drei Stähle die Umwertungstabelle auf 4 %.</li>
+        <li><b>Brinell:</b> Der Eindruck wächst, bis er die Prüfkraft trägt: mittlerer Druck = 2,8 · Fließspannung bei der Dehnung 0,2 · <i>d</i> / <i>D</i>. Deshalb hängt der Brinell-Wert leicht von Kugel und Kraft ab, wie in echt.</li>
+        <li><b>Rockwell:</b> nicht aus der Fließkurve gerechnet. Der Wert kommt aus der Umwertungstabelle (aus HV), die Tiefe <i>e</i> ist daraus zurückgerechnet. Deshalb gibt es Rockwell hier nur für die Stähle.</li>
+        <li><b>Gusseisen:</b> 210 HBW als Annahme aus dem Datenblatt. Aus der Zugkurve ginge es nicht, weil Gusseisen auf Druck viel fester ist als auf Zug.</li>
+        <li><b>Gehärteter Stahl:</b> festgelegt auf 60 HRC, das sind 698 HV nach der Tabelle.</li>
+        <li><b>Ergebnis:</b> gerechnet aus deinen Messlinien, mit den Formeln der Normen.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Wie verlässlich ist das?</summary>
+      <ul class="small">
+        <li><b>Formeln und Normzahlen</b> sind nachgerechnet und nachgelesen (DIN EN ISO 6506, 6507, 6508, 18265).</li>
+        <li><b>Härte der Werkstoffe:</b> Die drei Stähle liegen höchstens 4 % neben der Umwertungstabelle. Aluminium: 90 HBW 10/1000, das Datenblatt nennt 95. Für 1.4301 nennt das Datenblatt nur eine Obergrenze (215 HB), gerechnet sind 113 HV.</li>
+        <li><b>Härte ist kein Kennwert wie <i>R</i><sub>m</sub>.</b> Sie hängt vom Verfahren ab. Deshalb gehören Verfahren und Prüfkraft immer zum Wert.</li>
+        <li><b>Was fehlt:</b> Der Werkstoff wölbt sich am Rand des Eindrucks nicht auf und sinkt nicht ein. Die Rückfederung nach dem Entlasten fehlt bei Brinell und Vickers. Die Haltezeit ist verkürzt.</li>
+        <li><b>Rockwell im Bild:</b> Die Tiefe unter der Vorkraft und die Rückfederung (10 %) sind nur geschätzt, damit der Ablauf zu sehen ist. Der Härtewert hängt nicht davon ab. Dicke und Abstände prüft die Seite bei Rockwell nicht.</li>
+        <li><b>Der eingefärbte Bereich im Schnitt</b> ist nur gezeichnet. Er reicht so tief, wie die Norm die Probe mindestens dick haben will, und quer 2,5-mal so weit wie der Eindruck (Richtwert).</li>
+        <li><b>Rockwell C:</b> Die Skala reicht nur von 20 bis 70 HRC. Die Formel liefert auch darüber Zahlen (<i>e</i> = 0,05 mm gäbe 75), sie gelten aber nicht als Härtewert.</li>
+        <li><b>Umwertung:</b> Richtwerte, nur für unlegierte und niedriglegierte Stähle.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Tabelle: Härte der Werkstoffe im Simulator</span></summary>
+      <div class="scroll"><table class="facts" id="facts"></table></div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Rechenkern „Zugversuch am Prüfstab“. Kennt keine Knöpfe und kein Bild.
+   1. Fließkurve aus Kennwerten: Sie geht durch Rp0,2 und Rm, und die Höchstkraft liegt genau bei der Gleichmaßdehnung Ag
+      (Bedingung von Considère: Steigung der wahren Kurve = wahre Spannung).
+   2. Prüfstab aus vielen Scheiben. In jeder Scheibe wirkt dieselbe Kraft. Jede Scheibe fließt umso schneller, je näher die
+      Kraft an ihrer Tragkraft liegt (kleine Abhängigkeit von der Dehngeschwindigkeit, Exponent m).
+      Auf Wunsch mit der Stützwirkung im Hals nach Bridgman: Wo der Stab tailliert ist, trägt er etwas mehr.
+   3. Auswertung der Kurve wie an der Prüfmaschine: E, Rp0,2 oder ReH und ReL, Rm, Ag, A, Z.
+   Einheiten: mm, N, MPa, Sekunden. Dehnungen als Zahl (0,01 = 1 %). */
+var Zug = (function () {
+  'use strict';
+
+  // ---------- 1 Fließkurven. phi ist die wahre plastische Dehnung, das Ergebnis die wahre Spannung in MPa.
+  // Kennwerte: rp (Rp0,2 oder ReL), rm, ag (plastische Dehnung bei Höchstkraft), ep (plastische Dehnung, bei der rp gilt; 0,002)
+  function targets(k) {
+    var ep = k.ep === undefined ? 0.002 : k.ep, pp = Math.log(1 + ep), pg = Math.log(1 + k.ag);
+    return { pp: pp, pg: pg, sp: k.rp * (1 + ep), sm: k.rm * (1 + k.ag) };      // wahre Spannungen an beiden Punkten
+  }
+  function bisect(f, lo, hi) {
+    var flo = f(lo), fhi = f(hi), i, mid, fm;
+    if (!(flo * fhi <= 0)) return NaN;
+    for (i = 0; i < 200; i++) { mid = 0.5 * (lo + hi); fm = f(mid); if (fm * flo <= 0) { hi = mid; } else { lo = mid; flo = fm; } }
+    return 0.5 * (lo + hi);
+  }
+  // Voce: s = ss − (ss − s0) · exp(−phi / pc). Die Verfestigung läuft gegen einen Sättigungswert.
+  function voce(k) {
+    var t = targets(k), d = t.pg - t.pp, want = t.sp / t.sm;
+    var pc = bisect(function (x) { return 1 + x - x * Math.exp(d / x) - want; }, d / 40, 1e4);
+    if (!(pc > 0)) return null;
+    var ss = t.sm * (1 + pc), s0 = ss - t.sm * pc * Math.exp(t.pg / pc);
+    return { form: 'Voce', ss: ss, s0: s0, pc: pc, f: function (p) { return ss - (ss - s0) * Math.exp(-p / pc); },
+      df: function (p) { return (ss - s0) / pc * Math.exp(-p / pc); } };
+  }
+  // Swift: s = K · (p0 + phi)^n. Verfestigt immer weiter.
+  function swift(k) {
+    var t = targets(k), d = t.pg - t.pp, want = t.sp / t.sm;
+    var n = bisect(function (x) { return Math.pow((x - d) / x, x) - want; }, d * (1 + 1e-9), 50);
+    if (!(n > 0)) return null;
+    var p0 = n - t.pg, K = t.sm / Math.pow(n, n);
+    if (p0 <= 0) return { form: 'Swift', K: K, n: n, p0: p0, ok: false };
+    return { form: 'Swift', K: K, n: n, p0: p0, ok: true, f: function (p) { return K * Math.pow(p0 + p, n); },
+      df: function (p) { return K * n * Math.pow(p0 + p, n - 1); } };
+  }
+  // Mischung: Anteil w Swift, Rest Voce. Beide erfüllen die drei Bedingungen, also auch jede Mischung.
+  function mix(k, w) {
+    var a = swift(k), b = voce(k);
+    if (!a || !a.ok || !b) return b;
+    return { form: 'Mischung', w: w, swift: a, voce: b, f: function (p) { return w * a.f(p) + (1 - w) * b.f(p); }, df: function (p) { return w * a.df(p) + (1 - w) * b.df(p); } };
+  }
+  // reines Potenzgesetz s = K · phi^n (nur für die Gegenprobe)
+  function hollomon(K, n) {
+    return { form: 'Potenz', K: K, n: n, f: function (p) { return K * Math.pow(Math.max(p, 1e-9), n); }, df: function (p) { return K * n * Math.pow(Math.max(p, 1e-12), n - 1); } };
+  }
+
+  // ---------- 2 Prüfstab aus Scheiben
+  // opt: d0, l0 (Messlänge), lc (Länge des zylindrischen Teils), n (Scheiben), E (MPa), flow, m, rate (1/s), bridgman, dent (Vorschädigung der mittleren Scheibe),
+  //      z (Brucheinschnürung), lueders: { reh, rel, strain }
+  function bar(opt) {
+    var N = opt.n || 200, d0 = opt.d0, lc = opt.lc, l0 = opt.l0, E = opt.E, m = opt.m === undefined ? 0.01 : opt.m, p = 1 / m, rate = opt.rate || 2.5e-4;
+    var flow = opt.flow, S0 = Math.PI * d0 * d0 / 4, h0 = lc / N, mid = N >> 1, i;
+    var phi = new Float64Array(N), s0 = new Float64Array(N), res = new Float64Array(N), rad = new Float64Array(N), zpos = new Float64Array(N), len = new Float64Array(N), area = new Float64Array(N);
+    var yielded = new Uint8Array(N), lu = opt.lueders || null, phiL = lu ? Math.log(1 + lu.strain) : 0, nf = lu ? Math.max(1, Math.round((lu.front || 0.5 * d0) / (lc / N))) : 0;
+    // Vorschädigung: Der Stab ist in der Mitte um den Anteil dent dünner (Fläche). dentWidth = 0: nur die mittlere Scheibe.
+    // Sonst läuft die Delle über die Breite dentWidth weich aus (wie die erlaubte Formabweichung einer gedrehten Probe).
+    var dent = opt.dent === undefined ? 0.001 : opt.dent, dw = opt.dentWidth === undefined ? 0 : opt.dentWidth;
+    for (i = 0; i < N; i++) {
+      var zc = (i + 0.5) * h0 - lc / 2, c = dw > 0 ? (Math.abs(zc) < dw / 2 ? Math.pow(Math.cos(Math.PI * zc / dw), 2) : 0) : (i === mid ? 1 : 0);
+      s0[i] = S0 * (1 - dent * c);
+    }
+    // Messmarken: Scheiben g0 bis g1 liegen in der Messlänge (mittig)
+    var g0 = Math.round((lc - l0) / 2 / h0), g1 = N - g0, L0 = (g1 - g0) * h0;
+    var st = { N: N, S0: S0, L0: L0, F: 0, time: 0, steps: 0, broken: false, phi: phi, rad: rad, zpos: zpos, yielded: yielded, opt: opt, zNow: dent > 0 ? dent : 0, weak: mid };
+    function geometry() {
+      var z = 0;
+      for (i = 0; i < N; i++) { area[i] = s0[i] * Math.exp(-phi[i]); rad[i] = Math.sqrt(area[i] / Math.PI); len[i] = h0 * Math.exp(phi[i]); zpos[i] = z + 0.5 * len[i]; z += len[i]; }
+    }
+    // Tragkraft jeder Scheibe: Fläche · Fließspannung · Stützfaktor
+    function resistance() {
+      geometry();
+      for (i = 0; i < N; i++) {
+        var f;
+        if (lu) {
+          // Ausgeprägte Streckgrenze, als Regel eingebaut (nicht aus der Physik gerechnet):
+          // Eine Scheibe gibt erst bei ReH nach. Liegt sie dicht neben einer Scheibe, die ihre Lüdersdehnung fast hinter sich hat,
+          // gibt sie schon bei ReL nach. So wandert eine Front durch den Stab. Danach verfestigt die Scheibe nach der Fließkurve.
+          if (!yielded[i]) {
+            var near = false, j;
+            for (j = Math.max(0, i - nf); j <= Math.min(N - 1, i + nf) && !near; j++) if (yielded[j] && phi[j] >= 0.8 * phiL) near = true;
+            f = near ? lu.rel * 1.003 : lu.reh * (i === 0 ? (lu.start === undefined ? 0.985 : lu.start) : 1);
+          } else f = phi[i] < phiL ? lu.rel * Math.exp(phi[i]) : flow.f(phi[i]);
+        } else f = flow.f(phi[i]);
+        var B = 1;
+        if (opt.bridgman) {
+          // Krümmung der Taille aus den Halbmessern der Nachbarscheiben (Enden: Halbmesser läuft waagerecht aus)
+          var a = rad[i], am = i > 0 ? rad[i - 1] : rad[i], ap = i < N - 1 ? rad[i + 1] : rad[i];
+          var hm = i > 0 ? zpos[i] - zpos[i - 1] : len[i], hp = i < N - 1 ? zpos[i + 1] - zpos[i] : len[i];
+          var kappa = 2 * ((ap - a) / hp - (a - am) / hm) / (hp + hm), u = 0.5 * a * kappa * (opt.neck || 1);
+          u = u < -0.6 ? -0.6 : (u > 4 ? 4 : u);
+          B = Math.abs(u) < 1e-6 ? 1 + 0.5 * u : (1 + 1 / u) * Math.log(1 + u);
+        }
+        res[i] = area[i] * f * B;
+      }
+    }
+    // Länge zwischen den Messmarken, mit oder ohne elastischen Anteil.
+    // Der elastische Anteil wird wie im Lehrbuch auf Anfangslänge und Anfangsquerschnitt bezogen: Dehnung = Nennspannung / E.
+    // Dann läuft die Entlastung genau parallel zur Hookeschen Geraden. (Streng genommen wird sie mit wachsender Dehnung etwas flacher:
+    // Steigung E / (1 + ε)². Mit opt.exactElastic = true rechnet der Kern so.)
+    var exact = !!opt.exactElastic;
+    function gauge(F) {
+      var L = 0;
+      for (var q = g0; q < g1; q++) L += len[q] + (F ? (exact ? len[q] * F / (area[q] * E) : h0 * F / (S0 * E)) : 0);
+      return L;
+    }
+    // Ein Zeitschritt mit vorgegebener Verlängerung dl des zylindrischen Teils (Traverse). Gibt die größte Zunahme der Dehnung zurück.
+    var lnres = new Float64Array(N), sigCap = opt.dsig ? (opt.dphi || 1e-4) / opt.dsig : 0;
+    function advance(dl, dt, dry) {
+      resistance();
+      var kel = 0, q, k1 = rate * dt, Fo = st.F;
+      for (q = 0; q < N; q++) { kel += exact ? len[q] / (area[q] * E) : h0 / (S0 * E); lnres[q] = Math.log(res[q] > 1e-300 ? res[q] : 1e-300); }
+      // Kraft F aus: plastische Verlängerung(F) + elastische kel · (F − F_alt) = dl. Die linke Seite wächst mit F:
+      // Newton-Schritte, abgesichert durch Einschachteln.
+      var gv = 0, dgv = 0;
+      function g(F) {
+        var lf = Math.log(F), sum = 0;
+        for (var j = 0; j < N; j++) { var e = p * (lf - lnres[j]); sum += len[j] * (e > 600 ? 1e260 : Math.exp(e)); }
+        gv = k1 * sum + kel * (F - Fo) - dl; dgv = p * k1 * sum / F + kel;
+      }
+      var lo = 0, hi = Math.max(Fo + dl / kel, Fo), F, it;
+      if (-kel * Fo - dl >= 0 || hi <= 0) F = 0;
+      else {
+        g(hi);
+        if (gv < 0) { hi *= 1.001; g(hi); }
+        F = hi;
+        for (it = 0; it < 100; it++) {
+          var Fn = F - gv / dgv;
+          if (!(Fn > lo && Fn < hi)) Fn = 0.5 * (lo + hi);
+          if (Math.abs(Fn - F) <= 1e-11 * hi) { F = Fn; break; }
+          F = Fn; g(F);
+          if (gv > 0) hi = F; else lo = F;
+        }
+      }
+      var worst = 0, dphi, lf = F > 0 ? Math.log(F) : -1e9;
+      for (q = 0; q < N; q++) {
+        dphi = k1 * Math.exp(Math.min(600, p * (lf - lnres[q])));
+        // Wird der Werkstoff sehr schnell fester (Gusseisen ganz am Anfang), zählt statt der Dehnung der Zuwachs an Fließspannung:
+        // höchstens opt.dsig je Schritt. Sonst entstehen kleine Stufen in der Kurve.
+        if (sigCap && dphi > 0) { var hs = dphi * flow.df(phi[q]) * sigCap; if (hs > dphi) dphi = hs; }
+        if (dphi > worst) worst = dphi;
+      }
+      if (dry) return worst;
+      for (q = 0; q < N; q++) {
+        dphi = k1 * Math.exp(Math.min(600, p * (lf - lnres[q]))); phi[q] += dphi;
+        if (lu && !yielded[q] && phi[q] > 2e-4) yielded[q] = 1;
+      }
+      st.F = F; st.time += dt; st.steps++;
+      return worst;
+    }
+    // Ziehen (dir = 1) oder Entlasten (dir = −1) um die Traversenstrecke dist; Schrittweite passt sich an
+    // maxSteps begrenzt die Rechenzeit je Aufruf (für die Seite: ein Aufruf je Bild). Rückgabe: die zurückgelegte Strecke.
+    var dtKeep = opt.dt0 || 0.2;
+    st.pull = function (dist, dir, onStep, maxSteps) {
+      var done = 0, v = rate * lc, dt = dtKeep, cap = opt.dphi || 1e-4, count = 0;
+      while (done < dist && !st.broken && !(maxSteps && count >= maxSteps)) {
+        count++;
+        var dl = Math.min(v * dt, dist - done), w = advance(dir * dl, dl / v, true);
+        if (w > cap && dl > 1e-9) { dt *= Math.max(0.2, 0.8 * cap / w); continue; }
+        advance(dir * dl, dl / v, false);
+        done += dl;
+        if (w < 0.3 * cap) dt = Math.min(dt * 1.5, opt.dtMax || 2);
+        if (dir < 0 && st.F <= 1e-6) break;
+        var smin = 1e99;
+        for (i = 0; i < N; i++) { var a = s0[i] * Math.exp(-phi[i]); if (a < smin) { smin = a; st.weak = i; } }
+        st.zNow = 1 - smin / S0;
+        if (opt.z && st.zNow >= opt.z) st.broken = true;
+        if (opt.breakStress && st.F / S0 >= opt.breakStress) st.broken = true;
+        if (onStep && onStep(st) === true) break;      // der Aufrufer kann anhalten (zum Beispiel bei einer gewählten Dehnung)
+      }
+      dtKeep = dt;
+      return done;
+    };
+    st.strain = function () { return gauge(st.F) / L0 - 1; };                 // Anzeige des Dehnungsaufnehmers
+    st.plastic = function () { geometry(); return gauge(0) / L0 - 1; };       // bleibende Dehnung (Probe entlastet)
+    st.stress = function () { return st.F / S0; };
+    st.profile = function () { geometry(); return { z: Array.from(zpos), r: Array.from(rad) }; };
+    st.refresh = geometry;                      // danach sind st.zpos, st.rad und st.len aktuell
+    st.len = len; st.g0 = g0; st.g1 = g1; st.h0 = h0; st.lc = lc; st.d0 = d0;
+    geometry();
+    return st;
+  }
+
+  // ---------- 3 Versuch fahren und Kurve aufzeichnen
+  function test(opt) {
+    var b = bar(opt), eps = [0], sig = [0], last = -1, lastS = 0, fmax = 0, agTrue = 0;
+    b.pull(opt.maxTravel || 3 * opt.lc, 1, function (s) {
+      var e = s.strain(), sg = s.stress();
+      if (s.F > fmax) { fmax = s.F; agTrue = s.plastic(); }
+      // Punkt merken, wenn sich Dehnung oder Spannung merklich geändert haben
+      if (Math.abs(e - last) >= (opt.record || 2e-5) || Math.abs(sg - lastS) >= 0.002 * (opt.E / 1000) || s.broken) { eps.push(e); sig.push(sg); last = e; lastS = sg; }
+    });
+    return { bar: b, eps: eps, sig: sig, A: b.plastic(), Z: b.zNow, broken: b.broken, agTrue: agTrue };
+  }
+  // Auswertung wie an der Prüfmaschine. eps und sig: technische Dehnung und Spannung.
+  function evaluate(eps, sig) {
+    var n = eps.length, i, rm = 0, im = 0;
+    for (i = 0; i < n; i++) if (sig[i] > rm) { rm = sig[i]; im = i; }
+    // E-Modul: Ausgleichsgerade im geraden Anfangsteil. Dessen Ende: Die Steigung von Punkt zu Punkt fällt unter 95 % der Anfangssteigung.
+    var i0 = 1, e0, lin = im;
+    while (i0 < im && sig[i0] < 0.02 * rm) i0++;
+    e0 = sig[i0] / eps[i0];
+    for (i = i0 + 1; i <= im; i++) if ((sig[i] - sig[i - 1]) / (eps[i] - eps[i - 1]) < 0.95 * e0) { lin = i - 1; break; }
+    var sx = 0, sy = 0, sxx = 0, sxy = 0, c = 0, top = sig[lin];
+    for (i = 1; i <= lin; i++) if (sig[i] > 0.1 * top && sig[i] < 0.9 * top) { sx += eps[i]; sy += sig[i]; sxx += eps[i] * eps[i]; sxy += eps[i] * sig[i]; c++; }
+    var E = c > 2 ? (c * sxy - sx * sy) / (c * sxx - sx * sx) : e0;
+    // Dehngrenzen: Schnitt der Kurve mit der Parallelen zur Hookeschen Geraden bei 0,2 % und bei 1 %
+    function proof(off) {
+      for (var q = 1; q <= im; q++) {
+        var a = sig[q - 1] - E * (eps[q - 1] - off), b = sig[q] - E * (eps[q] - off);
+        if (a > 0 && b <= 0) return sig[q - 1] + (sig[q] - sig[q - 1]) * a / (a - b);
+      }
+      return NaN;
+    }
+    var rp = proof(0.002), rp1 = proof(0.01), rp01 = proof(0.001);
+    // Ausgeprägte Streckgrenze: ReH ist der höchste Wert vor dem ersten deutlichen Abfall (mindestens 0,5 %).
+    // ReL ist der kleinste Wert danach, bis die Kurve wieder über ReH steigt; die ersten 0,05 % Dehnung nach dem Abfall zählen nicht (Einschwingen).
+    var reh = NaN, rel = NaN, run = 0, ir = 0;
+    for (i = 1; i < im; i++) {
+      if (sig[i] > run) { run = sig[i]; ir = i; }
+      else if (sig[i] < 0.995 * run) {
+        // Der Abfall zählt als Streckgrenze, wenn er deutlich unter der höchsten Spannung liegt oder ganz am Anfang der bleibenden Dehnung
+        // (so wird ReH auch erkannt, solange die Kurve noch nicht über ReH hinausgewachsen ist).
+        if (run < 0.97 * rm || eps[ir] - run / E < 0.003) {
+          reh = run; rel = run;
+          for (var j = i; j < im && sig[j] <= reh; j++) if (eps[j] > eps[i] + 0.0005 && sig[j] < rel) rel = sig[j];
+          if (rel === reh) for (j = i; j < im && sig[j] <= reh; j++) if (sig[j] < rel) rel = sig[j];
+        }
+        break;
+      }
+    }
+    var ag = eps[im] - rm / E;
+    return { E: E, rp: rp, rp1: rp1, rp01: rp01, reh: reh, rel: rel, rm: rm, agt: eps[im], ag: ag, im: im };
+  }
+  // Schreiber: merkt sich die Kurve eines Versuchs, auch mit Entlasten und Wiederbelasten.
+  // eps, sig: der ganze Weg (Nennwerte). wahr: Kraft durch den kleinsten Querschnitt. erst: nur die Erstbelastung,
+  // ohne die Schleifen aus Entlasten und Wiederbelasten. Diese Kurve wird ausgewertet.
+  function schreiber(b) {
+    var tol = 0.002 * b.opt.E / 1000, r = { eps: [0], sig: [0], wahr: [0], erst: { eps: [0], sig: [0] }, schleife: false, umkehr: 0, fmax: 0, agBleibend: 0, zBeiFmax: 0 };
+    var le = 0, ls = 0, pe = 0, ps = 0, pw = 0, pd = 1, saved = true;
+    function push(e, s, w) {
+      r.eps.push(e); r.sig.push(s); r.wahr.push(w);
+      if (!r.schleife) { r.erst.eps.push(e); r.erst.sig.push(s); }
+      le = e; ls = s;
+    }
+    // nach jedem Rechenschritt aufrufen; dir = 1 beim Ziehen, −1 beim Entlasten
+    r.punkt = function (dir) {
+      var e = b.strain(), s = b.stress(), w = b.F / (b.S0 * (1 - b.zNow));
+      if (dir !== pd) {
+        if (!saved) push(pe, ps, pw);                      // Umkehrpunkt immer festhalten
+        if (dir < 0 && !r.schleife) { r.schleife = true; r.umkehr = pe; }
+        pd = dir;
+      }
+      if (r.schleife && dir > 0 && e >= r.umkehr) r.schleife = false;
+      if (dir > 0 && b.F > r.fmax) { r.fmax = b.F; r.agBleibend = b.plastic(); r.zBeiFmax = b.zNow; }
+      saved = Math.abs(e - le) >= 2e-5 || Math.abs(s - ls) >= tol || b.broken;
+      if (saved) push(e, s, w);
+      pe = e; ps = s; pw = w;
+    };
+    r.auswerten = function () { return r.erst.eps.length > 3 ? evaluate(r.erst.eps, r.erst.sig) : null; };
+    return r;
+  }
+  // ---------- 4 Werkstoffe. Mindestwerte nach Norm (nachgelesen am 08.12.2026), dazu gekennzeichnete Annahmen.
+  // Spannungen in MPa, E in GPa, Dehnungen als Zahl. voce und lu: mit kalibrieren.js bestimmt, so dass die Auswertung der
+  // gerechneten Kurve am kurzen Proportionalstab die Kennwerte zurückgibt. stuetze: Faktor auf die Stützwirkung im Hals.
+  // Annahmen (kein Normwert): ag bei allen; z bei S235JR, EN AW-6082 und 1.4301; rel und lueders bei S235JR;
+  // rp01, A und E bei EN-GJL-250 (Mitte der Spanne aus dem Datenblatt).
+  var HALS = { dent: 0.01, breite: 5, m: 0.01 };            // Delle: 1 Prozent der Fläche, weich auslaufend über 5 · d0
+  var WERKSTOFFE = {
+    S235JR: { name: 'S235JR', art: 'Baustahl', norm: 'DIN EN 10025-2, Dicke bis 16 mm', E: 210, reh: 235, rel: 225, lueders: 0.015, rm: 360, rmMax: 510, A: 0.26, z: 0.60, ag: 0.138, stuetze: 3,
+      voce: {s0: 158.675, ss: 433.425, pc: 0.050542}, lu: {reh: 236.055, rel: 225.397, strain: 0.015}, modell: { kurz: {A: 26.03, ag: 13.8, rp1: 225.9}, lang: {A: 20.05, ag: 13.47} }, umrechnung: { norm: 'ISO 2566-1', faktor: 0.759 } },
+    C45E: { name: 'C45E', art: 'vergütet', norm: 'Vergütungsstahl, Durchmesser bis 16 mm', E: 210, rp: 490, rm: 700, rmMax: 850, A: 0.14, z: 0.35, zNorm: true, ag: 0.089, stuetze: 1,
+      voce: {s0: 475.983, ss: 794.861, pc: 0.03512}, modell: { kurz: {A: 13.99, ag: 8.9, rp1: 546.2}, lang: {A: 11.48, ag: 8.63} } },
+    '42CrMo4': { name: '42CrMo4', art: 'vergütet', norm: 'Vergütungsstahl, Durchmesser bis 16 mm', E: 210, rp: 900, rm: 1100, rmMax: 1300, A: 0.10, z: 0.40, zNorm: true, ag: 0.045, stuetze: 1,
+      voce: {s0: 871.388, ss: 1175.178, pc: 0.016037}, modell: { kurz: {A: 9.97, ag: 4.5, rp1: 996.3}, lang: {A: 7.3, ag: 4.34} } },
+    'EN AW-6082': { name: 'EN AW-6082 T6', art: 'Aluminium', norm: 'Aluminiumlegierung, gepresste Stange 20 bis 150 mm', E: 70, rp: 260, rm: 310, A: 0.08, z: 0.30, ag: 0.037, stuetze: 1,
+      voce: {s0: 250.757, ss: 327.452, pc: 0.0126}, modell: { kurz: {A: 8.04, ag: 3.7, rp1: 288.2}, lang: {A: 5.94, ag: 3.56} } },
+    '1.4301': { name: '1.4301', art: 'nichtrostend', norm: 'DIN EN 10088-3, lösungsgeglüht, Stäbe bis 160 mm', E: 200, rp: 190, rp1Norm: 225, rm: 500, rmMax: 700, A: 0.45, z: 0.60, ag: 0.35, stuetze: 1,
+      voce: {s0: 184.962, ss: 818.354, pc: 0.196898}, modell: { kurz: {A: 45.01, ag: 34.98, rp1: 212.9}, lang: {A: 39.92, ag: 34.2} }, umrechnung: { norm: 'ISO 2566-2', faktor: 0.916 } },
+    'EN-GJL-250': { name: 'EN-GJL-250', art: 'Gusseisen', norm: 'DIN EN 1561, Gusseisen mit Lamellengraphit', E: 110, rp01: 195, rm: 250, rmMax: 350, A: 0.005, z: 0, sproed: true }
+  };
+  function voceFrom(v) {
+    return { form: 'Voce', s0: v.s0, ss: v.ss, pc: v.pc, f: function (p) { return v.ss - (v.ss - v.s0) * Math.exp(-p / v.pc); }, df: function (p) { return (v.ss - v.s0) / v.pc * Math.exp(-p / v.pc); } };
+  }
+  // Prüfstab für einen Werkstoff der Tabelle: Durchmesser d0 in mm, lang = true für L0 = 10 · d0 (sonst 5 · d0).
+  // 210 oder 240 Scheiben: So ist ein Durchmesser genau 30 oder 20 Scheiben lang, und die Messmarken liegen genau auf Scheibengrenzen.
+  function pruefstab(key, d0, lang, extra) {
+    var w = WERKSTOFFE[key], l0 = (lang ? 10 : 5) * d0, o = { d0: d0, l0: l0, lc: l0 + 2 * d0, n: lang ? 240 : 210, E: w.E * 1000, m: HALS.m, bridgman: true, neck: w.stuetze || 1,
+      dent: HALS.dent, dentWidth: HALS.breite * d0 };
+    if (w.sproed) {
+      // Gusseisen: gekrümmte Kurve durch Rp0,1 und Rm (bei der bleibenden Dehnung A), Bruch ohne Einschnürung, sobald Rm erreicht ist
+      var n = Math.log(w.rm * (1 + w.A) / (w.rp01 * 1.001)) / Math.log(Math.log(1 + w.A) / Math.log(1.001)), K = w.rm * (1 + w.A) / Math.pow(Math.log(1 + w.A), n);
+      o.flow = hollomon(K, n); o.breakStress = w.rm; o.dent = 0.002; o.dsig = 0.4;
+    } else {
+      o.flow = voceFrom(w.voce); o.z = w.z;
+      if (w.lu) o.lueders = { reh: w.lu.reh, rel: w.lu.rel, strain: w.lu.strain };
+    }
+    for (var q in extra || {}) o[q] = extra[q];
+    return bar(o);
+  }
+  return { voce: voce, swift: swift, mix: mix, hollomon: hollomon, voceFrom: voceFrom, bar: bar, test: test, evaluate: evaluate, schreiber: schreiber, targets: targets, WERKSTOFFE: WERKSTOFFE, HALS: HALS, pruefstab: pruefstab };
+})();
+</script>
+<script>
+/* Rechenkern „Härteprüfung“ (Auftrag 9). Kennt keine Knöpfe und kein Bild.
+   1. Härtewerte aus Kraft und Eindruck: Brinell (HBW), Vickers (HV), Rockwell C und B (HRC, HRB), dazu die Umkehrungen.
+   2. Umwertung nach DIN EN ISO 18265, Tabelle A.1 (unlegierte und niedriglegierte Stähle): Rm, HV, HBW, HRB, HRC.
+   3. Brücke zum Zugversuch: Härte aus der Fließkurve nach der Faustregel von Tabor.
+   Einheiten: Kraft in N, Längen in mm, Spannungen in MPa. Härtewerte ohne Einheit (wie im Skript: Kraft in kp durch Fläche in mm²). */
+var Haerte = (function () {
+  'use strict';
+  // Zwei Zahlen für dieselbe Sache: Prüfkräfte sind als Vielfache von 1 kp = 9,80665 N festgelegt (3000 kp = 29 420 N).
+  // Die Normen rechnen die Härte aus der Kraft in N mit dem gerundeten Faktor 0,102 (= 1 / 9,807). Der Unterschied ist 0,03 %.
+  var KP = 9.80665, K = 0.102, S68 = Math.sin(68 * Math.PI / 180), T68 = Math.tan(68 * Math.PI / 180);
+
+  // ---------- 1 Brinell: Kugel mit Durchmesser D, Eindruckdurchmesser d
+  function kalotte(D, d) { return 0.5 * Math.PI * D * (D - Math.sqrt(D * D - d * d)); }       // Oberfläche des Eindrucks (Kugelkappe)
+  function brinell(F, D, d) { return K * F / kalotte(D, d); }                                // Skript: HB = F / A mit F in kp
+  function brinellD(F, D, HB) {                                                               // Umkehrung: Eindruckdurchmesser zu einem Härtewert
+    var x = K * F * 2 / (Math.PI * D * HB);
+    return x >= D ? NaN : Math.sqrt(D * D - (D - x) * (D - x));
+  }
+  function brinellTiefe(D, d) { return 0.5 * (D - Math.sqrt(D * D - d * d)); }
+  function grad(F, D) { return K * F / (D * D); }                                            // Beanspruchungsgrad 0,102 · F / D²
+  function brinellKraft(B, D) { return B * D * D * KP; }
+  // gültig, wenn 0,24 · D ≤ d ≤ 0,6 · D; Probe mindestens 8 · h dick; Mitte zum Rand mindestens 2,5 · d, Mitte zu Mitte mindestens 3 · d
+  function brinellPruefung(D, d, dicke, rand, nachbar) {
+    var h = brinellTiefe(D, d), r = [];
+    if (d < 0.24 * D) r.push('Eindruck zu klein (d < 0,24 · D): größere Kraft oder kleinere Kugel');
+    if (d > 0.6 * D) r.push('Eindruck zu groß (d > 0,6 · D): kleinere Kraft');
+    if (dicke !== undefined && dicke < 8 * h) r.push('Probe zu dünn (mindestens 8 · h)');
+    if (rand !== undefined && rand < 2.5 * d) r.push('zu nah am Rand (mindestens 2,5 · d)');
+    if (nachbar !== undefined && nachbar < 3 * d) r.push('zu nah am Nachbareindruck (mindestens 3 · d)');
+    return r;
+  }
+
+  // ---------- Vickers: Pyramide mit 136° zwischen den Flächen, d = Mittel der beiden Diagonalen
+  function vickers(F, d) { return K * F * 2 * S68 / (d * d); }                               // = 0,1891 · F / d²; Skript: A = d² / (2 · cos 22°)
+  function vickersD(F, HV) { return Math.sqrt(K * F * 2 * S68 / HV); }
+  function vickersTiefe(d) { return d / (2 * Math.SQRT2 * T68); }                             // = d / 7,0006
+
+  // ---------- Rockwell: bleibende Eindringtiefe e in mm (Skript: HRC = (0,2 − e) · 500)
+  function hrc(e) { return 100 - e / 0.002; }
+  function hrb(e) { return 130 - e / 0.002; }
+  function tiefeC(HRC) { return (100 - HRC) * 0.002; }
+  function tiefeB(HRB) { return (130 - HRB) * 0.002; }
+
+  // ---------- 2 Umwertung. Spalten: Rm in MPa, HV, HBW, HRB, HRC. Richtwerte der Norm, dazwischen wird geradlinig gerechnet.
+  var SPALTE = { rm: 0, hv: 1, hbw: 2, hrb: 3, hrc: 4 };
+  // Quelle: Härtevergleichstabelle nach DIN EN ISO 18265, Tabelle A.1 (Ausgabe 02/2014), gelesen am 08.12.2026 bei ws-stahl.de.
+  // Eingeklammerte Werte der Quelle (HRB über 100) sind weggelassen. Die Zeile 720 HV (dort 61,5 HRC) passt nicht zu ihren Nachbarn und fehlt hier.
+  var TAB = [[255, 80, 76, null, null], [270, 85, 80.7, 41, null], [285, 90, 85.5, 48, null], [305, 95, 90.2, 52, null], [320, 100, 95, 56.2, null], [335, 105, 99.8, null, null],
+    [350, 110, 105, 62.3, null], [370, 115, 109, null, null], [385, 120, 114, 66.7, null], [400, 125, 119, null, null], [415, 130, 124, 71.2, null], [430, 135, 128, null, null],
+    [450, 140, 133, 75, null], [465, 145, 138, null, null], [480, 150, 143, 78.7, null], [495, 155, 147, 81.7, null], [510, 160, 152, null, null], [530, 165, 156, 85, null],
+    [545, 170, 162, null, null], [560, 175, 166, null, null], [575, 180, 171, 87.1, null], [595, 185, 176, null, null], [610, 190, 181, 89.5, null], [625, 195, 185, null, null],
+    [640, 200, 190, 91.5, null], [660, 205, 195, 92.5, null], [675, 210, 199, 93.5, null], [690, 215, 204, 94, null], [705, 220, 209, 95, null], [720, 225, 214, 96, null],
+    [740, 230, 219, 96.7, null], [755, 235, 223, null, null], [770, 240, 228, 98.1, 20.3], [785, 245, 233, null, 21.3], [800, 250, 238, 99.5, 22.2], [820, 255, 242, null, 23.1],
+    [835, 260, 247, null, 24], [850, 265, 252, null, 24.8], [865, 270, 257, null, 25.6], [880, 275, 261, null, 26.4], [900, 280, 266, null, 27.1], [915, 285, 271, null, 27.8],
+    [930, 290, 276, null, 28.5], [950, 295, 280, null, 29.2], [965, 300, 285, null, 29.8], [995, 310, 295, null, 31], [1030, 320, 304, null, 32.2], [1060, 330, 314, null, 33.3],
+    [1095, 340, 323, null, 34.4], [1125, 350, 333, null, 35.5], [1155, 360, 342, null, 36.6], [1190, 370, 352, null, 37.7], [1220, 380, 361, null, 38.8], [1255, 390, 371, null, 39.8],
+    [1290, 400, 380, null, 40.8], [1320, 410, 390, null, 41.8], [1350, 420, 399, null, 42.7], [1385, 430, 409, null, 43.6], [1420, 440, 418, null, 44.5], [1455, 450, 428, null, 45.3],
+    [1485, 460, 437, null, 46.1], [1520, 470, 447, null, 46.9], [1555, 480, 456, null, 47.7], [1595, 490, 466, null, 48.4], [1630, 500, 475, null, 49.1], [1665, 510, 485, null, 49.8],
+    [1700, 520, 494, null, 50.5], [1740, 530, 504, null, 51.1], [1775, 540, 513, null, 51.7], [1810, 550, 523, null, 52.3], [1845, 560, 532, null, 53], [1880, 570, 542, null, 53.6],
+    [1920, 580, 551, null, 54.1], [1955, 590, 561, null, 54.7], [1995, 600, 570, null, 55.2], [2030, 610, 580, null, 55.7], [2070, 620, 589, null, 56.3], [2105, 630, 599, null, 56.8],
+    [2145, 640, 608, null, 57.3], [2180, 650, 618, null, 57.8], [null, 660, null, null, 58.3], [null, 670, null, null, 58.8], [null, 680, null, null, 59.2], [null, 690, null, null, 59.7],
+    [null, 700, null, null, 60.1], [null, 740, null, null, 61.8], [null, 760, null, null, 62.5], [null, 780, null, null, 63.3], [null, 800, null, null, 64], [null, 820, null, null, 64.7],
+    [null, 840, null, null, 65.3], [null, 860, null, null, 65.9], [null, 880, null, null, 66.4], [null, 900, null, null, 67], [null, 920, null, null, 67.5], [null, 940, null, null, 68]];
+  function umwerten(von, nach, wert) {
+    var a = SPALTE[von], b = SPALTE[nach], rows = TAB.filter(function (r) { return r[a] !== null && r[b] !== null; }), i;
+    if (!rows.length || wert < rows[0][a] || wert > rows[rows.length - 1][a]) return NaN;      // außerhalb der Tabelle: keine Umwertung
+    for (i = 1; i < rows.length; i++) if (wert <= rows[i][a]) return rows[i - 1][b] + (rows[i][b] - rows[i - 1][b]) * (wert - rows[i - 1][a]) / (rows[i][a] - rows[i - 1][a]);
+    return rows[rows.length - 1][b];
+  }
+
+  // ---------- 3 Härte aus der Fließkurve (Faustregel von Tabor). flow.f(phi): wahre Spannung bei der wahren bleibenden Dehnung phi.
+  // Vickers: Druck auf die Eindruckfläche (HV / 0,102 in MPa) = c · Fließspannung bei 8 % Dehnung, c rund 3.
+  function vickersTabor(flow, c, eps) { return (c || 3) * flow.f(Math.log(1 + (eps === undefined ? 0.08 : eps))) * K; }
+  // Brinell: mittlerer Druck auf die Kreisfläche des Eindrucks = c · Fließspannung bei der Dehnung 0,2 · d / D, c rund 2,8.
+  // Der Eindruck wird so groß, bis er die Kraft trägt. Deshalb hängt der Härtewert leicht von Kraft und Kugel ab.
+  function brinellTabor(flow, F, D, c) {
+    c = c || 2.8;
+    var lo = 1e-6 * D, hi = 0.999 * D, i, mid;
+    function tragkraft(d) { return c * flow.f(Math.log(1 + 0.2 * d / D)) * Math.PI * d * d / 4; }
+    if (tragkraft(hi) < F) return { d: NaN, hbw: NaN };
+    for (i = 0; i < 80; i++) { mid = 0.5 * (lo + hi); if (tragkraft(mid) < F) lo = mid; else hi = mid; }
+    return { d: mid, hbw: brinell(F, D, mid), dehnung: 0.2 * mid / D };
+  }
+
+  // ---------- 4 Die Werkstoffe des Simulators und was die Prüfung an ihnen ergibt
+  // Entschieden am 08.12.2026: Vickers nach Tabor mit dem Faktor 2,85 (der eine angepasste Faktor), Brinell mit 2,8.
+  // Gusseisen: 210 HBW aus dem Datenblatt (Annahme). Gehärteter Stahl: festgelegt auf 60 HRC. Rockwell nur für die Stähle, aus der Umwertungstabelle.
+  var TABOR_HV = 2.85, TABOR_HB = 2.8;
+  function werkstoff(key, Zug) {
+    if (key === 'gehaertet') return { key: key, name: 'Stahl, gehärtet', art: 'etwa 60 HRC', hv: umwerten('hrc', 'hv', 60), stahl: true, flow: null, quelle: 'festgelegt auf 60 HRC, HV aus der Umwertungstabelle' };
+    var w = Zug.WERKSTOFFE[key], o = { key: key, name: w.name, art: w.art, rm: w.rm, rmMax: w.rmMax, stahl: key === 'S235JR' || key === 'C45E' || key === '42CrMo4', leicht: key === 'EN AW-6082' };
+    if (w.sproed) { o.hbFest = 210; o.hv = 210 / 0.95; o.flow = null; o.quelle = 'Annahme: 210 HBW (Datenblatt 190 bis 230 HB)'; }
+    else { o.flow = Zug.voceFrom(w.voce); o.hv = vickersTabor(o.flow, TABOR_HV); o.quelle = 'aus der Fließkurve des Zugversuchs (Tabor)'; }
+    return o;
+  }
+  function eindruckBrinell(w, F, D) {
+    var d = w.flow ? brinellTabor(w.flow, F, D, TABOR_HB).d : brinellD(F, D, w.hbFest || 0.95 * w.hv);
+    return d > 0 ? { d: d, h: brinellTiefe(D, d), wert: brinell(F, D, d) } : { d: NaN, h: NaN, wert: NaN };      // NaN: Die Kugel sänke bis zur Mitte ein
+  }
+  function eindruckVickers(w, F) { var d = vickersD(F, w.hv); return { d: d, h: vickersTiefe(d), wert: w.hv }; }
+  function vickersPruefung(d, dicke, rand, nachbar, leicht) {                                  // Abstände nach ISO 6507-1; Leichtmetalle brauchen mehr
+    var r = [];
+    if (dicke !== undefined && dicke < 1.5 * d) r.push('Probe zu dünn (mindestens 1,5 · d)');
+    if (rand !== undefined && rand < (leicht ? 3 : 2.5) * d) r.push('zu nah am Rand (mindestens ' + (leicht ? '3' : '2,5') + ' · d)');
+    if (nachbar !== undefined && nachbar < (leicht ? 6 : 3) * d) r.push('zu nah am Nachbareindruck (mindestens ' + (leicht ? '6' : '3') + ' · d)');
+    return r;
+  }
+  // Rockwell. Skala C: Diamantkegel 120° mit Kuppe 0,2 mm, Gesamtkraft 1471 N. Skala B: Kugel 1,5875 mm, Gesamtkraft 980,7 N. Vorkraft je 98,07 N.
+  var ROCKWELL = { C: { F0: 98.07, F: 1471, lo: 20, hi: 70, name: 'HRC' }, B: { F0: 98.07, F: 980.7, lo: 20, hi: 100, name: 'HRB', D: 1.5875 } };
+  function rockwell(w, skala) {
+    if (!w.stahl) return { wert: NaN, grund: 'kein Stahl' };
+    var v = umwerten('hv', skala === 'C' ? 'hrc' : 'hrb', w.hv), unten = skala === 'C' ? 240 : 85;
+    if (isNaN(v)) return { wert: NaN, grund: w.hv < unten ? 'zu weich' : 'zu hart' };
+    return { wert: v, e: skala === 'C' ? tiefeC(v) : tiefeB(v) };
+  }
+  // Umriss des Eindringkörpers: Höhe y über der Spitze beim Radius r, und umgekehrt. Für das Bild.
+  var KUPPE = 0.2, RT = 0.1, YT = KUPPE * (1 - Math.cos(Math.PI / 6)), T30 = Math.tan(Math.PI / 6);
+  function umriss(skala, r) {
+    if (skala === 'C') return r <= RT ? KUPPE - Math.sqrt(KUPPE * KUPPE - r * r) : YT + (r - RT) * T30;
+    var R = ROCKWELL.B.D / 2; return r >= R ? R : R - Math.sqrt(R * R - r * r);
+  }
+  function umrissRadius(skala, y) {
+    if (y <= 0) return 0;
+    if (skala === 'C') return y <= YT ? Math.sqrt(KUPPE * KUPPE - (KUPPE - y) * (KUPPE - y)) : RT + (y - YT) / T30;
+    var R = ROCKWELL.B.D / 2; return y >= R ? R : Math.sqrt(R * R - (R - y) * (R - y));
+  }
+  // Tiefe unter der Vorkraft, nur für das Bild geschätzt: Die Kontaktfläche trägt die Kraft mit dem mittleren Druck, der zur Vickers-Härte gehört.
+  function vorTiefe(w, skala) { var p = w.hv / (K * S68), a = Math.sqrt(ROCKWELL[skala].F0 / (Math.PI * p)); return umriss(skala, a); }
+
+  return { KP: KP, K: K, kalotte: kalotte, brinell: brinell, brinellD: brinellD, brinellTiefe: brinellTiefe, grad: grad, brinellKraft: brinellKraft, brinellPruefung: brinellPruefung,
+    vickers: vickers, vickersD: vickersD, vickersTiefe: vickersTiefe, hrc: hrc, hrb: hrb, tiefeC: tiefeC, tiefeB: tiefeB, TAB: TAB, umwerten: umwerten,
+    vickersTabor: vickersTabor, brinellTabor: brinellTabor, TABOR_HV: TABOR_HV, TABOR_HB: TABOR_HB, werkstoff: werkstoff, eindruckBrinell: eindruckBrinell, eindruckVickers: eindruckVickers,
+    vickersPruefung: vickersPruefung, ROCKWELL: ROCKWELL, rockwell: rockwell, umriss: umriss, umrissRadius: umrissRadius, vorTiefe: vorTiefe };
+})();
+</script>
+<script>
+/* Gemeinsame Hilfen für die Bedienung der Simulator-Seiten: Zahlen als Text, Regler mit Minus und Plus, Wahlknöpfe, Leiste, Drehen, Diagrammfläche.
+   Kennt keine Rechnung. Wird unverändert von mehreren Seiten benutzt. */
+var Hilfen = (function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v, d) { return v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 3 : d }); }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+  function setValues(id, rows) { html(id, rows.map(function (r) { return '<li><span>' + r[0] + '</span><span>' + r[1] + '</span></li>'; }).join('')); }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.innerHTML = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max, step: step };
+    box.textContent = ''; box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn'; minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); box.appendChild(head); box.appendChild(row);
+    function show(text) { var v = +inp.value; out.textContent = text || fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * api.step) / api.step) * api.step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); }); plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v, text) { inp.value = v; show(text); };
+    api.range = function (lo, hi, st) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; if (st) { api.step = st; inp.step = st; } };
+    api.sperren = function (zu) { inp.disabled = zu; if (zu) { minus.disabled = plus.disabled = true; } else show(); };
+    api.wert = function () { return +inp.value; };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  function knoepfe(host, n, id, text, klick) {
+    var box = $(host), ids = [], i; box.textContent = '';
+    for (i = 0; i < n; i++) { var b = document.createElement('button'); b.type = 'button'; b.id = id + '-' + i; b.innerHTML = text(i); if (box.className.indexOf('seg') < 0) b.className = 'choice'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', klick.bind(null, i)); box.appendChild(b); ids.push(b.id); }
+    return ids;
+  }
+  // Leiste mit den Parametern auf- und zuklappen. key: Name für den Speicher des Browsers. onChange: wird danach gerufen.
+  function leiste(key, onChange) {
+    function setPanel(open, byUser) {
+      $('app').classList.toggle('closed', !open);
+      $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      onChange();
+      if (!byUser) return;
+      try { window.localStorage.setItem(key, open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+      if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+        var top = $('panel').offsetTop - $('pin').offsetHeight;
+        if (window.scrollY > top) window.scrollTo(0, top);
+      }
+    }
+    $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+    $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+    try { if (window.localStorage.getItem(key) === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', onChange); }
+    return setPanel;
+  }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  function drehen(overlay, st, lo, hi) {
+    var drag = null;
+    overlay.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+      try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+      overlay.classList.add('dragging');
+    });
+    overlay.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      st.yaw += (e.clientX - drag.x) * 0.008;
+      if (!drag.touch) st.pitch = Math.max(lo, Math.min(hi, st.pitch + (e.clientY - drag.y) * 0.008));
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    function ende() { drag = null; overlay.classList.remove('dragging'); }
+    overlay.addEventListener('pointerup', ende); overlay.addEventListener('pointercancel', ende);
+  }
+  // Zeichenflächen an die Bildpunkte des Geräts anpassen. Liefert true, wenn sich eine Größe geändert hat.
+  function passend(list) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    list.forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    return changed;
+  }
+  // Diagrammfläche mit Rändern m = { l, r, t, b } in CSS-Bildpunkten und den Farben der Seite
+  function flaeche(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement), f = cs.getPropertyValue('--font') || 'sans-serif';
+    var v = function (n) { return cs.getPropertyValue(n).trim(); };
+    ctx.clearRect(0, 0, W, H); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.font = (12 * d) + 'px ' + f;
+    return { ctx: ctx, W: W, H: H, d: d, l: m.l * d, r: W - m.r * d, t: m.t * d, b: H - m.b * d, font: f, axis: v('--z300'), grid: v('--z200'), text: v('--z600'), strong: v('--z900'), line: v('--accent-600'), soft: v('--accent-200'), mute: v('--z500'), bg: v('--surface'),
+      dunkel: v('--surface').indexOf('oklch(14') === 0 };
+  }
+  return { $: $, calm: calm, num: num, loose: loose, html: html, setValues: setValues, setLegend: setLegend, mkSlider: mkSlider, press: press, knoepfe: knoepfe, leiste: leiste, drehen: drehen, passend: passend, flaeche: flaeche };
+})();
+</script>
+<script>
+/* 3D-Bühne für Prüfgeräte (WebGL 2): undurchsichtige und durchsichtige Körper aus Dreiecken. Kennt keine Rechnung und keine Knöpfe.
+   Besonderheiten: Kanten bleiben scharf, wenn ein Körper ohne eigene Normalen kommt (Pyramide, Eindruck). Jeder Körper kann an einer
+   Ebene abgeschnitten werden (Schnittbild). Auf der Schnittfläche lässt sich ein Bereich einfärben. Längen in mm, y zeigt nach oben. */
+var Pruef3D = (function () {
+  'use strict';
+  var VS = '#version 300 es\nlayout(location=0) in vec3 aOrt; layout(location=1) in vec3 aNormale; uniform mat4 uSicht, uProj; uniform vec3 uVersatz; out vec3 vWelt; out vec3 vAuge; out vec3 vN;\n' +
+    'void main(){ vec3 w = aOrt + uVersatz; vWelt = w; vec4 p = uSicht * vec4(w, 1.0); vAuge = p.xyz; vN = mat3(uSicht) * aNormale; gl_Position = uProj * p; }';
+  var FS = '#version 300 es\nprecision highp float; in vec3 vWelt; in vec3 vAuge; in vec3 vN; uniform vec4 uFarbe; uniform float uFlach, uGlanz; uniform vec4 uGrenzen, uZone; uniform vec3 uZonenfarbe; out vec4 o;\n' +
+    'void main(){ if (vWelt.x < uGrenzen.x || vWelt.x > uGrenzen.y || vWelt.z < uGrenzen.z || vWelt.z > uGrenzen.w) discard;\n' +
+    '  vec3 n = uFlach > 0.5 ? normalize(cross(dFdx(vAuge), dFdy(vAuge))) : normalize(vN); vec3 v = normalize(-vAuge); if (dot(n, v) < 0.0) n = -n;\n' +
+    '  vec3 l = normalize(vec3(0.4, 0.75, 0.55)); float diff = max(dot(n, l), 0.0); float spec = pow(max(dot(n, normalize(l + v)), 0.0), 50.0) * uGlanz; vec3 col = uFarbe.rgb;\n' +
+    '  if (uZone.w > 0.0) { vec2 q = vec2((vWelt.x - uZone.x) / uZone.y, vWelt.y / uZone.z); col = mix(col, uZonenfarbe, uZone.w * (1.0 - smoothstep(0.7, 1.0, length(q)))); }\n' +
+    '  o = vec4(col * (0.32 + 0.68 * diff) + vec3(spec), uFarbe.a); }';
+  function mul(a, b) { var o = new Float32Array(16), i, j, k; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function persp(fovy, asp, n, f) { var t = 1 / Math.tan(fovy / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+  // Drehkörper aus einem Linienzug [[r, y], ...] mit glatten Normalen
+  function drehkoerper(profil, seg) {
+    var n = profil.length, ort = [], nor = [], idx = [], i, j;
+    for (i = 0; i < n; i++) {
+      var a = profil[Math.max(0, i - 1)], b = profil[Math.min(n - 1, i + 1)], dr = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dr, dy) || 1, nr = dy / len, ny = -dr / len;
+      for (j = 0; j <= seg; j++) { var w = 2 * Math.PI * j / seg, c = Math.cos(w), s = Math.sin(w); ort.push(profil[i][0] * c, profil[i][1], profil[i][0] * s); nor.push(nr * c, ny, nr * s); }
+    }
+    for (i = 0; i < n - 1; i++) for (j = 0; j < seg; j++) { var p = i * (seg + 1) + j, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    return { ort: new Float32Array(ort), nor: new Float32Array(nor), idx: new Uint16Array(idx) };
+  }
+  function create(canvas) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return null;
+    var pr = gl.createProgram(), ok = true;
+    [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (t) { var s = gl.createShader(t[0]); gl.shaderSource(s, t[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) ok = false; gl.attachShader(pr, s); });
+    gl.linkProgram(pr);
+    if (!ok || !gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    var U = {}; ['uSicht', 'uProj', 'uVersatz', 'uFarbe', 'uFlach', 'uGlanz', 'uGrenzen', 'uZone', 'uZonenfarbe'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var api = { ok: true, yaw: -0.6, pitch: 0.45, target: [0, 0, 0], sceneR: 10, mats: null }, FOV = 28 * Math.PI / 180, WEIT = [-1e9, 1e9, -1e9, 1e9];
+    // Ein Körper: Orte (x, y, z je Ecke), Normalen (oder null: Kanten bleiben scharf), Dreiecke als Nummern der Ecken
+    api.netz = function (ort, nor, idx) {
+      var m = { vao: gl.createVertexArray(), b1: gl.createBuffer(), b2: gl.createBuffer(), b3: gl.createBuffer(), n: 0, flach: !nor };
+      m.setze = function (o, nn, ix) {
+        gl.bindVertexArray(m.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.b1); gl.bufferData(gl.ARRAY_BUFFER, o, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.b2); gl.bufferData(gl.ARRAY_BUFFER, nn || o, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.b3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(null); m.n = ix.length; m.flach = !nn;
+      };
+      m.setze(ort, nor, idx);
+      return m;
+    };
+    function kamera() {
+      var asp = canvas.width / canvas.height, dist = api.sceneR / Math.tan(FOV / 2) * Math.max(1, 1 / asp), cy = Math.cos(api.yaw), sy = Math.sin(api.yaw), cp = Math.cos(api.pitch), sp = Math.sin(api.pitch);
+      var ry = new Float32Array([cy, 0, sy, 0, 0, 1, 0, 0, -sy, 0, cy, 0, 0, 0, 0, 1]), rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
+      var t1 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -api.target[0], -api.target[1], -api.target[2], 1]), t2 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -dist, 1]);
+      var sicht = mul(t2, mul(rx, mul(ry, t1))), proj = persp(FOV, asp, Math.max(0.03 * dist, dist - 12 * api.sceneR), dist + 80 * api.sceneR);
+      api.mats = { sicht: sicht, proj: proj, alle: mul(proj, sicht) };
+      return api.mats;
+    }
+    // liste: Körper der Reihe nach, jeder { netz, versatz, farbe: [r, g, b, a], glanz, grenzen: [xmin, xmax, zmin, zmax], zone: [x, Halbachse quer, Halbachse tief, Stärke], zonenfarbe }
+    api.draw = function (liste, grund) {
+      var m = kamera();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(grund[0], grund[1], grund[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(pr);
+      gl.uniformMatrix4fv(U.uSicht, false, m.sicht); gl.uniformMatrix4fv(U.uProj, false, m.proj);
+      [false, true].forEach(function (durch) {                // erst alles Undurchsichtige, dann das Durchsichtige
+        if (durch) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
+        liste.forEach(function (k) {
+          if ((k.farbe[3] < 1) !== durch || !k.netz.n) return;
+          gl.uniform3fv(U.uVersatz, k.versatz || [0, 0, 0]); gl.uniform4fv(U.uFarbe, k.farbe); gl.uniform1f(U.uFlach, k.netz.flach ? 1 : 0); gl.uniform1f(U.uGlanz, k.glanz === undefined ? 0.35 : k.glanz);
+          gl.uniform4fv(U.uGrenzen, k.grenzen || WEIT); gl.uniform4fv(U.uZone, k.zone || [0, 1, 1, 0]); gl.uniform3fv(U.uZonenfarbe, k.zonenfarbe || [1, 0.6, 0.2]);
+          gl.bindVertexArray(k.netz.vao); gl.drawElements(gl.TRIANGLES, k.netz.n, gl.UNSIGNED_SHORT, 0);
+        });
+      });
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    };
+    api.project = function (x, y, z) {
+      var m = (api.mats || kamera()).alle, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      return { x: (0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) / w) * canvas.clientWidth, y: (0.5 - 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * canvas.clientHeight, vorn: w > 0 };
+    };
+    return api;
+  }
+  return { create: create, drehkoerper: drehkoerper };
+})();
+</script>
+<script>
+/* Bedienung und Bild der Seite „Härteprüfung“ (Auftrag 9). Gerechnet wird in haerte.js, die Werkstoffe kommen aus zug.js.
+   Bühne: pruef3d.js. Hilfen für Regler und Knöpfe: hilfen.js. Nichts bewegt sich, bevor ein Knopf gedrückt wurde. */
+(function () {
+  'use strict';
+  var H = Haerte, X = Hilfen, $ = X.$, num = X.num, loose = X.loose, html = X.html;
+  var glCanvas = $('stage'), overlay = $('overlay');
+  var view = null;
+  try { view = Pruef3D.create(glCanvas); } catch (err) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+
+  var VERF = [{ name: 'Brinell', kurz: 'HBW', sp: 'hbw' }, { name: 'Vickers', kurz: 'HV', sp: 'hv' }, { name: 'Rockwell C', kurz: 'HRC', sp: 'hrc', sk: 'C' }, { name: 'Rockwell B', kurz: 'HRB', sp: 'hrb', sk: 'B' }];
+  var STOFFE = ['S235JR', 'C45E', '42CrMo4', 'gehaertet', 'EN AW-6082', '1.4301', 'EN-GJL-250'];
+  var FARBE = { S235JR: [0.62, 0.64, 0.67], C45E: [0.56, 0.58, 0.63], '42CrMo4': [0.5, 0.53, 0.58], gehaertet: [0.4, 0.44, 0.52], 'EN AW-6082': [0.8, 0.82, 0.84], '1.4301': [0.72, 0.73, 0.75], 'EN-GJL-250': [0.37, 0.37, 0.4] };
+  var VERGLEICH = { S235JR: 'Umwertung aus R<sub>m</sub>: 113 HV', C45E: 'Umwertung aus R<sub>m</sub>: 219 HV', '42CrMo4': 'Umwertung aus R<sub>m</sub>: 344 HV', gehaertet: 'festgelegt: 60 HRC',
+    'EN AW-6082': 'Datenblatt: 95 HBW', '1.4301': 'Datenblatt: höchstens 215 HB', 'EN-GJL-250': 'Datenblatt: 190 bis 230 HB' };
+  var KUGEL = [10, 5, 2.5, 1], GRAD = [30, 10, 5, 2.5, 1], KRAFT = [5, 10, 20, 30, 50, 100], TEMPO = [0.5, 1, 2.5], KV = 3.5003, GRUND = [0.02, 0.024, 0.05], WEIT = 8;
+
+  var st = { verf: 0, stoff: 'C45E', D: 10, B: 30, hv: 30, dicke: 10, rand: 15, nachbar: 15, zeigeNachbar: false, schnitt: false, zone: true, blick: 0, tempo: 1,
+    run: false, t: 0, fertig: false, m1: 0, m2: 0, yaw: -0.6, pitch: 0.42, frames: 0, lastTs: 0, dirty: { bild: true, top: true, text: true } };
+  var cur = {}, N = {}, jetzt = { tip: 1, spur: 0, F: 0, text: '' };
+
+  // ---------- Rechnen: Was ergibt die Prüfung an diesem Werkstoff?
+  function schoen(x) { var e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; }
+  function rechne() {
+    var c = cur = { w: H.werkstoff(st.stoff, Zug), ok: true, grund: '' }, V = VERF[st.verf], e, r;
+    if (st.verf === 0) {
+      c.F = H.brinellKraft(st.B, st.D); e = H.eindruckBrinell(c.w, c.F, st.D);
+      if (!(e.d > 0)) { c.ok = false; c.grund = 'Bei dieser Kraft sänke die Kugel bis zur Mitte ein. Wähl einen kleineren Beanspruchungsgrad.'; e = { d: st.D * 0.5, h: 0.1 }; }
+      c.d = e.d; c.a = e.d / 2; c.hEnd = e.h; c.dickeMin = 8 * e.h;
+    } else if (st.verf === 1) {
+      c.F = st.hv * H.KP; e = H.eindruckVickers(c.w, c.F); c.d = e.d; c.a = e.d / 2; c.hEnd = e.h; c.dickeMin = 1.5 * e.d;
+    } else {
+      c.R = H.ROCKWELL[V.sk]; c.F = c.R.F; r = H.rockwell(c.w, V.sk);
+      if (isNaN(r.wert)) {
+        c.ok = false;
+        c.grund = r.grund === 'kein Stahl' ? 'Für diesen Werkstoff kann die Seite keinen Rockwell-Wert angeben. Sie holt ihn aus der Umwertungstabelle, und die gilt nur für unlegierte und niedriglegierte Stähle.' :
+          (r.grund === 'zu weich' ? 'Dieser Stahl ist zu weich für die Skala ' + V.sk + (V.sk === 'C' ? ' (unter 20 HRC). Nimm Rockwell B.' : '.') : 'Dieser Stahl ist zu hart für die Skala B (über 100 HRB). Nimm Rockwell C.');
+        r = { wert: NaN, e: 0.1 };
+      }
+      c.wert = r.wert; c.e = r.e; c.s0 = H.vorTiefe(c.w, V.sk); c.s1 = c.s0 + 1.1 * r.e; c.hEnd = c.s0 + r.e; c.a = H.umrissRadius(V.sk, c.hEnd); c.d = 2 * c.a; c.dickeMin = 10 * r.e;
+    }
+    c.L = 4 * c.a; c.feld = schoen(1.6 * c.d); c.schritt = Math.pow(10, Math.floor(Math.log10(c.feld / 500))); c.dez = Math.max(0, Math.round(-Math.log10(c.schritt)));
+    c.ende = st.verf < 2 ? 3.9 : 6.3;
+    st.run = false; st.t = 0; st.fertig = false; st.gemessen = false;
+    st.m1 = st.m2 = Math.round(0.8 * c.feld / c.schritt) * c.schritt;
+    jetzt = ablauf(0);
+    koerper();
+    st.dirty.bild = st.dirty.top = st.dirty.text = true;
+  }
+  function tiefeBei(F) {
+    if (F <= 0) return 0;
+    if (st.verf === 1) return H.vickersTiefe(H.vickersD(F, cur.w.hv));
+    var d = H.eindruckBrinell(cur.w, F, st.D).d; return d > 0 ? H.brinellTiefe(st.D, d) : 0;
+  }
+  // Der Versuch als Ablauf über der Zeit. tip: Höhe der Spitze über der Oberfläche, spur: Tiefe des Eindrucks, F: Kraft.
+  function ablauf(t) {
+    var c = cur, L = c.L, u, F, s;
+    if (st.verf < 2) {
+      if (t < 0.6) return { tip: L * (1 - t / 0.6), spur: 0, F: 0, text: 'fährt an' };
+      if (t < 2.2) { F = c.F * (t - 0.6) / 1.6; s = Math.min(c.hEnd, tiefeBei(F)); return { tip: -s, spur: s, F: F, text: 'Prüfkraft steigt' }; }
+      if (t < 3.2) return { tip: -c.hEnd, spur: c.hEnd, F: c.F, text: 'Prüfkraft halten' };
+      if (t < 3.9) { u = (t - 3.2) / 0.7; return { tip: -c.hEnd + (L + c.hEnd) * u, spur: c.hEnd, F: 0, text: 'entlasten' }; }
+      return { tip: L, spur: c.hEnd, F: 0, text: 'fertig', ende: true };
+    }
+    var F0 = c.R.F0;
+    if (t < 0.6) return { tip: L * (1 - t / 0.6), spur: 0, F: 0, text: 'fährt an', schritt: 0 };
+    if (t < 1.3) { u = (t - 0.6) / 0.7; return { tip: -c.s0 * u, spur: c.s0 * u, F: F0 * u, text: '1 Vorkraft', schritt: 1 }; }
+    if (t < 2.0) return { tip: -c.s0, spur: c.s0, F: F0, text: '1 Vorkraft: Tiefe auf null', schritt: 1 };
+    if (t < 3.2) { u = (t - 2.0) / 1.2; s = c.s0 + (c.s1 - c.s0) * u; return { tip: -s, spur: s, F: F0 + (c.F - F0) * u, text: '2 Zusatzkraft', schritt: 2 }; }
+    if (t < 4.0) return { tip: -c.s1, spur: c.s1, F: c.F, text: '2 Gesamtkraft halten', schritt: 2 };
+    if (t < 4.8) { u = (t - 4.0) / 0.8; s = c.s1 + (c.hEnd - c.s1) * u; return { tip: -s, spur: s, F: c.F + (F0 - c.F) * u, text: '3 zurück auf Vorkraft', schritt: 3 }; }
+    if (t < 5.7) return { tip: -c.hEnd, spur: c.hEnd, F: F0, text: '3 Tiefe e ablesen', schritt: 3 };
+    if (t < 6.3) { u = (t - 5.7) / 0.6; return { tip: -c.hEnd + (L + c.hEnd) * u, spur: c.hEnd, F: 0, text: 'entlasten', schritt: 3 }; }
+    return { tip: L, spur: c.hEnd, F: 0, text: 'fertig', ende: true, schritt: 3 };
+  }
+
+  // ---------- Körper für das 3D-Bild
+  function tiefeFn(sp) {                                   // Tiefe des Eindrucks an der Stelle (x, z), wenn die Spitze sp tief steht
+    if (sp <= 0) return function () { return 0; };
+    if (st.verf === 0) { var R = st.D / 2; return function (x, z) { var r2 = x * x + z * z; return r2 >= R * R ? 0 : Math.max(0, sp - R + Math.sqrt(R * R - r2)); }; }
+    if (st.verf === 1) return function (x, z) { return Math.max(0, sp - (Math.abs(x) + Math.abs(z)) / KV); };
+    var sk = VERF[st.verf].sk; return function (x, z) { return Math.max(0, sp - H.umriss(sk, Math.hypot(x, z))); };
+  }
+  function obenNetz(tiefe) {                               // Oberfläche der Probe als Ringe um den Eindruck; bei Vickers folgen die inneren Ringe dem Quadrat
+    var a = cur.a, S = [], seg = 64, ort = [], idx = [], i, j, s, eckig = st.verf === 1;
+    for (i = 0; i <= 25; i++) S.push(a * i / 20);
+    for (s = S[25] * 1.3; s < 70; s *= 1.35) S.push(s);
+    S.push(70);
+    for (i = 0; i < S.length; i++) for (j = 0; j <= seg; j++) {
+      var w = 2 * Math.PI * j / seg, c = Math.cos(w), sn = Math.sin(w), g = 1, gd;
+      if (eckig) { gd = 1 / (Math.abs(c) + Math.abs(sn)); g = S[i] <= a ? gd : gd + (1 - gd) * Math.min(1, (S[i] - a) / a); }
+      var x = S[i] * g * c, z = S[i] * g * sn;
+      ort.push(x, -Math.min(st.dicke, tiefe(x, z)), z);
+    }
+    for (i = 0; i < S.length - 1; i++) for (j = 0; j < seg; j++) { var p = i * (seg + 1) + j, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    return [new Float32Array(ort), null, new Uint16Array(idx)];
+  }
+  function grenzen() { var nb = st.zeigeNachbar ? st.nachbar : null; return { nb: nb, xmin: -st.rand, xmax: (nb || 0) + WEIT, zmax: st.schnitt ? 0 : WEIT }; }
+  function kastenNetz() {                                  // Boden und Seiten der Probe; vorn offen, wenn geschnitten wird
+    var g = grenzen(), t = st.dicke, ort = [], idx = [];
+    function quad(a, b, c, d) { var n = ort.length / 3; ort.push.apply(ort, a.concat(b, c, d)); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+    quad([g.xmin, -t, -WEIT], [g.xmax, -t, -WEIT], [g.xmax, -t, g.zmax], [g.xmin, -t, g.zmax]);
+    quad([g.xmin, -t, -WEIT], [g.xmax, -t, -WEIT], [g.xmax, 0, -WEIT], [g.xmin, 0, -WEIT]);
+    quad([g.xmin, -t, -WEIT], [g.xmin, -t, g.zmax], [g.xmin, 0, g.zmax], [g.xmin, 0, -WEIT]);
+    quad([g.xmax, -t, -WEIT], [g.xmax, -t, g.zmax], [g.xmax, 0, g.zmax], [g.xmax, 0, -WEIT]);
+    if (!st.schnitt) quad([g.xmin, -t, WEIT], [g.xmax, -t, WEIT], [g.xmax, 0, WEIT], [g.xmin, 0, WEIT]);
+    return [new Float32Array(ort), null, new Uint16Array(idx)];
+  }
+  function schnittNetz(tiefe) {                            // Schnittfläche bei z = 0: oben folgt sie dem Eindruck
+    var g = grenzen(), t = st.dicke, xs = [g.xmin, g.xmax], ort = [], idx = [], i, a = cur.a, voll = tiefeFn(cur.hEnd);
+    for (i = -36; i <= 36; i++) { xs.push(1.5 * a * i / 36); if (g.nb !== null) xs.push(g.nb + 1.5 * a * i / 36); }
+    xs = xs.filter(function (x) { return x >= g.xmin && x <= g.xmax; }).sort(function (p, q) { return p - q; });
+    xs.forEach(function (x) { var y = g.nb !== null && x > g.nb / 2 ? voll(x - g.nb, 0) : tiefe(x, 0); ort.push(x, -Math.min(t, y), 0, x, -t, 0); });
+    for (i = 0; i < xs.length - 1; i++) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3);
+    return [new Float32Array(ort), null, new Uint16Array(idx)];
+  }
+  function setze(name, daten, dreh) {                      // Körper anlegen oder mit neuen Ecken füllen (kein neuer Speicher bei jeder Änderung)
+    if (!view) return;
+    if (dreh) { var k = Pruef3D.drehkoerper(daten, 64); daten = [k.ort, k.nor, k.idx]; }
+    if (N[name]) N[name].setze(daten[0], daten[1], daten[2]); else N[name] = view.netz(daten[0], daten[1], daten[2]);
+  }
+  function koerper() {                                     // alles, was sich nur mit den Parametern ändert
+    if (!view) return;
+    var p = [], i, R, sk = VERF[st.verf].sk;
+    N.halterAn = st.verf !== 1;
+    if (st.verf === 0 || st.verf === 3) {
+      R = st.verf === 0 ? st.D / 2 : H.ROCKWELL.B.D / 2;
+      for (i = 0; i <= 40; i++) { var th = 115 * Math.PI / 180 * i / 40; p.push([R * Math.sin(th), R - R * Math.cos(th)]); }
+      setze('spitze', p, true); setze('halter', [[0.9 * R, 1.4 * R], [1.1 * R, 1.5 * R], [1.1 * R, 3.6 * R], [0, 3.6 * R]], true);
+    } else if (st.verf === 2) {
+      for (i = 0; i <= 40; i++) { var r = 1.5 * i * i / 1600; p.push([r, H.umriss(sk, r)]); }
+      setze('spitze', p, true); var y1 = H.umriss(sk, 1.5); setze('halter', [[1.5, y1], [1.7, y1 + 0.15], [1.7, y1 + 3], [0, y1 + 3]], true);
+    } else {
+      var b = 1.0, yb = b / KV, yt = yb + 2.6, E = [[b, 0], [0, b], [-b, 0], [0, -b]], ort = [0, 0, 0], idx = [];
+      E.forEach(function (e) { ort.push(e[0], yb, e[1]); }); E.forEach(function (e) { ort.push(e[0], yt, e[1]); });
+      for (i = 0; i < 4; i++) { var j = (i + 1) % 4; idx.push(0, 1 + i, 1 + j, 1 + i, 5 + i, 5 + j, 1 + i, 5 + j, 1 + j); }
+      idx.push(5, 6, 7, 5, 7, 8);
+      setze('spitze', [new Float32Array(ort), null, new Uint16Array(idx)]);
+    }
+    setze('nachbar', obenNetz(tiefeFn(cur.hEnd)));
+    setze('kasten', kastenNetz());
+    st.spurAlt = -1;
+  }
+  function zeichne() {
+    var c = cur, g = grenzen(), f = FARBE[st.stoff], ease = X.calm ? 1 : 0.2, list = [], sp = jetzt.spur;
+    if (st.spurAlt !== sp) { var fn = tiefeFn(sp); setze('oben', obenNetz(fn)); setze('schnitt', schnittNetz(fn)); st.spurAlt = sp; }
+    var nah = Math.max(2.4 * c.a, 5 * c.hEnd, st.verf === 0 ? 0.8 * st.D : 0), zr = st.blick === 0 ? nah : 0.62 * Math.max(g.xmax - g.xmin, 2 * WEIT, st.dicke + 3), ziel = st.blick === 0 ? [0, 0.25 * nah, 0] : [0.5 * (g.xmin + g.xmax), 1.5 - 0.5 * st.dicke, 0];
+    view.yaw += (st.yaw - view.yaw) * ease; view.pitch += (st.pitch - view.pitch) * ease;
+    if (!(st.camR > 0) || X.calm) { st.camR = zr; st.cam = ziel.slice(); }
+    st.camR += (zr - st.camR) * 0.18; st.cam = st.cam.map(function (v, i) { return v + (ziel[i] - v) * 0.18; });
+    view.target = st.cam; view.sceneR = st.camR;
+    list.push({ netz: N.oben, farbe: [f[0], f[1], f[2], 1], grenzen: [g.xmin, g.nb !== null ? g.nb / 2 : g.xmax, -WEIT, g.zmax], glanz: 0.45 });
+    if (g.nb !== null) list.push({ netz: N.nachbar, versatz: [g.nb, 0, 0], farbe: [f[0], f[1], f[2], 1], grenzen: [g.nb / 2, g.xmax, -WEIT, g.zmax], glanz: 0.45 });
+    list.push({ netz: N.kasten, farbe: [0.72 * f[0], 0.72 * f[1], 0.72 * f[2], 1], glanz: 0.1 });
+    if (st.schnitt) {
+      var k = c.hEnd > 0 ? sp / c.hEnd : 0;
+      list.push({ netz: N.schnitt, farbe: [0.5 + 0.5 * f[0], 0.5 + 0.5 * f[1], 0.5 + 0.5 * f[2], 1], glanz: 0.02, zone: st.zone && sp > 0 ? [0, 2.5 * c.a * Math.sqrt(k), c.dickeMin * k, 0.8] : null, zonenfarbe: [0.98, 0.55, 0.15] });
+    }
+    var cut = st.schnitt ? [-1e9, 1e9, -1e9, 0] : null, diamant = st.verf === 1 || st.verf === 2;
+    if (N.spitze) list.push({ netz: N.spitze, versatz: [0, jetzt.tip, 0], farbe: diamant ? [0.72, 0.88, 0.98, 1] : [0.82, 0.83, 0.86, 1], grenzen: cut, glanz: 0.8 });
+    if (N.halter && N.halterAn) list.push({ netz: N.halter, versatz: [0, jetzt.tip, 0], farbe: [0.3, 0.32, 0.36, 1], grenzen: cut, glanz: 0.3 });
+    view.draw(list, GRUND);
+  }
+
+  // ---------- Messansicht von oben (Brinell, Vickers) oder Tiefenmessung (Rockwell)
+  function drawTop() {
+    if (st.verf >= 2) { drawTiefe(); return; }
+    var c = X.flaeche('c-top', { l: 0, r: 0, t: 0, b: 0 }), ctx = c.ctx, d = c.d, W = c.W, Hh = c.H, sc = Math.min(W, Hh) / cur.feld, cx = W / 2, cy = Hh / 2, a = cur.a * sc, g, i;
+    ctx.fillStyle = '#b4b9c1'; ctx.fillRect(0, 0, W, Hh);
+    var kante = cx - st.rand * sc; if (kante > 0) { ctx.fillStyle = '#0b0c10'; ctx.fillRect(0, 0, kante, Hh); }
+    function eindruck(x) {
+      if (st.verf === 0) {
+        g = ctx.createRadialGradient(x - 0.25 * a, cy - 0.25 * a, 0.05 * a, x, cy, a); g.addColorStop(0, '#8b919b'); g.addColorStop(0.8, '#5d626b'); g.addColorStop(1, '#3d4149');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, a, 0, 6.2832); ctx.fill(); ctx.strokeStyle = '#e8eaee'; ctx.lineWidth = 1.2 * d; ctx.stroke();
+      } else {
+        var P = [[x + a, cy], [x, cy + a], [x - a, cy], [x, cy - a]], F = ['#6d727b', '#555a63', '#7e848d', '#959ba4'];
+        for (i = 0; i < 4; i++) { ctx.fillStyle = F[i]; ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(P[i][0], P[i][1]); ctx.lineTo(P[(i + 1) % 4][0], P[(i + 1) % 4][1]); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle = '#2c2f35'; ctx.lineWidth = d; ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); ctx.lineTo(P[2][0], P[2][1]); ctx.moveTo(P[1][0], P[1][1]); ctx.lineTo(P[3][0], P[3][1]); ctx.stroke();
+        ctx.strokeStyle = '#e8eaee'; ctx.beginPath(); ctx.moveTo(P[3][0], P[3][1]); for (i = 0; i < 4; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.stroke();
+      }
+    }
+    ctx.font = '500 ' + (12 * d) + 'px ' + c.font; ctx.textBaseline = 'middle';
+    if (!st.fertig) { ctx.fillStyle = '#1f2228'; ctx.textAlign = 'center'; ctx.fillText(cur.ok ? 'Noch kein Eindruck. Erst „Eindrücken“.' : 'Diese Prüfung geht so nicht.', cx, cy); return; }
+    eindruck(cx); if (st.zeigeNachbar) eindruck(cx + st.nachbar * sc);
+    var x1 = 0.5 * st.m1 * sc, y2 = 0.5 * st.m2 * sc;
+    function marke(farbe, senkrecht, o, name) {
+      ctx.strokeStyle = farbe; ctx.lineWidth = 1.6 * d; ctx.beginPath();
+      if (senkrecht) { ctx.moveTo(cx - o, 0); ctx.lineTo(cx - o, Hh); ctx.moveTo(cx + o, 0); ctx.lineTo(cx + o, Hh); } else { ctx.moveTo(0, cy - o); ctx.lineTo(W, cy - o); ctx.moveTo(0, cy + o); ctx.lineTo(W, cy + o); }
+      ctx.stroke();
+      var tx = senkrecht ? cx : 10 * d + 0.5 * ctx.measureText(name).width, ty = senkrecht ? 12 * d : cy, w = ctx.measureText(name).width + 8 * d;
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(tx - w / 2, ty - 9 * d, w, 18 * d); ctx.fillStyle = '#18181b'; ctx.textAlign = 'center'; ctx.fillText(name, tx, ty);
+    }
+    marke('#0891b2', true, x1, 'd₁ = ' + num(st.m1, cur.dez) + ' mm'); marke('#d97706', false, y2, 'd₂ = ' + num(st.m2, cur.dez) + ' mm');
+    var bar = schoen(cur.feld / 5), bw = bar * sc; ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.moveTo(W - 12 * d - bw, Hh - 12 * d); ctx.lineTo(W - 12 * d, Hh - 12 * d); ctx.stroke();
+    ctx.fillStyle = '#18181b'; ctx.textAlign = 'right'; ctx.fillText(loose(bar) + ' mm', W - 12 * d, Hh - 24 * d);
+  }
+  function drawTiefe() {                                   // Rockwell: Eindringtiefe über dem Ablauf, wie sie die Messuhr zeigt
+    var c = X.flaeche('c-top', { l: 52, r: 12, t: 14, b: 30 }), ctx = c.ctx, d = c.d, q = cur, T0 = 0.6, T1 = 5.7, i, bis = st.fertig ? T1 : Math.min(st.t, T1);
+    var lo = -1.3 * q.s0, hi = 1.2 * (q.s1 - q.s0), Xf = function (t) { return c.l + (c.r - c.l) * (t - T0) / (T1 - T0); }, Yf = function (y) { return c.t + (c.b - c.t) * (y - lo) / (hi - lo); };
+    ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = d;
+    [[0, '0'], [q.e, num(q.e, 3)]].forEach(function (m) { ctx.strokeStyle = c.grid; ctx.beginPath(); ctx.moveTo(c.l, Yf(m[0])); ctx.lineTo(c.r, Yf(m[0])); ctx.stroke(); ctx.fillText(m[1], c.l - 6 * d, Yf(m[0])); });
+    ctx.strokeStyle = c.axis; ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    [[0.6, 2.0, '1 Vorkraft'], [2.0, 4.0, '2 Zusatzkraft'], [4.0, 5.7, '3 Vorkraft']].forEach(function (s, n) { if (n) { ctx.strokeStyle = c.grid; ctx.beginPath(); ctx.moveTo(Xf(s[0]), c.t); ctx.lineTo(Xf(s[0]), c.b); ctx.stroke(); } ctx.fillStyle = c.text; ctx.fillText(s[2], 0.5 * (Xf(s[0]) + Xf(s[1])), c.b + 8 * d); });
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('Tiefe in mm', 4 * d, c.t - 2 * d);
+    if (!q.ok || bis <= T0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.strong; ctx.fillText(q.ok ? 'Noch kein Versuch. Erst „Eindrücken“.' : 'Für diese Prüfung gibt es hier keinen Wert.', 0.5 * (c.l + c.r), 0.5 * (c.t + c.b)); return; }
+    ctx.strokeStyle = c.line; ctx.lineWidth = 2.2 * d; ctx.beginPath();
+    for (i = 0; i <= 200; i++) { var t = T0 + (bis - T0) * i / 200, y = ablauf(t).spur - q.s0; if (i) ctx.lineTo(Xf(t), Yf(y)); else ctx.moveTo(Xf(t), Yf(y)); }
+    ctx.stroke();
+    if (bis >= 4.8) {
+      var xe = Xf(5.25); ctx.strokeStyle = c.strong; ctx.lineWidth = 1.5 * d; ctx.beginPath(); ctx.moveTo(xe, Yf(0)); ctx.lineTo(xe, Yf(q.e)); ctx.stroke();
+      ctx.fillStyle = c.strong; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText('e = ' + num(q.e, 3) + ' mm', xe - 6 * d, Yf(0.5 * q.e));
+    }
+  }
+
+  // ---------- Texte und Tabellen
+  function kpT(v) { return String(+v.toPrecision(6)).replace('.', ','); }      // Prüfkraft in kp ohne Tausenderpunkt, wie in der Normschreibweise
+  function wertText(v) { return v < 100 ? loose(Math.round(v * 10) / 10, 1) : loose(Math.round(v), 0); }
+  function messen() {                                      // Härtewert aus den Messlinien des Nutzers
+    var c = cur, d = 0.5 * (st.m1 + st.m2), r = { d: d };
+    if (st.verf === 0) {
+      if (!(d > 0 && d < st.D)) return r;
+      r.wert = H.brinell(c.F, st.D, d); r.h = H.brinellTiefe(st.D, d); r.norm = wertText(r.wert) + ' HBW ' + loose(st.D) + '/' + kpT(st.B * st.D * st.D);
+      r.warn = H.brinellPruefung(st.D, d, st.dicke, st.rand, st.zeigeNachbar ? st.nachbar : undefined);
+      if (r.wert > 650) r.warn.push('über 650 HBW: Brinell ist nicht mehr anwendbar, die Kugel würde sich selbst verformen');
+    } else {
+      if (!(d > 0)) return r;
+      r.wert = H.vickers(c.F, d); r.h = H.vickersTiefe(d); r.norm = wertText(r.wert) + ' HV ' + st.hv;
+      r.warn = H.vickersPruefung(d, st.dicke, st.rand, st.zeigeNachbar ? st.nachbar : undefined, c.w.leicht);
+    }
+    return r;
+  }
+  function texte() {
+    var c = cur, w = c.w, V = VERF[st.verf], rows = [], warn = [], norm = '', m = null, wert = NaN, um = [], umNote = '', kp = c.F / H.KP;
+    html('kraft-text', 'Prüfkraft <i>F</i> = ' + loose(st.B) + ' · ' + loose(st.D) + '² kp = ' + kpT(st.B * st.D * st.D) + ' kp = ' + num(H.brinellKraft(st.B, st.D), 0) + ' N');
+    html('kraft-text-v', 'HV ' + st.hv + ': Prüfkraft <i>F</i> = ' + st.hv + ' kp = ' + num(st.hv * H.KP, 1) + ' N');
+    html('kraft-text-r', st.verf >= 2 ? (st.verf === 2 ? 'Diamantkegel mit 120°. ' : 'Stahlkugel mit 1,5875 mm. ') + 'Vorkraft 98,07 N (10 kp), Gesamtkraft ' + num(c.F, 0) + ' N (' + loose(Math.round(kp)) + ' kp). Gültig von ' + c.R.lo + ' bis ' + c.R.hi + ' ' + V.kurz + '.' : '');
+    html('h-mess', st.verf >= 2 ? 'Eindringtiefe messen' : 'Eindruck messen');
+    $('mess-regler').hidden = st.verf >= 2;
+    if (!c.ok) { norm = 'kein Wert'; warn.push(c.grund); }
+    else if (!st.fertig) norm = 'noch kein Eindruck';
+    else if (st.verf < 2 && !st.gemessen) norm = 'Eindruck noch nicht gemessen';
+    else if (st.verf < 2) {
+      m = messen();
+      if (m.wert === undefined) { norm = 'kein Wert'; warn.push('Die Messlinien passen nicht zu dieser Kugel.'); }
+      else {
+        wert = m.wert; norm = m.norm; warn = m.warn;
+        rows = [['Prüfkraft <i>F</i>', num(c.F, st.verf ? 1 : 0) + ' N = ' + loose(+kp.toPrecision(4)) + ' kp'], ['gemessen: <i>d</i> = (<i>d</i>₁ + <i>d</i>₂) / 2', num(m.d, c.dez + 1) + ' mm']];
+        if (st.verf === 0) rows.push(['HBW = 0,102 · 2 · <i>F</i> / (π · <i>D</i> · (<i>D</i> − √(<i>D</i>² − <i>d</i>²)))', num(wert, 1)], ['<i>d</i> / <i>D</i> <small>(gültig von 0,24 bis 0,6)</small>', num(m.d / st.D, 2)],
+          ['Eindringtiefe <i>h</i>', num(m.h, 3) + ' mm'], ['Mindestdicke 8 · <i>h</i> <small>(Probe: ' + loose(st.dicke) + ' mm)</small>', num(8 * m.h, 2) + ' mm'], ['Mindestabstand zum Rand 2,5 · <i>d</i> <small>(Probe: ' + loose(st.rand) + ' mm)</small>', num(2.5 * m.d, 1) + ' mm']);
+        else rows.push(['HV = 0,1891 · <i>F</i> / <i>d</i>²', num(wert, 1)], ['Eindringtiefe <i>h</i> = <i>d</i> / 7', num(m.h, 3) + ' mm'], ['Mindestdicke 1,5 · <i>d</i> <small>(Probe: ' + loose(st.dicke) + ' mm)</small>', num(1.5 * m.d, 2) + ' mm'],
+          ['Mindestabstand zum Rand ' + (w.leicht ? '3' : '2,5') + ' · <i>d</i> <small>(Probe: ' + loose(st.rand) + ' mm)</small>', num((w.leicht ? 3 : 2.5) * m.d, 2) + ' mm']);
+        if (st.zeigeNachbar) rows.push(['Mindestabstand zum Nachbarn ' + (st.verf === 1 && w.leicht ? '6' : '3') + ' · <i>d</i> <small>(Probe: ' + loose(st.nachbar) + ' mm)</small>', num((st.verf === 1 && w.leicht ? 6 : 3) * m.d, 2) + ' mm']);
+      }
+    } else {
+      wert = c.wert; norm = loose(Math.round(wert * 2) / 2, 1) + ' ' + V.kurz;
+      rows = [['bleibende Eindringtiefe <i>e</i>', num(c.e, 3) + ' mm'], st.verf === 2 ? ['HRC = (0,2 − <i>e</i>) · 500 = 100 − <i>e</i> / 0,002 mm', num(wert, 1)] : ['HRB = 130 − <i>e</i> / 0,002 mm', num(wert, 1)],
+        ['Woher der Wert kommt', 'Umwertungstabelle, aus ' + num(w.hv, 0) + ' HV']];
+    }
+    html('norm', norm);
+    html('erg', rows.length ? '<tr><th>Größe</th><th class="num">Wert</th></tr>' + rows.map(function (q) { return '<tr><td>' + q[0] + '</td><td class="num">' + q[1] + '</td></tr>'; }).join('') : '');
+    $('warn').className = warn.length ? 'warn' : 'warn gut';
+    html('warn', warn.length ? warn.map(function (t) { return '<li>' + (c.ok && st.fertig ? 'Prüfung ungültig: ' : '') + t + '</li>'; }).join('') : (st.fertig && c.ok && (st.verf >= 2 || st.gemessen) ? '<li>' + (st.verf >= 2 ? 'Der Wert liegt im gültigen Bereich der Skala. Dicke und Abstände prüft die Seite bei Rockwell nicht.' : 'Prüfung gültig: Eindruckgröße, Dicke und Abstände passen.') + '</li>' : ''));
+    // Umwertung
+    var rmText = w.rm ? 'mindestens ' + w.rm + ' MPa' + (w.rmMax ? ', höchstens ' + w.rmMax + ' MPa' : '') : 'für diesen Stahl nicht geprüft';
+    if (w.stahl && !isNaN(wert)) {
+      var rm = H.umwerten(V.sp, 'rm', wert);
+      um.push(['<i>R</i><sub>m</sub> aus der Umwertungstabelle', isNaN(rm) ? 'außerhalb der Tabelle' : num(Math.round(rm / 5) * 5, 0) + ' MPa']);
+      if (st.verf < 2) um.push(['Faustformel aus dem Skript: 3,2 bis 3,4 · ' + (st.verf ? 'HV' : 'HB'), num(Math.round(3.2 * wert / 5) * 5, 0) + ' bis ' + num(Math.round(3.4 * wert / 5) * 5, 0) + ' MPa']);
+      if (isNaN(rm)) umNote = 'Die Tabelle nennt die Zugfestigkeit nur bis 650 HV (2180 MPa).';
+    } else if (!w.stahl) umNote = 'Für ' + w.name + ' gilt die Umwertung nicht. Sie ist nur für unlegierte und niedriglegierte Stähle gemacht.';
+    um.push(['<i>R</i><sub>m</sub> im Zugversuch (Norm)', rmText]);
+    X.setValues('v-um', um); html('um-note', umNote);
+    // alle Verfahren, aus dem Modell
+    var FB = st.verf === 0 ? [st.D, st.B] : [10, w.leicht ? 10 : 30], eb = H.eindruckBrinell(w, H.brinellKraft(FB[1], FB[0]), FB[0]), rc = H.rockwell(w, 'C'), rb = H.rockwell(w, 'B');
+    function rk(r, sk) { return isNaN(r.wert) ? (r.grund === 'kein Stahl' ? 'kein Wert' : r.grund + ' für die Skala ' + sk) : loose(Math.round(r.wert * 2) / 2, 1) + ' HR' + sk; }
+    html('alle', '<tr><th>Verfahren</th><th class="num">' + w.name + '</th></tr>' + [['Vickers', wertText(w.hv) + ' HV'], ['Brinell ' + loose(FB[0]) + '/' + kpT(FB[1] * FB[0] * FB[0]), eb.d > 0 ? wertText(eb.wert) + ' HBW' + (eb.d < 0.24 * FB[0] || eb.d > 0.6 * FB[0] ? ' <small>(ungültig)</small>' : '') : 'kein Wert'],
+      ['Rockwell C', rk(rc, 'C')], ['Rockwell B', rk(rb, 'B')], ['<i>R</i><sub>m</sub> im Zugversuch', w.rm ? 'mindestens ' + w.rm + ' MPa' : '–']].map(function (q, i) { return '<tr' + (i === st.verf ? ' class="now"' : '') + '><td>' + q[0] + '</td><td class="num">' + q[1] + '</td></tr>'; }).join(''));
+    html('alle-note', 'So groß sind die Werte im Simulator. Woher sie kommen: ' + w.quelle + '. Die Zahlen lassen sich nicht einfach ineinander umrechnen, jedes Verfahren hat seine eigene Skala.');
+    html('mess-note', st.verf >= 2 ? (c.ok ? 'Die Maschine liest die bleibende Eindringtiefe <i>e</i> selbst ab. Zu messen gibt es hier nichts.' : '') : (st.fertig ? 'Schieb die Messlinien, bis sie den Rand des Eindrucks gerade berühren. Oder drück „Messlinien anlegen“.' : 'Nach dem Eindrücken erscheint hier der Blick durch das Messmikroskop.'));
+    html('caption', (st.verf === 0 ? 'Brinell: Kugel aus Hartmetall mit ' + loose(st.D) + ' mm.' : st.verf === 1 ? 'Vickers: Diamantpyramide mit 136° zwischen den Flächen.' : st.verf === 2 ? 'Rockwell C: Diamantkegel mit 120° und gerundeter Spitze.' : 'Rockwell B: Stahlkugel mit 1,5875 mm.') +
+      ' Probe: ' + w.name + ', ' + loose(st.dicke) + ' mm dick, Eindruck ' + loose(st.rand) + ' mm vom Rand.' + (st.schnitt && st.zone ? ' Orange im Schnitt: der Bereich unter dem Eindruck, den die Norm frei haben will (nur gezeichnet).' : ''));
+    $('go').textContent = st.run ? 'Anhalten' : (st.fertig ? 'Noch einmal' : (st.t > 0 ? 'Weiter' : 'Eindrücken'));
+    $('go').disabled = !c.ok; $('mess').disabled = !(st.fertig && st.verf < 2 && c.ok);
+    sl.d1.sperren(!(st.fertig && st.verf < 2)); sl.d2.sperren(!(st.fertig && st.verf < 2));
+  }
+  function live() {
+    var hud = $('hud').children, V = VERF[st.verf];
+    hud[0].textContent = st.verf === 0 ? 'Brinell ' + loose(st.D) + '/' + kpT(st.B * st.D * st.D) : (st.verf === 1 ? 'Vickers HV ' + st.hv : V.name);
+    hud[1].textContent = 'F = ' + num(jetzt.F, 0) + ' N';
+    hud[2].textContent = st.verf >= 2 && jetzt.schritt >= 1 && st.t >= 2.0 ? 'Tiefe ab Vorkraft: ' + num(Math.max(0, jetzt.spur - cur.s0), 3) + ' mm' : 'Tiefe: ' + num(jetzt.spur, 3) + ' mm';
+    $('badge').textContent = !cur.ok ? 'kein Wert' : (st.t <= 0 ? 'bereit' : jetzt.text);
+  }
+
+  // ---------- Bedienung
+  var sl = {}, ids = {};
+  function wahl() {
+    X.press(ids.verf, st.verf); X.press(ids.stoff, STOFFE.indexOf(st.stoff)); X.press(ids.kugel, KUGEL.indexOf(st.D)); X.press(ids.grad, GRAD.indexOf(st.B)); X.press(ids.kraft, KRAFT.indexOf(st.hv));
+    X.press(['view-0', 'view-1'], st.blick); X.press(['tempo-0', 'tempo-1', 'tempo-2'], st.tempo);
+    $('blk-brinell').hidden = st.verf !== 0; $('blk-vickers').hidden = st.verf !== 1; $('blk-rock').hidden = st.verf < 2;
+    $('show-schnitt').checked = st.schnitt; $('show-nachbar').checked = st.zeigeNachbar; $('show-zone').checked = st.zone;
+    sl.dicke.set(st.dicke); sl.rand.set(st.rand); sl.nachbar.set(st.nachbar); sl.nachbar.sperren(!st.zeigeNachbar);
+    sl.d1.range(0, cur.feld, cur.schritt); sl.d2.range(0, cur.feld, cur.schritt); sl.d1.set(st.m1); sl.d2.set(st.m2);
+  }
+  function neu() { rechne(); wahl(); }
+  function go() {
+    if (!cur.ok) return;
+    if (st.fertig) { st.fertig = false; st.gemessen = false; st.t = 0; st.m1 = st.m2 = Math.round(0.8 * cur.feld / cur.schritt) * cur.schritt; sl.d1.set(st.m1); sl.d2.set(st.m2); st.dirty.top = true; }
+    st.run = !st.run; st.dirty.text = true;
+    if (st.run && X.calm) { st.t = cur.ende; }
+  }
+  function anlegen() { if (!st.fertig || st.verf >= 2) return; st.gemessen = true; st.m1 = st.m2 = Math.round(cur.d / cur.schritt) * cur.schritt; sl.d1.set(st.m1); sl.d2.set(st.m2); st.dirty.top = st.dirty.text = true; }
+  ids.verf = X.knoepfe('verf', 4, 'verf', function (i) { return VERF[i].name + '<small>' + ['Kugel, Eindruck ausmessen', 'Pyramide, Diagonalen messen', 'Kegel, Tiefe messen', 'Kugel, Tiefe messen'][i] + '</small>'; }, function (i) { st.verf = i; neu(); });
+  ids.stoff = X.knoepfe('stoffe', STOFFE.length, 'stoff', function (i) { var w = H.werkstoff(STOFFE[i], Zug); return w.name + '<small>' + w.art + '</small>'; }, function (i) { st.stoff = STOFFE[i]; neu(); });
+  ids.kugel = X.knoepfe('kugeln', 4, 'kugel', function (i) { return loose(KUGEL[i]); }, function (i) { st.D = KUGEL[i]; neu(); });
+  ids.grad = X.knoepfe('grade', 5, 'grad', function (i) { return loose(GRAD[i]); }, function (i) { st.B = GRAD[i]; neu(); });
+  ids.kraft = X.knoepfe('kraefte', 6, 'kraft', function (i) { return 'HV ' + KRAFT[i]; }, function (i) { st.hv = KRAFT[i]; neu(); });
+  var mm = function (v) { return loose(v) + ' mm'; };
+  sl.dicke = X.mkSlider('s-dicke', 'd-dicke', 'Dicke der Probe', 0.5, 20, 0.5, 10, mm, function (v) { st.dicke = v; neu(); });
+  sl.rand = X.mkSlider('s-rand', 'd-rand', 'Abstand zum Rand', 1, 20, 0.5, 15, mm, function (v) { st.rand = v; neu(); });
+  sl.nachbar = X.mkSlider('s-nachbar', 'd-nachbar', 'Abstand zum Nachbareindruck', 1, 20, 0.5, 15, mm, function (v) { st.nachbar = v; neu(); });
+  sl.d1 = X.mkSlider('s-d1', 'd-d1', 'Messlinien <i>d</i>₁ (senkrecht)', 0, 1, 0.01, 0.5, function (v) { return num(v, cur.dez || 2) + ' mm'; }, function (v) { st.m1 = v; st.gemessen = true; st.dirty.top = st.dirty.text = true; });
+  sl.d2 = X.mkSlider('s-d2', 'd-d2', 'Messlinien <i>d</i>₂ (waagrecht)', 0, 1, 0.01, 0.5, function (v) { return num(v, cur.dez || 2) + ' mm'; }, function (v) { st.m2 = v; st.gemessen = true; st.dirty.top = st.dirty.text = true; });
+  [0, 1, 2].forEach(function (i) { $('tempo-' + i).addEventListener('click', function () { st.tempo = i; wahl(); }); });
+  [0, 1].forEach(function (i) { $('view-' + i).addEventListener('click', function () { st.blick = i; wahl(); }); });
+  $('show-schnitt').addEventListener('change', function () { st.schnitt = this.checked; st.yaw = st.schnitt ? 0 : -0.6; st.pitch = st.schnitt ? 0.3 : 0.42; koerper(); st.dirty.text = true; });      // im Schnitt blickt man gerade auf die Schnittfläche
+  $('show-zone').addEventListener('change', function () { st.zone = this.checked; st.dirty.text = true; });
+  $('show-nachbar').addEventListener('change', function () { st.zeigeNachbar = this.checked; neu(); });
+  $('go').addEventListener('click', go); $('mess').addEventListener('click', anlegen); $('reset').addEventListener('click', neu);
+  function stelle(o) { Object.keys(o).forEach(function (k) { st[k] = o[k]; }); neu(); }
+  $('try-0').addEventListener('click', function () { stelle({ verf: 0, stoff: 'EN AW-6082', D: 10, B: 30 }); });
+  $('try-1').addEventListener('click', function () { stelle({ verf: 0, stoff: 'gehaertet', D: 10, B: 30 }); });
+  $('try-2').addEventListener('click', function () { stelle({ verf: 1, stoff: 'C45E', hv: 10 }); });
+  $('try-3').addEventListener('click', function () { stelle({ verf: 0, stoff: 'S235JR', D: 2.5, B: 30, schnitt: true, zone: true, dicke: 10, yaw: 0, pitch: 0.3 }); });
+  html('facts', '<tr><th>Werkstoff</th><th class="num">im Simulator</th><th class="num">Vergleich</th></tr>' + STOFFE.map(function (k) { var w = H.werkstoff(k, Zug); return '<tr><td>' + w.name + '<span class="name">' + w.art + '</span></td><td class="num">' + num(w.hv, 0) + ' HV</td><td class="num">' + VERGLEICH[k] + '</td></tr>'; }).join(''));
+  X.leiste('haerte-parameter', function () { st.dirty.top = true; });
+  X.drehen(overlay, st, -0.1, 1.4);
+
+  // ---------- Schleife. Bewegt wird nur nach einem Knopfdruck.
+  function frame(ts) {
+    var dt = Math.min(0.05, Math.max(0.001, (ts - st.lastTs) / 1000 || 0.016));
+    st.lastTs = ts; st.frames++;
+    if (X.passend([glCanvas, overlay, $('c-top')])) st.dirty.top = true;
+    if (st.run) {
+      st.t = Math.min(cur.ende, st.t + dt * TEMPO[st.tempo]); jetzt = ablauf(st.t);
+      if (st.verf >= 2) st.dirty.top = true;
+      if (jetzt.ende) { st.run = false; st.fertig = true; st.dirty.top = st.dirty.text = true; }
+    }
+    if (view) zeichne();
+    if (st.dirty.top) { drawTop(); st.dirty.top = false; }
+    if (st.dirty.text) { texte(); st.dirty.text = false; }
+    live();
+    requestAnimationFrame(frame);
+  }
+  if (view) { view.yaw = st.yaw; view.pitch = st.pitch; }
+  rechne(); wahl();
+  requestAnimationFrame(frame);
+  window.__hp = { st: st, cur: function () { return cur; }, jetzt: function () { return jetzt; }, view: view, go: go, anlegen: anlegen, messen: messen };
+})();
+</script>
+</body>
+</html>

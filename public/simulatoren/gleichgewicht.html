@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemisches Gleichgewicht</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan.
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Becherglas: Bühne im Format 3 zu 2, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+/* Säuren und Basen */
+.stage .hud { grid-template-columns: auto; }
+.stage .hud b { font-size: 1.05rem; line-height: 1.35rem; font-weight: 600; }
+.bar { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); }
+.bar span { display: block; min-width: 0; }
+.bars { display: flex; flex-direction: column; gap: 0.75rem; }
+.bars .small b { font-weight: 600; color: var(--z900); }
+.chip { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
+.chart.strip { height: 4.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.panel .grid3 .choice { padding: 0.375rem 0.375rem; text-align: center; }
+.panel .grid3 .choice small { font-size: 0.6875rem; line-height: 0.875rem; overflow-wrap: anywhere; }
+.panel .grid3 .choice { min-width: 0; }
+.todo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.todo li { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--z200); }
+.todo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo .secondary { align-self: flex-start; font-size: 0.875rem; }
+details.fold > .todo { padding: 0.125rem 0.875rem 0.875rem; }
+.try { order: 1; padding: 0.75rem 1rem; border-bottom: 1px solid var(--z200); }
+.try > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+.try summary { font-weight: 600; }
+.app.closed .try { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) { .try { order: 0; padding: 0; border-bottom: 0; } .try > * { max-width: none; } }
+/* Chemisches Gleichgewicht */
+.chart.qk { height: 5.5rem; }
+.zeile { display: flex; align-items: center; gap: 0.5rem; }
+.zeile > span { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; }
+.zeile > span b { font-weight: 600; color: var(--z900); }
+.zeile .stepbtn { flex: 0 0 auto; width: auto; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0.8125rem; }
+.mengen { display: flex; flex-direction: column; gap: 0.5rem; }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Chemisches Gleichgewicht</h1>
+      <p class="lead">Hin- und Rückreaktion laufen gleichzeitig. Stell Temperatur, Druck und Mengen ein und sieh zu, wohin das Gleichgewicht wandert.</p>
+    </header>
+
+    <div class="pin" id="pin">
+      <div class="stage">
+        <canvas id="stage" aria-label="Zylinder mit Kolben und Gasteilchen in 3D"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2. Kurven und Zahlen funktionieren trotzdem.</div>
+        <div class="hud" id="hud" aria-hidden="true"><b></b><span></span><span></span></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <div class="actions four">
+        <button type="button" class="primary" id="go">Start</button>
+        <button type="button" class="secondary" id="sprung">Ins Gleichgewicht</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="try">
+      <details class="fold" id="probier">
+        <summary>Probier mal</summary>
+        <ul class="todo">
+          <li><p>Ammoniak bei 200 bar: Wo ist die Ausbeute im Gleichgewicht höher, bei 300 °C oder bei 500 °C? Und wo ist die Reaktion schneller am Ziel?</p><button type="button" class="secondary" id="try-0">Dazu einstellen</button></li>
+          <li><p>Lass die Ammoniaksynthese ins Gleichgewicht laufen. Was passiert, wenn du dann Stickstoff zugibst? Und wenn du Ammoniak entnimmst?</p><button type="button" class="secondary" id="try-1">Dazu einstellen</button></li>
+          <li><p>Schalte den Katalysator aus. Ändert sich die Ausbeute im Gleichgewicht? Und die Zeit bis dahin?</p><button type="button" class="secondary" id="try-2">Dazu einstellen</button></li>
+          <li><p>N₂O₄ ⇌ 2 NO₂: Wird das Gas beim Erwärmen heller oder dunkler? Und wenn du den Druck erhöhst?</p><button type="button" class="secondary" id="try-3">Dazu einstellen</button></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="out" id="out">
+      <p class="caption" id="caption"></p>
+      <div class="legend" id="models" aria-label="Teilchen im Bild"></div>
+
+      <section class="card" aria-labelledby="h-zeit">
+        <h2 id="h-zeit">Stoffmengen über der Zeit</h2>
+        <div class="chart big"><canvas id="c-zeit" aria-labelledby="h-zeit"></canvas></div>
+        <div class="legend" id="zeit-legend" aria-hidden="true"></div>
+        <div class="scroll"><table class="facts" id="mengen-tab"></table></div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Am Anfang läuft fast nur die Hinreaktion. Je mehr Produkt da ist, desto schneller wird die Rückreaktion. Im Gleichgewicht sind beide gleich schnell: <i>v</i><sub>Hin</sub> = <i>v</i><sub>Rück</sub>. Die Mengen ändern sich dann nicht mehr, obwohl weiter Teilchen reagieren. Das nennt man ein dynamisches Gleichgewicht.</p>
+          <p class="small">Gestrichelt sind die Mengen, die im Gleichgewicht erreicht werden. Die Zeit läuft in frei gewählten Einheiten.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-mwg">
+        <h2 id="h-mwg">Massenwirkungsgesetz</h2>
+        <p class="small" id="mwg-formel"></p>
+        <div class="chart qk"><canvas id="c-qk" aria-labelledby="h-mwg"></canvas></div>
+        <div class="scroll"><table class="facts" id="mwg-tab"></table></div>
+        <p class="note" id="mwg-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Das Massenwirkungsgesetz setzt die Konzentrationen im Gleichgewicht ins Verhältnis: Produkte oben, Ausgangsstoffe unten, jede Konzentration hoch ihre Vorzahl. Dieses Verhältnis ist die Gleichgewichtskonstante <i>K</i><sub>GG</sub>. Sie hängt nur von der Temperatur ab.</p>
+          <p class="small">Setzt man die Konzentrationen ein, die gerade vorliegen, heißt das Ergebnis <i>Q</i>. Ist <i>Q</i> kleiner als <i>K</i><sub>GG</sub>, fehlt noch Produkt und die Reaktion läuft nach rechts. Ist <i>Q</i> größer, läuft sie nach links.</p>
+          <p class="small">Bei Gasen rechnet man oft mit Teildrücken statt Konzentrationen. Dann heißt die Konstante <i>K</i><sub>p</sub>. Umrechnung: <i>K</i><sub>p</sub> = <i>K</i><sub>c</sub> · (<i>R</i> · <i>T</i>)<sup>Δ<i>n</i></sup>. Δ<i>n</i> ist die Zahl der Gasteilchen rechts minus links. Ein Feststoff wie Kohlenstoff steht nicht im Massenwirkungsgesetz.</p>
+          <p class="small"><b>Prinzip des kleinsten Zwangs (Le Chatelier):</b> Das Gleichgewicht weicht aus. Wärme begünstigt die endotherme Richtung, Druck die Seite mit weniger Gasteilchen, und ein zugegebener Stoff wird abgebaut.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-kurve">
+        <h2 id="h-kurve">Ausbeute über der Temperatur</h2>
+        <div class="chart big"><canvas id="c-kurve" aria-labelledby="h-kurve"></canvas></div>
+        <div class="legend" id="kurve-legend" aria-hidden="true"></div>
+        <p class="note" id="kurve-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Ammoniak:</b> Die Reaktion ist exotherm, und aus vier Gasteilchen werden zwei. Viel Ammoniak gibt es deshalb bei tiefer Temperatur und hohem Druck. Bei tiefer Temperatur läuft die Reaktion aber viel zu langsam. Die Technik nimmt deshalb 400 bis 500 °C, 150 bis 350 bar und einen Eisenkatalysator (Haber-Bosch-Verfahren).</p>
+          <p class="small">Die Kurven gelten für den Start mit 1 mol N₂ auf 3 mol H₂. Die Punkte sind Messwerte.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-energie">
+        <h2 id="h-energie">Energie und Geschwindigkeit</h2>
+        <div class="scroll"><table class="facts" id="energie-tab"></table></div>
+        <p class="note" id="energie-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Δ<i>H</i> ist die Reaktionsenthalpie: negativ heißt exotherm (Wärme wird frei), positiv endotherm. Δ<i>S</i> ist die Änderung der Entropie, also der Unordnung. Beides zusammen ergibt die freie Enthalpie: Δ<i>G</i> = Δ<i>H</i> − <i>T</i> · Δ<i>S</i> (Gibbs-Helmholtz-Gleichung). Δ<i>G</i> &lt; 0 heißt exergonisch, Δ<i>G</i> &gt; 0 endergonisch.</p>
+          <p class="small">Aus Δ<i>G</i>⁰ folgt die Gleichgewichtskonstante: Δ<i>G</i>⁰ = −<i>R</i> · <i>T</i> · ln <i>K</i>. Gemeint ist hier <i>K</i> aus Teildrücken in bar.</p>
+          <p class="small">Die Aktivierungsenergie <i>E</i><sub>A</sub> ist der Berg, über den die Teilchen müssen. Ein Katalysator senkt ihn. Dann laufen Hin- und Rückreaktion beide schneller, das Gleichgewicht stellt sich früher ein, liegt aber an derselben Stelle.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="dim">
+      <h3>Reaktion</h3>
+      <div class="stack" id="reaktionen"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Bedingungen</h3>
+      <div id="s-temp"></div>
+      <div id="s-druck"></div>
+      <label class="switch"><span><b>Katalysator</b><i id="kat-text">senkt die Aktivierungsenergie</i></span><input type="checkbox" id="show-kat" checked></label>
+    </div>
+
+    <div class="dim" id="blk-weg">
+      <h3>Gleichgewichtskonstante</h3>
+      <div class="seg" role="group" aria-label="Woher K kommt">
+        <button type="button" id="weg-0" aria-pressed="true">Messwerte</button>
+        <button type="button" id="weg-1" aria-pressed="false">aus Δ<i>H</i> und Δ<i>S</i></button>
+      </div>
+    </div>
+
+    <div class="dim">
+      <h3>Zugeben und entnehmen</h3>
+      <p class="small">Wirkt sofort, auch mitten im Versuch.</p>
+      <div class="mengen" id="mengen"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Startmengen</h3>
+      <div id="starts"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Ansicht</h3>
+      <div class="seg" role="group" aria-label="Zeitraffer" id="tempos"></div>
+      <label class="switch"><span><b>Teilchen zeigen</b><i>Kugelmodelle der Moleküle</i></span><input type="checkbox" id="show-teil" checked></label>
+    </div>
+
+    <details class="fold">
+      <summary>So rechnet der Simulator</summary>
+      <ul class="small">
+        <li><b>Gleichgewicht:</b> ideale Gase bei festem Druck. Gesucht wird der Umsatz, bei dem das Massenwirkungsgesetz erfüllt ist.</li>
+        <li><b>Gleichgewichtskonstante aus Δ<i>H</i> und Δ<i>S</i>:</b> <i>K</i> = exp(−(Δ<i>H</i> − <i>T</i> · Δ<i>S</i>) / (<i>R</i> · <i>T</i>)), mit festen Tabellenwerten für 25 °C.</li>
+        <li><b>Ammoniak mit Messwerten:</b> gemessene <i>K</i>-Werte bei 300, 400, 500 und 600 °C, dazwischen geradlinig in ln <i>K</i> über 1 / <i>T</i>. Unter 300 °C wird die Gerade verlängert.</li>
+        <li><b>Ablauf:</b> <i>v</i><sub>Hin</sub> und <i>v</i><sub>Rück</sub> nach dem Massenwirkungsgesetz, mit <i>k</i><sub>Hin</sub> / <i>k</i><sub>Rück</sub> = <i>K</i>. Die Temperatur wirkt nach Arrhenius: <i>k</i> = <i>A</i> · exp(−<i>E</i><sub>A</sub> / (<i>R</i> · <i>T</i>)).</li>
+        <li><b>Kolben:</b> Der Druck bleibt fest. Die Höhe des Kolbens zeigt die Gasmenge. Das wahre Volumen steht im Bild.</li>
+        <li><b>Teilchen im Bild:</b> 30 Moleküle je Mol. Reagiert ein Dreißigstel Mol, verschwinden im Bild die passenden Moleküle und die neuen erscheinen an derselben Stelle.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Wie verlässlich ist das?</summary>
+      <ul class="small">
+        <li><b>Ammoniak mit Messwerten für <i>K</i>:</b> bis 200 bar höchstens 6 % neben der gemessenen Ausbeute. Bei 1000 bar versagt das ideale Gas: gerechnet 62 %, gemessen 80 % (400 °C).</li>
+        <li><b>Ammoniak unter 300 °C:</b> Gemessene <i>K</i>-Werte gibt es nur von 300 bis 600 °C. Darunter ist die Gerade verlängert, also nicht gemessen. Bei 200 °C und 1 bar kommen so 15,6 % Ammoniak heraus, gemessen sind 15,3 %.</li>
+        <li><b>Rechnung aus Δ<i>H</i> und Δ<i>S</i>:</b> Beide Werte gelten für 25 °C und ändern sich mit der Temperatur. Bei 400 °C kommt deshalb <i>K</i> = 6,0 · 10⁻⁴ heraus statt gemessen 1,64 · 10⁻⁴, und 46 % Ammoniak statt 36 % (200 bar).</li>
+        <li><b>N₂O₄ und Boudouard</b> stehen nicht im Skript. Gerechnet nur aus Δ<i>H</i> und Δ<i>S</i>.</li>
+        <li><b>N₂O₄:</b> Gerechnet mit Δ<i>H</i> = +57,2 kJ (Bildungsenthalpie von N₂O₄ 9,16 kJ/mol). Das ergibt <i>K</i><sub>p</sub> = 0,145 bei 25 °C, wie in Lehrbüchern (0,14 bis 0,15). Eine andere Tabelle (CRC Handbook) nennt 11,1 kJ/mol, damit wären es +55,3 kJ und <i>K</i><sub>p</sub> = 0,31.</li>
+        <li><b>Geschwindigkeit:</b> gewählt, nicht gemessen. Das gilt für die Aktivierungsenergien und für die Zeiteinheit. Der Druck beschleunigt die Anzeige nicht, sonst wäre bei 200 bar alles in einem Wimpernschlag vorbei. Richtig sind die Zusammenhänge: wärmer heißt schneller, Katalysator heißt schneller, das Ziel bleibt gleich.</li>
+        <li><b>Skript:</b> Es schreibt das Massenwirkungsgesetz mit Konzentrationen (<i>K</i><sub>GG</sub>). Die Formel Δ<i>G</i>⁰ = −<i>R</i> · <i>T</i> · ln <i>K</i> gilt für <i>K</i> aus Teildrücken. Die Seite zeigt beide Werte.</li>
+        <li><b>Bild:</b> Kugelmodelle sind Schemazeichnungen. Die braune Farbe von NO₂ ist nach der Konzentration abgestuft, nicht gemessen. Kohlenstoff liegt als schwarze Kugeln am Boden.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Tabelle: Zahlenwerte</span></summary>
+      <div class="scroll"><table class="facts" id="facts"></table></div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Gemeinsamer Rechenkern „Massenwirkungsgesetz“ für Auftrag 19 (Säuren und Basen) und Auftrag 8 (Chemisches Gleichgewicht).
+   Kennt keine Knöpfe und kein Bild.
+   Eine Reaktion wird als Liste von Stoffen mit Vorzahlen geschrieben: Ausgangsstoffe negativ, Produkte positiv.
+   Beispiel N2 + 3 H2 ⇌ 2 NH3: nu = [-1, -3, 2]. Gesucht ist der Umsatz x, bei dem das Massenwirkungsgesetz erfüllt ist. */
+var Gleichgewicht = (function () {
+  'use strict';
+  var NA = 6.02214076e23, R = 8.314462618;
+  // Nullstelle einer Funktion, die zwischen lo und hi das Vorzeichen wechselt (Intervallhalbierung)
+  function nullstelle(f, lo, hi, n) {
+    var flo = f(lo), i, mid, fm;
+    for (i = 0; i < (n || 200); i++) {
+      mid = 0.5 * (lo + hi); fm = f(mid);
+      if ((fm > 0) === (flo > 0)) { lo = mid; flo = fm; } else hi = mid;
+      if (hi - lo <= 1e-15 * Math.max(1, Math.abs(mid))) break;
+    }
+    return 0.5 * (lo + hi);
+  }
+  // Grenzen des Umsatzes: Kein Stoff darf negativ werden.
+  function grenzen(nu, start) {
+    var lo = -Infinity, hi = Infinity, i;
+    for (i = 0; i < nu.length; i++) {
+      if (nu[i] > 0) lo = Math.max(lo, -start[i] / nu[i]);
+      if (nu[i] < 0) hi = Math.min(hi, start[i] / -nu[i]);
+    }
+    return [lo, hi];
+  }
+  // Lösung: Konzentrationen in mol/L. fest[i] = true heißt: Der Stoff steht nicht im Massenwirkungsgesetz (Wasser als Lösungsmittel, Feststoff).
+  // K = Π c_i^nu_i im Gleichgewicht. Rückgabe: Umsatz x und die Konzentrationen.
+  function loesung(nu, start, K, fest) {
+    var g = grenzen(nu, start), lnK = Math.log(K), eps = 1e-300;
+    function lnQ(x) { var s = 0, i; for (i = 0; i < nu.length; i++) if (!(fest && fest[i])) s += nu[i] * Math.log(Math.max(eps, start[i] + nu[i] * x)); return s - lnK; }
+    var x = nullstelle(lnQ, g[0], g[1]);
+    return { x: x, c: start.map(function (c0, i) { return c0 + nu[i] * x; }) };
+  }
+  // Gase bei festem Gesamtdruck p: Teildruck = Stoffmengenanteil · p. K = Π p_i^nu_i (Drücke in der Einheit von K).
+  // fest[i] = true: Feststoff. Er zählt nicht zum Gas und steht nicht im Massenwirkungsgesetz, kann aber aufgebraucht werden.
+  function quotient(nu, n, p, fest) {
+    var tot = 0, s = 0, i;
+    for (i = 0; i < nu.length; i++) if (!(fest && fest[i])) tot += n[i];
+    for (i = 0; i < nu.length; i++) if (!(fest && fest[i])) s += nu[i] * Math.log(Math.max(1e-300, n[i] / tot * p));
+    return Math.exp(s);
+  }
+  function gas(nu, n0, K, p, fest) {
+    var g = grenzen(nu, n0), lnK = Math.log(K);
+    function bei(x) { return n0.map(function (n, i) { return n + nu[i] * x; }); }
+    function lnQ(x) { return Math.log(quotient(nu, bei(x), p, fest)) - lnK; }
+    var x = lnQ(g[1]) < 0 ? g[1] : (lnQ(g[0]) > 0 ? g[0] : nullstelle(lnQ, g[0], g[1])), n = bei(x), tot = 0;      // läuft die Reaktion bis zum Anschlag, ist ein Stoff aufgebraucht
+    n.forEach(function (v, i) { if (!(fest && fest[i])) tot += v; });
+    return { x: x, n: n, anteil: n.map(function (v, i) { return fest && fest[i] ? 0 : v / tot; }), rand: x === g[1] || x === g[0] };
+  }
+  // Gleichgewichtskonstante aus Reaktionsenthalpie (J/mol) und Reaktionsentropie (J/(mol·K)): K = exp(−(ΔH − T·ΔS) / (R·T))
+  function ausEnthalpie(dH, dS, T) { return Math.exp(-(dH - T * dS) / (R * T)); }
+  return { NA: NA, R: R, nullstelle: nullstelle, grenzen: grenzen, loesung: loesung, quotient: quotient, gas: gas, ausEnthalpie: ausEnthalpie };
+})();
+</script>
+<script>
+/* Rechenkern „Chemisches Gleichgewicht“ (Auftrag 8). Kennt keine Knöpfe und kein Bild. Baut auf gleichgewicht.js auf.
+   1. Gleichgewichtskonstante: Schulrechnung aus ΔH und ΔS (fest angenommen) oder, bei Ammoniak, aus gemessenen Werten.
+   2. Lage des Gleichgewichts für ideale Gase bei festem Druck. Feststoffe (Kohlenstoff) stehen nicht im Massenwirkungsgesetz.
+   3. Ablauf: Hin- und Rückreaktion, deren Geschwindigkeitskoeffizienten im Verhältnis K stehen. Temperatur nach Arrhenius.
+   Einheiten: Temperatur in K, Druck in bar, ΔH in J/mol, ΔS in J/(mol·K), Stoffmengen in mol. */
+var Reaktion = (function (G) {
+  'use strict';
+  // nu: Vorzahlen (Ausgangsstoffe negativ). gemessen: [Temperatur in °C, K aus Partialdrücken in bar]. skript: kommt im Skript vor.
+  // ea, eaKat: Aktivierungsenergie ohne und mit Katalysator in J/mol. Diese Zahlen sind anschaulich gewählt, keine Messwerte.
+  var REAKTIONEN = {
+    NH3: { name: 'Ammoniaksynthese', gleichung: 'N₂ + 3 H₂ ⇌ 2 NH₃', stoffe: ['N₂', 'H₂', 'NH₃'], nu: [-1, -3, 2], dH: -91.8e3, dS: -198.1, start: [1, 3, 0], produkt: 2, skript: true,
+      gemessen: [[300, 4.34e-3], [400, 1.64e-4], [500, 1.45e-5], [600, 2.25e-6]], ea: 160e3, eaKat: 100e3, tRef: 723.15 },
+    NO2: { name: 'Stickstoffdioxid', gleichung: 'N₂O₄ ⇌ 2 NO₂', stoffe: ['N₂O₄', 'NO₂'], nu: [-1, 2], dH: 57.2e3, dS: 175.8, start: [1, 0], produkt: 1, ea: 55e3, eaKat: 55e3, tRef: 298.15 },
+    CO: { name: 'Boudouard-Gleichgewicht', gleichung: 'C + CO₂ ⇌ 2 CO', stoffe: ['C', 'CO₂', 'CO'], nu: [-1, -1, 2], fest: [true, false, false], dH: 172.5e3, dS: 175.9, start: [2, 1, 0], produkt: 2, ea: 200e3, eaKat: 150e3, tRef: 1073.15 }
+  };
+  // Gemessener Volumenanteil NH₃ in %, Start 1 N₂ zu 3 H₂ (Zeilen 200 bis 600 °C, Spalten 1, 30, 100, 200, 1000 bar)
+  var NH3_MESSUNG = { T: [200, 300, 400, 500, 600], p: [1, 30, 100, 200, 1000], wert: [[15.3, 67.6, 80.6, 85.8, 98.3], [2.18, 31.8, 52.1, 62.8, 92.6], [0.44, 10.7, 25.1, 36.3, 79.8], [0.129, 3.62, 10.4, 17.6, 57.5], [0.049, 1.43, 4.47, 8.25, 31.4]] };
+  function dG(r, T) { return r.dH - T * r.dS; }                                                 // ΔG = ΔH − T · ΔS
+  // K aus der Schulrechnung (weg = 'schule') oder aus den Messwerten: ln K geradlinig über 1/T, außerhalb der Messwerte verlängert.
+  function K(r, T, weg) {
+    if (weg !== 'gemessen' || !r.gemessen) return G.ausEnthalpie(r.dH, r.dS, T);
+    var m = r.gemessen, x = 1 / T, i = 1, x0, x1;
+    while (i < m.length - 1 && T > m[i][0] + 273.15) i++;
+    x0 = 1 / (m[i - 1][0] + 273.15); x1 = 1 / (m[i][0] + 273.15);
+    return Math.exp(Math.log(m[i - 1][1]) + (Math.log(m[i][1]) - Math.log(m[i - 1][1])) * (x - x0) / (x1 - x0));
+  }
+  function Q(r, n, p) { return G.quotient(r.nu, n, p, r.fest); }
+  function lage(r, T, p, n0, weg) {
+    var k = K(r, T, weg), g = G.gas(r.nu, n0 || r.start, k, p, r.fest);
+    return { K: k, x: g.x, n: g.n, anteil: g.anteil, rand: g.rand, dG: dG(r, T) };
+  }
+  // K aus Konzentrationen (so schreibt das Skript das Massenwirkungsgesetz): c = p / (R · T). K_c = K_p · (R · T)^(−Δν), mit R = 0,083145 L · bar / (mol · K)
+  function Kc(r, T, weg) { var dn = 0; r.nu.forEach(function (v, i) { if (!(r.fest && r.fest[i])) dn += v; }); return K(r, T, weg) * Math.pow(0.0831446 * T, -dn); }
+  // Geschwindigkeit des Umsatzes je Zeiteinheit: v = k_hin · Π p^|ν| (Ausgangsstoffe) − k_rück · Π p^ν (Produkte), mit k_hin / k_rück = K.
+  // Für die Anzeige wird beides durch p^(Summe der Vorzahlen der Ausgangsstoffe) geteilt. Sonst liefe bei 200 bar alles in einem Wimpernschlag ab.
+  // Das Gleichgewicht ändert das nicht. Die Zeiteinheit ist so gewählt, dass k bei der Bezugstemperatur tRef mit Katalysator gleich 1 ist.
+  function kHin(r, T, kat) { var ea = kat ? r.eaKat : r.ea; return Math.exp(-ea / (G.R * T) + r.eaKat / (G.R * r.tRef)); }
+  function rate(r, n, T, p, kat, weg) {
+    var tot = 0, hin = 1, rueck = 1, dn = 0, i, k = kHin(r, T, kat);
+    for (i = 0; i < n.length; i++) if (!(r.fest && r.fest[i])) { tot += n[i]; dn += r.nu[i]; }
+    for (i = 0; i < n.length; i++) {
+      if (r.fest && r.fest[i]) { if (r.nu[i] < 0 && n[i] <= 0) hin = 0; continue; }
+      var x = Math.max(0, n[i]) / tot;
+      if (r.nu[i] < 0) hin *= Math.pow(x, -r.nu[i]); else rueck *= Math.pow(x, r.nu[i]);
+    }
+    return { hin: k * hin, rueck: k * rueck * Math.pow(p, dn) / K(r, T, weg) };
+  }
+  // Ein Zeitschritt mit fester Temperatur und festem Druck. Es gibt nur eine Reaktion, also nur eine Größe: den Umsatz.
+  // Jeder Teilschritt geht höchstens ein Fünftel des restlichen Wegs zum Gleichgewicht. So schwingt nichts über, auch im Zeitraffer.
+  function schritt(r, n, dt, T, p, kat, weg) {
+    var ziel = G.gas(r.nu, n, K(r, T, weg), p, r.fest).x, xi = 0, rest = dt, i, v, d, h, jetzt;
+    for (i = 0; i < 400 && rest > 1e-12; i++) {
+      jetzt = n.map(function (q, k) { return Math.max(0, q + r.nu[k] * xi); });
+      v = rate(r, jetzt, T, p, kat, weg); v = v.hin - v.rueck; d = ziel - xi;
+      if (Math.abs(d) < 1e-12 || v * d <= 0) break;
+      h = Math.min(rest, 0.2 * Math.abs(d / v)); xi += v * h; rest -= h;
+    }
+    return n.map(function (q, k) { return Math.max(0, q + r.nu[k] * xi); });
+  }
+  // Wie lange es dauert, bis der Anteil a (zum Beispiel 0,99) des Wegs zum Gleichgewicht geschafft ist, in Zeiteinheiten
+  function zeitBis(r, n, T, p, kat, weg, a) {
+    var ziel = G.gas(r.nu, n, K(r, T, weg), p, r.fest).x, xi = 0, t = 0, i, v, d, h, jetzt;
+    if (Math.abs(ziel) < 1e-9) return 0;
+    for (i = 0; i < 4000; i++) {
+      d = ziel - xi; if (Math.abs(d) <= (1 - a) * Math.abs(ziel)) return t;
+      jetzt = n.map(function (q, k) { return Math.max(0, q + r.nu[k] * xi); });
+      v = rate(r, jetzt, T, p, kat, weg); v = v.hin - v.rueck;
+      if (v * d <= 0) return Infinity;
+      h = 0.05 * Math.abs(d / v); xi += v * h; t += h;
+    }
+    return t;
+  }
+  return { REAKTIONEN: REAKTIONEN, NH3_MESSUNG: NH3_MESSUNG, dG: dG, K: K, Kc: Kc, Q: Q, lage: lage, kHin: kHin, rate: rate, schritt: schritt, zeitBis: zeitBis };
+})(typeof module !== 'undefined' ? require('../saeure/gleichgewicht.js') : Gleichgewicht);
+</script>
+<script>
+/* Gemeinsame Hilfen für die Bedienung der Simulator-Seiten: Zahlen als Text, Regler mit Minus und Plus, Wahlknöpfe, Leiste, Drehen, Diagrammfläche.
+   Kennt keine Rechnung. Wird unverändert von mehreren Seiten benutzt. */
+var Hilfen = (function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v, d) { return v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 3 : d }); }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+  function setValues(id, rows) { html(id, rows.map(function (r) { return '<li><span>' + r[0] + '</span><span>' + r[1] + '</span></li>'; }).join('')); }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.innerHTML = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max, step: step };
+    box.textContent = ''; box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn'; minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); box.appendChild(head); box.appendChild(row);
+    function show(text) { var v = +inp.value; out.textContent = text || fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * api.step) / api.step) * api.step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); }); plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v, text) { inp.value = v; show(text); };
+    api.range = function (lo, hi, st) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; if (st) { api.step = st; inp.step = st; } };
+    api.sperren = function (zu) { inp.disabled = zu; if (zu) { minus.disabled = plus.disabled = true; } else show(); };
+    api.wert = function () { return +inp.value; };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  function knoepfe(host, n, id, text, klick) {
+    var box = $(host), ids = [], i; box.textContent = '';
+    for (i = 0; i < n; i++) { var b = document.createElement('button'); b.type = 'button'; b.id = id + '-' + i; b.innerHTML = text(i); if (box.className.indexOf('seg') < 0) b.className = 'choice'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', klick.bind(null, i)); box.appendChild(b); ids.push(b.id); }
+    return ids;
+  }
+  // Leiste mit den Parametern auf- und zuklappen. key: Name für den Speicher des Browsers. onChange: wird danach gerufen.
+  function leiste(key, onChange) {
+    function setPanel(open, byUser) {
+      $('app').classList.toggle('closed', !open);
+      $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      onChange();
+      if (!byUser) return;
+      try { window.localStorage.setItem(key, open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+      if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+        var top = $('panel').offsetTop - $('pin').offsetHeight;
+        if (window.scrollY > top) window.scrollTo(0, top);
+      }
+    }
+    $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+    $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+    try { if (window.localStorage.getItem(key) === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', onChange); }
+    return setPanel;
+  }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  function drehen(overlay, st, lo, hi) {
+    var drag = null;
+    overlay.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+      try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+      overlay.classList.add('dragging');
+    });
+    overlay.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      st.yaw += (e.clientX - drag.x) * 0.008;
+      if (!drag.touch) st.pitch = Math.max(lo, Math.min(hi, st.pitch + (e.clientY - drag.y) * 0.008));
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    function ende() { drag = null; overlay.classList.remove('dragging'); }
+    overlay.addEventListener('pointerup', ende); overlay.addEventListener('pointercancel', ende);
+  }
+  // Zeichenflächen an die Bildpunkte des Geräts anpassen. Liefert true, wenn sich eine Größe geändert hat.
+  function passend(list) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    list.forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    return changed;
+  }
+  // Diagrammfläche mit Rändern m = { l, r, t, b } in CSS-Bildpunkten und den Farben der Seite
+  function flaeche(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement), f = cs.getPropertyValue('--font') || 'sans-serif';
+    var v = function (n) { return cs.getPropertyValue(n).trim(); };
+    ctx.clearRect(0, 0, W, H); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.font = (12 * d) + 'px ' + f;
+    return { ctx: ctx, W: W, H: H, d: d, l: m.l * d, r: W - m.r * d, t: m.t * d, b: H - m.b * d, font: f, axis: v('--z300'), grid: v('--z200'), text: v('--z600'), strong: v('--z900'), line: v('--accent-600'), soft: v('--accent-200'), mute: v('--z500'), bg: v('--surface'),
+      dunkel: v('--surface').indexOf('oklch(14') === 0 };
+  }
+  return { $: $, calm: calm, num: num, loose: loose, html: html, setValues: setValues, setLegend: setLegend, mkSlider: mkSlider, press: press, knoepfe: knoepfe, leiste: leiste, drehen: drehen, passend: passend, flaeche: flaeche };
+})();
+</script>
+<script>
+/* 3D-Bühne „Becherglas“ (WebGL 2). Kennt keine Rechnung und keine Knöpfe.
+   Zeichnet erstens viele Kugeln (die Kugelmodelle der Teilchen) und zweitens durchsichtige Drehkörper: Glas, Flüssigkeit, Bürette.
+   Maße der Szene: Das Becherglas hat innen den Radius 1 und steht auf y = 0. */
+var Becher3D = (function () {
+  'use strict';
+  var VS_K = '#version 300 es\nlayout(location=0) in vec2 aEcke; layout(location=1) in vec4 aOrt; layout(location=2) in vec3 aFarbe;\n' +
+    'uniform mat4 uSicht, uProj; out vec2 vUv; out vec3 vFarbe; out vec3 vMitte; out float vR;\n' +
+    'void main(){ vec4 c = uSicht * vec4(aOrt.xyz, 1.0); vMitte = c.xyz; vR = aOrt.w; vUv = aEcke; vFarbe = aFarbe; gl_Position = uProj * vec4(c.xyz + vec3(aEcke * aOrt.w, 0.0), 1.0); }';
+  var FS_K = '#version 300 es\nprecision highp float; in vec2 vUv; in vec3 vFarbe; in vec3 vMitte; in float vR; uniform mat4 uProj; out vec4 o;\n' +
+    'void main(){ float d = dot(vUv, vUv); if (d > 1.0) discard; vec3 n = vec3(vUv, sqrt(1.0 - d)); vec4 clip = uProj * vec4(vMitte + n * vR, 1.0); gl_FragDepth = 0.5 * clip.z / clip.w + 0.5;\n' +
+    '  vec3 l = normalize(vec3(0.45, 0.7, 0.55)); float diff = max(dot(n, l), 0.0); float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);\n' +
+    '  vec3 col = vFarbe * (0.34 + 0.66 * diff) + vec3(0.3) * spec; col *= 1.0 - 0.4 * smoothstep(0.72, 1.0, d); o = vec4(col, 1.0); }';
+  var VS_M = '#version 300 es\nlayout(location=0) in vec3 aOrt; layout(location=1) in vec3 aNormale; uniform mat4 uSicht, uProj; uniform vec3 uVersatz, uMass; out vec3 vN; out vec3 vP;\n' +
+    'void main(){ vec4 p = uSicht * vec4(aOrt * uMass + uVersatz, 1.0); vP = p.xyz; vN = mat3(uSicht) * aNormale; gl_Position = uProj * p; }';
+  var FS_M = '#version 300 es\nprecision highp float; in vec3 vN; in vec3 vP; uniform vec4 uFarbe; uniform float uGlas; out vec4 o;\n' +
+    'void main(){ vec3 n = normalize(vN); vec3 v = normalize(-vP); float nv = abs(dot(n, v)); if (dot(n, v) < 0.0) n = -n; float f = pow(1.0 - nv, 2.5);\n' +
+    '  vec3 l = normalize(vec3(0.45, 0.7, 0.55)); float diff = 0.6 + 0.4 * abs(dot(n, l)); float spec = pow(max(dot(n, normalize(l + v)), 0.0), 70.0);\n' +
+    '  o = vec4(uFarbe.rgb * diff + vec3(spec) * 0.7 * uGlas, min(1.0, uFarbe.a + uGlas * (0.5 * f + 0.6 * spec))); }';
+
+  function mul(a, b) { var o = new Float32Array(16), i, j, k; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function persp(fovy, asp, n, f) { var t = 1 / Math.tan(fovy / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+  // Drehkörper aus einem Linienzug [[r, y], ...]
+  function drehkoerper(profil, seg) {
+    var n = profil.length, ort = [], nor = [], idx = [], i, j;
+    for (i = 0; i < n; i++) {
+      var a = profil[Math.max(0, i - 1)], b = profil[Math.min(n - 1, i + 1)], dr = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dr, dy) || 1, nr = dy / len, ny = -dr / len;
+      for (j = 0; j <= seg; j++) { var w = 2 * Math.PI * j / seg, c = Math.cos(w), s = Math.sin(w); ort.push(profil[i][0] * c, profil[i][1], profil[i][0] * s); nor.push(nr * c, ny, nr * s); }
+    }
+    for (i = 0; i < n - 1; i++) for (j = 0; j < seg; j++) { var p = i * (seg + 1) + j, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    return { ort: new Float32Array(ort), nor: new Float32Array(nor), idx: new Uint16Array(idx) };
+  }
+  function create(canvas) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return null;
+    function prog(vs, fs) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (t) { var s = gl.createShader(t[0]); gl.shaderSource(s, t[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+    var pk, pm;
+    try { pk = prog(VS_K, FS_K); pm = prog(VS_M, FS_M); } catch (e) { return null; }
+    var uni = function (p, n) { return gl.getUniformLocation(p, n); };
+    // Kugeln: ein Viereck, viele Male gezeichnet
+    var vaoK = gl.createVertexArray(), ecken = gl.createBuffer(), inst = gl.createBuffer();
+    gl.bindVertexArray(vaoK);
+    gl.bindBuffer(gl.ARRAY_BUFFER, ecken); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(1, 1);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 28, 16); gl.vertexAttribDivisor(2, 1);
+    gl.bindVertexArray(null);
+    function netz(profil, seg) {
+      var d = drehkoerper(profil, seg || 48), vao = gl.createVertexArray(), b1 = gl.createBuffer(), b2 = gl.createBuffer(), b3 = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, d.ort, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, d.nor, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.idx, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { vao: vao, n: d.idx.length };
+    }
+    var glas = netz([[0, -0.04], [1.04, -0.04], [1.07, 0], [1.07, 2.3], [1.12, 2.36]]);
+    var saeule = netz([[0, 0], [1, 0], [1, 1], [0, 1]]);                       // Zylinder mit Radius 1 und Höhe 1, für Flüssigkeit im Glas und in der Bürette
+    var kolben = netz([[0, 0], [1.0, 0], [1.0, 0.14], [0.13, 0.14], [0.13, 2.2], [0, 2.2]], 40);                 // Kolben mit Stange, für den Zylinder mit Gas
+    var rohr = netz([[0.012, 2.52], [0.03, 2.56], [0.05, 2.74], [0.12, 2.86], [0.12, 3.7]], 24);
+    var api = { ok: true, count: 0, yaw: -0.5, pitch: 0.3, target: [0, 1.1, 0], sceneR: 1.9, mats: null, w: 1, h: 1 };
+    var FOV = 28 * Math.PI / 180;
+    function kamera() {
+      var asp = canvas.width / canvas.height, dist = api.sceneR / Math.tan(FOV / 2) * Math.max(1, 1 / asp), cy = Math.cos(api.yaw), sy = Math.sin(api.yaw), cp = Math.cos(api.pitch), sp = Math.sin(api.pitch);
+      // Sicht = Verschiebung(0, 0, −dist) · Drehung um x (pitch) · Drehung um y (yaw) · Verschiebung(−Ziel)
+      var ry = new Float32Array([cy, 0, sy, 0, 0, 1, 0, 0, -sy, 0, cy, 0, 0, 0, 0, 1]), rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
+      var t1 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -api.target[0], -api.target[1], -api.target[2], 1]), t2 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -dist, 1]);
+      var sicht = mul(t2, mul(rx, mul(ry, t1))), proj = persp(FOV, asp, Math.max(0.05, dist - 6), dist + 8);
+      api.mats = { sicht: sicht, proj: proj, alle: mul(proj, sicht) };
+      return api.mats;
+    }
+    // Kugeln setzen: je Kugel 7 Zahlen (x, y, z, Radius, Rot, Grün, Blau)
+    api.setSpheres = function (arr, n) { gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * 7), gl.DYNAMIC_DRAW); api.count = n; };
+    function teil(m, farbe, glasig, versatz, mass) {
+      gl.uniform4fv(uni(pm, 'uFarbe'), farbe); gl.uniform1f(uni(pm, 'uGlas'), glasig); gl.uniform3fv(uni(pm, 'uVersatz'), versatz || [0, 0, 0]); gl.uniform3fv(uni(pm, 'uMass'), mass || [1, 1, 1]);
+      gl.bindVertexArray(m.vao);
+      gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);          // erst die Rückseiten, dann die Vorderseiten
+      gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+    }
+    // o: { grund: [r,g,b], hoehe: Füllhöhe, farbe: [r,g,b,a] der Flüssigkeit oder des Gases, buerette: null oder { stand: 0..1, farbe: [r,g,b,a] }, kugeln: true/false, kolben: true/false }
+    api.draw = function (o) {
+      var m = kamera();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(o.grund[0], o.grund[1], o.grund[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+      if (o.kugeln && api.count) {
+        gl.useProgram(pk); gl.uniformMatrix4fv(uni(pk, 'uSicht'), false, m.sicht); gl.uniformMatrix4fv(uni(pk, 'uProj'), false, m.proj);
+        gl.bindVertexArray(vaoK); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, api.count);
+      }
+      gl.useProgram(pm); gl.uniformMatrix4fv(uni(pm, 'uSicht'), false, m.sicht); gl.uniformMatrix4fv(uni(pm, 'uProj'), false, m.proj);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE);
+      teil(saeule, o.farbe, 0.25, [0, 0, 0], [1.0, o.hoehe, 1.0]);
+      if (o.kolben) teil(kolben, [0.5, 0.53, 0.58, 1], 0.3, [0, o.hoehe, 0]);
+      teil(glas, [0.75, 0.85, 0.95, 0.05], 1);
+      if (o.buerette) {
+        teil(saeule, o.buerette.farbe, 0.2, [0, 2.86, 0], [0.1, 0.8 * o.buerette.stand, 0.1]);
+        teil(rohr, [0.75, 0.85, 0.95, 0.07], 1);
+      }
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.bindVertexArray(null);
+    };
+    // Ort im Bild (CSS-Bildpunkte) zu einem Punkt der Szene
+    api.project = function (x, y, z) {
+      var m = (api.mats || kamera()).alle, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      return { x: (0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) / w) * canvas.clientWidth, y: (0.5 - 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * canvas.clientHeight, vorn: w > 0 };
+    };
+    return api;
+  }
+  return { create: create };
+})();
+</script>
+<script>
+/* Bedienung und Bild der Seite „Chemisches Gleichgewicht“ (Auftrag 8). Gerechnet wird in reaktion.js und gleichgewicht.js.
+   Bühne: becher3d.js (Zylinder mit Kolben, Kugelmodelle). Hilfen: hilfen.js. Nichts bewegt sich, bevor ein Knopf gedrückt wurde. */
+(function () {
+  'use strict';
+  var RK = Reaktion, G = Gleichgewicht, X = Hilfen, $ = X.$, num = X.num, loose = X.loose, html = X.html;
+  var glCanvas = $('stage'), overlay = $('overlay');
+  var view = null;
+  try { view = Becher3D.create(glCanvas); } catch (err) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+
+  var KEYS = ['NH3', 'NO2', 'CO'], C0 = 273.15, NPM = 30, RBAR = 0.0831446, TEMPO = [1, 10, 100, 1000], GRUND = [0.02, 0.024, 0.05];
+  // Je Reaktion: Temperatur (von, bis, Schritt, Vorgabe in °C), Druckstufen in bar, Vorgabe, größte Startmenge, Farben der Kurven, Drücke der Kurvenschar
+  var EINST = {
+    NH3: { T: [200, 600, 10, 450], P: [1, 10, 30, 50, 100, 150, 200, 300, 500, 1000], p0: 200, max: [4, 8, 4], farbe: ['#3b82f6', '#a1a1aa', '#10b981'], schar: [1, 30, 100, 200, 1000], titel: 'Ammoniak im Gleichgewicht über Temperatur und Druck' },
+    NO2: { T: [-20, 120, 5, 25], P: [0.1, 0.2, 0.5, 1, 2, 5, 10], p0: 1, max: [3, 3], farbe: ['#a1a1aa', '#b45309'], schar: [0.1, 1, 10], titel: 'NO₂-Anteil über der Temperatur' },
+    CO: { T: [300, 1100, 20, 700], P: [0.1, 0.5, 1, 2, 5, 10, 20], p0: 1, max: [4, 3, 3], farbe: ['#71717a', '#3b82f6', '#ef4444'], schar: [0.1, 1, 10], titel: 'CO-Anteil über der Temperatur' }
+  };
+  var HOCH = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  // Kugelmodelle, Längen in Å, nur ungefähr
+  var EL = { H: [[0.95, 0.95, 0.95], 0.34, 'weiß'], N: [[0.27, 0.42, 0.95], 0.64, 'blau'], O: [[0.9, 0.22, 0.2], 0.62, 'rot'], C: [[0.27, 0.28, 0.31], 0.7, 'schwarz'] };
+  var BAU = { 'N₂': [['N', -0.55, 0, 0], ['N', 0.55, 0, 0]], 'H₂': [['H', -0.37, 0, 0], ['H', 0.37, 0, 0]], 'NH₃': [['N', 0, 0, 0], ['H', 0.92, -0.3, 0], ['H', -0.46, -0.3, 0.8], ['H', -0.46, -0.3, -0.8]],
+    'N₂O₄': [['N', -0.9, 0, 0], ['N', 0.9, 0, 0], ['O', -1.45, 1.1, 0], ['O', -1.45, -1.1, 0], ['O', 1.45, 1.1, 0], ['O', 1.45, -1.1, 0]], 'NO₂': [['N', 0, 0, 0], ['O', 1.1, 0.47, 0], ['O', -1.1, 0.47, 0]],
+    'CO₂': [['C', 0, 0, 0], ['O', 1.16, 0, 0], ['O', -1.16, 0, 0]], 'CO': [['C', -0.56, 0, 0], ['O', 0.56, 0, 0]], 'C': [['C', 0, 0, 0]] };
+  var MASSE = { 'N₂': 28, 'H₂': 2, 'NH₃': 17, 'N₂O₄': 92, 'NO₂': 46, 'CO₂': 44, 'CO': 28, 'C': 12 }, MOD = {};
+  Object.keys(BAU).forEach(function (k) { MOD[k] = BAU[k].map(function (a) { var e = EL[a[0]]; return [a[1], a[2], a[3], e[1], e[0][0], e[0][1], e[0][2], a[0]]; }); });
+
+  var st = { rk: 'NH3', T: 723.15, p: 200, weg: 'gemessen', kat: true, start: [1, 3, 0], n: [1, 3, 0], basis: [1, 3, 0], E: 0, t: 0, run: false, tempo: 0, showTeil: true, gasRef: 4, hist: [], puls: 0,
+    yaw: -0.5, pitch: 0.26, frames: 0, lastTs: 0, dirty: { chart: true, text: true, kugeln: true, kurve: true } };
+  var cur = {}, ent = [], sl = {}, ids = {}, wurf = Teilchenzufall(4711), BUF = new Float32Array(7 * 6000), schar = { key: '', kurven: [] };
+  function Teilchenzufall(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function hoch(n) { return String(n).split('').map(function (ch) { return HOCH[ch] || ch; }).join(''); }
+  function sci(v) { if (!(v > 0)) return '0'; if (v >= 0.01 && v < 10000) return loose(+v.toPrecision(3)); var e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); if (m >= 9.95) { m = 1; e++; } return num(m, 2) + ' · 10' + hoch(e); }
+  function rk() { return RK.REAKTIONEN[st.rk]; }
+  function weg() { return rk().gemessen ? st.weg : 'schule'; }
+  function gasSumme(n) { var r = rk(), s = 0; n.forEach(function (v, i) { if (!(r.fest && r.fest[i])) s += v; }); return s; }
+  function dn() { var r = rk(), s = 0; r.nu.forEach(function (v, i) { if (!(r.fest && r.fest[i])) s += v; }); return s; }
+  function hoehe() { return 0.4 + 1.5 * Math.min(1.15, gasSumme(st.n) / st.gasRef); }
+  function einheit(d, was) { return d === 0 ? '' : (was === 'c' ? (d === -2 ? ' L²/mol²' : d === 1 ? ' mol/L' : ' (mol/L)' + hoch(d)) : (d === 1 ? ' bar' : ' bar' + hoch(d))); }
+
+  // ---------- Rechnen
+  function rechne() {
+    var r = rk(), w = weg();
+    cur = { r: r, leer: gasSumme(st.n) <= 1e-9 };
+    if (!cur.leer) {
+      cur.K = RK.K(r, st.T, w); cur.Kc = RK.Kc(r, st.T, w); cur.gl = RK.lage(r, st.T, st.p, st.n, w); cur.Q = RK.Q(r, st.n, st.p); cur.Qc = cur.Q * Math.pow(RBAR * st.T, -dn());
+      cur.raten = RK.rate(r, st.n, st.T, st.p, st.kat, w); cur.dauer = RK.zeitBis(r, st.n, st.T, st.p, st.kat, w, 0.99);
+      cur.fern = Math.abs(cur.gl.x) / Math.max(0.05, gasSumme(st.n));       // Abstand vom Gleichgewicht, bezogen auf die Gasmenge
+    }
+    st.dirty.chart = st.dirty.text = true;
+  }
+  function merke() { st.hist.push([st.t].concat(st.n)); if (st.hist.length > 900) st.hist = st.hist.filter(function (h, i) { return i % 2 === 0 || i === st.hist.length - 1; }); }
+  function neuVersuch() {
+    st.n = st.start.slice(); st.t = 0; st.run = false; st.hist = []; st.gasRef = Math.max(1, gasSumme(st.start)); st.puls = 0;
+    setzeMengen(false); merke(); rechne(); st.dirty.kurve = true;
+  }
+
+  // ---------- Teilchen im Bild: 30 Moleküle je Mol
+  function inGas(p) { var r = Math.hypot(p[0], p[2]), top = hoehe() - 0.1; if (r > 0.92) { p[0] *= 0.92 / r; p[2] *= 0.92 / r; } p[1] = Math.max(0.16, Math.min(top, p[1])); return p; }
+  function tempo(i) { var v = Math.min(2.6, 0.55 * Math.sqrt(st.T / 300) * Math.sqrt(28 / MASSE[rk().stoffe[i]])), w = 6.28 * wurf(), u = 2 * wurf() - 1, q = Math.sqrt(1 - u * u); return [v * q * Math.cos(w), v * u, v * q * Math.sin(w)]; }
+  function neuEnt(i, bei) {
+    var r = rk(), n, w = 6.28 * wurf(), rr = 0.92 * Math.sqrt(wurf());
+    if (r.fest && r.fest[i]) { n = ent[i].length; var ring = 0.1 * Math.sqrt(n % 70), win = 2.4 * (n % 70); return { pos: [0.95 * ring * Math.cos(win) / 0.84 * 0.84, 0.07 + 0.11 * Math.floor(n / 70), 0.95 * ring * Math.sin(win)], v: [0, 0, 0], a: 0, b: 0, da: 0, db: 0, s: 1, fest: true }; }
+    return { pos: inGas(bei ? [bei[0] + 0.12 * (wurf() - 0.5), bei[1] + 0.12 * (wurf() - 0.5), bei[2] + 0.12 * (wurf() - 0.5)] : [rr * Math.cos(w), 0.16 + (hoehe() - 0.26) * wurf(), rr * Math.sin(w)]), v: tempo(i), a: 6.28 * wurf(), b: 6.28 * wurf(), da: 3 * (wurf() - 0.5), db: 3 * (wurf() - 0.5), s: bei && st.run ? 0 : 1 };      // neue Teilchen wachsen nur ein, wenn der Versuch läuft
+  }
+  function setzeMengen(oben) {                             // Zahl der Kugelmodelle an die Stoffmengen anpassen (nach Neu, Zugeben, Entnehmen)
+    rk().stoffe.forEach(function (name, i) {
+      var ziel = Math.round(st.n[i] * NPM), a = ent[i] || (ent[i] = []);
+      while (a.length > ziel) a.splice(Math.floor(wurf() * a.length), 1);
+      while (a.length < ziel) a.push(neuEnt(i, oben && !(rk().fest && rk().fest[i]) ? [0.5 * (wurf() - 0.5), hoehe() - 0.15, 0.5 * (wurf() - 0.5)] : null));
+    });
+    ent.length = rk().stoffe.length; st.basis = st.n.slice(); st.E = 0; st.dirty.kugeln = true;
+  }
+  function naechste(a, pos, zahl) { return a.map(function (e, k) { var x = e.pos[0] - pos[0], y = e.pos[1] - pos[1], z = e.pos[2] - pos[2]; return [x * x + y * y + z * z, k]; }).sort(function (p, q) { return p[0] - q[0]; }).slice(0, zahl).map(function (q) { return q[1]; }).sort(function (p, q) { return q - p; }); }
+  function ereignis(dir) {                                 // ein Formelumsatz im Bild: dir = +1 Hinreaktion, −1 Rückreaktion
+    var r = rk(), raus = [], rein = [], i, ort = null, ok = true;
+    r.nu.forEach(function (v, k) { if (v * dir < 0) raus.push([k, Math.abs(v)]); else rein.push([k, Math.abs(v)]); });
+    raus.forEach(function (q) { if (ent[q[0]].length < q[1]) ok = false; });
+    if (!ok) return false;
+    raus.forEach(function (q) {
+      var a = ent[q[0]];
+      if (r.fest && r.fest[q[0]]) { a.splice(a.length - q[1], q[1]); return; }
+      if (!ort) { i = 0; if (st.rk === 'CO') a.forEach(function (e, k) { if (e.pos[1] < a[i].pos[1]) i = k; }); else i = Math.floor(wurf() * a.length); ort = a[i].pos.slice(); }
+      naechste(a, ort, q[1]).forEach(function (k) { a.splice(k, 1); });
+    });
+    if (!ort) ort = [0.6 * (wurf() - 0.5), 0.3, 0.6 * (wurf() - 0.5)];
+    rein.forEach(function (q) { for (i = 0; i < q[1]; i++) ent[q[0]].push(neuEnt(q[0], ort)); });
+    st.dirty.kugeln = true;
+    return true;
+  }
+  function gleicheAn(sofort) {                             // so viele Formelumsätze zeigen, wie die Rechnung seit dem letzten Abgleich weitergekommen ist
+    var r = rk(), pi = r.produkt, ziel = Math.round((st.n[pi] - st.basis[pi]) / r.nu[pi] * NPM), max = sofort ? 500 : 6;
+    while (st.E !== ziel && max-- > 0) { if (!ereignis(ziel > st.E ? 1 : -1)) { st.E = ziel; break; } st.E += ziel > st.E ? 1 : -1; }
+  }
+  function bewege(dt) {
+    var top = hoehe() - 0.1;
+    ent.forEach(function (a) { a.forEach(function (e) {
+      if (e.s < 1) e.s = Math.min(1, e.s + 4 * dt);
+      if (e.fest) return;
+      var p = e.pos, v = e.v, r;
+      p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt; r = Math.hypot(p[0], p[2]);
+      if (r > 0.92) { var nx = p[0] / r, nz = p[2] / r, vn = v[0] * nx + v[2] * nz; if (vn > 0) { v[0] -= 2 * vn * nx; v[2] -= 2 * vn * nz; } p[0] = 0.92 * nx; p[2] = 0.92 * nz; }
+      if (p[1] < 0.16) { p[1] = 0.16; v[1] = Math.abs(v[1]); } else if (p[1] > top) { p[1] = top; v[1] = -Math.abs(v[1]); }
+      e.a += e.da * dt; e.b += e.db * dt;
+    }); });
+    st.dirty.kugeln = true;
+  }
+  function kugeln() {
+    var n = 0, ms = 0.05;
+    if (st.showTeil) ent.forEach(function (a, i) {
+      var atoms = MOD[rk().stoffe[i]];
+      a.forEach(function (e) {
+        var ca = Math.cos(e.a), sa = Math.sin(e.a), cb = Math.cos(e.b), sb = Math.sin(e.b), sc = ms * e.s, k, q, x, y, z, y2, z2, o;
+        for (k = 0; k < atoms.length; k++) {
+          q = atoms[k]; x = q[0] * sc; y = q[1] * sc; z = q[2] * sc; y2 = y * cb - z * sb; z2 = y * sb + z * cb; o = n * 7; if (o + 7 > BUF.length) return;
+          BUF[o] = e.pos[0] + x * ca + z2 * sa; BUF[o + 1] = e.pos[1] + y2; BUF[o + 2] = e.pos[2] - x * sa + z2 * ca; BUF[o + 3] = q[3] * sc; BUF[o + 4] = q[4]; BUF[o + 5] = q[5]; BUF[o + 6] = q[6]; n++;
+        }
+      });
+    });
+    view.setSpheres(BUF, n);
+  }
+  function gasFarbe() {                                    // NO₂ ist braun: je mehr NO₂ je Liter, desto kräftiger
+    if (st.rk !== 'NO2' || cur.leer) return [0.6, 0.75, 0.95, 0.05];
+    var c = st.n[1] / gasSumme(st.n) * st.p / (RBAR * st.T);
+    return [0.62, 0.3, 0.1, 0.05 + 0.72 * (1 - Math.exp(-c / 0.02))];
+  }
+  function zeichne() {
+    var ease = X.calm ? 1 : 0.2;
+    view.yaw += (st.yaw - view.yaw) * ease; view.pitch += (st.pitch - view.pitch) * ease;
+    view.target = [0, 1.3, 0]; view.sceneR = 1.95;
+    if (st.dirty.kugeln) { kugeln(); st.dirty.kugeln = false; }
+    view.draw({ grund: GRUND, hoehe: hoehe(), farbe: gasFarbe(), kugeln: true, buerette: null, kolben: true });
+  }
+
+  // ---------- Diagramme
+  function achsen(c, x0, x1, xt, y1, yt, xText, yText) {
+    var ctx = c.ctx, d = c.d, X1 = function (x) { return c.l + (c.r - c.l) * (x - x0) / (x1 - x0); }, Y1 = function (y) { return c.b - (c.b - c.t) * y / y1; };
+    ctx.lineWidth = d; ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.strokeStyle = c.grid;
+    yt.forEach(function (v) { if (v > 0) { ctx.beginPath(); ctx.moveTo(c.l, Y1(v)); ctx.lineTo(c.r, Y1(v)); ctx.stroke(); } ctx.fillText(loose(v), c.l - 6 * d, Y1(v)); });
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    xt.forEach(function (v) { ctx.beginPath(); ctx.moveTo(X1(v), c.b); ctx.lineTo(X1(v), c.b + 4 * d); ctx.stroke(); ctx.fillText(loose(+v.toPrecision(6)), X1(v), c.b + 6 * d); });
+    ctx.strokeStyle = c.axis; ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.lineTo(c.r, c.b); ctx.stroke();
+    ctx.fillText(xText, 0.5 * (c.l + c.r), c.b + 22 * d); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(yText, c.l - 30 * d, c.t - 8 * d);
+    return [X1, Y1];
+  }
+  function schritte(max, n) { var s = max / n, e = Math.pow(10, Math.floor(Math.log10(s))), m = s / e, out = [], v; s = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e; for (v = 0; v <= max * 1.0001; v += s) out.push(+v.toPrecision(6)); return out; }
+  function linie(c, pts, farbe, breite, strich) { var ctx = c.ctx; ctx.strokeStyle = farbe; ctx.lineWidth = breite * c.d; ctx.setLineDash(strich ? [5 * c.d, 4 * c.d] : []); ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.setLineDash([]); }
+  function punkt(c, x, y, farbe, r) { var ctx = c.ctx; ctx.fillStyle = c.bg; ctx.beginPath(); ctx.arc(x, y, (r + 1.5) * c.d, 0, 6.2832); ctx.fill(); ctx.fillStyle = farbe; ctx.beginPath(); ctx.arc(x, y, r * c.d, 0, 6.2832); ctx.fill(); }
+  function drawZeit() {
+    var c = X.flaeche('c-zeit', { l: 36, r: 10, t: 22, b: 38 }), r = rk(), E = EINST[st.rk], tmax = Math.max(10, st.t * 1.05), ymax = 0.5, A, i;
+    st.hist.forEach(function (h) { for (i = 1; i < h.length; i++) ymax = Math.max(ymax, h[i]); });
+    if (!cur.leer) cur.gl.n.forEach(function (v) { ymax = Math.max(ymax, v); });
+    ymax = schritte(ymax * 1.08, 4); ymax = ymax[ymax.length - 1] + (ymax[1] - ymax[0]);
+    A = achsen(c, 0, tmax, schritte(tmax, 5), ymax, schritte(ymax, 4), 'Zeit in Einheiten', 'Stoffmenge in mol');
+    r.stoffe.forEach(function (name, k) {
+      if (!cur.leer) linie(c, [[c.l, A[1](cur.gl.n[k])], [c.r, A[1](cur.gl.n[k])]], E.farbe[k], 1, true);
+      linie(c, st.hist.map(function (h) { return [A[0](h[0]), A[1](h[k + 1])]; }), E.farbe[k], 2.2);
+      punkt(c, A[0](st.t), A[1](st.n[k]), E.farbe[k], 4);
+    });
+    X.setLegend('zeit-legend', r.stoffe.map(function (name, k) { return [E.farbe[k], name, 'line']; }).concat([[c.mute, 'im Gleichgewicht', 'dash']]));
+  }
+  function drawQK() {                                      // Q und K auf einer Achse mit Zehnerpotenzen
+    var c = X.flaeche('c-qk', { l: 14, r: 14, t: 30, b: 26 }), ctx = c.ctx, d = c.d, y = 0.5 * (c.t + c.b), xm = 0.5 * (c.l + c.r), w = 0.5 * (c.r - c.l), i;
+    ctx.strokeStyle = c.axis; ctx.lineWidth = d; ctx.beginPath(); ctx.moveTo(c.l, y); ctx.lineTo(c.r, y); ctx.stroke();
+    ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (i = -4; i <= 4; i += 2) { ctx.beginPath(); ctx.moveTo(xm + w * i / 4.4, y - 4 * d); ctx.lineTo(xm + w * i / 4.4, y + 4 * d); ctx.stroke(); ctx.fillText(i === 0 ? 'K' : 'K ' + (i < 0 ? ': ' : '· ') + '10' + hoch(Math.abs(i)), xm + w * i / 4.4, y + 9 * d); }
+    if (cur.leer) return;
+    var lg = cur.Q > 0 ? Math.log10(cur.Q / cur.K) : -99, xq = xm + w * Math.max(-4.25, Math.min(4.25, lg)) / 4.4;
+    ctx.strokeStyle = c.strong; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.moveTo(xm, y - 12 * d); ctx.lineTo(xm, y + 6 * d); ctx.stroke();
+    if (Math.abs(xq - xm) > 8 * d) { ctx.strokeStyle = c.line; ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.moveTo(xq, y); ctx.lineTo(xm - Math.sign(xm - xq) * 6 * d, y); ctx.stroke(); }
+    punkt(c, xq, y, c.line, 6);
+    ctx.fillStyle = c.strong; ctx.textBaseline = 'bottom'; ctx.textAlign = xq < xm - 40 * d ? 'left' : xq > xm + 40 * d ? 'right' : 'center';
+    ctx.fillText('Q = ' + sci(cur.Qc), Math.max(c.l, Math.min(c.r, xq)) + (ctx.textAlign === 'center' ? 0 : (xq < xm ? -6 : 6) * d), y - 12 * d - (ctx.textAlign === 'center' ? 12 * d : 0));
+  }
+  function kurven() {                                      // Anteil des Produkts im Gleichgewicht über der Temperatur, für mehrere Drücke
+    var r = rk(), E = EINST[st.rk], w = weg(), key = [st.rk, w, st.p].join('|'), P = E.schar.slice(), i;
+    if (schar.key === key) return;
+    if (P.indexOf(st.p) < 0) P.push(st.p);
+    schar = { key: key, kurven: P.map(function (p) { var pts = []; for (i = 0; i <= 80; i++) { var t = E.T[0] + (E.T[1] - E.T[0]) * i / 80; pts.push([t, 100 * RK.lage(r, t + C0, p, null, w).anteil[r.produkt]]); } return { p: p, pts: pts }; }) };
+  }
+  function drawKurve() {
+    kurven();
+    var c = X.flaeche('c-kurve', { l: 36, r: 12, t: 22, b: 38 }), ctx = c.ctx, d = c.d, r = rk(), E = EINST[st.rk], A = achsen(c, E.T[0], E.T[1], schritte(E.T[1] - E.T[0], 4).map(function (v) { return v + E.T[0]; }), 100, [0, 20, 40, 60, 80, 100], 'Temperatur in °C', r.stoffe[r.produkt] + ' in %');
+    schar.kurven.forEach(function (k) {
+      var an = k.p === st.p, pts = k.pts.map(function (q) { return [A[0](q[0]), A[1](q[1])]; }), mitte = pts[st.rk === 'NH3' ? 22 : 40];
+      linie(c, pts, an ? c.line : c.mute, an ? 2.4 : 1.2);
+      ctx.font = (11 * d) + 'px ' + c.font; ctx.fillStyle = an ? c.strong : c.text; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(loose(k.p) + ' bar', mitte[0] + 3 * d, mitte[1] - 2 * d);
+      if (st.rk === 'NH3') { var M = RK.NH3_MESSUNG, j = M.p.indexOf(k.p); if (j >= 0) M.T.forEach(function (t, i) { punkt(c, A[0](t), A[1](M.wert[i][j]), an ? c.strong : c.mute, 2.6); }); }
+    });
+    if (!cur.leer) punkt(c, A[0](st.T - C0), A[1](100 * cur.gl.anteil[r.produkt]), c.line, 5.5);
+    X.setLegend('kurve-legend', [[c.line, 'eingestellter Druck', 'line'], [c.mute, 'andere Drücke', 'line']].concat(st.rk === 'NH3' ? [[c.strong, 'gemessen']] : []).concat([[c.line, 'dein Gleichgewicht']]));
+  }
+
+  // ---------- Texte und Tabellen
+  function formel(r) {
+    var o = [], u = [];
+    r.stoffe.forEach(function (name, i) { if (r.fest && r.fest[i]) return; var v = Math.abs(r.nu[i]), t = '<i>c</i>' + (v > 1 ? hoch(v) : '') + '(' + name + ')'; (r.nu[i] > 0 ? o : u).push(t); });
+    return '<i>K</i><sub>GG</sub> = ' + o.join(' · ') + ' / ' + (u.length > 1 ? '(' + u.join(' · ') + ')' : u[0]);
+  }
+  function texte() {
+    var r = rk(), E = EINST[st.rk], w = weg(), tC = st.T - C0, d = dn(), V = gasSumme(st.n) * RBAR * st.T / st.p, rows, pi = r.produkt;
+    html('h-kurve', E.titel);
+    html('mwg-formel', r.gleichung + ' &nbsp; ' + formel(r) + (r.fest ? ' &nbsp; (Kohlenstoff ist fest und steht nicht darin.)' : ''));
+    r.stoffe.forEach(function (name, i) { html('menge-' + i, '<b>' + name + '</b> ' + num(st.n[i], 2) + ' mol'); $('minus-' + i).disabled = st.n[i] <= 1e-9; });
+    $('go').textContent = st.run ? 'Anhalten' : (st.t > 0 ? 'Weiter' : 'Start'); $('go').disabled = $('sprung').disabled = !!cur.leer;
+    html('kat-text', st.rk === 'NO2' ? 'diese Reaktion ist auch ohne schnell' : 'senkt die Aktivierungsenergie'); $('show-kat').disabled = st.rk === 'NO2';
+    html('caption', (r.skript ? '' : 'Diese Reaktion steht nicht im Skript. ') + r.gleichung + '. Der Kolben hält den Druck fest. Seine Höhe zeigt die Gasmenge, das wahre Volumen steht im Bild. Jedes Kugelmodell steht für ein Dreißigstel Mol.');
+    if (cur.leer) { html('mengen-tab', ''); html('mwg-tab', ''); html('energie-tab', ''); html('mwg-note', 'Im Zylinder ist kein Gas. Gib einen Stoff zu.'); html('kurve-note', ''); html('energie-note', ''); return; }
+    var g = cur.gl, sum = gasSumme(st.n), sumG = gasSumme(g.n);
+    html('mengen-tab', '<tr><th>Stoff</th><th class="num">jetzt</th><th class="num">im Gleichgewicht</th><th class="num">Anteil jetzt</th><th class="num">Anteil im Gleichgewicht</th></tr>' + r.stoffe.map(function (name, i) {
+      var f = r.fest && r.fest[i];
+      return '<tr><td><span class="chip" style="background:' + E.farbe[i] + '"></span>' + name + (f ? ' <small>(fest)</small>' : '') + '</td><td class="num">' + num(st.n[i], 2) + ' mol</td><td class="num">' + num(g.n[i], 2) + ' mol</td><td class="num">' + (f ? '–' : num(100 * st.n[i] / sum, 1) + ' %') + '</td><td class="num">' + (f ? '–' : num(100 * g.n[i] / sumG, 1) + ' %') + '</td></tr>';
+    }).join(''));
+    rows = [['<i>K</i><sub>GG</sub> aus Konzentrationen (wie im Skript)', sci(cur.Kc) + einheit(d, 'c')], ['<i>Q</i> jetzt, aus den Konzentrationen im Zylinder', sci(cur.Qc) + einheit(d, 'c')],
+      ['<i>K</i><sub>p</sub> aus Teildrücken', sci(cur.K) + einheit(d, 'p')], ['Umrechnung <i>K</i><sub>p</sub> = <i>K</i><sub>c</sub> · (<i>R</i> · <i>T</i>)<sup>Δ<i>n</i></sup>', 'Δ<i>n</i> = ' + (d > 0 ? '+' : '−') + Math.abs(d) + ', <i>R</i> · <i>T</i> = ' + num(RBAR * st.T, 1) + ' L · bar/mol']];
+    html('mwg-tab', '<tr><th>Größe</th><th class="num">bei ' + loose(tC) + ' °C</th></tr>' + rows.map(function (q, i) { return '<tr' + (i === 0 ? ' class="now"' : '') + '><td>' + q[0] + '</td><td class="num">' + q[1] + '</td></tr>'; }).join(''));
+    html('mwg-note', cur.fern < 0.003 ? '<i>Q</i> = <i>K</i><sub>GG</sub>: Gleichgewicht. Hin- und Rückreaktion sind gleich schnell.' : (g.x > 0 ? '<i>Q</i> ist kleiner als <i>K</i><sub>GG</sub>: Es fehlt Produkt. Die Reaktion läuft nach rechts.' : '<i>Q</i> ist größer als <i>K</i><sub>GG</sub>: Es ist zu viel Produkt da. Die Reaktion läuft nach links.') + (g.rand ? ' Ein Ausgangsstoff wird dabei ganz verbraucht.' : ''));
+    // Ammoniak: beide Rechenwege nebeneinander, dazu der Messwert, wenn es einen gibt
+    if (st.rk === 'NH3') {
+      var a1 = 100 * RK.lage(r, st.T, st.p, null, 'gemessen').anteil[2], a2 = 100 * RK.lage(r, st.T, st.p, null, 'schule').anteil[2], M = RK.NH3_MESSUNG, it = M.T.indexOf(Math.round(tC)), ip = M.p.indexOf(st.p);
+      html('kurve-note', 'Start 1 mol N₂ auf 3 mol H₂, ' + loose(tC) + ' °C, ' + loose(st.p) + ' bar: mit den gemessenen <i>K</i>-Werten ' + num(a1, 1) + ' % NH₃, aus Δ<i>H</i> und Δ<i>S</i> ' + num(a2, 1) + ' %' + (it >= 0 && ip >= 0 ? ', gemessen ' + loose(M.wert[it][ip]) + ' %' : '') + '.' + (st.p > 300 ? ' Bei so hohem Druck liegt das ideale Gas deutlich daneben.' : '') + (tC < 300 ? ' Unter 300 °C gibt es keine gemessenen <i>K</i>-Werte, die Gerade ist verlängert.' : ''));
+    } else html('kurve-note', 'Gerechnet aus Δ<i>H</i> und Δ<i>S</i>. Bei ' + loose(tC) + ' °C und ' + loose(st.p) + ' bar: ' + num(100 * RK.lage(r, st.T, st.p, null, w).anteil[pi], 1) + ' % ' + r.stoffe[pi] + '.');
+    var dG = RK.dG(r, st.T), ks = RK.K(r, st.T, 'schule');
+    rows = [['Δ<i>H</i> <small>(Tabellenwert für 25 °C)</small>', (r.dH > 0 ? '+' : '−') + num(Math.abs(r.dH) / 1000, 1) + ' kJ <small>(' + (r.dH < 0 ? 'exotherm' : 'endotherm') + ')</small>'], ['Δ<i>S</i>', (r.dS > 0 ? '+' : '−') + num(Math.abs(r.dS), 1) + ' J/K'],
+      ['Δ<i>G</i>⁰ = Δ<i>H</i> − <i>T</i> · Δ<i>S</i> bei ' + num(st.T, 0) + ' K', (dG > 0 ? '+' : '−') + num(Math.abs(dG) / 1000, 1) + ' kJ <small>(' + (dG < 0 ? 'exergonisch' : 'endergonisch') + ')</small>'], ['<i>K</i><sub>p</sub> aus Δ<i>G</i>⁰ = −<i>R</i> · <i>T</i> · ln <i>K</i>', sci(ks) + einheit(d, 'p')]];
+    if (r.gemessen) rows.push(['<i>K</i><sub>p</sub> aus Messwerten', sci(RK.K(r, st.T, 'gemessen')) + einheit(d, 'p')]);
+    rows.push(['<i>E</i><sub>A</sub> <small>(gewählt, kein Messwert)</small>', st.rk === 'NO2' ? num(r.ea / 1000, 0) + ' kJ/mol' : num(r.ea / 1000, 0) + ' kJ/mol ohne, ' + num(r.eaKat / 1000, 0) + ' kJ/mol mit Katalysator'],
+      ['<i>v</i><sub>Hin</sub> jetzt', sci(cur.raten.hin)], ['<i>v</i><sub>Rück</sub> jetzt', sci(cur.raten.rueck)], ['Zeit bis 99 % des Wegs ins Gleichgewicht', cur.dauer === Infinity ? 'sehr lang' : (cur.dauer < 0.005 ? 'schon dort' : sci(cur.dauer) + ' Einheiten')]);
+    html('energie-tab', '<tr><th>Größe</th><th class="num">Wert</th></tr>' + rows.map(function (q) { return '<tr><td>' + q[0] + '</td><td class="num">' + q[1] + '</td></tr>'; }).join(''));
+    html('energie-note', 'Δ<i>G</i>⁰ gilt für den Fall, dass jeder Stoff den Teildruck 1 bar hat. Wohin die Reaktion bei deinen Mengen läuft, sagt der Vergleich von <i>Q</i> und <i>K</i>.' + (cur.dauer > 3000 ? ' Bei dieser Temperatur' + (st.kat || st.rk === 'NO2' ? '' : ' und ohne Katalysator') + ' dauert es sehr lange. Nimm den Zeitraffer oder „Ins Gleichgewicht“.' : ''));
+  }
+  function live() {
+    var r = rk(), hud = $('hud').children, sum = gasSumme(st.n), pi = r.produkt, el = {}, teile = [];
+    hud[0].textContent = cur.leer ? 'kein Gas' : r.stoffe[pi] + ': ' + num(100 * st.n[pi] / sum, 1) + ' %';
+    hud[1].textContent = loose(st.T - C0) + ' °C, ' + loose(st.p) + ' bar';
+    hud[2].textContent = 'V = ' + sci(sum * RBAR * st.T / st.p) + ' L';
+    $('badge').textContent = cur.leer ? 'leer' : (cur.fern < 0.003 ? 'im Gleichgewicht' : (!st.run && st.t === 0 ? 'bereit' : (cur.gl.x > 0 ? 'läuft nach rechts' : 'läuft nach links')));
+    r.stoffe.forEach(function (name, i) { if (ent[i] && ent[i].length) { teile.push(name + ' ' + ent[i].length); MOD[name].forEach(function (a) { el[a[7]] = 1; }); } });
+    X.setLegend('models', Object.keys(EL).filter(function (k) { return el[k]; }).map(function (k) { return ['rgb(' + EL[k][0].map(function (v) { return Math.round(255 * v); }).join(',') + ')', k + ' ' + EL[k][2]]; }));
+  }
+
+  // ---------- Bedienung
+  function baue() {                                        // Regler und Knöpfe, die von der Reaktion abhängen
+    var r = rk(), E = EINST[st.rk];
+    $('mengen').textContent = ''; $('starts').textContent = '';
+    r.stoffe.forEach(function (name, i) {
+      var z = document.createElement('div'), s = document.createElement('span'), a = document.createElement('button'), b = document.createElement('button'), h = document.createElement('div');
+      z.className = 'zeile'; s.id = 'menge-' + i; a.type = b.type = 'button'; a.className = b.className = 'stepbtn'; a.id = 'minus-' + i; b.id = 'plus-' + i; a.textContent = '− 0,5 mol'; b.textContent = '+ 0,5 mol';
+      a.setAttribute('aria-label', name + ' entnehmen'); b.setAttribute('aria-label', name + ' zugeben');
+      a.addEventListener('click', function () { aendere(i, -0.5); }); b.addEventListener('click', function () { aendere(i, 0.5); });
+      z.appendChild(s); z.appendChild(a); z.appendChild(b); $('mengen').appendChild(z);
+      h.id = 'st-' + i; $('starts').appendChild(h);
+      X.mkSlider('st-' + i, 'd-st-' + i, name, 0, E.max[i], 0.5, st.start[i], function (v) { return loose(v) + ' mol'; }, function (v) { st.start[i] = v; neuVersuch(); });
+    });
+    sl.T = X.mkSlider('s-temp', 'd-temp', 'Temperatur', E.T[0], E.T[1], E.T[2], Math.round(st.T - C0), function (v) { return loose(v) + ' °C'; }, function (v) { st.T = v + C0; ent.forEach(function (a, i) { a.forEach(function (e) { if (!e.fest) e.v = tempo(i); }); }); rechne(); });
+    sl.p = X.mkSlider('s-druck', 'd-druck', 'Druck', 0, E.P.length - 1, 1, E.P.indexOf(st.p), function (v) { return loose(E.P[v]) + ' bar'; }, function (v) { st.p = E.P[v]; rechne(); st.dirty.kurve = true; });
+    $('blk-weg').hidden = !r.gemessen;
+  }
+  function wahl() {
+    X.press(ids.rk, KEYS.indexOf(st.rk)); X.press(ids.tempo, st.tempo); X.press(['weg-0', 'weg-1'], st.weg === 'gemessen' ? 0 : 1);
+    $('show-kat').checked = st.kat; $('show-teil').checked = st.showTeil;
+  }
+  function reaktion(key, o) {
+    var E = EINST[key]; st.rk = key; st.T = E.T[3] + C0; st.p = E.p0; st.start = RK.REAKTIONEN[key].start.slice(); st.kat = true; st.weg = 'gemessen';
+    if (o) Object.keys(o).forEach(function (k) { st[k] = o[k]; });
+    ent = []; baue(); neuVersuch(); wahl();
+  }
+  function aendere(i, um) {                                // Stoff zugeben oder entnehmen, auch mitten im Versuch
+    merke(); st.n[i] = Math.max(0, +(st.n[i] + um).toFixed(6)); setzeMengen(um > 0); merke(); rechne();
+  }
+  function go() { if (cur.leer) return; st.run = !st.run; st.dirty.text = true; }
+  function sprung() {                                      // ohne Warten ins Gleichgewicht
+    if (cur.leer) return;
+    merke(); st.t += isFinite(cur.dauer) ? Math.min(cur.dauer, Math.max(5, st.t)) : 5; st.n = cur.gl.n.slice(); gleicheAn(true);
+    ent.forEach(function (a, i) { a.forEach(function (e) { if (!e.fest) { var neu = neuEnt(i, null); e.pos = neu.pos; e.s = 1; } }); });      // nach dem Sprung sind die Teilchen neu verteilt
+    merke(); rechne();
+  }
+  ids.rk = X.knoepfe('reaktionen', 3, 'rk', function (i) { var r = RK.REAKTIONEN[KEYS[i]]; return r.gleichung + '<small>' + r.name + (r.skript ? ', im Skript' : ', nicht im Skript') + '</small>'; }, function (i) { reaktion(KEYS[i]); });
+  ids.tempo = X.knoepfe('tempos', 4, 'tempo', function (i) { return '× ' + loose(TEMPO[i]); }, function (i) { st.tempo = i; wahl(); });
+  [0, 1].forEach(function (i) { $('weg-' + i).addEventListener('click', function () { st.weg = i ? 'schule' : 'gemessen'; wahl(); rechne(); st.dirty.kurve = true; }); });
+  $('show-kat').addEventListener('change', function () { st.kat = this.checked; rechne(); });
+  $('show-teil').addEventListener('change', function () { st.showTeil = this.checked; st.dirty.kugeln = true; });
+  $('go').addEventListener('click', go); $('sprung').addEventListener('click', sprung); $('reset').addEventListener('click', neuVersuch);
+  $('try-0').addEventListener('click', function () { reaktion('NH3', { T: 500 + C0, p: 200, tempo: 1 }); });
+  $('try-1').addEventListener('click', function () { reaktion('NH3', { tempo: 1 }); });
+  $('try-2').addEventListener('click', function () { reaktion('NH3', { tempo: 1 }); });
+  $('try-3').addEventListener('click', function () { reaktion('NO2', { tempo: 0 }); });
+  html('facts', '<tr><th>Reaktion</th><th class="num">Δ<i>H</i> in kJ</th><th class="num">Δ<i>S</i> in J/K</th></tr>' + KEYS.map(function (k) { var r = RK.REAKTIONEN[k]; return '<tr><td>' + r.gleichung + '<span class="name">' + r.name + '</span></td><td class="num">' + (r.dH > 0 ? '+' : '−') + num(Math.abs(r.dH) / 1000, 1) + '</td><td class="num">' + (r.dS > 0 ? '+' : '−') + num(Math.abs(r.dS), 1) + '</td></tr>'; }).join('') +
+    '<tr><td colspan="3"><small>Gemessene <i>K</i><sub>p</sub> für Ammoniak: ' + RK.REAKTIONEN.NH3.gemessen.map(function (m) { return m[0] + ' °C: ' + sci(m[1]); }).join('; ') + '. Aktivierungsenergien (gewählt): Ammoniak 160 und 100 kJ/mol, N₂O₄ 55 kJ/mol, Boudouard 200 und 150 kJ/mol.</small></td></tr>');
+  X.leiste('gleichgewicht-parameter', function () { st.dirty.chart = true; });
+  X.drehen(overlay, st, -0.15, 1.2);
+
+  // ---------- Schleife. Gerechnet und bewegt wird nur nach einem Knopfdruck.
+  function frame(ts) {
+    var dt = Math.min(0.05, Math.max(0.001, (ts - st.lastTs) / 1000 || 0.016)), r = rk();
+    st.lastTs = ts; st.frames++;
+    if (X.passend([glCanvas, overlay, $('c-zeit'), $('c-qk'), $('c-kurve')])) st.dirty.chart = true;
+    if (st.run && !cur.leer) {
+      var ds = dt * TEMPO[st.tempo];
+      st.n = RK.schritt(r, st.n, ds, st.T, st.p, st.kat, weg()); st.t += ds; merke(); rechne();
+      gleicheAn(false); bewege(dt);
+      // Im Gleichgewicht reagieren weiter Teilchen: ab und zu ein Umsatz hin und einer zurück
+      st.puls += dt * Math.min(1.2, cur.raten.hin * NPM * TEMPO[st.tempo]);
+      if (cur.fern < 0.003 && st.puls > 1) { st.puls = 0; if (ereignis(1)) ereignis(-1); }
+    }
+    if (view) zeichne();
+    if (st.dirty.chart) { drawZeit(); drawQK(); drawKurve(); st.dirty.chart = st.dirty.kurve = false; }
+    if (st.dirty.text) { texte(); st.dirty.text = false; }
+    live();
+    requestAnimationFrame(frame);
+  }
+  if (view) { view.yaw = st.yaw; view.pitch = st.pitch; }
+  reaktion('NH3');
+  requestAnimationFrame(frame);
+  window.__gg = { st: st, cur: function () { return cur; }, ent: function () { return ent; }, view: view, go: go, sprung: sprung, neu: neuVersuch, reaktion: reaktion, aendere: aendere };
+})();
+</script>
+</body>
+</html>

@@ -3,9 +3,9 @@ import { type Page, expect, test } from '@playwright/test'
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Hauptmenü' })
 const isPhone = () => test.info().project.name === 'handy'
 
-test('Hauptmenü: Start, Lernkarten, Fortschritt, Einstellungen, der aktuelle Bereich ist markiert', async ({ page }) => {
+test('Hauptmenü: Start, Werkzeuge, Lernkarten, Fortschritt, Einstellungen, der aktuelle Bereich ist markiert', async ({ page }) => {
   await page.goto('./')
-  await expect(menu(page).getByRole('link')).toHaveText(['Start', 'Lernkarten', 'Fortschritt', 'Einstellungen'])
+  await expect(menu(page).getByRole('link')).toHaveText(['Start', 'Werkzeuge', 'Lernkarten', 'Fortschritt', 'Einstellungen'])
   await expect(menu(page).getByRole('link', { name: 'Start' })).toHaveAttribute('aria-current', 'page')
 
   const box = (await menu(page).boundingBox())!
@@ -13,6 +13,10 @@ test('Hauptmenü: Start, Lernkarten, Fortschritt, Einstellungen, der aktuelle Be
   if (isPhone()) {
     // Am Handy als Leiste unten
     expect(box.y + box.height).toBeCloseTo(viewport.height, 0)
+    // Keine Beschriftung ist abgeschnitten oder ragt in die nächste, auch auf schmalen Handys (360 px)
+    await page.setViewportSize({ width: 360, height: 740 })
+    for (const link of await menu(page).getByRole('link').all()) expect(await link.evaluate((el) => el.scrollWidth - el.clientWidth), (await link.textContent())!).toBeLessThanOrEqual(0)
+    await page.setViewportSize(viewport)
   } else {
     // Am Laptop oben im Kopf
     expect(box.y).toBeLessThan(100)
@@ -35,7 +39,7 @@ test('Hauptmenü: Start, Lernkarten, Fortschritt, Einstellungen, der aktuelle Be
   await expect(menu(page).getByRole('link', { name: 'Start' })).toHaveAttribute('aria-current', 'page')
   if (!isPhone()) {
     // Am Laptop steht oben nur das Menü, rechts: kein Logo, kein „Rechenweg"
-    await expect(page.getByRole('banner').getByRole('link')).toHaveText(['Start', 'Lernkarten', 'Fortschritt', 'Einstellungen'])
+    await expect(page.getByRole('banner').getByRole('link')).toHaveText(['Start', 'Werkzeuge', 'Lernkarten', 'Fortschritt', 'Einstellungen'])
   }
 })
 

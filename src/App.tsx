@@ -9,6 +9,7 @@ import { SubjectScreen } from './ui/SubjectScreen.tsx'
 import { buildInfoLabel } from './ui/buildInfo.ts'
 import { type Route, parseRoute, sectionOf } from './ui/routes.ts'
 import { MainNav } from './ui/MainNav.tsx'
+import { simulatorById } from './ui/tools.ts'
 import { useHashRoute } from './ui/useHashRoute.ts'
 import { getAppState } from './state/store.ts'
 import { usePwa } from './ui/usePwa.ts'
@@ -39,14 +40,20 @@ const ExamOverviewPage = lazy(() => import('./ui/exam/ExamOverviewPage.tsx'))
 const ReviewPage = lazy(() => import('./ui/ReviewPage.tsx'))
 // Spielwiese einer Tätigkeit (M11 Schritt 1b-3): eigener Teil mit der Engine der Mechanik
 const PlaygroundPage = lazy(() => import('./ui/mech/PlaygroundPage.tsx'))
+// Werkzeuge (Simulatoren): die Simulatoren selbst sind fertige Seiten aus public/simulatoren/
+const loadTools = () => import('./ui/ToolsScreen.tsx')
+const ToolsScreen = lazy(() => loadTools().then((m) => ({ default: m.ToolsScreen })))
+const ToolSubjectScreen = lazy(() => loadTools().then((m) => ({ default: m.ToolSubjectScreen })))
+const ToolPage = lazy(() => loadTools().then((m) => ({ default: m.ToolPage })))
 
 export function App() {
   const pwa = usePwa()
   useTheme()
   const path = useHashRoute()
   const route = parseRoute(path)
-  // In Aufgaben kein Hauptmenü: dort beendet das X die Aufgabe (in der Probeklausur nur auf dem Deckblatt)
-  const showNav = route.page !== 'practice' && route.page !== 'mixPractice' && route.page !== 'examTask' && !(route.page === 'mock' && route.id !== null)
+  // In Aufgaben kein Hauptmenü: dort beendet das X die Aufgabe (in der Probeklausur nur auf dem Deckblatt); auch ein Simulator
+  // nutzt die ganze Seite, mit dem Weg zurück oben
+  const showNav = route.page !== 'tool' && route.page !== 'practice' && route.page !== 'mixPractice' && route.page !== 'examTask' && !(route.page === 'mock' && route.id !== null)
 
   // Kurz nach dem Start schon die Teile für Aufgaben holen (auch die Engine des zuletzt geübten
   // Themas), damit „Weiter üben" sofort reagiert
@@ -141,6 +148,10 @@ function toneOf(route: Route): Tone | undefined {
       return route.course ? courseTone(route.course) : undefined
     case 'examTask':
       return examTaskOf(route.subject, route.task)?.tone
+    case 'tools':
+      return route.subject ? subjectById(route.subject)?.tone : undefined
+    case 'tool':
+      return subjectById(simulatorById(route.id)!.subject)?.tone
     default:
       return undefined
   }
@@ -178,7 +189,11 @@ function Page({ route }: { route: Route }) {
     case 'review':
       return <ReviewPage key={route.subject} subject={route.subject} />
     case 'playground':
-      return <PlaygroundPage key={route.course} course={route.course} />
+      return <PlaygroundPage key={route.course} course={route.course} fromTools={route.tools} />
+    case 'tools':
+      return route.subject ? <ToolSubjectScreen key={route.subject} id={route.subject} /> : <ToolsScreen />
+    case 'tool':
+      return <ToolPage key={route.id} id={route.id} topic={route.topic} />
     case 'home':
       return <HomeScreen />
   }

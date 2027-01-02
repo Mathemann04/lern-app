@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bindungskurve</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan (Fach Werkstoffkunde).
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+/* Bindungskurve: Metallwahl in der Leiste, Anzeige "wie nah am Schmelzen", Vergleichstabelle */
+.panel .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.meter { position: relative; height: 1rem; border-radius: 999px; background: var(--z100); margin: 0.25rem 0 0; }
+.meter .zone { position: absolute; top: 0; bottom: 0; background: var(--accent-200); }
+.meter .mark { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0.25rem; margin-left: -0.125rem; border-radius: 0.125rem; background: var(--accent-700); transition: left 200ms; }
+.meter-scale { position: relative; height: 1.25rem; font-size: 0.75rem; line-height: 1.25rem; color: var(--z600); font-variant-numeric: tabular-nums; }
+.meter-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.meter-scale span:first-child { transform: none; }
+.meter-scale span:last-child { transform: translateX(-100%); }
+@media (prefers-reduced-motion: reduce) { .meter .mark { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Bindungskurve</h1>
+      <p class="lead">Was die Atome eines Metalls zusammenhält, und was daraus für E-Modul, Wärmeausdehnung und Schmelzpunkt folgt.</p>
+    </header>
+
+    <!-- Bild mit den wichtigsten Knöpfen. Auf dem Handy bleibt dieser Teil oben stehen, während man blättert. -->
+    <div class="pin" id="pin">
+      <div class="seg" role="group" aria-label="Was der Simulator zeigt">
+        <button type="button" id="mode-0" aria-pressed="true">Dehnen</button>
+        <button type="button" id="mode-1" aria-pressed="false">Wärme</button>
+      </div>
+      <div class="stage">
+        <canvas id="stage" aria-label="Atome im Kristall in 3D"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2.</div>
+        <div class="hud" id="hud" aria-hidden="true"></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="go">Dehnen abspielen</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="out" id="out">
+      <div>
+        <p class="caption" id="caption"></p>
+        <div class="legend" id="legend" aria-hidden="true" style="margin-top: 0.5rem; justify-content: center;"></div>
+      </div>
+
+      <section class="card" id="box-curve" aria-labelledby="h-curve">
+        <h2 id="h-curve">Energie und Kraft über dem Abstand</h2>
+        <div class="stack" style="gap: 0.25rem;">
+          <h3 id="h-energy">Energie je Atom</h3>
+          <div class="chart" style="height: 11rem;"><canvas id="c-energy" aria-labelledby="h-energy"></canvas></div>
+        </div>
+        <div class="stack" style="gap: 0.25rem;">
+          <h3 id="h-force">Rückstellkraft je Atom</h3>
+          <div class="chart" style="height: 9.5rem;"><canvas id="c-force" aria-labelledby="h-force"></canvas></div>
+        </div>
+        <div class="legend" id="curve-legend" aria-hidden="true"></div>
+        <ul class="values" id="v-curve"></ul>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Die Kurve zeigt, wie viel Energie ein Atom im Gitter hat, wenn alle Abstände gleichmäßig größer oder kleiner werden. Null heißt: Die Atome sind weit getrennt. Die tiefste Stelle ist die Ruhelage, im Skript der Gleichgewichtsabstand <i>x</i><sub>0</sub>. Ihre Tiefe ist die Bindungsenergie.</p>
+          <p class="small">Die Kraft ist die Steigung der Energiekurve. In der Ruhelage ist sie null: Anziehung und Abstoßung heben sich auf. Dehnt man, überwiegt die Anziehung und zieht zurück. Staucht man, überwiegt die Abstoßung, und zwar sehr steil.</p>
+          <p class="small">Hinter dem höchsten Punkt der Kraftkurve wird die Bindung mit jeder weiteren Dehnung schwächer. So weit kommt kein echtes Metall: Es gibt lange vorher nach, weil Versetzungen wandern (Simulator „Kristall unter Schub“).</p>
+          <p class="small" id="split-hint"></p>
+          <p class="small">1 Å = 0,1 nm. 1 eV je Atom = 96,5 kJ/mol. 1 nN ist ein Milliardstel Newton.</p>
+        </details>
+      </section>
+
+      <section class="card" id="box-heat" aria-labelledby="h-heat" hidden>
+        <h2 id="h-heat">Wärmebewegung</h2>
+        <ul class="values" id="v-heat"></ul>
+        <div class="stack" style="gap: 0.25rem;">
+          <h3 id="h-melt">Wie nah am Schmelzen?</h3>
+          <div class="meter" role="img" aria-labelledby="h-melt" id="meter"><div class="zone" style="left: 50%; width: 25%;"></div><div class="mark" id="meter-mark" style="left: 0%;"></div></div>
+          <div class="meter-scale" aria-hidden="true"><span style="left: 0%;">0 %</span><span style="left: 50%;">10 %</span><span style="left: 75%;">15 %</span><span style="left: 100%;">20 % des Atomabstands</span></div>
+          <p class="small" id="melt-note"></p>
+        </div>
+        <div class="stack" style="gap: 0.25rem;">
+          <h3 id="h-hist">Abstand zum nächsten Nachbarn: So verteilt er sich</h3>
+          <div class="chart" style="height: 9.5rem;"><canvas id="c-hist" aria-labelledby="h-hist"></canvas></div>
+          <div class="legend" id="hist-legend" aria-hidden="true"></div>
+        </div>
+        <div class="stack" style="gap: 0.5rem;">
+          <h3>Wärmeausdehnung <i>α</i></h3>
+          <ul class="values" id="v-alpha"></ul>
+          <div class="result"><p id="alpha-1"></p></div>
+          <p class="small" id="heat-note"></p>
+        </div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Wärme heißt: Die Atome zittern um ihre Plätze. Die Mulde der Bindungskurve ist schief. Zum Nachbarn hin steigt sie steil an, von ihm weg flach. Deshalb schwingen die Atome weiter nach außen als nach innen, und der mittlere Abstand wächst mit der Temperatur. Das ist die Wärmeausdehnung.</p>
+          <p class="small">Die Verteilung zeigt alle Abstände zwischen nächsten Nachbarn im Kasten, gemittelt über etwa die letzte Pikosekunde gerechneter Zeit. Je heißer, desto breiter und schiefer wird sie.</p>
+          <p class="small">Schwingweite heißt hier: wie weit die Atome im Mittel von ihrem Platz entfernt sind. 1 ps ist eine Billionstel Sekunde. In dieser Zeit schwingt ein Atom etwa fünf- bis zehnmal hin und her.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-stab">
+        <h2 id="h-stab">Vom Atom zum Prüfstab</h2>
+        <p class="small">Zieht man an einem Stab, rücken seine Atome ein winziges Stück auseinander und ziehen zurück. Wie stark, bestimmt die Steigung der Kraftkurve in der Ruhelage: je steiler, desto steifer das Metall. Aus ihr folgt der E-Modul, also die Steigung der Hookeschen Geraden im Zugversuch.</p>
+        <ul class="values" id="v-stab"></ul>
+        <div id="s-eps"></div>
+        <div class="stack" style="gap: 0.25rem;">
+          <h3 id="h-hooke">Hookesche Gerade: <i>σ</i> = <i>E</i> · <i>ε</i></h3>
+          <div class="chart" style="height: 11rem;"><canvas id="c-hooke" aria-labelledby="h-hooke"></canvas></div>
+          <div class="legend" id="hooke-legend" aria-hidden="true"></div>
+        </div>
+        <ul class="values" id="v-hooke"></ul>
+        <div class="result"><p id="stab-1"></p></div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Genau genommen liefert die Steigung der Kraftkurve den Kompressionsmodul <i>K</i>. In der Kurve wachsen alle Abstände gleichmäßig, das Volumen nimmt zu. Im Zugversuch wird der Stab länger und zugleich dünner. Wie viel dünner, sagt die Querkontraktionszahl <i>ν</i>. Beides zusammen ergibt <i>E</i> = 3 · <i>K</i> · (1 − 2 · <i>ν</i>).</p>
+          <p class="small">Im Einkristall hängt der E-Modul von der Richtung ab. Ein Werkstück besteht aus sehr vielen Körnern, die in alle Richtungen zeigen. Dafür wird über alle Richtungen gemittelt.</p>
+          <p class="small">Die Hookesche Gerade gilt nur, solange nichts fließt. Die meisten Metalle bleiben bis etwa 0,1 bis 0,5 % Dehnung elastisch. Was danach kommt, zeigt der Zugversuch.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-cmp">
+        <h2 id="h-cmp">Die sechs Metalle im Vergleich</h2>
+        <div class="scroll"><table class="facts" id="cmp"></table></div>
+        <div class="result">
+          <p>Tiefe Mulde: hoher Schmelzpunkt.</p>
+          <p>Steile Mulde: hoher E-Modul und kleine Wärmeausdehnung.</p>
+        </div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">E-Modul: vor dem Schrägstrich aus den elastischen Konstanten gerechnet, dahinter der Tabellenwert. Wärmeausdehnung <i>α</i>: vor dem Schrägstrich aus der Bindungskurve geschätzt, dahinter der Tabellenwert bei 20 °C.</p>
+          <p class="small">Letzte Spalte: die Wärme-Energie <i>k</i> · <i>T</i> am Schmelzpunkt, geteilt durch die Bindungsenergie. Bei allen sechs Metallen kommt fast dasselbe heraus. Ein Metall schmilzt also, wenn <i>k</i> · <i>T</i> rund 3,5 bis 4,5 % der Bindungsenergie erreicht.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="field">
+      <span class="small" id="l-metal">Metall</span>
+      <div class="grid6" role="group" aria-labelledby="l-metal" id="metals"></div>
+    </div>
+
+    <div class="stack" id="par-pull">
+      <div id="s-pull"></div>
+    </div>
+
+    <div class="stack" id="par-heat" hidden>
+      <div id="s-temp"></div>
+      <p class="small" id="temp-note" style="margin-top: -0.5rem;"></p>
+      <div class="field">
+        <span class="small" id="l-tempo">Tempo</span>
+        <div class="seg" role="group" aria-labelledby="l-tempo">
+          <button type="button" id="tempo-0" aria-pressed="false">Zeitlupe</button>
+          <button type="button" id="tempo-1" aria-pressed="true">Normal</button>
+          <button type="button" id="tempo-2" aria-pressed="false">Schnell</button>
+        </div>
+      </div>
+      <label class="switch" for="free" id="free-row">
+        <span><b>Kasten darf sich ausdehnen</b><i>Der Kasten wächst, bis der Druck null ist, wie ein frei liegendes Werkstück. Ausgeschaltet bleibt er fest, und es baut sich Druck auf.</i></span>
+        <input type="checkbox" id="free" checked>
+      </label>
+    </div>
+
+    <div class="field">
+      <span class="small" id="l-cut">Ausschnitt</span>
+      <div class="seg" role="group" aria-labelledby="l-cut">
+        <button type="button" id="cut-0" aria-pressed="true">Zelle</button>
+        <button type="button" id="cut-1" aria-pressed="false">Block</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="small" id="l-view">Blick (oder das Bild drehen)</span>
+      <div class="seg" role="group" aria-labelledby="l-view">
+        <button type="button" id="view-0" aria-pressed="true">Schräg</button>
+        <button type="button" id="view-1" aria-pressed="false">Würfelkante</button>
+        <button type="button" id="view-2" aria-pressed="false">Raumdiagonale</button>
+      </div>
+    </div>
+
+    <details class="fold">
+      <summary>Darstellung</summary>
+      <div class="stack">
+        <label class="switch" for="show-bonds">
+          <span><b>Bindungen zeichnen</b><i>Striche zwischen nächsten Nachbarn: hellblau, wenn sie zurückziehen, gelb, wenn sie auseinanderdrücken.</i></span>
+          <input type="checkbox" id="show-bonds" checked>
+        </label>
+        <label class="switch" for="show-gas">
+          <span><b>Äußere s-Schale zeigen</b><i>Die größte Schale jedes Atoms. Sie überlappt mit allen Nachbarn und bildet im Metall das Elektronengas.</i></span>
+          <input type="checkbox" id="show-gas">
+        </label>
+        <label class="switch" for="show-zoom">
+          <span><b>Bewegung dreifach vergrößern</b><i>Bei tiefer Temperatur ist das Zittern sehr klein. Wirkt nur in der Ansicht „Wärme“.</i></span>
+          <input type="checkbox" id="show-zoom">
+        </label>
+        <label class="switch" for="show-split" id="split-row">
+          <span><b>Anziehung und Abstoßung einzeln</b><i>Nur bei Kupfer: Dort besteht das Kraftmodell aus zwei glatten Teilen. Sie erscheinen in den Diagrammen für Energie und Kraft.</i></span>
+          <input type="checkbox" id="show-split">
+        </label>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>So rechnet der Simulator</summary>
+      <ul class="small">
+        <li><b>Bindungskurve:</b> Die durchgezogene Kurve ist die universelle Bindungskurve für Metalle (Rose, Smith, Guinea und Ferrante, 1984): Energie = −Bindungsenergie · (1 + <i>x</i>) · exp(−<i>x</i>). Dabei misst <i>x</i> die Dehnung in Vielfachen einer Länge, die für jedes Metall eigen ist. Die Kurve braucht drei Messwerte je Metall: Bindungsenergie, Atomabstand und Kompressionsmodul.</li>
+        <li><b>Kraft und Spannung:</b> Die Kraft ist die Steigung der Energiekurve über dem Abstand. Die allseitige Spannung ist die Steigung über dem Volumen.</li>
+        <li><b>Kraftmodell:</b> Dasselbe wie im Simulator „Kristall unter Schub“: für die fünf krz-Metalle nach Finnis und Sinclair, für Kupfer nach Cleri und Rosato. Es liefert die gestrichelte Kurve und die Wärmebewegung.</li>
+        <li><b>Wärme:</b> Ein Kasten aus <span id="calc-n">250</span> Atomen, der sich nach allen Seiten wiederholt. Alle 2 fs werden die Kräfte auf jedes Atom neu berechnet und die Atome ein Stück weiterbewegt. Ein Wärmebad hält die Temperatur.</li>
+        <li><b>Schwingweite:</b> Wurzel aus dem mittleren Quadrat der Auslenkung aller Atome, gemittelt über etwa eine Pikosekunde.</li>
+        <li><b>Wärmeausdehnung aus der Kurve:</b> Aus der Schiefe der Mulde folgt eine Kennzahl <i>γ</i> (Grüneisen-Zahl, geschätzt nach Dugdale und MacDonald) und daraus <i>α</i> = <i>γ</i> · <i>k</i> / (<i>K</i> · <i>Ω</i>), mit dem Volumen <i>Ω</i> eines Atoms.</li>
+        <li><b>Kupfer mit nachgiebigem Kasten:</b> Der Kasten wächst oder schrumpft langsam, bis der Druck im Mittel null ist. Sein Wachstum, geteilt durch die Temperatur, ist die mittlere Ausdehnungszahl von 0 K bis zur eingestellten Temperatur.</li>
+        <li><b>E-Modul:</b> Aus den drei elastischen Konstanten des Einkristalls (<i>c</i><sub>11</sub>, <i>c</i><sub>12</sub>, <i>c</i><sub>44</sub>) des Kraftmodells, gemittelt über alle Kornrichtungen (Mittel nach Hill).</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Wie verlässlich ist das?</summary>
+      <div class="stack">
+        <p class="small">Messwerte aus Tabellen und Lehrbüchern, nachgelesen am 08.12.2026. Sie schwanken je nach Quelle. Die Bindungsenergien von Molybdän und Tantal sind Richtwerte aus dem Lehrbuch und nicht einzeln nachgelesen.</p>
+        <div class="scroll"><table class="facts" id="facts"></table></div>
+        <p class="small"><b>Was in der Kurve schon steckt.</b> Bindungsenergie, Atomabstand und Kompressionsmodul sind Messwerte. Dass die Kurve diese drei trifft, ist keine Leistung der Rechnung. Vorhersagen sind erst: die Form weit weg von der Ruhelage, die Wärmeausdehnung und die Schwingweite.</p>
+        <p class="small"><b>Große Dehnung.</b> Dort gilt nur die universelle Kurve. Die krz-Kraftmodelle sind an die Ruhelage angepasst und reichen nur bis zum übernächsten Nachbarn. Sie sind deshalb nur nahe der Ruhelage gezeichnet. Echte Metalle erreichen so große gleichmäßige Dehnungen nie.</p>
+        <p class="small"><b>Wärmeausdehnung.</b> Die Schätzung aus der Kurve trifft Eisen, Tantal, Wolfram und Kupfer auf etwa 15 %. Bei Molybdän liegt sie 35 % zu hoch, bei Chrom versagt sie (11,0 statt 4,9). Chrom steht bei Raumtemperatur kurz vor einer magnetischen Umwandlung, die die Kurve nicht kennt. <span id="trust-alpha"></span></p>
+        <p class="small"><b>Schwingweite und Schmelzen.</b> Am echten Schmelzpunkt gerechnet ergibt sich: Eisen 11,7 %, Chrom 15,3 %, Molybdän 12,9 %, Tantal 16,9 %, Wolfram 13,9 %, Kupfer 13,8 % des Atomabstands. Vier Metalle liegen damit im Bereich der Faustregel von 10 bis 15 %, Chrom und Tantal knapp darüber. Das Schmelzen selbst zeigt der Kasten nicht verlässlich: Er hat keine Oberfläche, an der es beginnen könnte, und der Schmelzpunkt des Kraftmodells ist nicht der echte.</p>
+        <p class="small"><b>Tiefe Temperaturen.</b> Die Atome bewegen sich hier nach der klassischen Mechanik. Unter etwa 200 K schwingen echte Atome stärker als gerechnet, weil sie auch am absoluten Nullpunkt nie ganz ruhen.</p>
+        <p class="small"><b>Winziger Kasten.</b> Lange Wellen passen nicht in den Kasten. Die Schwingweite fällt dadurch einige Prozent zu klein aus. Alle Werte schwanken von Lauf zu Lauf leicht.</p>
+        <p class="small"><b>E-Modul.</b> Die Rechnung nutzt die elastischen Konstanten des Kraftmodells. Bei den krz-Metallen sind das die gemessenen Werte des Einkristalls, bei Kupfer liegen sie 3 bis 9 % über der Messung. Tabellenwerte passen nicht immer zusammen: Für Molybdän nennt die Tabelle <i>K</i> = 230 GPa. Aus <i>E</i> und <i>ν</i> derselben Tabelle folgen 289 GPa, aus den Einkristallwerten 263 GPa.</p>
+        <p class="small"><b>Orbitale.</b> Gezeigt sind die Orbitale des einzelnen, freien Atoms aus der Schrödinger-Rechnung, fest am Gitter ausgerichtet. Wie sie sich im Kristall verbinden und beim Dehnen verformen, ist nicht gerechnet. Sie behalten hier ihre Größe.</p>
+      </div>
+    </details>
+  </aside>
+</div>
+<script>
+var ATOM_DATA = {"Cr":{"sym":"Cr","name":"Chrom","Z":24,"config":"[Ar] 3d⁵ 4s¹","rhoMax":1.647208,"orbs":[{"n":3,"l":0,"fam":0,"mem":[0],"T":8.1197,"out":[0.01476,0.046,0.06899,0.08776,0.10411,0.11883,0.13231,0.14483,0.15652,0.16751,0.17788,0.18766,0.19692,0.20567,0.21393,0.22172,0.22904,0.23589,0.24227,0.24819,0.25365,0.25863,0.36219,0.38576,0.39846,0.40802,0.56552,0.59372,0.61518,0.63394,0.65116,0.66738]},{"n":3,"l":1,"fam":0,"mem":[0,1,2],"T":5.9753,"out":[0.28915,0.29574,0.30237,0.30894,0.31544,0.32186,0.3282,0.33444,0.34057,0.34659,0.35249,0.35824,0.36385,0.36931,0.37458,0.37968,0.38458,0.38926,0.39373,0.53708,0.56778,0.58632,0.60195,0.61614,0.62947,0.64224,0.65461,0.66669,0.67856,0.69026,0.70184,0.71331],"inn":[0.28915,0.28231,0.27553,0.26872,0.26187,0.25501,0.24812,0.24122,0.23431,0.2274,0.22049,0.2136,0.20672,0.19986,0.19302,0.18623,0.17947,0.17276,0.1661,0.1595,0.15298,0.14652,0.14016,0.13388,0.12771,0.12164,0.11569,0.10986,0.10416,0.0986,0.09319,0.08793]},{"n":3,"l":2,"fam":0,"mem":[0,1,2,3],"T":5.8506,"out":[0.46785,0.47768,0.48734,0.49711,0.507,0.51701,0.52714,0.53741,0.54784,0.55844,0.56923,0.58023,0.59146,0.60294,0.61471,0.62676,0.63913,0.65184,0.66489,0.67831,0.69211,0.70631,0.72091,0.73593,0.75136,0.76722,0.7835,0.80018,0.81726,0.8347,0.85247,0.87053],"inn":[0.46785,0.45867,0.44933,0.44008,0.43092,0.42185,0.41287,0.40397,0.39515,0.38642,0.37776,0.36919,0.36069,0.35228,0.34395,0.3357,0.32753,0.31944,0.31143,0.3035,0.29565,0.28788,0.28019,0.27258,0.26505,0.2576,0.25024,0.24295,0.23576,0.22865,0.22162,0.21469]},{"n":3,"l":2,"fam":1,"mem":[0],"T":6.1659,"out":[0.46785,0.47793,0.48786,0.4979,0.50806,0.51835,0.52877,0.53934,0.55008,0.561,0.57213,0.58349,0.5951,0.60698,0.61916,0.63166,0.6445,0.65769,0.67127,0.68524,0.69962,0.71441,0.72965,0.74532,0.76144,0.778,0.79499,0.81241,0.83021,0.84838,0.86686,0.88561],"inn":[0.46785,0.45842,0.44883,0.43934,0.42995,0.42065,0.41145,0.40232,0.39329,0.38434,0.37547,0.36669,0.358,0.34939,0.34087,0.33243,0.32408,0.31581,0.30762,0.29952,0.29151,0.28357,0.27573,0.26796,0.26029,0.2527,0.24519,0.23778,0.23045,0.22322,0.21609,0.20904]},{"n":4,"l":0,"fam":0,"mem":[0],"T":9.4271,"out":[0.01476,0.04802,0.07211,0.09174,0.10882,0.12418,0.13823,0.15125,0.16339,0.17477,0.18547,0.19554,0.20501,0.21392,0.22227,0.23008,0.23734,0.24407,0.25025,0.25589,0.26099,0.37799,0.39336,0.4041,0.53752,0.56357,0.79999,0.86015,0.90206,0.93779,0.97005,1.0]}],"shells":{"1s":0.061,"2s":0.243,"2p":0.259,"3s":0.726,"3p":0.906,"3d":1.863,"4s":2.793}},"Fe":{"sym":"Fe","name":"Eisen","Z":26,"config":"[Ar] 3d⁶ 4s²","rhoMax":1.579438,"orbs":[{"n":3,"l":0,"fam":0,"mem":[0],"T":8.0797,"out":[0.01503,0.04677,0.07014,0.08922,0.10584,0.1208,0.13451,0.14723,0.15911,0.17028,0.18081,0.19076,0.20016,0.20905,0.21744,0.22535,0.23278,0.23974,0.24623,0.25225,0.25779,0.26286,0.36462,0.39084,0.40386,0.41359,0.57092,0.5997,0.62137,0.64025,0.65755,0.67381]},{"n":3,"l":1,"fam":0,"mem":[0,1,2],"T":5.9327,"out":[0.29335,0.30018,0.30685,0.31347,0.32,0.32646,0.33283,0.3391,0.34526,0.35131,0.35722,0.363,0.36863,0.3741,0.37939,0.3845,0.38941,0.39411,0.39859,0.54104,0.57259,0.59114,0.60674,0.62088,0.63415,0.64684,0.65913,0.67112,0.6829,0.6945,0.70597,0.71733],"inn":[0.29335,0.28666,0.27983,0.27296,0.26606,0.25913,0.25218,0.24521,0.23824,0.23126,0.22428,0.21731,0.21035,0.20342,0.19651,0.18963,0.18279,0.176,0.16926,0.16258,0.15597,0.14943,0.14298,0.13662,0.13035,0.1242,0.11816,0.11225,0.10646,0.10082,0.09532,0.08997]},{"n":3,"l":2,"fam":0,"mem":[0,1,2,3],"T":5.3467,"out":[0.46954,0.47868,0.48775,0.49692,0.50617,0.51551,0.52496,0.53452,0.54419,0.55398,0.56392,0.574,0.58426,0.59468,0.6053,0.61612,0.62715,0.63841,0.64989,0.66161,0.67357,0.68578,0.69824,0.71094,0.7239,0.7371,0.75055,0.76424,0.77817,0.79232,0.80668,0.82124],"inn":[0.46954,0.4608,0.45198,0.44324,0.43458,0.42598,0.41746,0.40901,0.40062,0.3923,0.38405,0.37587,0.36775,0.3597,0.35171,0.3438,0.33595,0.32817,0.32046,0.31281,0.30523,0.29772,0.29028,0.2829,0.2756,0.26837,0.2612,0.25411,0.24709,0.24015,0.23328,0.22649]},{"n":3,"l":2,"fam":1,"mem":[0],"T":5.6647,"out":[0.46954,0.47895,0.48829,0.49772,0.50726,0.51689,0.52663,0.53649,0.54647,0.55659,0.56686,0.57729,0.5879,0.5987,0.60971,0.62094,0.6324,0.6441,0.65604,0.66824,0.6807,0.69342,0.7064,0.71965,0.73316,0.74693,0.76096,0.77524,0.78976,0.80451,0.81947,0.83462],"inn":[0.46954,0.46054,0.45147,0.44248,0.43357,0.42473,0.41597,0.40728,0.39867,0.39012,0.38165,0.37324,0.36491,0.35665,0.34846,0.34034,0.3323,0.32432,0.31642,0.30858,0.30082,0.29313,0.28552,0.27797,0.2705,0.26311,0.25579,0.24855,0.24139,0.23431,0.22731,0.22039]},{"n":4,"l":0,"fam":0,"mem":[0],"T":9.3841,"out":[0.01503,0.04883,0.07332,0.09327,0.11064,0.12625,0.14054,0.15377,0.16611,0.17768,0.18855,0.19877,0.2084,0.21744,0.22593,0.23386,0.24124,0.24807,0.25435,0.26008,0.26526,0.38285,0.39865,0.40957,0.54227,0.56918,0.80083,0.8614,0.90292,0.9383,0.97027,1.0]}],"shells":{"1s":0.056,"2s":0.222,"2p":0.235,"3s":0.651,"3p":0.802,"3d":1.329,"4s":2.428}},"Mo":{"sym":"Mo","name":"Molybdän","Z":42,"config":"[Kr] 4d⁵ 5s¹","rhoMax":1.671292,"orbs":[{"n":4,"l":0,"fam":0,"mem":[0],"T":8.9049,"out":[0.0123,0.03936,0.05908,0.07515,0.08913,0.1017,0.11321,0.12386,0.13379,0.1431,0.15185,0.16008,0.16783,0.17512,0.18197,0.18838,0.19436,0.19991,0.20503,0.20973,0.214,0.29652,0.31514,0.32498,0.33228,0.43866,0.45259,0.61044,0.63844,0.66017,0.67926,0.69684]},{"n":4,"l":1,"fam":0,"mem":[0,1,2],"T":6.8312,"out":[0.23608,0.24169,0.24727,0.25278,0.2582,0.26352,0.26875,0.27388,0.27888,0.28376,0.28851,0.2931,0.29755,0.30183,0.30593,0.30985,0.31358,0.3171,0.4199,0.43459,0.44399,0.45145,0.60325,0.6299,0.64905,0.66562,0.68081,0.69514,0.7089,0.72224,0.73527,0.74806],"inn":[0.23608,0.23034,0.22457,0.21876,0.2129,0.20701,0.20109,0.19514,0.18918,0.1832,0.17722,0.17124,0.16527,0.15932,0.15339,0.14749,0.14162,0.1358,0.13004,0.12433,0.11869,0.11313,0.10766,0.10228,0.09701,0.09185,0.0868,0.08189,0.07711,0.07247,0.06798,0.06364]},{"n":4,"l":2,"fam":0,"mem":[0,1,2,3],"T":6.4413,"out":[0.35416,0.36071,0.36705,0.37335,0.3796,0.3858,0.39193,0.39799,0.40396,0.40983,0.41559,0.42122,0.42672,0.43206,0.43723,0.44221,0.44699,0.63103,0.65903,0.68073,0.70023,0.71867,0.73656,0.75418,0.77168,0.78917,0.8067,0.82433,0.84205,0.85988,0.87779,0.89579],"inn":[0.35416,0.34794,0.34153,0.33509,0.32865,0.3222,0.31575,0.3093,0.30286,0.29642,0.29,0.28359,0.2772,0.27083,0.26448,0.25816,0.25186,0.24559,0.23936,0.23316,0.22699,0.22087,0.21478,0.20874,0.20275,0.19681,0.19092,0.18508,0.17931,0.17359,0.16794,0.16235]},{"n":4,"l":2,"fam":1,"mem":[0],"T":6.8526,"out":[0.35416,0.36091,0.36745,0.37394,0.38038,0.38677,0.39308,0.39931,0.40544,0.41147,0.41738,0.42314,0.42875,0.43419,0.43944,0.44449,0.44944,0.64737,0.67169,0.69255,0.71191,0.73052,0.74876,0.76683,0.78487,0.80294,0.8211,0.83936,0.85773,0.87621,0.89476,0.91338],"inn":[0.35416,0.34774,0.34112,0.33449,0.32784,0.32119,0.31453,0.30788,0.30124,0.2946,0.28798,0.28138,0.27479,0.26823,0.26169,0.25518,0.2487,0.24226,0.23584,0.22947,0.22314,0.21685,0.2106,0.20441,0.19826,0.19218,0.18615,0.18018,0.17427,0.16844,0.16267,0.15698]},{"n":5,"l":0,"fam":0,"mem":[0],"T":10.0816,"out":[0.0123,0.0408,0.06129,0.07797,0.09247,0.10549,0.11739,0.12839,0.13863,0.1482,0.15717,0.16558,0.17346,0.18083,0.18771,0.1941,0.20001,0.20543,0.21037,0.21483,0.30402,0.31865,0.32785,0.42226,0.44463,0.5642,0.59826,0.84649,0.89584,0.93467,0.96877,1.0]}],"shells":{"1s":0.034,"2s":0.129,"2p":0.134,"3s":0.345,"3p":0.395,"3d":0.429,"4s":0.879,"4p":1.114,"4d":2.167,"5s":2.932}},"Ta":{"sym":"Ta","name":"Tantal","Z":73,"config":"[Xe] 4f¹⁴ 5d³ 6s²","rhoMax":1.654932,"orbs":[{"n":5,"l":0,"fam":0,"mem":[0],"T":9.5144,"out":[0.01053,0.03433,0.05154,0.06556,0.07775,0.0887,0.0987,0.10795,0.11655,0.1246,0.13215,0.13923,0.14587,0.15209,0.1579,0.16332,0.16834,0.17297,0.17721,0.18106,0.18453,0.26284,0.27196,0.2784,0.35844,0.3699,0.46596,0.60997,0.64825,0.67296,0.69392,0.71291]},{"n":5,"l":1,"fam":0,"mem":[0,1,2],"T":7.5107,"out":[0.19933,0.20415,0.20897,0.21371,0.21836,0.22292,0.22738,0.23172,0.23595,0.24005,0.24402,0.24785,0.25153,0.25504,0.25839,0.26156,0.26454,0.34085,0.35366,0.36086,0.3664,0.46104,0.47414,0.62204,0.65323,0.67442,0.69259,0.70918,0.72479,0.73974,0.75421,0.76831],"inn":[0.19933,0.1943,0.18928,0.18421,0.17909,0.17393,0.16873,0.16351,0.15826,0.153,0.14773,0.14246,0.1372,0.13195,0.12671,0.12151,0.11634,0.11122,0.10615,0.10113,0.09619,0.09133,0.08655,0.08187,0.07729,0.07282,0.06848,0.06426,0.06017,0.05622,0.05242,0.04877]},{"n":5,"l":2,"fam":0,"mem":[0,1,2,3],"T":7.0484,"out":[0.28742,0.29243,0.29733,0.30215,0.3069,0.31157,0.31615,0.32064,0.32501,0.32928,0.33342,0.33742,0.34128,0.34499,0.34853,0.3519,0.45667,0.46968,0.47859,0.48584,0.68633,0.71391,0.73739,0.75908,0.77981,0.79998,0.81982,0.83944,0.85891,0.87827,0.89753,0.9167],"inn":[0.28742,0.28248,0.27743,0.27233,0.2672,0.26203,0.25684,0.25162,0.24638,0.24113,0.23587,0.23059,0.22531,0.22003,0.21475,0.20948,0.20422,0.19896,0.19373,0.18851,0.18331,0.17813,0.17299,0.16787,0.16279,0.15775,0.15275,0.14779,0.14289,0.13803,0.13323,0.12849]},{"n":5,"l":2,"fam":1,"mem":[0],"T":7.4359,"out":[0.28742,0.29257,0.29759,0.30254,0.30741,0.3122,0.31689,0.32148,0.32595,0.3303,0.33452,0.33859,0.34251,0.34626,0.34983,0.35322,0.46323,0.47407,0.48228,0.669,0.70206,0.72758,0.75048,0.77209,0.79298,0.81346,0.83367,0.85371,0.87362,0.89343,0.91314,0.93274],"inn":[0.28742,0.28235,0.27715,0.27192,0.26664,0.26133,0.25599,0.25063,0.24525,0.23985,0.23444,0.22902,0.22359,0.21817,0.21275,0.20734,0.20194,0.19655,0.19117,0.18582,0.1805,0.1752,0.16993,0.1647,0.1595,0.15435,0.14925,0.1442,0.1392,0.13425,0.12937,0.12456]},{"n":6,"l":0,"fam":0,"mem":[0],"T":10.5963,"out":[0.01053,0.03541,0.05321,0.06769,0.08027,0.09155,0.10185,0.11135,0.12018,0.12842,0.13612,0.14332,0.15004,0.15631,0.16213,0.16751,0.17245,0.17696,0.18104,0.18468,0.26397,0.27306,0.2795,0.36199,0.37212,0.47025,0.60236,0.8272,0.89002,0.93212,0.96782,1.0]}],"shells":{"1s":0.02,"2s":0.071,"2p":0.072,"3s":0.173,"3p":0.19,"3d":0.186,"4s":0.381,"4p":0.439,"4d":0.503,"4f":0.711,"5s":0.918,"5p":1.178,"5d":2.249,"6s":2.837}},"W":{"sym":"W","name":"Wolfram","Z":74,"config":"[Xe] 4f¹⁴ 5d⁴ 6s²","rhoMax":1.640299,"orbs":[{"n":5,"l":0,"fam":0,"mem":[0],"T":9.5074,"out":[0.01058,0.03448,0.05178,0.06586,0.07811,0.0891,0.09915,0.10844,0.11709,0.12517,0.13275,0.13986,0.14654,0.15279,0.15863,0.16407,0.16911,0.17376,0.17802,0.18189,0.18538,0.26394,0.27314,0.27961,0.3598,0.37135,0.46745,0.61027,0.64872,0.67327,0.69407,0.71291]},{"n":5,"l":1,"fam":0,"mem":[0,1,2],"T":7.4919,"out":[0.20005,0.20507,0.20991,0.21466,0.21932,0.2239,0.22836,0.23272,0.23697,0.24108,0.24506,0.2489,0.25258,0.25611,0.25947,0.26265,0.26565,0.34168,0.35489,0.36215,0.36773,0.46209,0.47539,0.62091,0.6526,0.67366,0.69165,0.70806,0.72349,0.73826,0.75255,0.76648],"inn":[0.20005,0.19519,0.19016,0.18507,0.17994,0.17476,0.16955,0.16431,0.15905,0.15377,0.14848,0.1432,0.13791,0.13265,0.1274,0.12217,0.11699,0.11184,0.10675,0.10172,0.09676,0.09188,0.08709,0.08238,0.07779,0.0733,0.06894,0.0647,0.06059,0.05663,0.05281,0.04914]},{"n":5,"l":2,"fam":0,"mem":[0,1,2,3],"T":6.9697,"out":[0.28846,0.29353,0.29841,0.30322,0.30796,0.31261,0.31718,0.32165,0.32602,0.33027,0.3344,0.33839,0.34224,0.34595,0.34949,0.35286,0.4561,0.46979,0.47882,0.48612,0.67902,0.70649,0.72939,0.75035,0.77028,0.78962,0.8086,0.82735,0.84596,0.86447,0.88291,0.90128],"inn":[0.28846,0.28361,0.27857,0.27349,0.26837,0.26322,0.25804,0.25284,0.24762,0.24238,0.23712,0.23186,0.2266,0.22133,0.21606,0.2108,0.20554,0.2003,0.19507,0.18985,0.18466,0.17949,0.17435,0.16924,0.16417,0.15913,0.15413,0.14917,0.14427,0.13941,0.13461,0.12987]},{"n":5,"l":2,"fam":1,"mem":[0],"T":7.3559,"out":[0.28846,0.29367,0.29868,0.30361,0.30847,0.31324,0.31792,0.32249,0.32695,0.33129,0.3355,0.33957,0.34348,0.34722,0.3508,0.35419,0.46318,0.47428,0.48257,0.66094,0.69492,0.71995,0.74215,0.76297,0.78302,0.80262,0.82194,0.8411,0.86014,0.87909,0.89798,0.91679],"inn":[0.28846,0.28347,0.2783,0.27307,0.26781,0.26252,0.25719,0.25184,0.24647,0.24109,0.23569,0.23028,0.22487,0.21945,0.21404,0.20864,0.20325,0.19786,0.1925,0.18715,0.18183,0.17654,0.17128,0.16605,0.16086,0.15571,0.1506,0.14555,0.14054,0.1356,0.13072,0.1259]},{"n":6,"l":0,"fam":0,"mem":[0],"T":10.6004,"out":[0.01058,0.03558,0.05348,0.06802,0.08066,0.092,0.10235,0.1119,0.12077,0.12905,0.13678,0.14401,0.15077,0.15707,0.16291,0.16832,0.17328,0.17781,0.18191,0.18557,0.26521,0.27433,0.28078,0.36355,0.37368,0.47192,0.60321,0.82923,0.89024,0.93209,0.96776,1.0]}],"shells":{"1s":0.019,"2s":0.07,"2p":0.071,"3s":0.17,"3p":0.187,"3d":0.182,"4s":0.374,"4p":0.43,"4d":0.491,"4f":0.669,"5s":0.892,"5p":1.135,"5d":2.062,"6s":2.754}},"Cu":{"sym":"Cu","name":"Kupfer","Z":29,"config":"[Ar] 3d¹⁰ 4s¹","rhoMax":1.582663,"orbs":[{"n":3,"l":0,"fam":0,"mem":[0],"T":8.0809,"out":[0.01452,0.04518,0.06775,0.08617,0.10222,0.11667,0.1299,0.14218,0.15365,0.16443,0.17459,0.18418,0.19324,0.20181,0.2099,0.21752,0.22468,0.23138,0.23762,0.24341,0.24874,0.25361,0.35164,0.37632,0.3887,0.39796,0.54934,0.57649,0.59719,0.6153,0.63195,0.64765]},{"n":3,"l":1,"fam":0,"mem":[0,1,2],"T":5.9482,"out":[0.2823,0.28886,0.29526,0.30159,0.30784,0.31402,0.32011,0.3261,0.33199,0.33776,0.3434,0.34891,0.35428,0.35949,0.36453,0.36939,0.37406,0.37852,0.38278,0.52322,0.54999,0.56735,0.58212,0.59559,0.60828,0.62046,0.63228,0.64385,0.65523,0.66646,0.67759,0.68863],"inn":[0.2823,0.2759,0.26935,0.26275,0.25613,0.24947,0.24279,0.2361,0.22939,0.22268,0.21597,0.20926,0.20256,0.19588,0.18923,0.1826,0.17601,0.16947,0.16297,0.15653,0.15016,0.14386,0.13763,0.1315,0.12546,0.11953,0.11371,0.108,0.10243,0.09698,0.09168,0.08653]},{"n":3,"l":2,"fam":0,"mem":[0,1,2,3],"T":5.7169,"out":[0.447,0.45599,0.46481,0.47373,0.48274,0.49185,0.50107,0.51041,0.51988,0.52949,0.53925,0.54919,0.55931,0.56964,0.5802,0.591,0.60206,0.61339,0.62503,0.63697,0.64923,0.66183,0.67478,0.68809,0.70176,0.71581,0.73023,0.74502,0.76019,0.77572,0.79161,0.80783],"inn":[0.447,0.43859,0.43002,0.42151,0.41309,0.40473,0.39644,0.38821,0.38005,0.37196,0.36392,0.35595,0.34805,0.34021,0.33243,0.32471,0.31706,0.30947,0.30194,0.29448,0.28708,0.27975,0.27248,0.26527,0.25814,0.25107,0.24407,0.23715,0.23029,0.22351,0.21681,0.21018]},{"n":3,"l":2,"fam":1,"mem":[0],"T":6.029,"out":[0.447,0.45623,0.46529,0.47445,0.48372,0.49309,0.50257,0.51218,0.52193,0.53184,0.54191,0.55216,0.56263,0.57331,0.58424,0.59543,0.60691,0.61868,0.63077,0.6432,0.65597,0.66911,0.68262,0.69651,0.7108,0.72547,0.74055,0.75601,0.77187,0.7881,0.80469,0.82162],"inn":[0.447,0.43836,0.42955,0.42083,0.41218,0.40361,0.3951,0.38667,0.3783,0.37,0.36177,0.35361,0.34551,0.33748,0.32951,0.32161,0.31378,0.30602,0.29832,0.29069,0.28312,0.27563,0.2682,0.26085,0.25356,0.24635,0.23921,0.23215,0.22517,0.21827,0.21145,0.20471]},{"n":4,"l":0,"fam":0,"mem":[0],"T":9.5363,"out":[0.01452,0.04738,0.07115,0.09051,0.10736,0.1225,0.13636,0.14918,0.16114,0.17234,0.18286,0.19275,0.20204,0.21078,0.21895,0.22659,0.23369,0.24024,0.24626,0.25174,0.25668,0.37189,0.38588,0.39585,0.5297,0.55145,0.80459,0.85823,0.89963,0.93586,0.969,1.0]}],"shells":{"1s":0.05,"2s":0.196,"2p":0.206,"3s":0.575,"3p":0.705,"3d":1.27,"4s":2.445}}};
+</script>
+<script>
+/* Rechenkern „Bindungskurve“. Kennt keine Knöpfe und kein Bild.
+   1. Universelle Bindungskurve für Metalle (Rose, Smith, Guinea und Ferrante 1984): Energie je Atom über dem Abstand,
+      gebaut aus drei Messwerten je Metall (Bindungsenergie, Atomvolumen, Kompressionsmodul). Daraus Kraft, allseitige
+      Spannung, Wendepunkt und eine Abschätzung der Wärmeausdehnung (Grüneisen-Zahl nach Dugdale und MacDonald).
+   2. Elastische Kennwerte aus den drei elastischen Konstanten des Einkristalls (E-Modul des Vielkristalls als Mittel
+      nach Hill, E-Modul entlang Würfelkante und Raumdiagonale).
+   3. Wärmebewegung: kleiner Kristall ohne Ränder, jedes Atom mit dem Kraftmodell gerechnet (krz: Finnis und Sinclair,
+      Kupfer: Cleri und Rosato), Wärmebad nach Langevin, auf Wunsch mit nachgiebigem Kasten (Druck null).
+   Einheiten: Å, eV, fs, K, atomare Masseneinheit. */
+var Bindung = (function () {
+  'use strict';
+  var KB = 8.617333e-5, GPA = 160.21766, ACC = 9.648533e-3, NANO = 1.602177;   // eV/Å³ in GPa; eV/(Å u) in Å/fs²; eV/Å in nN
+  // Messwerte: a Gitterkonstante (Å), ec Bindungsenergie (eV), tm Schmelzpunkt (K), c11, c12, c44 elastische Konstanten (GPa),
+  // eTab E-Modul (GPa), nuTab Querkontraktionszahl, alphaTab Ausdehnungskoeffizient (1e-6 je K). fs und cr: Kraftmodell.
+  var METALS = {
+    Fe: { name: 'Eisen', a: 2.8665, ec: 4.28, mass: 55.845, tm: 1811, c11: 243.1, c12: 138.1, c44: 121.9, eTab: 211, nuTab: 0.29, alphaTab: 11.8,
+      fs: [3.569745, 1.828905, 1.8, 3.40, 1.2371147, -0.3592185, -0.0385607] },
+    Cr: { name: 'Chrom', a: 2.8845, ec: 4.10, mass: 51.9961, tm: 2180, c11: 387.2, c12: 103.5, c44: 100.8, eTab: 279, nuTab: 0.21, alphaTab: 4.9,
+      fs: [3.915720, 1.453418, 1.8, 2.90, 29.1429813, -23.3975027, 4.7578297] },
+    Mo: { name: 'Molybdän', a: 3.1472, ec: 6.82, mass: 95.95, tm: 2896, c11: 464.8, c12: 161.5, c44: 108.9, eTab: 329, nuTab: 0.31, alphaTab: 4.8,
+      fs: [4.114825, 1.887117, 0.0, 3.25, 43.4475218, -31.9332978, 6.0804249] },
+    Ta: { name: 'Tantal', a: 3.3058, ec: 8.10, mass: 180.9479, tm: 3290, c11: 266.0, c12: 161.2, c44: 82.4, eTab: 186, nuTab: 0.34, alphaTab: 6.3,
+      fs: [4.076980, 2.591061, 0.0, 4.20, 1.2157373, 0.0271471, -0.1217350] },
+    W: { name: 'Wolfram', a: 3.1652, ec: 8.90, mass: 183.84, tm: 3695, c11: 522.5, c12: 204.4, c44: 160.6, eTab: 411, nuTab: 0.28, alphaTab: 4.5,
+      fs: [4.400224, 1.896373, 0.0, 3.25, 47.1346499, -33.7665655, 6.2541999] },
+    Cu: { name: 'Kupfer', kfz: true, a: 3.615, ec: 3.49, mass: 63.546, tm: 1358, c11: 176.3, c12: 124.6, c44: 82.2, eTab: 130, nuTab: 0.34, alphaTab: 16.5,
+      cr: [0.0855, 1.2240, 10.960, 2.278] }
+  };
+
+  // ---------- 1 Universelle Bindungskurve. s = Abstand geteilt durch Ruheabstand (Gitter gleichmäßig gedehnt).
+  function curve(sym) {
+    var m = METALS[sym], per = m.kfz ? 4 : 2, omega = m.a * m.a * m.a / per, rws = Math.pow(3 * omega / (4 * Math.PI), 1 / 3);
+    var K = (m.c11 + 2 * m.c12) / 3, Kev = K / GPA, l = Math.sqrt(m.ec / (12 * Math.PI * Kev * rws)), eta = rws / l;
+    var r0 = m.kfz ? m.a / Math.SQRT2 : m.a * Math.sqrt(3) / 2;
+    var c = { sym: sym, omega: omega, rws: rws, l: l, r0: r0, K: K, ec: m.ec };
+    c.energy = function (s) { var x = (s - 1) * eta; return -m.ec * (1 + x) * Math.exp(-x); };            // eV je Atom
+    c.dEds = function (s) { var x = (s - 1) * eta; return m.ec * x * Math.exp(-x) * eta; };
+    c.force = function (s) { return c.dEds(s) / r0; };                                                   // eV/Å, positiv = zieht zurück
+    c.stress = function (s) { return c.dEds(s) / (3 * omega * s * s) * GPA; };                           // allseitiger Zug in GPa
+    c.stiffness = m.ec * eta * eta / (r0 * r0);                                                           // Steigung der Kraftkurve in der Ruhelage, eV/Å²
+    c.Kp = 1 + 2 * eta / 3;                                                                               // Druckabhängigkeit von K
+    c.gamma = (c.Kp - 1) / 2;                                                                             // Grüneisen-Zahl nach Dugdale und MacDonald
+    c.alpha = c.gamma * KB / (Kev * omega) * 1e6;                                                         // Ausdehnungskoeffizient, 1e-6 je K
+    c.sInflect = 1 + 1 / eta;                                                                             // größte Rückstellkraft
+    c.fMax = c.force(c.sInflect);
+    // größter allseitiger Zug (liegt etwas vor dem Wendepunkt)
+    var best = 0, sBest = 1;
+    for (var s = 1; s < 1.6; s += 0.0005) { var v = c.stress(s); if (v > best) { best = v; sBest = s; } }
+    c.stressMax = best; c.sStressMax = sBest;
+    return c;
+  }
+
+  // ---------- 2 Elastische Kennwerte aus c11, c12, c44 (GPa)
+  function elastic(sym) {
+    var m = METALS[sym], c11 = m.c11, c12 = m.c12, c44 = m.c44, K = (c11 + 2 * c12) / 3;
+    var gv = (c11 - c12 + 3 * c44) / 5, gr = 5 * (c11 - c12) * c44 / (4 * c44 + 3 * (c11 - c12)), G = (gv + gr) / 2;
+    var den = (c11 - c12) * (c11 + 2 * c12), s11 = (c11 + c12) / den, s12 = -c12 / den, s44 = 1 / c44;
+    return { K: K, G: G, E: 9 * K * G / (3 * K + G), nu: (3 * K - 2 * G) / (2 * (3 * K + G)), e100: 1 / s11, e111: 1 / (s11 - 2 / 3 * (s11 - s12 - s44 / 2)),
+      aniso: 2 * c44 / (c11 - c12) };
+  }
+
+  // ---------- 3 Kristall ohne Ränder mit Kraftmodell. n Zellen je Kante.
+  function crystal(sym, n, seed) {
+    var m = METALS[sym], kfz = !!m.kfz, basis = kfz ? [0, 0, 0, 0.5, 0.5, 0, 0.5, 0, 0.5, 0, 0.5, 0.5] : [0, 0, 0, 0.5, 0.5, 0.5], nb = basis.length / 3;
+    var N = n * n * n * nb, a = m.a, r0 = kfz ? a / Math.SQRT2 : a * Math.sqrt(3) / 2;
+    var site = new Float64Array(3 * N), pos = new Float64Array(3 * N), vel = new Float64Array(3 * N), f = new Float64Array(3 * N), ref = new Float64Array(3 * N);
+    var rho = new Float64Array(N), k = 0, i, j, x, y, z, b;
+    for (x = 0; x < n; x++) for (y = 0; y < n; y++) for (z = 0; z < n; z++) for (b = 0; b < nb; b++) {
+      site[k++] = (x + basis[3 * b]) * a; site[k++] = (y + basis[3 * b + 1]) * a; site[k++] = (z + basis[3 * b + 2]) * a;
+    }
+    // Kraftmodell: Reichweite rc, bei Kupfer weich abgeschnitten zwischen r1 und rc
+    var fsd, fsA, fsb, fsc, c0, c1, c2, crA, crXi, crP, crQ, r1, rc;
+    if (kfz) { crA = m.cr[0]; crXi = m.cr[1]; crP = m.cr[2]; crQ = m.cr[3]; r1 = 2.28 * r0; rc = 2.40 * r0; }
+    else { fsd = m.fs[0]; fsA = m.fs[1]; fsb = m.fs[2]; fsc = m.fs[3]; c0 = m.fs[4]; c1 = m.fs[5]; c2 = m.fs[6]; rc = Math.max(fsd, fsc); }
+    var SKIN = 0.6, cap = N * (kfz ? 110 : 40), pi = new Int32Array(cap), pj = new Int32Array(cap), np = 0;
+    var gphi = new Float64Array(cap), gdv = new Float64Array(cap), gdphi = new Float64Array(cap), gr = new Float64Array(cap), gx = new Float64Array(3 * cap);
+    var st = { sym: sym, N: N, n: n, a: a, r0: r0, scale: 1, L: n * a, pos: pos, vel: vel, site: site, temp: 0, dt: 2, time: 0, free: false, energy: 0, virial: 0,
+      kfz: kfz, mass: m.mass, steps: 0 };
+    var s32 = (seed | 0) || 1, spare = null;
+    function rnd() { s32 ^= s32 << 13; s32 ^= s32 >>> 17; s32 ^= s32 << 5; return ((s32 >>> 0) + 0.5) / 4294967296; }
+    function gauss() {
+      if (spare !== null) { var v = spare; spare = null; return v; }
+      var u = Math.sqrt(-2 * Math.log(rnd())), w = 2 * Math.PI * rnd();
+      spare = u * Math.sin(w); return u * Math.cos(w);
+    }
+    function place() { for (var q = 0; q < 3 * N; q++) pos[q] = site[q] * st.scale; st.L = n * a * st.scale; }
+    function buildList() {
+      var L = st.L, cut = rc + SKIN, cut2 = cut * cut;
+      np = 0;
+      for (i = 0; i < N; i++) {
+        var xi = pos[3 * i], yi = pos[3 * i + 1], zi = pos[3 * i + 2];
+        for (j = i + 1; j < N; j++) {
+          var dx = pos[3 * j] - xi, dy = pos[3 * j + 1] - yi, dz = pos[3 * j + 2] - zi;
+          dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); dz -= L * Math.round(dz / L);
+          if (dx * dx + dy * dy + dz * dz < cut2) {
+            if (np === cap) throw new Error('Nachbarliste voll');
+            pi[np] = i; pj[np] = j; np++;
+          }
+        }
+      }
+      ref.set(pos);
+    }
+    function listStale() {
+      var lim = SKIN * SKIN / 4;
+      for (var q = 0; q < 3 * N; q += 3) {
+        var dx = pos[q] - ref[q], dy = pos[q + 1] - ref[q + 1], dz = pos[q + 2] - ref[q + 2];
+        if (dx * dx + dy * dy + dz * dz > lim) return true;
+      }
+      return false;
+    }
+    // Kräfte, Energie und Virial (Summe r · dE/dr über alle Paare)
+    function forces() {
+      var L = st.L, e = 0, w = 0, band = 0, p, r, dx, dy, dz, V, dV, ph, dph, t;
+      rho.fill(0); f.fill(0);
+      for (p = 0; p < np; p++) {
+        i = pi[p]; j = pj[p];
+        dx = pos[3 * j] - pos[3 * i]; dy = pos[3 * j + 1] - pos[3 * i + 1]; dz = pos[3 * j + 2] - pos[3 * i + 2];
+        dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); dz -= L * Math.round(dz / L);
+        r = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        gr[p] = r; gx[3 * p] = dx; gx[3 * p + 1] = dy; gx[3 * p + 2] = dz;
+        if (r >= rc) { gphi[p] = 0; gdphi[p] = 0; gdv[p] = 0; continue; }
+        if (kfz) {
+          var S = 1, dS = 0;
+          if (r > r1) { t = (r - r1) / (rc - r1); S = 1 - t * t * t * (10 - 15 * t + 6 * t * t); dS = -30 * t * t * (1 - t) * (1 - t) / (rc - r1); }
+          var rep = 2 * crA * Math.exp(-crP * (r / r0 - 1)), bnd = crXi * crXi * Math.exp(-2 * crQ * (r / r0 - 1));
+          V = rep * S; dV = rep * (-crP / r0) * S + rep * dS;
+          ph = bnd * S; dph = bnd * (-2 * crQ / r0) * S + bnd * dS;
+        } else {
+          V = 0; dV = 0; ph = 0; dph = 0;
+          if (r < fsc) { t = r - fsc; var poly = c0 + c1 * r + c2 * r * r; V = t * t * poly; dV = 2 * t * poly + t * t * (c1 + 2 * c2 * r); }
+          if (r < fsd) { t = r - fsd; ph = t * t + fsb * t * t * t / fsd; dph = 2 * t + 3 * fsb * t * t / fsd; }
+        }
+        e += V; gdv[p] = dV; gphi[p] = ph; gdphi[p] = dph;
+        rho[i] += ph; rho[j] += ph;
+      }
+      var amp = kfz ? 1 : fsA;
+      for (i = 0; i < N; i++) { var sq = Math.sqrt(rho[i] > 1e-30 ? rho[i] : 1e-30); band -= amp * sq; rho[i] = 0.5 * amp / sq; }
+      st.ePair = e; st.eBand = band; e += band;
+      for (p = 0; p < np; p++) {
+        r = gr[p];
+        if (r >= rc) continue;
+        i = pi[p]; j = pj[p];
+        var dE = gdv[p] - (rho[i] + rho[j]) * gdphi[p], g = dE / r;
+        w += dE * r;
+        f[3 * i] += g * gx[3 * p]; f[3 * i + 1] += g * gx[3 * p + 1]; f[3 * i + 2] += g * gx[3 * p + 2];
+        f[3 * j] -= g * gx[3 * p]; f[3 * j + 1] -= g * gx[3 * p + 1]; f[3 * j + 2] -= g * gx[3 * p + 2];
+      }
+      st.energy = e; st.virial = w;
+    }
+    function kinetic() { var sum = 0; for (var q = 0; q < 3 * N; q++) sum += vel[q] * vel[q]; return st.mass * sum / (3 * N * KB * ACC); }   // Temperatur in K
+    st.setScale = function (s) { st.scale = s; place(); buildList(); forces(); };
+    st.force = f;
+    st.refresh = function () { buildList(); forces(); };          // nach einer Änderung der Lagen von außen
+    st.setTemp = function (T) { st.temp = T; };
+    // Neu beginnen: Atome auf ihre Plätze, Geschwindigkeiten passend zur Temperatur
+    st.reset = function (T) {
+      st.temp = T === undefined ? st.temp : T; st.scale = 1; st.time = 0; st.steps = 0; place();
+      var sig = Math.sqrt(KB * st.temp / st.mass * ACC), q, cx = 0, cy = 0, cz = 0;
+      for (q = 0; q < 3 * N; q++) vel[q] = sig * gauss();
+      for (q = 0; q < 3 * N; q += 3) { cx += vel[q]; cy += vel[q + 1]; cz += vel[q + 2]; }
+      for (q = 0; q < 3 * N; q += 3) { vel[q] -= cx / N; vel[q + 1] -= cy / N; vel[q + 2] -= cz / N; }
+      buildList(); forces(); clearStats();
+    };
+    // Zeitschritte: Geschwindigkeits-Verlet, Wärmebad nach Langevin (Abklingzeit 200 fs). free: Kasten gibt dem Druck nach.
+    st.step = function (count) {
+      var dt = st.dt, half = 0.5 * dt * ACC / st.mass, c1 = Math.exp(-dt / 200), c2 = Math.sqrt((1 - c1 * c1) * KB * st.temp / st.mass * ACC), q;
+      var Kev = (m.c11 + 2 * m.c12) / 3 / GPA;
+      for (var h = 0; h < count; h++) {
+        for (q = 0; q < 3 * N; q++) { vel[q] += half * f[q]; pos[q] += dt * vel[q]; }
+        if (listStale()) buildList();
+        forces();
+        var cx = 0, cy = 0, cz = 0;
+        for (q = 0; q < 3 * N; q++) vel[q] = c1 * (vel[q] + half * f[q]) + c2 * gauss();
+        for (q = 0; q < 3 * N; q += 3) { cx += vel[q]; cy += vel[q + 1]; cz += vel[q + 2]; }
+        for (q = 0; q < 3 * N; q += 3) { vel[q] -= cx / N; vel[q + 1] -= cy / N; vel[q + 2] -= cz / N; }
+        st.time += dt; st.steps++;
+        if (st.free) {
+          // Kasten dehnt sich, bis der Druck im Mittel null ist (weiche Kopplung, 400 fs)
+          var V = st.L * st.L * st.L, P = (N * KB * kinetic() - st.virial / 3) / V, mu = 1 + dt / 400 * P / (3 * Kev);
+          if (mu > 1.002) mu = 1.002; else if (mu < 0.998) mu = 0.998;
+          st.scale *= mu; st.L *= mu;
+          for (q = 0; q < 3 * N; q++) { pos[q] *= mu; ref[q] *= mu; }
+        }
+        if (st.steps % 5 === 0) sample();
+      }
+    };
+    // Paare nächster Nachbarn (aus den Gitterplätzen), für die Verteilung ihres Abstands
+    var nn = [], Lr = n * a;
+    for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) {
+      var ax = site[3 * j] - site[3 * i], ay = site[3 * j + 1] - site[3 * i + 1], az = site[3 * j + 2] - site[3 * i + 2];
+      ax -= Lr * Math.round(ax / Lr); ay -= Lr * Math.round(ay / Lr); az -= Lr * Math.round(az / Lr);
+      if (ax * ax + ay * ay + az * az < 1.1 * r0 * r0) nn.push(i, j);
+    }
+    st.nn = new Int32Array(nn);
+    // Verteilung: BINS Fächer zwischen HLO und HHI (in Vielfachen des Ruheabstands)
+    var BINS = 66, HLO = 0.70, HHI = 1.36;
+    st.hist = new Float64Array(BINS); st.histLo = HLO; st.histHi = HHI;
+    var disp = new Float64Array(3 * N);
+    // Verschiebung jedes Atoms gegen seinen Gitterplatz, ohne die Drift des ganzen Kristalls. Gibt das mittlere Quadrat zurück.
+    st.displacements = function (out) {
+      var L = st.L, sc = st.scale, cx = 0, cy = 0, cz = 0, q, dx, dy, dz, sum = 0;
+      for (q = 0; q < 3 * N; q += 3) {
+        dx = pos[q] - site[q] * sc; dy = pos[q + 1] - site[q + 1] * sc; dz = pos[q + 2] - site[q + 2] * sc;
+        dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); dz -= L * Math.round(dz / L);
+        out[q] = dx; out[q + 1] = dy; out[q + 2] = dz; cx += dx; cy += dy; cz += dz;
+      }
+      cx /= N; cy /= N; cz /= N;
+      for (q = 0; q < 3 * N; q += 3) { out[q] -= cx; out[q + 1] -= cy; out[q + 2] -= cz; sum += out[q] * out[q] + out[q + 1] * out[q + 1] + out[q + 2] * out[q + 2]; }
+      return sum / N;
+    };
+    // Laufende Mittelwerte über etwa die letzte Pikosekunde
+    var S = { u2: 0, t: 0, p: 0, sc: 1, r: r0, n: 0 };
+    function clearStats() { S.u2 = 0; S.t = st.temp; S.p = 0; S.sc = st.scale; S.r = r0 * st.scale; S.n = 0; st.hist.fill(0); }
+    function sample() {
+      var L = st.L, u2 = st.displacements(disp), V = L * L * L, T = kinetic(), P = (N * KB * T - st.virial / 3) / V * GPA, w = S.n < 100 ? 1 / (S.n + 1) : 0.01;
+      var h = st.hist, pairs = st.nn, sum = 0, k, dx, dy, dz, r, b, keep = 1 - w, add = w / (pairs.length / 2);
+      for (k = 0; k < BINS; k++) h[k] *= keep;
+      for (k = 0; k < pairs.length; k += 2) {
+        dx = pos[3 * pairs[k + 1]] - pos[3 * pairs[k]]; dy = pos[3 * pairs[k + 1] + 1] - pos[3 * pairs[k] + 1]; dz = pos[3 * pairs[k + 1] + 2] - pos[3 * pairs[k] + 2];
+        dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); dz -= L * Math.round(dz / L);
+        r = Math.sqrt(dx * dx + dy * dy + dz * dz); sum += r;
+        b = Math.floor((r / r0 - HLO) / (HHI - HLO) * BINS);
+        if (b >= 0 && b < BINS) h[b] += add;
+      }
+      S.u2 += (u2 - S.u2) * w; S.t += (T - S.t) * w; S.p += (P - S.p) * w; S.sc += (st.scale - S.sc) * w; S.r += (sum / (pairs.length / 2) - S.r) * w; S.n++;
+    }
+    st.clearStats = clearStats;
+    st.stats = function () { return { u: Math.sqrt(S.u2), temp: S.t, pressure: S.p, scale: S.sc, meanNN: S.r, samples: S.n }; };
+    // Energie je Atom des ruhenden Gitters bei der Dehnung s (für die Kurve des Kraftmodells)
+    st.staticEnergy = function (s) {
+      var keepPos = new Float64Array(pos), keepScale = st.scale, keepL = st.L, e;
+      st.scale = s; place(); buildList(); forces(); e = st.energy / N;
+      st.scale = keepScale; st.L = keepL; pos.set(keepPos); buildList(); forces();
+      return e;
+    };
+    st.pressure = function () { return (N * KB * kinetic() - st.virial / 3) / (st.L * st.L * st.L) * GPA; };
+    st.kinetic = kinetic;
+    st.reset(0);
+    return st;
+  }
+  // ---------- 4 Kraftmodell für das ruhende, gleichmäßig gedehnte Gitter: Summe über die Nachbarschalen.
+  // Liefert je Atom die Energie und ihre beiden Anteile: Abstoßung (Paar-Anteil) und Anziehung (Anteil der gemeinsamen Elektronen).
+  function lattice(sym) {
+    var m = METALS[sym], kfz = !!m.kfz, a = m.a, r0 = kfz ? a / Math.SQRT2 : a * Math.sqrt(3) / 2, rc, r1 = 0, amp = 1, V, phi;
+    if (kfz) {
+      var A = m.cr[0], xi = m.cr[1], P = m.cr[2], Q = m.cr[3];
+      r1 = 2.28 * r0; rc = 2.40 * r0;
+      var taper = function (r) { if (r <= r1) return 1; var t = (r - r1) / (rc - r1); return 1 - t * t * t * (10 - 15 * t + 6 * t * t); };
+      V = function (r) { return 2 * A * Math.exp(-P * (r / r0 - 1)) * taper(r); };
+      phi = function (r) { return xi * xi * Math.exp(-2 * Q * (r / r0 - 1)) * taper(r); };
+    } else {
+      var d = m.fs[0], beta = m.fs[2], c = m.fs[3], c0 = m.fs[4], c1 = m.fs[5], c2 = m.fs[6];
+      amp = m.fs[1]; rc = Math.max(d, c);
+      V = function (r) { return r < c ? (r - c) * (r - c) * (c0 + c1 * r + c2 * r * r) : 0; };
+      phi = function (r) { return r < d ? (r - d) * (r - d) + beta * (r - d) * (r - d) * (r - d) / d : 0; };
+    }
+    var SMIN = 0.8, R = rc / SMIN, n = Math.ceil(2 * R / a) + 1, dist = [], i, j, k;
+    for (i = -n; i <= n; i++) for (j = -n; j <= n; j++) for (k = -n; k <= n; k++) {
+      if (!i && !j && !k) continue;
+      if (kfz ? ((i + j + k) & 1) : !((i & 1) === (j & 1) && (j & 1) === (k & 1))) continue;
+      var r = 0.5 * a * Math.sqrt(i * i + j * j + k * k);
+      if (r < R) dist.push(r);
+    }
+    return { sMin: SMIN, r0: r0, rc: rc, parts: function (s) {
+      var pair = 0, rho = 0;
+      for (var q = 0; q < dist.length; q++) { var r = dist[q] * s; if (r < rc) { pair += V(r); rho += phi(r); } }
+      var band = -amp * Math.sqrt(rho);
+      return { pair: 0.5 * pair, band: band, total: 0.5 * pair + band };
+    } };
+  }
+  return { METALS: METALS, curve: curve, elastic: elastic, crystal: crystal, lattice: lattice, KB: KB, GPA: GPA, NANO: NANO };
+})();
+</script>
+<script>
+var AtomCore = (function () {
+  'use strict';
+  // Real orbital angular functions on the unit sphere, grouped into families of identical shape.
+  var ANG = {
+    0: [{ amax: 1, f: [function () { return 1; }] }],
+    1: [{ amax: 1, f: [
+      function (x, y, z) { return x; },
+      function (x, y, z) { return y; },
+      function (x, y, z) { return z; }] }],
+    2: [{ amax: 1, f: [
+      function (x, y, z) { return x * x - y * y; },
+      function (x, y, z) { return 2 * x * y; },
+      function (x, y, z) { return 2 * x * z; },
+      function (x, y, z) { return 2 * y * z; }] },
+    { amax: 2, f: [function (x, y, z) { return 3 * z * z - 1; }] }],
+    3: [{ amax: 1, f: [
+      function (x, y, z) { return x * (x * x - 3 * y * y); },
+      function (x, y, z) { return y * (3 * x * x - y * y); }] },
+    { amax: 1.377065, f: [
+      function (x, y, z) { return x * (5 * z * z - 1); },
+      function (x, y, z) { return y * (5 * z * z - 1); }] },
+    { amax: 2, f: [function (x, y, z) { return z * (5 * z * z - 3); }] },
+    { amax: 0.3849, f: [
+      function (x, y, z) { return z * (x * x - y * y); },
+      function (x, y, z) { return 2 * x * y * z; }] }]
+  };
+  var COLORS = [[1.0, 0.85, 0.54], [0.37, 0.82, 1.0], [0.44, 0.96, 0.65], [1.0, 0.44, 0.82]];
+  var EPS = 1e-3, QUARTER = Math.PI / 4;
+
+  // Triangle mesh of one orbital's 90 % boundary surface (outer and inner sheet of every lobe).
+  // o: {n, l, fam, T, out[], inn[]} from the solver tables; mi: member index within the family.
+  function buildMesh(o, mi, nmax, rref, nmin) {
+    var K = o.out.length, T = o.T, rmax = o.out[K - 1], rpk = o.out[0];
+    var fam = ANG[o.l][o.fam], fn = fam.f[mi], amax = fam.amax, isS = o.l === 0;
+    var N = Math.max(nmin || 14, Math.min(nmax, Math.round(nmax * Math.sqrt(rmax / (rref || 1)))));
+    var per = (N + 1) * (N + 1), nv1 = 6 * per, sheets = isS ? 1 : 2;
+    var pos = new Float32Array(nv1 * sheets * 3), nrm = new Int8Array(nv1 * sheets * 3);
+    var inside = new Uint8Array(nv1);
+    function put(v, r, x, y, z, nx, ny, nz) {
+      var q = nx * nx + ny * ny + nz * nz;
+      if (!(q > 1e-20) || !isFinite(q)) { nx = x; ny = y; nz = z; q = 1; }
+      q = 127 / Math.sqrt(q);
+      pos[3 * v] = r * x; pos[3 * v + 1] = r * y; pos[3 * v + 2] = r * z;
+      nrm[3 * v] = nx * q; nrm[3 * v + 1] = ny * q; nrm[3 * v + 2] = nz * q;
+    }
+    for (var face = 0; face < 6; face++) {
+      for (var j = 0; j <= N; j++) {
+        var b = Math.tan((2 * j / N - 1) * QUARTER);
+        for (var i = 0; i <= N; i++) {
+          var a = Math.tan((2 * i / N - 1) * QUARTER), x, y, z;
+          if (face === 0) { x = 1; y = a; z = b; }
+          else if (face === 1) { x = -1; y = b; z = a; }
+          else if (face === 2) { x = b; y = 1; z = a; }
+          else if (face === 3) { x = a; y = -1; z = b; }
+          else if (face === 4) { x = a; y = b; z = 1; }
+          else { x = b; y = a; z = -1; }
+          var inv = 1 / Math.sqrt(x * x + y * y + z * z);
+          x *= inv; y *= inv; z *= inv;
+          var v = face * per + j * (N + 1) + i;
+          if (isS) { inside[v] = 1; put(v, rmax, x, y, z, x, y, z); continue; }
+          var A = fn(x, y, z) / amax, a2 = A * A;
+          if (a2 < 1e-24) {
+            put(v, rpk, x, y, z, x, y, z); put(v + nv1, rpk, x, y, z, x, y, z);
+            continue;
+          }
+          var t = T + Math.log(a2);
+          var e1x, e1y, e1z, nn;
+          if (z < 0.9 && z > -0.9) { nn = 1 / Math.sqrt(x * x + y * y); e1x = y * nn; e1y = -x * nn; e1z = 0; }
+          else { nn = 1 / Math.sqrt(z * z + y * y); e1x = 0; e1y = z * nn; e1z = -y * nn; }
+          var e2x = y * e1z - z * e1y, e2y = z * e1x - x * e1z, e2z = x * e1y - y * e1x;
+          var A1 = fn(x + EPS * e1x, y + EPS * e1y, z + EPS * e1z) / amax;
+          var A2 = fn(x + EPS * e2x, y + EPS * e2y, z + EPS * e2z) / amax;
+          var g1 = 2 * (A1 - A) / (EPS * A), g2 = 2 * (A2 - A) / (EPS * A);
+          var gx = g1 * e1x + g2 * e2x, gy = g1 * e1y + g2 * e2y, gz = g1 * e1z + g2 * e2z;
+          if (t <= 0) {
+            put(v, rpk, x, y, z, -gx, -gy, -gz); put(v + nv1, rpk, x, y, z, -gx, -gy, -gz);
+            continue;
+          }
+          inside[v] = 1;
+          var u = Math.sqrt(t / T) * (K - 1), k = u | 0;
+          if (k > K - 2) k = K - 2;
+          var fr = u - k, dudt = (K - 1) / (2 * Math.sqrt(t * T) + 1e-9);
+          var ro = o.out[k] + fr * (o.out[k + 1] - o.out[k]);
+          var qo = (o.out[k + 1] - o.out[k]) * dudt / ro;
+          put(v, ro, x, y, z, x - qo * gx, y - qo * gy, z - qo * gz);
+          var ri = o.inn[k] + fr * (o.inn[k + 1] - o.inn[k]);
+          var qi = (o.inn[k + 1] - o.inn[k]) * dudt / ri;
+          put(v + nv1, ri, x, y, z, x - qi * gx, y - qi * gy, z - qi * gz);
+        }
+      }
+    }
+    var idx = new Uint16Array(6 * N * N * 6 * sheets), ni = 0;
+    for (face = 0; face < 6; face++) {
+      for (j = 0; j < N; j++) {
+        for (i = 0; i < N; i++) {
+          var v00 = face * per + j * (N + 1) + i, v10 = v00 + 1, v01 = v00 + N + 1, v11 = v01 + 1;
+          for (var s = 0; s < sheets; s++) {
+            var off = s * nv1;
+            if (inside[v00] || inside[v10] || inside[v11]) {
+              idx[ni++] = v00 + off; idx[ni++] = v10 + off; idx[ni++] = v11 + off;
+            }
+            if (inside[v00] || inside[v11] || inside[v01]) {
+              idx[ni++] = v00 + off; idx[ni++] = v11 + off; idx[ni++] = v01 + off;
+            }
+          }
+        }
+      }
+    }
+    return { n: o.n, l: o.l, r: rmax, pos: pos, nrm: nrm, idx: idx.subarray(0, ni), verts: nv1 * sheets };
+  }
+
+  function buildAtom(atom, nmax, rref, nmin) {
+    var meshes = [];
+    atom.orbs.forEach(function (o) {
+      o.mem.forEach(function (mi) { meshes.push(buildMesh(o, mi, nmax, rref, nmin)); });
+    });
+    return meshes;
+  }
+
+  // Atom z axis points up on screen; yaw turns about it, pitch tilts it towards the viewer.
+  // Returns a row-major 3x3 matrix: (x, y, z) -> (right, up, towards viewer).
+  function viewMatrix(yaw, pitch) {
+    var ca = Math.cos(yaw), sa = Math.sin(yaw), cb = Math.cos(pitch), sb = Math.sin(pitch);
+    var base = [1, 0, 0, 0, 0, 1, 0, -1, 0];
+    var ry = [ca, 0, sa, 0, 1, 0, -sa, 0, ca];
+    var rx = [1, 0, 0, 0, cb, -sb, 0, sb, cb];
+    return mul(rx, mul(ry, base));
+  }
+  function mul(p, q) {
+    var r = new Array(9);
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 3; j++) {
+        r[3 * i + j] = p[3 * i] * q[j] + p[3 * i + 1] * q[3 + j] + p[3 * i + 2] * q[6 + j];
+      }
+    }
+    return r;
+  }
+
+  return { buildMesh: buildMesh, buildAtom: buildAtom, viewMatrix: viewMatrix, COLORS: COLORS };
+})();
+</script>
+<script>
+/* 3D-Bühne: zeichnet den Kristall mit WebGL 2. Kennt keine Knöpfe und keine Rechnung.
+   Fassung für den Diffusions-Simulator, erweitert gegenüber "Kristall unter Schub":
+   - zwei Sätze von Orbitalflächen (Platz 0: Metall, Platz 1: kleines Atom wie Kohlenstoff, erkannt an der Größe unter 0,8),
+   - view.wrapX = false: der Kristall wiederholt sich nicht in x,
+   - view.noOcclude = true: keine Kugel verdeckt eine andere (für wenige Atome mit Orbitalen).
+   Zwei Darstellungen, zwischen denen "sheet" (0 bis 1) überblendet:
+   - Block (sheet = 0): alle Atome als Glaskugeln. Vordere Atome verdecken hintere, damit das Bild klar bleibt.
+     Jede Kugel zeigt die äußere d-Schale als gläsernen Rand und die Schalen darunter als hellen Kern.
+   - Schicht (sheet = 1): nur zwei Atomlagen. In der Nähe des Blickpunkts erscheinen statt der Kugeln die echten
+     Orbitalflächen aus der Schrödinger-Rechnung (AtomCore aus mesh.js), durchscheinend wie in den früheren Bildern. */
+var View3D = (function () {
+  'use strict';
+  var DCAM = '7.0', GAMMA0 = 0.3, BOHR_A = 0.529177, ZD = '0.22';
+  var S3 = Math.sqrt(3), S2 = Math.SQRT2, S6 = Math.sqrt(6);
+  // Kristallachsen [100], [010], [001] ausgedrückt in den Achsen des Simulators (krz: x = [111], y = [1-10], z = [11-2]).
+  // Für andere Gitter setzt die Seite view.model.
+  var MODEL = [1 / S3, 1 / S2, 1 / S6, 1 / S3, -1 / S2, 1 / S6, 1 / S3, 0, -2 / S6];
+  var CAM = 'uniform mat3 uRot; uniform vec2 uScale; uniform float uInv;';
+
+  var SPRITE_VS = '#version 300 es\n' +
+    'layout(location=0) in vec2 aCorner; layout(location=1) in vec3 aCenter; layout(location=2) in vec4 aTint; layout(location=3) in float aFlag; layout(location=4) in float aSize;\n' + CAM +
+    'uniform vec3 uTarget; uniform float uLx; uniform float uZOff; uniform float uPx; uniform float uRadius; uniform float uGain;\n' +
+    'uniform vec3 uColor; uniform float uUseTint; uniform float uLodR; uniform float uHide; uniform float uFogSpan; uniform float uFogMin;\n' +
+    'uniform float uSheet; uniform float uCopyVis; uniform float uOccluder; uniform float uCoreGain; uniform float uSmall;\n' +
+    'out vec2 vUV; out vec3 vCol; out vec3 vCore; out float vPx; out float vRad; out float vZ;\n' +
+    'void main() {\n' +
+    '  vec3 d = aCenter - uTarget; d.x -= uLx * floor(d.x / uLx + 0.5); d.z += uZOff;\n' +
+    '  float w = (uLodR > 0.0 ? 1.0 - smoothstep(0.72 * uLodR, uLodR, length(d)) : 0.0) * aFlag * uCopyVis * max(step(0.8, aSize), uSmall);\n' +
+    '  float vis = mix(1.0, aFlag * uCopyVis, uSheet);\n' +
+    '  if (uOccluder > 0.5) vis *= (1.0 - uSheet) * step(0.5, aTint.a);\n' +      // abgedunkelte Atome verdecken nichts
+    '  vec3 p = uRot * (d * uInv); float s = ' + DCAM + ' / (' + DCAM + ' - p.z);\n' +
+    '  float rad = uRadius * uInv * vis * aSize;\n' +
+    '  vec2 rn = rad * s * uScale;\n' +
+    '  gl_Position = vec4(p.xy * s * uScale + aCorner * rn, 0.0, 1.0);\n' +
+    '  vUV = aCorner; vPx = rn.y * uPx; vRad = rad; vZ = p.z;\n' +
+    '  float fog = mix(uFogMin, 1.0, pow(clamp(0.5 + p.z / (uInv * uFogSpan), 0.0, 1.0), 1.4));\n' +
+    '  fog = mix(fog, 1.0, 0.6 * clamp(aTint.a - 1.0, 0.0, 1.0));\n' +               // hervorgehobene Atome bleiben hell
+    '  vCol = mix(uColor * aTint.a, aTint.rgb, uUseTint) * uGain * fog * (1.0 - w * uHide);\n' +
+    '  vCore = vec3(1.0, 0.97, 0.90) * aTint.a * uCoreGain * fog;\n' +
+    '}';
+  var SPRITE_FS = '#version 300 es\nprecision highp float;\n' +
+    'in vec2 vUV; in vec3 vCol; in vec3 vCore; in float vPx; in float vRad; in float vZ;\n' +
+    'uniform float uKind; uniform float uFill; uniform float uBody; uniform float uDepthR; uniform float uBias; uniform float uCoreScale; out vec4 o;\n' +
+    'void main() {\n' +
+    '  float r2 = dot(vUV, vUV); if (r2 > 1.0) discard; float rho = sqrt(r2); float I = 0.0;\n' +
+    // Tiefe wie bei einer Kugel: Mitte am weitesten vorn
+    '  gl_FragDepth = clamp(0.5 - ' + ZD + ' * (vZ + sqrt(max(uDepthR * uDepthR - r2, 0.0)) * vRad + uBias), 0.0, 1.0);\n' +
+    '  if (uKind < 0.5) { float nz = sqrt(1.0 - r2); float e = 1.0 - nz; float e2 = e * e;\n' +
+    // gläserne Kugel: heller Rand; kleine Kugeln bekommen zusätzlich eine weiche Wölbung, damit man sie erkennt
+    '    float body = uBody * clamp(1.0 - (vPx - 5.0) / 45.0, 0.25, 1.0) * (0.30 + 0.70 * nz);\n' +
+    '    I = (uFill + body + (1.0 - uFill) * (0.8 * e2 * e2 * e2 + 0.2 * e2 * e)) * clamp((1.0 - rho) * vPx, 0.0, 1.0); }\n' +
+    // heller Kern in der Mitte: die Schalen unter der äußeren d-Schale
+    '  float c2 = r2 * uCoreScale; float Ic = c2 < 1.0 ? exp(-5.0 * c2) * (1.0 - c2) : 0.0;\n' +
+    '  o = vec4(vCol * I + vCore * Ic, 1.0);\n' +
+    '}';
+  var MESH_VS = '#version 300 es\n' +
+    'layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aInst; layout(location=3) in vec3 aMix;\n' + CAM +
+    'uniform mat3 uModel; out vec3 vN; out vec3 vP; out vec3 vW;\n' +
+    'void main() {\n' +
+    '  vec3 p = uRot * ((uModel * aPos + aInst.xyz) * uInv); vP = p; vN = uRot * (uModel * aNrm); vW = aInst.w * aMix;\n' +
+    '  float s = ' + DCAM + ' / (' + DCAM + ' - p.z); gl_Position = vec4(p.xy * s * uScale, clamp(-2.0 * ' + ZD + ' * p.z, -0.99, 0.99), 1.0);\n' +
+    '}';
+  var MESH_FS = '#version 300 es\nprecision highp float;\n' +
+    'uniform vec3 uColor; uniform float uFill; in vec3 vN; in vec3 vP; in vec3 vW; out vec4 o;\n' +
+    'void main() {\n' +
+    '  vec3 n = normalize(vN); vec3 v = normalize(vec3(-vP.x, -vP.y, ' + DCAM + ' - vP.z));\n' +
+    '  float e = 1.0 - abs(dot(n, v)); float e2 = e * e; float rim = 0.8 * e2 * e2 * e2 + 0.2 * e2 * e;\n' +
+    '  o = vec4(uColor * (uFill + (1.0 - uFill) * rim) * vW, 1.0);\n' +
+    '}';
+
+  function create(canvas) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false });
+    if (!gl) return null;
+    function shader(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    function program(vs, fs, names) {
+      var p = gl.createProgram();
+      gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      var u = {};
+      names.forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
+      return { p: p, u: u };
+    }
+    var sp = program(SPRITE_VS, SPRITE_FS, ['uRot', 'uScale', 'uInv', 'uTarget', 'uLx', 'uZOff', 'uPx', 'uRadius', 'uGain', 'uColor',
+      'uUseTint', 'uLodR', 'uHide', 'uKind', 'uFill', 'uBody', 'uFogSpan', 'uFogMin', 'uSheet', 'uCopyVis', 'uOccluder', 'uDepthR', 'uBias', 'uCoreGain', 'uCoreScale', 'uSmall']);
+    var mp = program(MESH_VS, MESH_FS, ['uRot', 'uScale', 'uInv', 'uModel', 'uColor', 'uFill']);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    gl.clearColor(5 / 255, 6 / 255, 13 / 255, 1);
+    gl.clearDepth(1);
+
+    // Sprites: ein Viereck, je Atom eine Instanz (Ort, Farbe, Helligkeit des Kerns, Zugehörigkeit zur Schicht)
+    var quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var inst = gl.createBuffer(), instLen = 0, instCount = 0;
+    var svao = gl.createVertexArray();
+    gl.bindVertexArray(svao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 0); gl.vertexAttribDivisor(1, 1);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 12); gl.vertexAttribDivisor(2, 1);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 36, 28); gl.vertexAttribDivisor(3, 1);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 36, 32); gl.vertexAttribDivisor(4, 1);
+    gl.bindVertexArray(null);
+
+    // Zwei Sätze von Orbitalflächen mit je eigener Liste der Atome, die sie tragen
+    var sets = [0, 1].map(function () { return { meshes: [], lod: gl.createBuffer(), data: new Float32Array(7 * 64), count: 0 }; });
+    var view = {
+      gl: gl, yaw: -0.5, pitch: 0.28, zoom: 1, target: [0, 0, 0], lx: 1, lz: 1, nz: 4, sceneR: 1, height: 40,
+      shellR: 1.3, coreR: 0.8, gasR: 2.4, occR: 1.25, showGas: false, lodR: 0, sheet: 0, fogMin: 0.35, cam: null,
+      meshTint: function () { return [1, 1, 1]; }, model: null,     // model: Würfelachsen in den Achsen des Bildes (leer = krz)
+      wrapX: true, noOcclude: false
+    };
+
+    // Echte Orbitalflächen eines Elements vorbereiten (Tabellen aus export_bcc.py)
+    view.setElement = function (el, nmax, slot) {
+      var set = sets[slot || 0], lod = set.lod;
+      set.meshes.forEach(function (m) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.pos); gl.deleteBuffer(m.nrm); gl.deleteBuffer(m.idx); });
+      set.meshes = [];
+      if (!el) return;
+      var map = function (v) { return Math.pow(v * el.rhoMax, 1 / GAMMA0) * BOHR_A; };
+      var orbs = el.orbs.map(function (o) {
+        return { n: o.n, l: o.l, fam: o.fam, mem: o.mem, T: o.T, out: o.out.map(map), inn: o.inn ? o.inn.map(map) : undefined };
+      });
+      var rAtom = 0;
+      orbs.forEach(function (o) { rAtom = Math.max(rAtom, o.out[o.out.length - 1]); });
+      set.meshes = AtomCore.buildAtom({ orbs: orbs }, nmax, rAtom, 8).map(function (m) {
+        var b = { l: m.l, n: m.n, r: m.r / rAtom, count: m.idx.length, vao: gl.createVertexArray() };
+        gl.bindVertexArray(b.vao);
+        b.pos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b.pos); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        b.nrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b.nrm); gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, lod);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(2, 1);
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 28, 16); gl.vertexAttribDivisor(3, 1);
+        b.idx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+        gl.bindVertexArray(null);
+        return b;
+      });
+      view.triangles = sets.reduce(function (a, q) { return a + q.meshes.reduce(function (b, m) { return b + m.count / 3; }, 0); }, 0);
+    };
+
+    function camera() {
+      var w = canvas.width, h = canvas.height, cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+      // Spalten der Drehmatrix: Bilder der Achsen x, y, z
+      var rot = [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
+      return { rot: rot, sx: view.zoom * h / w, sy: view.zoom, inv: 1 / view.sceneR, w: w, h: h };
+    }
+    // Ort im Kristall (relativ zum Blickpunkt) -> Bildpunkt, für Pfeile und Zeichen auf der Zeichenfläche darüber
+    view.project = function (dx, dy, dz) {
+      var c = view.cam, r = c.rot, x = dx * c.inv, y = dy * c.inv, z = dz * c.inv;
+      var px = r[0] * x + r[3] * y + r[6] * z, py = r[1] * x + r[4] * y + r[7] * z, pz = r[2] * x + r[5] * y + r[8] * z;
+      var D = parseFloat(DCAM), s = D / (D - pz);
+      return [(px * s * c.sx * 0.5 + 0.5) * c.w, (0.5 - py * s * c.sy * 0.5) * c.h, pz];
+    };
+
+    // data: Float32Array mit 9 Werten je Atom (x, y, z, r, g, b, Kernhelligkeit, 1 = gehört zur Schicht, Größe)
+    view.setAtoms = function (data, count) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+      if (data.length !== instLen) { gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); instLen = data.length; }
+      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+      instCount = count;
+    };
+    // Atome der Schicht nahe am Blickpunkt bekommen echte Orbitale: Liste (dx, dy, dz, Gewicht, Tönung)
+    function collectLod(data, N) {
+      var R = view.lodR, R2 = R * R, t = view.target, lx = view.lx, wrap = view.wrapX !== false;
+      sets[0].count = sets[1].count = 0;
+      for (var i = 0; i < N; i++) {
+        var o = 9 * i;
+        if (data[o + 7] < 0.5) continue;
+        var set = sets[data[o + 8] < 0.8 ? 1 : 0];                // kleine Atome (Kohlenstoff) tragen ihren eigenen Satz
+        if (!set.meshes.length) continue;
+        var dy = data[o + 1] - t[1];
+        if (dy > R || dy < -R) continue;
+        var dz = data[o + 2] - t[2], dx = data[o] - t[0];
+        if (wrap) dx -= lx * Math.floor(dx / lx + 0.5);
+        var d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= R2) continue;
+        var n = set.count;
+        if (7 * n + 7 > set.data.length) { var big = new Float32Array(set.data.length * 2); big.set(set.data); set.data = big; }
+        var u = (Math.sqrt(d2) / R - 0.72) / 0.28; u = u < 0 ? 0 : u;
+        var q = 7 * n, k = data[o + 6], mx = view.meshTint(k), ld = set.data;
+        ld[q] = dx; ld[q + 1] = dy; ld[q + 2] = dz; ld[q + 3] = 1 - u * u * (3 - 2 * u);
+        ld[q + 4] = mx[0]; ld[q + 5] = mx[1]; ld[q + 6] = mx[2]; set.count = n + 1;
+      }
+      sets.forEach(function (set) {
+        if (!set.meshes.length) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, set.lod);
+        gl.bufferData(gl.ARRAY_BUFFER, set.data.subarray(0, 7 * Math.max(1, set.count)), gl.DYNAMIC_DRAW);
+      });
+    }
+
+    // Eine Lage Sprites über alle Kopien des Blocks. opt: {radius, kind, gain, fill, body, core, tint, color, hide, depthR, bias, occluder}
+    function layer(opt) {
+      var u = sp.u, home = view.nz >> 1;
+      gl.uniform1f(u.uRadius, opt.radius); gl.uniform1f(u.uKind, opt.kind); gl.uniform1f(u.uGain, opt.gain || 0); gl.uniform1f(u.uFill, opt.fill || 0); gl.uniform1f(u.uBody, opt.body || 0);
+      gl.uniform1f(u.uUseTint, opt.tint ? 1 : 0);
+      var c = opt.color || [0, 0, 0];
+      gl.uniform3f(u.uColor, c[0], c[1], c[2]); gl.uniform1f(u.uHide, opt.hide ? 1 : 0);
+      gl.uniform1f(u.uDepthR, opt.depthR || 1); gl.uniform1f(u.uBias, opt.bias || 0); gl.uniform1f(u.uOccluder, opt.occluder ? 1 : 0);
+      gl.uniform1f(u.uCoreGain, opt.core || 0); gl.uniform1f(u.uCoreScale, opt.core ? (opt.radius / view.coreR) * (opt.radius / view.coreR) : 1);
+      for (var k = 0; k < view.nz; k++) {
+        if (k !== home && view.sheet > 0.995) continue;
+        gl.uniform1f(u.uCopyVis, k === home ? 1 : 0);
+        gl.uniform1f(u.uZOff, (k - home) * view.lz - view.target[2]);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, instCount);
+      }
+    }
+    // data: dieselben Werte wie bei setAtoms (für die Auswahl der Orbitale); gains: {shell, fill, core, gas, mesh}
+    view.draw = function (data, N, gains) {
+      var c = view.cam = camera(), u = sp.u, t = view.target, inv = c.inv;
+      gl.viewport(0, 0, c.w, c.h);
+      gl.depthMask(true); gl.colorMask(true, true, true, true);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(sp.p);
+      gl.bindVertexArray(svao);
+      gl.uniformMatrix3fv(u.uRot, false, c.rot); gl.uniform2f(u.uScale, c.sx, c.sy); gl.uniform1f(u.uInv, inv);
+      gl.uniform3f(u.uTarget, t[0], t[1], 0); gl.uniform1f(u.uLx, view.wrapX !== false ? view.lx : 1e9); gl.uniform1f(u.uPx, c.h / 2);
+      gl.uniform1f(u.uSmall, sets[1].meshes.length ? 1 : 0);
+      gl.uniform1f(u.uLodR, view.lodR); gl.uniform1f(u.uSheet, view.sheet);
+      // Tiefe des Blocks in Blickrichtung: vorn hell, hinten dunkler
+      var cy = Math.abs(Math.cos(view.yaw)), sy = Math.abs(Math.sin(view.yaw)), cp = Math.abs(Math.cos(view.pitch)), spi = Math.abs(Math.sin(view.pitch));
+      gl.uniform1f(u.uFogSpan, Math.max(4, view.nz * view.lz * cy * cp + view.lx * sy * cp + view.height * spi));
+      gl.uniform1f(u.uFogMin, view.fogMin + (1 - view.fogMin) * view.sheet);
+      // 1 Tiefe: jedes Atom als Kugel, die verdeckt, was hinter ihr liegt
+      if (view.sheet < 0.995 && !view.noOcclude) {
+        gl.disable(gl.BLEND); gl.depthFunc(gl.LESS); gl.colorMask(false, false, false, false);
+        layer({ radius: view.occR, kind: 3, occluder: true });
+        gl.colorMask(true, true, true, true);
+      }
+      // 2 Licht: Schalen und Kerne, nur dort, wo nichts davorliegt
+      gl.enable(gl.BLEND); gl.depthMask(false); gl.depthFunc(gl.LEQUAL);
+      var eps = 0.04 * view.occR * inv;
+      if (view.showGas && view.sheet > 0.02) layer({ radius: view.gasR, kind: 0, gain: gains.gas, fill: 0.02, color: [1.0, 0.85, 0.54], hide: true, bias: eps });
+      layer({ radius: view.occR + (view.shellR - view.occR) * view.sheet, kind: 0, gain: gains.shell, fill: gains.fill, body: gains.body,
+        core: gains.core, tint: true, hide: true, bias: eps });
+      var lodCount = 0;
+      if (view.lodR > 0 && (sets[0].meshes.length || sets[1].meshes.length)) {
+        collectLod(data, N);
+        lodCount = sets[0].count + sets[1].count;
+        if (lodCount) {
+          gl.useProgram(mp.p);
+          gl.uniformMatrix3fv(mp.u.uRot, false, c.rot); gl.uniform2f(mp.u.uScale, c.sx, c.sy); gl.uniform1f(mp.u.uInv, inv);
+          gl.uniformMatrix3fv(mp.u.uModel, false, view.model || MODEL);
+          gl.uniform1f(mp.u.uFill, 0.03);
+          sets.forEach(function (set) {
+            if (!set.count) return;
+            set.meshes.forEach(function (b) {
+              if (b.l === 0 && !view.showGas && b.r > 0.99) return;       // äußere s-Schale nur auf Wunsch
+              var col = AtomCore.COLORS[b.l], g = (0.30 + 0.55 * b.r) * gains.mesh;
+              gl.bindVertexArray(b.vao);
+              gl.uniform3f(mp.u.uColor, col[0] * g, col[1] * g, col[2] * g);
+              gl.drawElementsInstanced(gl.TRIANGLES, b.count, gl.UNSIGNED_SHORT, 0, set.count);
+            });
+          });
+        }
+      }
+      gl.bindVertexArray(null);
+      gl.depthMask(true);
+      view.lodCount = lodCount;
+    };
+    return view;
+  }
+  return { create: create };
+})();
+</script>
+<script>
+/* Bindungskurve: Bedienung, Bild, Diagramme und Beschriftung.
+   Rechnung: bind.js (Bindung). Orbitale: ATOM_DATA (Schrödinger-Rechnung) über mesh.js. 3D-Bild: view3d.js (View3D).
+   Nichts bewegt sich von selbst: Dehnen und Wärmebewegung laufen nur nach einem Druck auf den Knopf unter dem Bild. */
+(function () {
+  'use strict';
+  var KB = Bindung.KB, NANO = Bindung.NANO, EVKJ = 96.485, NPM = 16.0218, DCAM = 7.0;      // NPM: eV/Å² in N/m
+  var ORDER = ['Fe', 'Cr', 'Mo', 'Ta', 'W', 'Cu'];
+  var COL = { Fe: [0.36, 0.86, 0.58], Cr: [0.66, 0.56, 1.0], Mo: [0.45, 0.74, 1.0], Ta: [0.35, 0.88, 0.85], W: [1.0, 0.62, 0.80], Cu: [0.78, 0.88, 0.36] };
+  var WARM = [1.0, 0.60, 0.26], PULL = '#67e8f9', PUSH = '#fbbf24', REP = '#f59e0b', ATT = '#a855f7';
+  // Tabellenwerte (nachgelesen am 08.12.2026): K und G in GPa; uRT: Schwingweite bei 20 °C in Å aus Röntgenbeugung
+  // (Debye-Waller-Wert B nach Peng, Ren, Dudarev und Whelan 1996, umgerechnet mit u = Wurzel(3 B / (8 π²))).
+  var TAB = {
+    Fe: { K: 170, G: 82, uRT: 0.111 }, Cr: { K: 160, G: 115, uRT: 0.098 }, Mo: { K: 230, G: 120, uRT: 0.090 },
+    Ta: { K: 200, G: 69, uRT: 0.111 }, W: { K: 310, G: 161, uRT: 0.078 }, Cu: { K: 140, G: 48, uRT: 0.145 }
+  };
+  // Eigene Rechnung mit dem Kraftmodell (bind_test.js, 08.12.2026): Schwingweite bei 300 K in Å; am Schmelzpunkt in % des Atomabstands;
+  // Wärmeausdehnung aus der Atombewegung bei festem Volumen in 1e-6 je K (Machbarkeitsprüfung vom 05.12.2026)
+  var CALC = {
+    Fe: { u300: 0.106, melt: 11.7, md: 4.3 }, Cr: { u300: 0.113, melt: 15.3, md: 13.0 }, Mo: { u300: 0.087, melt: 12.9, md: 3.3 },
+    Ta: { u300: 0.112, melt: 16.9, md: 1.5 }, W: { u300: 0.078, melt: 13.9, md: 2.4 }, Cu: { u300: 0.127, melt: 13.8, md: 17.2 }
+  };
+  var VIEWS = [{ yaw: -0.5, pitch: 0.28 }, { yaw: 0, pitch: 0 }, { yaw: -Math.PI / 4, pitch: Math.atan(Math.SQRT1_2) }];
+  var IDENT = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  var SLO = 0.86, SHI = 1.66, PMIN = -12, PMAX = 60, TEMPO = [120, 500, 1500], EPSMAX = 0.30;      // TEMPO: gerechnete Femtosekunden je Sekunde
+  var $ = function (id) { return document.getElementById(id); };
+  var glCanvas = $('stage'), overlay = $('overlay'), octx = overlay.getContext('2d');
+  var small = Math.min(window.innerWidth, window.innerHeight) < 560;
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var view = null;
+  try { view = View3D.create(glCanvas); } catch (e) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+  // Tönung der Orbitalflächen: Atome, die weit von ihrem Platz entfernt sind, werden wärmer gezeichnet (Kennzahl k von 1 bis 1,5)
+  if (view) view.meshTint = function (k) {
+    if (k > 1.001) { var w = (k - 1) / 0.5; return [1 + 1.2 * w, 1 - 0.2 * w, 1 - 0.65 * w]; }
+    return [1, 1, 1];
+  };
+
+  var st = {
+    sym: 'Fe', mode: 0, s: 1, playing: false, plan: [], hold: 0, cut: 0, bonds: true, zoom3: false, split: false,
+    tempK: 300, tempo: 1, running: false, started: false, free: true, eps: 0.10, broken: false,
+    inst: new Float32Array(9 * 640), count: 0, yaw: VIEWS[0].yaw, pitch: VIEWS[0].pitch, scene: 6, sceneNow: 0,
+    frames: 0, lastTs: 0, msStep: 0.4, carry: 0, histMax: 0, avgScale: 0, avgN: 0, avgFrom: 0,
+    dirty: { curve: true, heat: true, stab: true }
+  };
+  var M = null, C = null, EL = null, LAT = null, X = null, GRID = [], CL = null, disp = new Float64Array(3);
+
+  // ---------- Zahlen in deutscher Schreibweise
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function zero(v, d) { return Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v; }
+  function mnum(v, d) { v = zero(v, d); return (v < 0 ? '−' : '') + num(Math.abs(v), d); }       // mit echtem Minuszeichen
+  function snum(v, d) { v = zero(v, d); return (v < 0 ? '−' : '+') + num(Math.abs(v), d); }      // immer mit Vorzeichen
+  function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(255 * Math.min(1, v)); }).join(',') + ')'; }
+  function alphaText(v) { return num(v, 1) + ' · 10⁻⁶/K'; }
+  function celsius(k) { return num(k - 273.15, 0) + ' °C'; }
+
+  // ---------- Metall wählen
+  function selectMetal(sym) {
+    st.sym = sym; M = Bindung.METALS[sym]; C = Bindung.curve(sym); EL = Bindung.elastic(sym); LAT = Bindung.lattice(sym);
+    X = Bindung.crystal(sym, M.kfz ? 4 : 5, 1 + ORDER.indexOf(sym));
+    disp = new Float64Array(3 * X.N);
+    // Kurve des Kraftmodells: krz nur nahe der Ruhelage, Kupfer über den ganzen Bereich. Kraft als Steigung über dem Abstand.
+    var lo = M.kfz ? SLO : 0.92, hi = M.kfz ? SHI : 1.10, h = 0.005, i;
+    GRID = [];
+    for (var s = lo; s <= hi + 1e-9; s += h) { var p = LAT.parts(s); GRID.push({ s: s, e: p.total, pair: p.pair, band: p.band }); }
+    for (i = 0; i < GRID.length; i++) {
+      var a = GRID[Math.max(0, i - 1)], b = GRID[Math.min(GRID.length - 1, i + 1)], ds = (b.s - a.s) * C.r0;
+      GRID[i].f = (b.e - a.e) / ds; GRID[i].fp = (b.pair - a.pair) / ds; GRID[i].fb = (b.band - a.band) / ds;
+    }
+    if (view) {
+      var el = ATOM_DATA[sym], names = Object.keys(el.shells), dKey = null, pKey = null;
+      names.forEach(function (key) { if (key.charAt(1) === 'd') dKey = key; if (key.charAt(1) === 'p') pKey = key; });
+      view.shellR = el.shells[dKey]; view.coreR = el.shells[pKey]; view.gasR = el.shells[names[names.length - 1]];
+      view.setElement(el, small ? 10 : 13, 0);
+      view.setElement(null, 0, 1);
+      view.occR = 0.5 * C.r0;
+    }
+    ORDER.forEach(function (key) { $('metal-' + key).setAttribute('aria-pressed', key === sym ? 'true' : 'false'); });
+    var tmax = Math.round(M.tm / 10) * 10;
+    st.tempK = Math.min(st.tempK, tmax);
+    tempSlider.range(0, tmax, st.tempK);
+    pullSlider.set(Math.round((st.s - 1) * 200) / 2);
+    $('free-row').hidden = !M.kfz;
+    $('split-row').hidden = !M.kfz;
+    stopAll(); resetHeat();
+    buildCluster(); staticTexts();
+    st.sceneNow = 0;
+    st.dirty.curve = st.dirty.heat = st.dirty.stab = true;
+  }
+
+  // ---------- Ausschnitt des Kristalls, der gezeichnet wird
+  // Gitterpunkte eines Würfels aus n Zellen je Kante, in Einheiten der Gitterkonstante
+  function latticePoints(n) {
+    var pts = [], i, j, k;
+    for (i = 0; i <= 2 * n; i++) for (j = 0; j <= 2 * n; j++) for (k = 0; k <= 2 * n; k++) {
+      if (M.kfz ? ((i + j + k) & 1) : !((i & 1) === (j & 1) && (j & 1) === (k & 1))) continue;
+      pts.push(i / 2, j / 2, k / 2);
+    }
+    return pts;
+  }
+  function buildCluster() {
+    var a = M.a, r0 = C.r0, tol = 1.04 * r0 * 1.04 * r0, i, j, q;
+    var c = { n: 0, site: null, flag: null, bonds: [], md: null, half: 0, orb: true };
+    if (st.mode === 0 || st.cut === 0) {
+      var cells = st.mode === 0 && st.cut === 1 ? 2 : 1, mid = cells / 2, pts, ids = null;
+      if (st.mode === 0) pts = latticePoints(cells);
+      else {
+        // Wärme: die Atome einer Zelle mitten im gerechneten Kasten
+        var o = M.kfz ? 1 : 2;
+        pts = []; ids = []; mid = o + 0.5;
+        for (i = 0; i < X.N; i++) {
+          var x = X.site[3 * i] / a, y = X.site[3 * i + 1] / a, z = X.site[3 * i + 2] / a, e = 1e-6;
+          if (x > o - e && x < o + 1 + e && y > o - e && y < o + 1 + e && z > o - e && z < o + 1 + e) { pts.push(x, y, z); ids.push(i); }
+        }
+      }
+      c.n = pts.length / 3; c.site = new Float32Array(pts.length); c.flag = new Uint8Array(c.n); c.half = cells * a / 2;
+      c.md = ids ? new Int32Array(ids) : null;
+      for (q = 0; q < pts.length; q++) c.site[q] = (pts[q] - mid) * a;
+      var centre = -1;
+      for (i = 0; i < c.n; i++) if (Math.abs(c.site[3 * i]) + Math.abs(c.site[3 * i + 1]) + Math.abs(c.site[3 * i + 2]) < 1e-6) centre = i;
+      for (i = 0; i < c.n; i++) for (j = i + 1; j < c.n; j++) {
+        var dx = c.site[3 * j] - c.site[3 * i], dy = c.site[3 * j + 1] - c.site[3 * i + 1], dz = c.site[3 * j + 2] - c.site[3 * i + 2];
+        if (dx * dx + dy * dy + dz * dz > tol) continue;
+        // Block: nur die Bindungen des mittleren Atoms; Zelle: alle
+        if (cells === 2 && i !== centre && j !== centre) continue;
+        c.bonds.push(i, j);
+        if (cells === 2) { c.flag[i] = c.flag[j] = 1; }
+      }
+      if (cells === 1) c.flag.fill(1);
+    } else {
+      // Wärme, Block: alle Atome des gerechneten Kastens als Glaskugeln
+      c.n = X.N; c.site = new Float32Array(3 * c.n); c.flag = new Uint8Array(c.n); c.half = X.n * a / 2; c.orb = false;
+      c.md = new Int32Array(c.n);
+      for (i = 0; i < c.n; i++) { c.md[i] = i; for (q = 0; q < 3; q++) c.site[3 * i + q] = X.site[3 * i + q] - c.half + a / 4; }
+    }
+    CL = c; st.count = c.n;
+    caption(); legend();
+  }
+
+  // ---------- Ansicht wählen: 0 Dehnen, 1 Wärme
+  function setMode(k) {
+    stopAll();
+    st.mode = k;
+    press(['mode-0', 'mode-1'], k);
+    $('box-curve').hidden = $('par-pull').hidden = k !== 0;
+    $('box-heat').hidden = $('par-heat').hidden = k !== 1;
+    buildCluster();
+    st.sceneNow = 0;
+    goLabel(); badgeNow();
+    st.dirty.curve = st.dirty.heat = true;
+  }
+  function stopAll() { st.playing = false; st.running = false; st.plan = []; if ($('go')) goLabel(); }
+  function goLabel() {
+    $('go').textContent = st.mode === 0 ? (st.playing ? 'Anhalten' : 'Dehnen abspielen') : (st.running ? 'Anhalten' : 'Start');
+  }
+  function resetHeat() {
+    st.started = false; st.running = false; st.broken = false; st.histMax = 0;
+    X.free = !!(M.kfz && st.free);
+    X.reset(0); X.setTemp(st.tempK);
+    resetAvg();
+    if ($('go')) { goLabel(); badgeNow(); }
+    st.dirty.heat = true;
+  }
+  // Langes Mittel der Kastengröße (für die Ausdehnungszahl bei Kupfer). Beginnt 1,5 ps nach jeder Änderung neu.
+  function resetAvg() { st.avgScale = 0; st.avgN = 0; st.avgFrom = X ? X.time + 1500 : 0; }
+  function badge(text) { if ($('badge').textContent !== text) $('badge').textContent = text; }
+  function badgeNow() {
+    if (st.mode === 0) badge('');
+    else if (st.broken) badge('Das Gitter des Modells löst sich auf. „Neu“ setzt die Atome zurück.');
+    else if (!st.started) badge('Die Atome stehen still. „Start“ setzt sie in Bewegung.');
+    else badge(st.zoom3 ? 'Bewegung dreifach vergrößert gezeichnet' : '');
+  }
+
+  // ---------- Atome für das Bild
+  function put(d, i, x, y, z, c, f, k, flag, size) {
+    var o = 9 * i;
+    d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = c[0] * f; d[o + 4] = c[1] * f; d[o + 5] = c[2] * f; d[o + 6] = k; d[o + 7] = flag; d[o + 8] = size;
+  }
+  function fillAtoms() {
+    var d = st.inst, c = CL, hc = COL[st.sym], n = c.n, i, q;
+    if (st.mode === 0) {
+      for (i = 0; i < n; i++) {
+        q = 3 * i;
+        if (c.flag[i]) put(d, i, c.site[q] * st.s, c.site[q + 1] * st.s, c.site[q + 2] * st.s, hc, 1, 1, 1, 1);
+        else put(d, i, c.site[q] * st.s, c.site[q + 1] * st.s, c.site[q + 2] * st.s, hc, 0.6, 0.4, 0, 0.5);
+      }
+      return;
+    }
+    // Wärme: Platz im gedehnten Kasten plus Auslenkung (auf Wunsch dreifach vergrößert)
+    var sc = X.scale, zf = st.zoom3 ? 3 : 1, lim = 0.16 * C.r0;
+    X.displacements(disp);
+    for (i = 0; i < n; i++) {
+      q = 3 * i;
+      var m = 3 * c.md[i], ux = disp[m], uy = disp[m + 1], uz = disp[m + 2], w = Math.min(1, Math.sqrt(ux * ux + uy * uy + uz * uz) / lim);
+      var x = c.site[q] * sc + zf * ux, y = c.site[q + 1] * sc + zf * uy, z = c.site[q + 2] * sc + zf * uz;
+      if (c.orb) put(d, i, x, y, z, hc, 1, 1 + 0.5 * w, 1, 1);
+      else put(d, i, x, y, z, [hc[0] + (WARM[0] - hc[0]) * w, hc[1] + (WARM[1] - hc[1]) * w, hc[2] + (WARM[2] - hc[2]) * w], 1 + 0.5 * w, 0.8, 0, 1);
+    }
+  }
+
+  // ---------- Bild zeichnen
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    [glCanvas, overlay, $('c-energy'), $('c-force'), $('c-hist'), $('c-hooke')].forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    if (changed) st.dirty.curve = st.dirty.heat = st.dirty.stab = true;
+  }
+  function sceneFor() {
+    var a = M.a, sh = view.shellR, asp = glCanvas.width / glCanvas.height;
+    if (st.mode === 0) {
+      var s = Math.max(st.s, 1.25);
+      return st.cut === 0 ? 0.83 * a * s + 0.95 * sh : 1.42 * a * s + 0.45 * sh;
+    }
+    if (st.cut === 0) return 0.83 * a * 1.1 + 0.95 * sh;
+    var L = X.L;
+    return Math.max(0.82 * L / asp, 0.9 * L) * 1.02;
+  }
+  function draw() {
+    var ease = calm ? 1 : 0.2, gains;
+    view.yaw += (st.yaw - view.yaw) * ease; view.pitch += (st.pitch - view.pitch) * ease;
+    view.zoom = 1; view.sheet = 0; view.nz = 1; view.wrapX = false; view.target = [0, 0, 0]; view.model = IDENT;
+    view.showGas = $('show-gas').checked;
+    st.scene = sceneFor();
+    if (!(st.sceneNow > 0) || calm) st.sceneNow = st.scene;
+    st.sceneNow += (st.scene - st.sceneNow) * 0.12;
+    view.sceneR = st.sceneNow;
+    if (CL.orb) {
+      view.noOcclude = true; view.lodR = 60; view.fogMin = 0.5;
+      view.lx = view.lz = view.height = 2 * st.scene;
+      // Überlappen die äußeren Schalen stark (Wolfram, Tantal), werden die Flächen dunkler gezeichnet
+      var over = Math.max(0.3, Math.pow(Math.min(1, 0.5 * C.r0 / view.shellR * 1.07), 2.2)) * (CL.n > 20 ? 0.8 : 1);
+      gains = { shell: 0.8, fill: 0.05, body: 0.35, core: 0.42, gas: 0.16, mesh: over };
+    } else {
+      view.noOcclude = false; view.lodR = 0; view.fogMin = 0.34;
+      view.lx = view.lz = view.height = X.L;
+      gains = { shell: 1.25, fill: 0.10, body: 0.8, core: 0.8, gas: 0, mesh: 0 };
+    }
+    fillAtoms();
+    view.setAtoms(st.inst, st.count);
+    view.draw(st.inst, st.count, gains);
+    drawOverlay();
+  }
+  function proj(x, y, z) { return view.project(x, y, z); }
+  function pxPerA(pz) { return view.cam.sy * view.cam.inv * view.cam.h / 2 * DCAM / (DCAM - (pz || 0)); }
+  function seg(p, q) { octx.beginPath(); octx.moveTo(p[0], p[1]); octx.lineTo(q[0], q[1]); octx.stroke(); }
+  function boxLines(h) {
+    var c = [], i;
+    for (i = 0; i < 8; i++) c.push(proj((i & 1 ? 1 : -1) * h, (i & 2 ? 1 : -1) * h, (i & 4 ? 1 : -1) * h));
+    [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function (e) { seg(c[e[0]], c[e[1]]); });
+  }
+  function scaleBar(d) {
+    var W = overlay.width, H = overlay.height, per = pxPerA(0), want = 0.22 * W / per, e = Math.pow(10, Math.floor(Math.log10(want))), L = want / e >= 5 ? 5 * e : (want / e >= 2 ? 2 * e : e);
+    var x1 = W - 12 * d, x0 = x1 - L * per, y = H - 14 * d;
+    octx.setLineDash([]); octx.strokeStyle = 'rgba(228,228,231,0.9)'; octx.lineWidth = 1.5 * d;
+    octx.beginPath(); octx.moveTo(x0, y - 4 * d); octx.lineTo(x0, y); octx.lineTo(x1, y); octx.lineTo(x1, y - 4 * d); octx.stroke();
+    octx.fillStyle = '#e4e4e7'; octx.textAlign = 'center'; octx.textBaseline = 'bottom';
+    octx.fillText(L >= 10 ? num(L / 10, 0) + ' nm' : num(L, L < 1 ? 1 : 0) + ' Å', (x0 + x1) / 2, y - 5 * d);
+  }
+  function drawOverlay() {
+    var W = overlay.width, H = overlay.height, d = W / overlay.clientWidth, c = CL, data = st.inst, k;
+    octx.clearRect(0, 0, W, H);
+    octx.font = '500 ' + (12 * d) + 'px Inter, system-ui, sans-serif';
+    octx.lineJoin = 'round'; octx.lineCap = 'round';
+    // Würfel: gestrichelt in der Ruhelage, durchgezogen jetzt
+    var now = c.half * (st.mode === 0 ? st.s : X.scale);
+    octx.lineWidth = d;
+    if (Math.abs(now / c.half - 1) > 0.004) {
+      octx.setLineDash([3 * d, 5 * d]); octx.strokeStyle = 'rgba(228,228,231,0.30)'; boxLines(c.half);
+    }
+    octx.setLineDash([]); octx.strokeStyle = 'rgba(228,228,231,0.34)'; boxLines(now);
+    // Bindungen zwischen nächsten Nachbarn
+    if (st.bonds && c.bonds.length) {
+      var many = c.bonds.length > 24, F = C.force(st.s), w0 = Math.min(1, Math.abs(F) / C.fMax), rest = C.r0 * (st.mode === 0 ? 1 : X.scale), zf = st.mode === 1 && st.zoom3 ? 3 : 1;
+      for (k = 0; k < c.bonds.length; k += 2) {
+        var i = 9 * c.bonds[k], j = 9 * c.bonds[k + 1], p = proj(data[i], data[i + 1], data[i + 2]), q = proj(data[j], data[j + 1], data[j + 2]), w = w0, pull = F >= 0;
+        if (st.mode === 1) {
+          // Länge der Bindung im Bild; die Vergrößerung der Auslenkung herausrechnen
+          var dx = data[j] - data[i], dy = data[j + 1] - data[i + 1], dz = data[j + 2] - data[i + 2];
+          var ex = c.site[3 * c.bonds[k + 1]] - c.site[3 * c.bonds[k]], ey = c.site[3 * c.bonds[k + 1] + 1] - c.site[3 * c.bonds[k] + 1], ez = c.site[3 * c.bonds[k + 1] + 2] - c.site[3 * c.bonds[k] + 2];
+          ex *= X.scale; ey *= X.scale; ez *= X.scale;
+          dx = ex + (dx - ex) / zf; dy = ey + (dy - ey) / zf; dz = ez + (dz - ez) / zf;
+          var strain = Math.sqrt(dx * dx + dy * dy + dz * dz) / rest - 1;
+          pull = strain >= 0; w = Math.min(1, Math.abs(strain) / 0.07);
+        }
+        octx.strokeStyle = w < 0.03 ? 'rgba(228,228,231,0.55)' : (pull ? PULL : PUSH);
+        octx.globalAlpha = 0.45 + 0.5 * w; octx.lineWidth = (1.2 + (many ? 1.0 : (st.mode === 0 ? 2.6 : 1.9)) * w) * d;
+        var t0 = 0.2, t1 = 0.8;
+        seg([p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0], [p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1]);
+      }
+      octx.globalAlpha = 1;
+    }
+    scaleBar(d);
+  }
+
+  // Die wichtigsten Zahlen stehen im Bild, damit man beim Verstellen der Parameter nicht blättern muss
+  function hud() {
+    var lines, box = $('hud');
+    if (st.mode === 0) {
+      var F = C.force(st.s) * NANO;
+      lines = [M.name + ' · Abstand ' + num(C.r0 * st.s, 2) + ' Å (' + snum((st.s - 1) * 100, 1) + ' %)',
+        'Energie ' + mnum(C.energy(st.s), 2) + ' eV je Atom',
+        zero(F, 2) === 0 ? 'Kraft 0: Ruhelage' : 'Kraft ' + num(Math.abs(F), 2) + ' nN ' + (F > 0 ? 'zieht zurück' : 'drückt auseinander')];
+    } else {
+      var s = X.stats();
+      lines = [M.name + ' · ' + num(st.tempK, 0) + ' K · ' + celsius(st.tempK)];
+      if (!st.started) lines.push('steht still');
+      else {
+        lines.push('Schwingweite ' + num(s.u, 3) + ' Å = ' + num(100 * s.u / (C.r0 * s.scale), 1) + ' % des Abstands');
+        lines.push('Zeit ' + num(X.time / 1000, 1) + ' ps' + (X.free ? ' · Kasten ' + snum((s.scale - 1) * 100, 2) + ' %' : ''));
+      }
+    }
+    while (box.children.length < lines.length) box.appendChild(document.createElement('div'));
+    while (box.children.length > lines.length) box.removeChild(box.lastChild);
+    lines.forEach(function (t, i) { if (box.children[i].textContent !== t) box.children[i].textContent = t; });
+  }
+
+  // ---------- Diagramme
+  function base(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement);
+    ctx.clearRect(0, 0, W, H);
+    ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    ctx.font = (12 * d) + 'px ' + (cs.getPropertyValue('--font') || 'sans-serif');
+    return { ctx: ctx, W: W, H: H, d: d, l: m.l * d, r: W - m.r * d, t: m.t * d, b: H - m.b * d, axis: cs.getPropertyValue('--z300').trim(), text: cs.getPropertyValue('--z600').trim(),
+      strong: cs.getPropertyValue('--z900').trim(), line: cs.getPropertyValue('--accent-600').trim(), soft: cs.getPropertyValue('--accent-200').trim(), mute: cs.getPropertyValue('--z500').trim() };
+  }
+  // Linienzug y = f(s) im Bereich lo bis hi; Werte außerhalb des Diagramms werden abgeschnitten
+  function plot(c, X0, Y0, f, lo, hi, color, width, dash) {
+    var ctx = c.ctx, n = 160, i;
+    ctx.save(); ctx.beginPath(); ctx.rect(c.l, c.t - 2 * c.d, c.r - c.l, c.b - c.t + 4 * c.d); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    for (i = 0; i <= n; i++) { var s = lo + (hi - lo) * i / n, x = X0(s), y = Y0(f(s)); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.restore();
+  }
+  function gridFn(key, scale) {
+    return function (s) {
+      var u = (s - GRID[0].s) / 0.005, m = Math.max(0, Math.min(GRID.length - 2, Math.floor(u))), fr = u - m;
+      return (GRID[m][key] + fr * (GRID[m + 1][key] - GRID[m][key])) * (scale || 1);
+    };
+  }
+  function drawEnergy() {
+    var c = base('c-energy', { l: 58, r: 12, t: 12, b: 26 }), ctx = c.ctx, d = c.d, ec = M.ec, split = st.split && M.kfz;
+    var y0 = split ? -1.75 * ec : -1.24 * ec, y1 = split ? 0.80 * ec : 0.22 * ec;
+    function Xs(s) { return c.l + (c.r - c.l) * (s - SLO) / (SHI - SLO); }
+    function Y(v) { return c.b - (c.b - c.t) * (v - y0) / (y1 - y0); }
+    ctx.strokeStyle = c.axis; ctx.lineWidth = d;
+    ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.moveTo(c.l, Y(0)); ctx.lineTo(c.r, Y(0)); ctx.stroke();
+    ctx.setLineDash([3 * d, 4 * d]);
+    ctx.beginPath(); ctx.moveTo(c.l, Y(-ec)); ctx.lineTo(c.r, Y(-ec)); ctx.moveTo(Xs(1), c.t); ctx.lineTo(Xs(1), c.b); ctx.stroke(); ctx.setLineDash([]);
+    if (split) {
+      plot(c, Xs, Y, gridFn('pair'), SLO, SHI, REP, 1.6 * d);
+      plot(c, Xs, Y, gridFn('band'), SLO, SHI, ATT, 1.6 * d);
+    }
+    plot(c, Xs, Y, gridFn('e'), GRID[0].s, GRID[GRID.length - 1].s, c.text, 1.6 * d, [5 * d, 4 * d]);
+    plot(c, Xs, Y, C.energy, SLO, SHI, c.line, 2.4 * d);
+    ctx.fillStyle = c.line; ctx.beginPath(); ctx.arc(Xs(st.s), Math.max(c.t, Y(C.energy(st.s))), 5 * d, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(mnum(-ec, 2) + ' eV', c.l - 6 * d, Y(-ec));
+    ctx.fillText('0', c.l - 6 * d, Y(0));
+    ctx.textBaseline = 'top'; ctx.fillText(num(C.r0 * SHI, 2) + ' Å', c.r, c.b + 7 * d);
+    ctx.textAlign = 'center'; ctx.fillText('x₀ = ' + num(C.r0, 2) + ' Å', Math.max(c.l + 34 * d, Xs(1)), c.b + 7 * d);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('Atome getrennt', Xs(1.30), Y(0) - 4 * d);
+    if (!split) { ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('Tiefe der Mulde: Bindungsenergie', c.r, Y(-ec) + 4 * d); }
+  }
+  function drawForce() {
+    var c = base('c-force', { l: 58, r: 12, t: 12, b: 26 }), ctx = c.ctx, d = c.d, fm = C.fMax * NANO, split = st.split && M.kfz;
+    var y0 = split ? -3.4 * fm : -1.5 * fm, y1 = split ? 3.4 * fm : 1.3 * fm;
+    function Xs(s) { return c.l + (c.r - c.l) * (s - SLO) / (SHI - SLO); }
+    function Y(v) { return c.b - (c.b - c.t) * (v - y0) / (y1 - y0); }
+    ctx.strokeStyle = c.axis; ctx.lineWidth = d;
+    ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.moveTo(c.l, Y(0)); ctx.lineTo(c.r, Y(0)); ctx.stroke();
+    ctx.setLineDash([3 * d, 4 * d]);
+    ctx.beginPath(); ctx.moveTo(Xs(1), c.t); ctx.lineTo(Xs(1), c.b); ctx.moveTo(Xs(C.sInflect), Y(0)); ctx.lineTo(Xs(C.sInflect), Y(fm)); ctx.stroke(); ctx.setLineDash([]);
+    // Tangente in der Ruhelage: ihre Steigung ist die Steifigkeit
+    var k = C.stiffness * C.r0 * NANO;
+    plot(c, Xs, Y, function (s) { return k * (s - 1); }, 0.90, 1 + 1.2 * fm / k, c.mute, 1.4 * d, [2 * d, 3 * d]);
+    if (split) {
+      plot(c, Xs, Y, gridFn('fp', NANO), SLO, SHI, REP, 1.6 * d);
+      plot(c, Xs, Y, gridFn('fb', NANO), SLO, SHI, ATT, 1.6 * d);
+    }
+    plot(c, Xs, Y, gridFn('f', NANO), GRID[0].s, GRID[GRID.length - 1].s, c.text, 1.6 * d, [5 * d, 4 * d]);
+    plot(c, Xs, Y, function (s) { return C.force(s) * NANO; }, SLO, SHI, c.line, 2.4 * d);
+    var fy = Math.max(c.t, Math.min(c.b, Y(C.force(st.s) * NANO)));
+    ctx.fillStyle = c.line; ctx.beginPath(); ctx.arc(Xs(st.s), fy, 5 * d, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(num(fm, 1) + ' nN', c.l - 6 * d, Y(fm));
+    ctx.fillText('0', c.l - 6 * d, Y(0));
+    ctx.textBaseline = 'top'; ctx.fillText(num(C.r0 * SHI, 2) + ' Å', c.r, c.b + 7 * d);
+    ctx.textAlign = 'center'; ctx.fillText('x₀ = ' + num(C.r0, 2) + ' Å', Math.max(c.l + 34 * d, Xs(1)), c.b + 7 * d);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    if (!split) ctx.fillText('größte Kraft bei ' + snum((C.sInflect - 1) * 100, 0) + ' %', Xs(C.sInflect) + 6 * d, Y(0.12 * fm));
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText('↑ zieht zurück', c.r, c.t - 2 * d);
+    ctx.textBaseline = 'bottom'; ctx.fillText('↓ drückt auseinander', c.r, c.b - 3 * d);
+  }
+  function drawHist() {
+    var c = base('c-hist', { l: 12, r: 12, t: 12, b: 26 }), ctx = c.ctx, d = c.d, h = X.hist, n = h.length, lo = 0.72, hi = 1.34, i, top = 0;
+    function Xr(v) { return c.l + (c.r - c.l) * (v - lo) / (hi - lo); }      // v: Abstand in Vielfachen der Ruhelage
+    ctx.strokeStyle = c.axis; ctx.lineWidth = d;
+    ctx.beginPath(); ctx.moveTo(c.l, c.b); ctx.lineTo(c.r, c.b); ctx.stroke();
+    for (i = 0; i < n; i++) top = Math.max(top, h[i]);
+    var s = X.stats(), have = st.started && s.samples > 3 && top > 0;
+    if (have) {
+      st.histMax = st.histMax > 0 ? st.histMax + (top - st.histMax) * 0.2 : top;
+      var bw = (X.histHi - X.histLo) / n, ymax = st.histMax * 1.12;
+      ctx.fillStyle = c.soft;
+      for (i = 0; i < n; i++) {
+        var a = X.histLo + i * bw;
+        if (a + bw < lo || a > hi || h[i] <= 0) continue;
+        var x0 = Xr(Math.max(lo, a)), x1 = Xr(Math.min(hi, a + bw)), y = c.b - (c.b - c.t) * Math.min(1, h[i] / ymax);
+        ctx.fillRect(x0 + 0.5 * d, y, Math.max(1, x1 - x0 - d), c.b - y);
+      }
+      ctx.strokeStyle = c.line; ctx.lineWidth = 2 * d;
+      ctx.beginPath(); ctx.moveTo(Xr(s.meanNN / C.r0), c.t); ctx.lineTo(Xr(s.meanNN / C.r0), c.b); ctx.stroke();
+    } else {
+      ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Nach „Start“ erscheint hier die Verteilung.', (c.l + c.r) / 2, (c.t + c.b) / 2);
+    }
+    ctx.strokeStyle = c.mute; ctx.lineWidth = 1.4 * d; ctx.setLineDash([3 * d, 4 * d]);
+    ctx.beginPath(); ctx.moveTo(Xr(1), c.t); ctx.lineTo(Xr(1), c.b); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.text; ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText(num(C.r0 * lo, 2) + ' Å', c.l, c.b + 7 * d);
+    ctx.textAlign = 'right'; ctx.fillText(num(C.r0 * hi, 2) + ' Å', c.r, c.b + 7 * d);
+    ctx.textAlign = 'center'; ctx.fillText('x₀ = ' + num(C.r0, 2) + ' Å', Xr(1), c.b + 7 * d);
+  }
+  function niceTop(v) { var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 4 ? 4 : m <= 5 ? 5 : m <= 6 ? 6 : m <= 8 ? 8 : 10) * e; }
+  function drawHooke() {
+    var c = base('c-hooke', { l: 66, r: 12, t: 12, b: 26 }), ctx = c.ctx, d = c.d;
+    var ymax = niceTop(Math.max(EL.E, EL.e100, EL.e111, M.eTab) * EPSMAX * 10);       // GPa · % · 10 = MPa
+    function Xe(v) { return c.l + (c.r - c.l) * v / EPSMAX; }
+    function Y(v) { return c.b - (c.b - c.t) * v / ymax; }
+    function line(E, color, width, dash) { plot(c, Xe, Y, function (e) { return E * e * 10; }, 0, EPSMAX, color, width, dash); }
+    ctx.strokeStyle = c.axis; ctx.lineWidth = d;
+    ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.lineTo(c.r, c.b); ctx.stroke();
+    line(EL.e100, REP, 1.6 * d); line(EL.e111, ATT, 1.6 * d);
+    line(M.eTab, c.text, 1.6 * d, [5 * d, 4 * d]);
+    line(EL.E, c.line, 2.4 * d);
+    var sig = EL.E * st.eps * 10;
+    ctx.strokeStyle = c.mute; ctx.lineWidth = d; ctx.setLineDash([2 * d, 3 * d]);
+    ctx.beginPath(); ctx.moveTo(Xe(st.eps), c.b); ctx.lineTo(Xe(st.eps), Y(sig)); ctx.lineTo(c.l, Y(sig)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.line; ctx.beginPath(); ctx.arc(Xe(st.eps), Y(sig), 5 * d, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(num(ymax, 0) + ' MPa', c.l - 6 * d, Y(ymax) + 4 * d);
+    ctx.fillText('0', c.l - 6 * d, Y(0));
+    ctx.textBaseline = 'top'; ctx.fillText(num(EPSMAX, 2) + ' %', c.r, c.b + 7 * d);
+    ctx.textAlign = 'left'; ctx.fillText('Dehnung ε', c.l, c.b + 7 * d);
+    ctx.textBaseline = 'top'; ctx.fillText('Spannung σ', c.l + 6 * d, c.t);
+  }
+
+  // ---------- Texte und Werte
+  function setValues(id, rows) {
+    var ul = $(id), key = rows.map(function (r) { return r[0]; }).join('|');
+    if (ul.getAttribute('data-key') !== key) {
+      ul.textContent = '';
+      rows.forEach(function (r) { var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; li.appendChild(a); li.appendChild(b); ul.appendChild(li); });
+      ul.setAttribute('data-key', key);
+    }
+    rows.forEach(function (r, i) { var sp = ul.children[i].lastChild; if (sp.textContent !== r[1]) sp.textContent = r[1]; });
+  }
+  function setLegend(id, items) {
+    var box = $(id);
+    box.textContent = '';
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.textContent = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function caption() {
+    var t, cellText = M.kfz ? 'acht Atome auf den Ecken und sechs mitten auf den Flächen (kubisch flächenzentriert)' : 'acht Atome auf den Ecken und eines in der Mitte (kubisch raumzentriert)';
+    if (st.mode === 0) {
+      t = st.cut === 0
+        ? 'Eine Zelle des ' + M.name + 'gitters: ' + cellText + '. Mit dem Regler „Abstand der Atome“ rückst du alle Atome gleichmäßig auseinander oder zusammen. Der gestrichelte Würfel zeigt die Ruhelage.'
+        : 'Acht Zellen des ' + M.name + 'gitters. Das mittlere Atom und seine ' + (M.kfz ? 'zwölf' : 'acht') + ' nächsten Nachbarn tragen Orbitale, die übrigen sind als kleine Kugeln gezeichnet.';
+      t += ' Orbitale aus der Schrödinger-Rechnung: s golden, p blau, d grün.';
+    } else {
+      t = st.cut === 0
+        ? 'Eine Zelle mitten in einem Kasten aus ' + X.N + ' ' + M.name + 'atomen. Nach „Start“ bewegt sich jedes Atom so, wie es die Kräfte seiner Nachbarn und die Temperatur vorgeben.'
+        : 'Der ganze gerechnete Kasten: ' + X.N + ' ' + M.name + 'atome. Er wiederholt sich nach allen Seiten. Nach „Start“ bewegt sich jedes Atom so, wie es die Kräfte seiner Nachbarn und die Temperatur vorgeben.';
+      t += ' Je weiter ein Atom gerade von seinem Platz entfernt ist, desto wärmer ist seine Farbe.';
+    }
+    $('caption').textContent = t;
+  }
+  function legend() {
+    var items = [[css(COL[st.sym]), M.name + 'atom']];
+    if (st.mode === 1) items.push([css(WARM), 'weit weg von seinem Platz']);
+    if (st.bonds && CL && CL.bonds.length) items.push([PULL, 'Bindung zieht zurück'], [PUSH, 'Bindung drückt auseinander']);
+    if (CL && CL.orb) items.push(['rgb(255,217,138)', 's-Orbital'], ['rgb(94,209,255)', 'p-Orbital'], ['rgb(112,245,166)', 'd-Orbital']);
+    setLegend('legend', items);
+  }
+  function curveValues() {
+    var s = st.s, F = C.force(s) * NANO, sig = C.stress(s), E = C.energy(s);
+    setValues('v-curve', [
+      ['Abstand zum nächsten Nachbarn', num(C.r0 * s, 3) + ' Å (Ruhelage x₀ = ' + num(C.r0, 3) + ' Å)'],
+      ['Dehnung gegen die Ruhelage', snum((s - 1) * 100, 1) + ' %'],
+      ['Energie je Atom', mnum(E, 2) + ' eV = ' + mnum(E * EVKJ, 0) + ' kJ/mol'],
+      ['Rückstellkraft je Atom', zero(F, 2) === 0 ? '0 nN' : num(Math.abs(F), 2) + ' nN, ' + (F > 0 ? 'zieht zurück' : 'drückt auseinander')],
+      ['Allseitige Spannung im Gitter', zero(sig, 1) === 0 ? '0 GPa' : num(Math.abs(sig), 1) + ' GPa ' + (sig > 0 ? 'Zug' : 'Druck')],
+      ['Bindungsenergie (Messwert)', num(M.ec, 2) + ' eV = ' + num(M.ec * EVKJ, 0) + ' kJ/mol'],
+      ['Größte Rückstellkraft', num(C.fMax * NANO, 2) + ' nN bei ' + snum((C.sInflect - 1) * 100, 0) + ' %'],
+      ['Größte allseitige Zugspannung', num(C.stressMax, 0) + ' GPa bei ' + snum((C.sStressMax - 1) * 100, 0) + ' %']
+    ]);
+  }
+  function heatValues() {
+    var s = X.stats(), on = st.started && s.samples > 3, pct = on ? 100 * s.u / (C.r0 * s.scale) : 0, rows;
+    rows = [
+      ['Eingestellte Temperatur', num(st.tempK, 0) + ' K = ' + celsius(st.tempK) + ', das sind ' + num(100 * st.tempK / M.tm, 0) + ' % des Schmelzpunkts'],
+      ['Temperatur im Kasten (gemessen)', on ? num(s.temp, 0) + ' K' : 'noch nicht gestartet'],
+      ['Schwingweite', on ? num(s.u, 3) + ' Å = ' + num(pct, 1) + ' % des Atomabstands' : 'noch nicht gestartet'],
+      ['Schwingweite bei 20 °C, Messung', num(TAB[st.sym].uRT, 3) + ' Å (Rechnung bei 300 K: ' + num(CALC[st.sym].u300, 3) + ' Å)'],
+      ['Mittlerer Abstand der Nachbarn', on ? num(s.meanNN, 3) + ' Å (Ruhelage ' + num(C.r0, 3) + ' Å)' : num(C.r0, 3) + ' Å (Ruhelage)']
+    ];
+    if (M.kfz) rows.push(X.free ? ['Kasten gewachsen um', on ? snum((s.scale - 1) * 100, 2) + ' %' : '0 %'] : ['Druck im festen Kasten', on ? mnum(s.pressure, 1) + ' GPa' : '0 GPa']);
+    rows.push(['Gerechnete Zeit', num(X.time / 1000, 1) + ' ps']);
+    setValues('v-heat', rows);
+    $('meter-mark').style.left = Math.min(100, pct * 5).toFixed(1) + '%';
+    $('meter').setAttribute('aria-label', 'Schwingweite ' + num(pct, 1) + ' Prozent des Atomabstands');
+    // Wärmeausdehnung
+    var a = [['Schätzung aus der Bindungskurve', alphaText(C.alpha)]];
+    if (M.kfz) {
+      var txt;
+      if (!X.free) txt = 'Kasten ist fest';
+      else if (!st.started) txt = 'noch nicht gestartet';
+      else if (st.tempK < 100) txt = 'unter 100 K zu ungenau';
+      else if (st.avgN < 40) txt = 'läuft noch';
+      else txt = alphaText((st.avgScale / st.avgN - 1) / st.tempK * 1e6);
+      a.push(['Aus der Atombewegung, Mittel von 0 K bis ' + num(st.tempK, 0) + ' K', txt]);
+    }
+    a.push(['Tabellenwert bei 20 °C', alphaText(M.alphaTab)]);
+    setValues('v-alpha', a);
+    if (st.started && !st.broken && pct > 25) { st.broken = true; badgeNow(); }
+  }
+  function stabValues() {
+    var e = st.eps, sig = EL.E * e * 10, dr = C.r0 * e / 100, t = TAB[st.sym];
+    setValues('v-stab', [
+      ['Steigung der Kraftkurve in der Ruhelage', num(C.stiffness * NPM, 0) + ' N/m je Atom'],
+      ['Daraus: Kompressionsmodul K', num(C.K, 0) + ' GPa (Tabelle ' + num(t.K, 0) + ' GPa)'],
+      ['Querkontraktionszahl ν', num(EL.nu, 2) + ' (Tabelle ' + num(M.nuTab, 2) + ')'],
+      ['E-Modul E = 3 · K · (1 − 2 · ν)', num(EL.E, 0) + ' GPa'],
+      ['E-Modul, Tabellenwert', num(M.eTab, 0) + ' GPa']
+    ]);
+    setValues('v-hooke', [
+      ['Spannung σ = E · ε', num(sig, 0) + ' MPa (mit dem Tabellenwert ' + num(M.eTab * e * 10, 0) + ' MPa)'],
+      ['Einkristall, Zug entlang der Würfelkante', num(EL.e100 * e * 10, 0) + ' MPa (E = ' + num(EL.e100, 0) + ' GPa)'],
+      ['Einkristall, Zug entlang der Raumdiagonale', num(EL.e111 * e * 10, 0) + ' MPa (E = ' + num(EL.e111, 0) + ' GPa)'],
+      ['Atome rücken in Zugrichtung auseinander um', num(dr, 4) + ' Å'],
+      ['Zum Vergleich: Schwingweite bei 20 °C', num(t.uRT, 3) + ' Å']
+    ]);
+    var ratio = dr > 0 ? t.uRT / dr : 0;
+    $('stab-1').textContent = e > 0
+      ? 'Bei ' + num(e, 2) + ' % Dehnung trägt ein Stab aus ' + M.name + ' ' + num(sig, 0) + ' MPa. Seine Atome sind dabei nur ' + num(dr, 4) + ' Å weiter auseinander. Das Zittern der Atome bei Raumtemperatur ist rund ' + num(ratio, 0) + '-mal so groß.'
+      : 'Ohne Dehnung keine Spannung.';
+  }
+  function staticTexts() {
+    var t = TAB[st.sym], k = CALC[st.sym], i;
+    $('temp-note').textContent = 'Der Regler reicht bis zum Schmelzpunkt von ' + M.name + ': ' + num(M.tm, 0) + ' K = ' + celsius(M.tm) + (st.sym === 'Cr' ? ' (je nach Quelle 1857 bis 1907 °C).' : '.');
+    $('melt-note').textContent = 'Faustregel von Lindemann: Ein Kristall schmilzt, wenn die Schwingweite etwa 10 bis 15 % des Atomabstands erreicht (hellblauer Bereich). Gerechnet am Schmelzpunkt von ' + M.name + ': ' + num(k.melt, 1) + ' %.';
+    $('alpha-1').textContent = 'Ein Stab von 1 m Länge wird bei 100 K Erwärmung um ' + num(M.alphaTab * 0.1, 2) + ' mm länger: Δl = l₀ · α · ΔT, gerechnet mit dem Tabellenwert.';
+    $('heat-note').textContent = M.kfz
+      ? 'Bei Kupfer gibt das Kraftmodell die Wärmeausdehnung brauchbar wieder. Deshalb darf der Kasten hier wachsen. Der gemessene Wert ist ein Mittel ab 0 K und steigt mit der Temperatur, wie beim echten Kupfer.'
+      : 'Bei ' + M.name + ' bleibt der Kasten fest. Das Kraftmodell gibt hier die Wärmeausdehnung falsch wieder (' + num(k.md, 1) + ' statt ' + num(M.alphaTab, 1) + ' · 10⁻⁶/K). Die Schwingweite stimmt trotzdem brauchbar.';
+    $('split-hint').textContent = M.kfz
+      ? 'Bei Kupfer lassen sich unter „Parameter“, Abschnitt „Darstellung“, Anziehung und Abstoßung einzeln einblenden. Die kleinen Stufen in der Anziehung kommen von der begrenzten Reichweite des Kraftmodells.'
+      : 'Gestrichelt: das Kraftmodell. Es ist bei ' + M.name + ' nur nahe der Ruhelage brauchbar und nur dort gezeichnet.';
+    $('calc-n').textContent = String(X.N);
+    $('trust-alpha').textContent = M.kfz
+      ? 'Aus der Atombewegung kommt bei Kupfer mit nachgiebigem Kasten 17,6 bis 18 · 10⁻⁶/K bei 300 K heraus (Tabelle 16,5) und rund 21 zwischen 300 und 900 K. Bei festem Kasten ergibt der Druckanstieg 17,2. Von 0 K bis 20 °C wächst echtes Kupfer um 0,32 %, der Kasten um 0,53 %: Bei tiefen Temperaturen verschwindet die Wärmeausdehnung echter Metalle, die klassische Rechnung kennt das nicht.'
+      : 'Aus der gerechneten Atombewegung käme für ' + M.name + ' ' + num(k.md, 1) + ' · 10⁻⁶/K heraus. Deshalb bleibt der Kasten bei den krz-Metallen fest.';
+    setLegend('curve-legend', [['var(--accent-600)', 'Bindungskurve aus Messwerten', 'line'], ['var(--z600)', M.kfz ? 'Kraftmodell' : 'Kraftmodell, nur nahe der Ruhelage', 'dash'], ['var(--z500)', 'Tangente in der Ruhelage', 'dash']]
+      .concat(st.split && M.kfz ? [[REP, 'Abstoßung (Kraftmodell)', 'line'], [ATT, 'Anziehung (Kraftmodell)', 'line']] : []));
+    setLegend('hist-legend', [['var(--accent-200)', 'gezählte Abstände'], ['var(--accent-600)', 'Mittelwert jetzt', 'line'], ['var(--z500)', 'Ruhelage', 'dash']]);
+    setLegend('hooke-legend', [['var(--accent-600)', 'Vielkristall, gerechnet', 'line'], ['var(--z600)', 'Tabellenwert', 'dash'], [REP, 'Einkristall, Würfelkante', 'line'], [ATT, 'Einkristall, Raumdiagonale', 'line']]);
+    // Vergleich der sechs Metalle
+    var cmp = $('cmp');
+    cmp.textContent = '';
+    [['Metall', 'Bindungsenergie in eV', 'E-Modul in GPa, Rechnung / Tabelle', 'α in 10⁻⁶/K, Kurve / Tabelle', 'Schmelzpunkt in °C', 'k · T am Schmelzpunkt, geteilt durch die Bindungsenergie']].concat(ORDER.map(function (sym) {
+      var m = Bindung.METALS[sym], c = Bindung.curve(sym), el = Bindung.elastic(sym);
+      return [m.name, num(m.ec, 2), num(el.E, 0) + ' / ' + num(m.eTab, 0), num(c.alpha, 1) + ' / ' + num(m.alphaTab, 1), num(m.tm - 273.15, 0), num(100 * KB * m.tm / m.ec, 1) + ' %', sym];
+    })).forEach(function (r, row) {
+      var tr = document.createElement('tr');
+      if (r[6] === st.sym) tr.className = 'now';
+      for (i = 0; i < 6; i++) { var cell = document.createElement(row ? 'td' : 'th'); cell.textContent = r[i]; if (i) cell.className = 'num'; if (!row && i) cell.style.whiteSpace = 'normal'; tr.appendChild(cell); }
+      cmp.appendChild(tr);
+    });
+    // Rechnung gegen Messung für das gewählte Metall
+    var e0 = LAT.parts(1).total, facts = $('facts');
+    facts.textContent = '';
+    [['Größe', 'Rechnung', 'Messung'],
+      ['Atomabstand x₀ in Å', 'Eingabe', num(C.r0, 3)],
+      ['Bindungsenergie in eV (Kraftmodell)', num(-e0, 2), num(M.ec, 2)],
+      ['Kompressionsmodul K in GPa', num(C.K, 0), num(t.K, 0)],
+      ['E-Modul in GPa', num(EL.E, 0), num(M.eTab, 0)],
+      ['Schubmodul G in GPa', num(EL.G, 0), num(t.G, 0)],
+      ['Querkontraktionszahl ν', num(EL.nu, 2), num(M.nuTab, 2)],
+      ['α aus der Kurve in 10⁻⁶/K', num(C.alpha, 1), num(M.alphaTab, 1)],
+      ['α aus der Atombewegung in 10⁻⁶/K', num(k.md, 1), num(M.alphaTab, 1)],
+      ['Schwingweite bei Raumtemperatur in Å', num(k.u300, 3), num(t.uRT, 3)],
+      ['Schwingweite am Schmelzpunkt in % von x₀', num(k.melt, 1), 'Faustregel 10 bis 15']
+    ].forEach(function (r, row) {
+      var tr = document.createElement('tr');
+      r.forEach(function (s, col) { var cell = document.createElement(row ? 'td' : 'th'); cell.textContent = s; if (col) cell.className = 'num'; tr.appendChild(cell); });
+      facts.appendChild(tr);
+    });
+  }
+
+  // ---------- Bedienung
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max };
+    box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.textContent = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn';
+    minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', label + ' verringern'); plus.setAttribute('aria-label', label + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus);
+    box.appendChild(head); box.appendChild(row);
+    function show() { var v = +inp.value; out.textContent = fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * step) / step) * step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); });
+    plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v) { inp.value = v; show(); };
+    api.range = function (lo, hi, v) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; inp.value = v; show(); };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  var VIEW_IDS = ['view-0', 'view-1', 'view-2'];
+  var pullSlider = mkSlider('s-pull', 'd-pull', 'Abstand der Atome', PMIN, PMAX, 0.5, 0, function (v) { return snum(v, 1) + ' %' + (C ? '  ·  ' + num(C.r0 * (1 + v / 100), 2) + ' Å' : ''); }, function (v) {
+    st.s = 1 + v / 100; st.playing = false; st.plan = []; goLabel(); st.dirty.curve = true;
+  });
+  var tempSlider = mkSlider('s-temp', 'd-temp', 'Temperatur', 0, 1810, 10, 300, function (v) { return num(v, 0) + ' K  ·  ' + celsius(v); }, function (v) {
+    st.tempK = v; X.setTemp(v); resetAvg(); st.dirty.heat = true;
+  });
+  mkSlider('s-eps', 'd-eps', 'Dehnung des Stabs ε', 0, EPSMAX, 0.01, st.eps, function (v) { return num(v, 2) + ' %'; }, function (v) { st.eps = v; st.dirty.stab = true; });
+  ORDER.forEach(function (sym) {
+    var b = document.createElement('button'), sm = document.createElement('small'), m = Bindung.METALS[sym];
+    b.type = 'button'; b.className = 'choice'; b.id = 'metal-' + sym; b.textContent = m.name; sm.textContent = m.kfz ? 'kfz' : 'krz';
+    b.appendChild(sm);
+    b.addEventListener('click', function () { if (st.sym !== sym) selectMetal(sym); });
+    $('metals').appendChild(b);
+  });
+  [0, 1].forEach(function (k) {
+    $('mode-' + k).addEventListener('click', function () { if (st.mode !== k) setMode(k); });
+    $('cut-' + k).addEventListener('click', function () { if (st.cut !== k) { st.cut = k; press(['cut-0', 'cut-1'], k); buildCluster(); st.sceneNow = 0; } });
+  });
+  [0, 1, 2].forEach(function (k) {
+    $('view-' + k).addEventListener('click', function () { st.yaw = VIEWS[k].yaw; st.pitch = VIEWS[k].pitch; press(VIEW_IDS, k); });
+    $('tempo-' + k).addEventListener('click', function () { st.tempo = k; press(['tempo-0', 'tempo-1', 'tempo-2'], k); });
+  });
+  $('go').addEventListener('click', function () {
+    if (st.mode === 0) {
+      st.playing = !st.playing;
+      // einmal dehnen, stauchen und zurück in die Ruhelage, dann von selbst anhalten
+      if (st.playing) { st.plan = [PMAX, PMIN, 0]; st.hold = 0; }
+    } else {
+      if (st.broken) resetHeat();
+      st.running = !st.running;
+      if (st.running && !st.started) { X.reset(st.tempK); resetAvg(); st.started = true; }
+    }
+    goLabel(); badgeNow();
+  });
+  $('reset').addEventListener('click', function () {
+    if (st.mode === 0) { stopAll(); st.s = 1; pullSlider.set(0); st.dirty.curve = true; }
+    else resetHeat();
+  });
+  $('free').addEventListener('change', function () { st.free = $('free').checked; resetHeat(); });
+  $('show-bonds').addEventListener('change', function () { st.bonds = $('show-bonds').checked; legend(); });
+  $('show-zoom').addEventListener('change', function () { st.zoom3 = $('show-zoom').checked; badgeNow(); });
+  $('show-split').addEventListener('change', function () { st.split = $('show-split').checked; staticTexts(); st.dirty.curve = true; });
+  // Leiste mit den Parametern auf- und zuklappen. Der Zustand wird gemerkt, wenn der Browser das erlaubt.
+  function setPanel(open, byUser) {
+    $('app').classList.toggle('closed', !open);
+    $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    st.dirty.curve = st.dirty.heat = st.dirty.stab = true;
+    if (!byUser) return;
+    try { window.localStorage.setItem('bindung-parameter', open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+    // Schmal: Die Parameter liegen unter dem Bild. Beim Aufklappen dorthin blättern, falls man weiter unten war.
+    if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+      var top = $('panel').offsetTop - $('pin').offsetHeight;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    }
+  }
+  $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+  $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+  try { if (window.localStorage.getItem('bindung-parameter') === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  var drag = null;
+  overlay.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+    try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+    overlay.classList.add('dragging');
+  });
+  overlay.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    st.yaw += (e.clientX - drag.x) * 0.008;
+    if (!drag.touch) st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch + (e.clientY - drag.y) * 0.008));
+    drag.x = e.clientX; drag.y = e.clientY;
+    press(VIEW_IDS, -1);
+  });
+  function endDrag() { drag = null; overlay.classList.remove('dragging'); }
+  overlay.addEventListener('pointerup', endDrag);
+  overlay.addEventListener('pointercancel', endDrag);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)'), redo = function () { st.dirty.curve = st.dirty.heat = st.dirty.stab = true; };
+    if (mq.addEventListener) mq.addEventListener('change', redo);
+  }
+
+  // ---------- Schleife. Gerechnet und bewegt wird nur, wenn der Knopf unter dem Bild gedrückt wurde.
+  function frame(ts) {
+    var dt = Math.min(0.05, Math.max(0.001, (ts - st.lastTs) / 1000 || 0.016));
+    st.lastTs = ts; st.frames++;
+    fit();
+    if (st.mode === 0 && st.playing) {
+      if (st.hold > 0) st.hold -= dt;
+      else if (!st.plan.length) { st.playing = false; goLabel(); }
+      else {
+        var goal = st.plan[0], now = (st.s - 1) * 100, stepPct = 9 * dt;
+        if (Math.abs(goal - now) <= stepPct) { now = goal; st.plan.shift(); st.hold = st.plan.length ? 0.6 : 0; }
+        else now += goal > now ? stepPct : -stepPct;
+        st.s = 1 + now / 100; pullSlider.set(Math.round(now * 2) / 2); st.dirty.curve = true;
+      }
+    }
+    if (st.mode === 1 && st.running) {
+      // so viele Zeitschritte, wie das Tempo verlangt, höchstens aber etwa 10 ms Rechenzeit je Bild
+      st.carry = Math.min(60, st.carry + TEMPO[st.tempo] * dt / X.dt);
+      var n = Math.min(Math.floor(st.carry), Math.max(1, Math.floor(10 / st.msStep))), t0 = performance.now();
+      st.carry -= Math.floor(st.carry);
+      if (n > 0) { X.step(n); st.msStep += ((performance.now() - t0) / n - st.msStep) * 0.1; }
+      if (X.free && X.time > st.avgFrom) { st.avgScale += X.scale; st.avgN++; }
+      if (st.frames % 10 === 0) st.dirty.heat = true;
+    }
+    if (view) draw();
+    if (st.frames % 4 === 0 || st.dirty.curve || st.dirty.heat) hud();
+    if (st.mode === 0 && st.dirty.curve) { drawEnergy(); drawForce(); curveValues(); st.dirty.curve = false; }
+    if (st.mode === 1 && st.dirty.heat) { drawHist(); heatValues(); st.dirty.heat = false; }
+    if (st.dirty.stab) { drawHooke(); stabValues(); st.dirty.stab = false; }
+    requestAnimationFrame(frame);
+  }
+  selectMetal('Fe');
+  setMode(0);
+  requestAnimationFrame(frame);
+  window.__bindung = { st: st, view: view, selectMetal: selectMetal, setMode: setMode, X: function () { return X; }, C: function () { return C; }, CL: function () { return CL; } };
+})();
+</script>
+</body>
+</html>

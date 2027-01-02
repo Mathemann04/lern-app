@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import type { Section } from './routes.ts'
 
 // Hauptmenü: am Handy (und schmalen Fenstern) als Leiste unten wie in Apps, am Laptop oben im Kopf.
-// Während einer Aufgabe ausgeblendet (dort beendet das X die Aufgabe).
+// Während einer Aufgabe und in einem Simulator ausgeblendet. Am Handy 11 px Schrift ohne Abstand: Mit fünf Bereichen ist sonst
+// „Einstellungen“ bei 360 px Breite abgeschnitten; etwas enger gesetzt, damit es auch mit der breiteren Ersatzschrift passt,
+// solange Inter noch lädt.
 
 const icon = (path: ReactNode) => (
   <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -12,6 +14,12 @@ const icon = (path: ReactNode) => (
 
 const ITEMS: Array<{ section: Section; href: string; label: string; icon: ReactNode }> = [
   { section: 'home', href: '#/', label: 'Start', icon: icon(<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />) },
+  {
+    section: 'tools',
+    href: '#/werkzeuge',
+    label: 'Werkzeuge',
+    icon: icon(<path d="M14.5 6.5a4 4 0 0 1 5-3.8l-2.6 2.6.5 2.3 2.3.5 2.6-2.6a4 4 0 0 1-5.3 4.6L8.6 18.5a2.1 2.1 0 0 1-3-3L14 7.1z" />),
+  },
   {
     section: 'cards',
     href: '#/karten',
@@ -51,7 +59,7 @@ export function MainNav({ active }: { active: Section | null }) {
               <a
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
-                className={`flex flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 text-xs font-medium md:min-h-11 md:flex-row md:gap-1.5 md:rounded-lg md:px-3 md:py-2 md:text-sm md:hover:bg-zinc-100 ${
+                className={`flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium tracking-tight md:min-h-11 md:flex-row md:gap-1.5 md:rounded-lg md:px-3 md:py-2 md:text-sm md:tracking-normal md:hover:bg-zinc-100 ${
                   current ? 'text-accent-700' : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >

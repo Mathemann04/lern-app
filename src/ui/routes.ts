@@ -18,6 +18,7 @@ import {
   subjectById,
   subjectLevelCount,
 } from './catalog.ts'
+import { simulatorById, toolSubjectById } from './tools.ts'
 
 // Seiten der App und ihre Adressen (Teil nach „#"). Absichtlich ohne Mathe-Engine, damit die
 // Startseite schnell lädt: Ob es eine Lernkarte oder einen typischen Fehler gibt, prüfen erst die
@@ -66,8 +67,13 @@ export type Route =
   // heute fällige Wiederholung über alle Themen eines Fachs (S11): #/wiederholen/chemie wählt die am längsten fällige
   // Frage und leitet zur Aufgabe mit ?wiederholen=chemie weiter; ist nichts fällig, „Für heute ist alles wiederholt"
   | { readonly page: 'review'; readonly subject: string }
-  // Spielwiese einer Tätigkeit (M11 Schritt 1b-3): #/spielwiese/tm-lager; nur Themen mit playground im Katalog
-  | { readonly page: 'playground'; readonly course: string }
+  // Spielwiese einer Tätigkeit (M11 Schritt 1b-3): #/spielwiese/tm-lager; nur Themen mit playground im Katalog. tools: von der
+  // Seite „Werkzeuge“ geöffnet (?von=werkzeuge), dann führt „zurück“ dorthin
+  | { readonly page: 'playground'; readonly course: string; readonly tools: boolean }
+  // Werkzeuge (tools.ts): Übersicht #/werkzeuge, ein Fach #/werkzeuge/werkstoffkunde (nur mit Werkzeugen, sonst die Übersicht)
+  | { readonly page: 'tools'; readonly subject: string | null }
+  // ein Simulator #/werkzeug/zugversuch; topic: Thema, von dessen Seite man kam (?thema=wk-zugversuch), dorthin führt „zurück“
+  | { readonly page: 'tool'; readonly id: string; readonly topic: string | null }
 
 // Geführt: #/ueben/brueche/2-4711, frei: #/frei/ableiten/2-4711,
 // gezielt: #/ueben/ableiten/2-4711?fokus=cos-sign, in der Mischung:
@@ -134,7 +140,17 @@ export function parseRoute(fullPath: string): Route {
   const playground = /^\/spielwiese\/([a-z][a-z0-9-]*)$/.exec(path)
   if (playground) {
     const found = courseById(playground[1])
-    return found && found.course.playground && isCourseAvailable(found.course) ? { page: 'playground', course: found.course.id } : { page: 'home' }
+    return found && found.course.playground && isCourseAvailable(found.course) ? { page: 'playground', course: found.course.id, tools: new URLSearchParams(query).get('von') === 'werkzeuge' } : { page: 'home' }
+  }
+  const tools = /^\/werkzeuge(?:\/([^/]+))?$/.exec(path)
+  if (tools) return { page: 'tools', subject: tools[1] && toolSubjectById(tools[1]) ? tools[1] : null }
+  const tool = /^\/werkzeug\/([^/]+)$/.exec(path)
+  if (tool) {
+    const found = simulatorById(tool[1])
+    if (!found) return { page: 'tools', subject: null }
+    const topic = new URLSearchParams(query).get('thema')
+    const course = topic !== null && found.tool.topics.includes(topic) ? courseById(topic)?.course : undefined
+    return { page: 'tool', id: found.tool.id, topic: course && isCourseAvailable(course) ? course.id : null }
   }
   const review = /^\/wiederholen\/([a-z]+)$/.exec(path)
   if (review) {
@@ -215,13 +231,15 @@ export const examOverviewHref = (subject: string) => `#/klausur/${subject}`
 export const reviewHref = (subject: string) => `#/wiederholen/${subject}`
 export const galleryHref = (course?: string) => (course ? `#/galerie/${course}` : '#/galerie')
 export const courseHref = (id: string) => `#/thema/${id}`
-export const playgroundHref = (course: string) => `#/spielwiese/${course}`
+export const playgroundHref = (course: string, fromTools = false) => `#/spielwiese/${course}${fromTools ? '?von=werkzeuge' : ''}`
+export const toolsHref = (subject?: string) => (subject ? `#/werkzeuge/${subject}` : '#/werkzeuge')
+export const toolHref = (id: string, topic?: string) => `#/werkzeug/${id}${topic ? `?thema=${topic}` : ''}`
 
 // Ordner der Lernkarten (in explain/cards.ts „topic"); eine Karte: cardHref in cards/cardRoute.ts
 export const cardFolderHref = (topic: string) => `#/karten/${topic}`
 
 // Bereiche des Hauptmenüs
-export type Section = 'home' | 'cards' | 'progress' | 'settings'
+export type Section = 'home' | 'tools' | 'cards' | 'progress' | 'settings'
 
 // Bereich der Seite für die Markierung im Menü; null: Seite gehört zu keinem Bereich
 export function sectionOf(route: Route): Section | null {
@@ -233,8 +251,11 @@ export function sectionOf(route: Route): Section | null {
     case 'mix':
     case 'examOverview':
     case 'review':
-    case 'playground':
       return 'home'
+    case 'playground':
+      return route.tools ? 'tools' : 'home'
+    case 'tools':
+      return 'tools'
     // Deckblatt der Probeklausur zum Start, die Klausur selbst zu keinem Bereich
     case 'mock':
       return route.id === null ? 'home' : null

@@ -68,7 +68,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   `.github/workflows/app.yml`, Farben `src/index.css`: `.claude/rules/ui.md`; Fach → Gebiet → Thema (M14): `gliederung.md`
 - Chemie (`src/engine/chem/`, `src/engine/quiz/`, `src/ui/chem/`):
   `.claude/rules/chemie.md`; feste Regeln für Inhalte: docs/CHEMIE.md
-- Ankreuzen, was drankommt, und Themen mischen (S1b, allgemein gebaut): `.claude/rules/auswahl.md`
+- Ankreuzen, was drankommt, und Themen mischen (S1b, allgemein gebaut): `.claude/rules/auswahl.md`; Seite „Werkzeuge“ mit den Simulatoren (`src/ui/tools.ts`, `public/simulatoren/`, M16): `werkzeuge.md`
 - Mathe-Engine `src/engine/` (reines TypeScript, ohne React):
   - Terme, Ableiten, Prüfen, Einlesen, Texte und Lernkarten:
     `.claude/rules/engine-grundlagen.md`

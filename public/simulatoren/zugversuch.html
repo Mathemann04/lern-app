@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zugversuch</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan (Fach Werkstoffkunde).
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Zugversuch: breite Bühne für den Stab, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage { aspect-ratio: 2 / 1; width: min(100%, 84vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 84dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(18rem, calc((100vh - 13rem) * 2))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(18rem, calc((100dvh - 13rem) * 2))); } }
+}
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Zugversuch</h1>
+      <p class="lead">Ein Rundstab wird gezogen, bis er bricht. Aus Kraft und Verlängerung entsteht die Spannungs-Dehnungs-Kurve mit ihren Kennwerten.</p>
+    </header>
+
+    <!-- Bild mit den wichtigsten Knöpfen. Auf dem Handy bleibt dieser Teil oben stehen, während man blättert. -->
+    <div class="pin" id="pin">
+      <div class="stage">
+        <canvas id="stage" aria-label="Prüfstab in 3D"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2. Kurve und Auswertung funktionieren trotzdem.</div>
+        <div class="hud" id="hud" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <div class="actions four">
+        <button type="button" class="primary" id="go">Ziehen</button>
+        <button type="button" class="secondary" id="unload" disabled>Entlasten</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="out" id="out">
+      <p class="caption" id="caption"></p>
+
+      <section class="card" aria-labelledby="h-curve">
+        <h2 id="h-curve">Die Kurve des Versuchs</h2>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Was das Diagramm zeigt">
+            <button type="button" id="mode-0" aria-pressed="true">Spannung</button>
+            <button type="button" id="mode-1" aria-pressed="false">wahre Spannung</button>
+            <button type="button" id="mode-2" aria-pressed="false">Kraft</button>
+          </div>
+          <div class="seg" role="group" aria-label="Ausschnitt des Diagramms">
+            <button type="button" id="zoom-0" aria-pressed="true">Ganze Kurve</button>
+            <button type="button" id="zoom-1" aria-pressed="false">Anfang</button>
+          </div>
+        </div>
+        <div class="chart big"><canvas id="c-curve" aria-labelledby="h-curve"></canvas></div>
+        <div class="legend" id="curve-legend" aria-hidden="true"></div>
+        <ul class="values" id="v-now"></ul>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Die Prüfmaschine misst zwei Dinge: die Kraft <i>F</i> und die Verlängerung Δ<i>L</i> zwischen den beiden Messmarken. Damit Stäbe verschiedener Größe vergleichbar sind, teilt man beides: Spannung <i>σ</i> = <i>F</i> / <i>S</i><sub>0</sub> mit dem Querschnitt <i>S</i><sub>0</sub> am Anfang, Dehnung <i>ε</i> = Δ<i>L</i> / <i>L</i><sub>0</sub> mit dem Markenabstand <i>L</i><sub>0</sub> am Anfang.</p>
+          <p class="small">Am Anfang steigt die Kurve gerade an. Das ist die Hookesche Gerade, ihre Steigung ist der E-Modul. Der Stab federt hier nur: Ohne Kraft hat er wieder seine alte Länge.</p>
+          <p class="small">Danach bleibt ein Teil der Dehnung. Bis zur Höchstkraft wird der Stab überall gleichmäßig länger und dünner. Dann schnürt er an einer Stelle ein. Die Kraft fällt, weil der Querschnitt im Hals schneller schrumpft, als der Werkstoff fester wird.</p>
+          <p class="small"><b>Wahre Spannung:</b> die Kraft geteilt durch den Querschnitt, den der Stab im Augenblick an seiner dünnsten Stelle hat. Sie steigt bis zum Bruch. Die Nennspannung fällt nur, weil sie immer durch den Anfangsquerschnitt teilt.</p>
+          <p class="small"><b>Entlasten:</b> Die Kurve läuft parallel zur Hookeschen Geraden nach unten. Was bei Kraft null übrig ist, ist die bleibende Dehnung. Beim Wiederbelasten fließt der Stab erst wieder bei der alten Spannung. Er ist fester geworden. Das heißt Kaltverfestigung.</p>
+          <p class="small">1 MPa = 1 N/mm².</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-ev">
+        <h2 id="h-ev">Auswertung wie im Prüflabor</h2>
+        <div class="scroll"><table class="facts" id="ev"></table></div>
+        <p class="note" id="ev-note"></p>
+        <div class="result" id="ev-result" hidden><p id="ev-1"></p></div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b><i>E</i></b>, der E-Modul: die Steigung der Hookeschen Geraden.</p>
+          <p class="small" id="ex-yield"></p>
+          <p class="small"><b><i>R</i><sub>m</sub></b>, die Zugfestigkeit: die Höchstkraft geteilt durch den Anfangsquerschnitt.</p>
+          <p class="small"><b><i>A</i><sub>g</sub></b>, die Gleichmaßdehnung: die bleibende Dehnung bei Höchstkraft. Bis hierhin dehnt sich der Stab überall gleich.</p>
+          <p class="small"><b><i>A</i></b>, die Bruchdehnung: Man legt die Bruchstücke zusammen und misst den Abstand <i>L</i><sub>u</sub> der Marken. <i>A</i> = (<i>L</i><sub>u</sub> − <i>L</i><sub>0</sub>) / <i>L</i><sub>0</sub>. Im Diagramm findet man <i>A</i> mit einer Parallelen zur Hookeschen Geraden durch den Bruchpunkt.</p>
+          <p class="small"><b><i>Z</i></b>, die Brucheinschnürung: <i>Z</i> = (<i>S</i><sub>0</sub> − <i>S</i><sub>u</sub>) / <i>S</i><sub>0</sub> mit dem kleinsten Querschnitt <i>S</i><sub>u</sub> nach dem Bruch.</p>
+          <p class="small"><b>Streckgrenzenverhältnis:</b> Streckgrenze oder Dehngrenze geteilt durch <i>R</i><sub>m</sub>. Ein kleiner Wert heißt: Zwischen Fließbeginn und Höchstlast liegt viel Reserve.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-len">
+        <h2 id="h-len">Kurzer und langer Stab</h2>
+        <div class="stack" style="gap: 0.25rem;">
+          <h3 id="h-local">Wo sich der Stab gedehnt hat</h3>
+          <div class="chart" style="height: 10.5rem;"><canvas id="c-local" aria-labelledby="h-local"></canvas></div>
+          <div class="legend" id="local-legend" aria-hidden="true"></div>
+        </div>
+        <div class="scroll"><table class="facts" id="len"></table></div>
+        <div class="result"><p id="len-1"></p><p id="len-2"></p></div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Das Diagramm zeigt für jede Stelle des Stabs, um wie viel Prozent sie bleibend länger geworden ist. Bis zur Höchstkraft ist das überall fast gleich. Danach wächst nur noch die Spitze im Hals.</p>
+          <p class="small">Die Bruchdehnung <i>A</i> ist der Mittelwert zwischen den Messmarken. Der Hals ist bei jedem Stab etwa gleich lang, er hängt am Durchmesser. Am langen Stab verteilt er sich auf die doppelte Messlänge und zählt deshalb nur halb.</p>
+          <p class="small">Darum gehört zu jeder Bruchdehnung die Messlänge: <i>L</i><sub>0</sub> = 5 · <i>d</i><sub>0</sub> beim kurzen Proportionalstab (genau 5,65 · √<i>S</i><sub>0</sub>), <i>L</i><sub>0</sub> = 10 · <i>d</i><sub>0</sub> beim langen (11,3 · √<i>S</i><sub>0</sub>). Im Skript heißen die beiden Werte <i>A</i><sub>5</sub> und <i>A</i><sub>10</sub>.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="field">
+      <span class="small" id="l-mat">Werkstoff</span>
+      <div class="grid2" role="group" aria-labelledby="l-mat" id="mats"></div>
+    </div>
+
+    <div id="s-d0"></div>
+
+    <div class="field">
+      <span class="small" id="l-len">Messlänge <i>L</i><sub>0</sub></span>
+      <div class="seg" role="group" aria-labelledby="l-len">
+        <button type="button" id="mess-0" aria-pressed="true">5 · d₀</button>
+        <button type="button" id="mess-1" aria-pressed="false">10 · d₀</button>
+      </div>
+      <p class="note" id="len-note"></p>
+    </div>
+
+    <div id="s-stop"></div>
+    <p class="note" style="margin-top: -0.5rem;">Dort hält der Versuch an. Dann kann man entlasten oder weiter ziehen.</p>
+
+    <div class="field">
+      <span class="small" id="l-tempo">Tempo</span>
+      <div class="seg" role="group" aria-labelledby="l-tempo">
+        <button type="button" id="tempo-0" aria-pressed="false">Langsam</button>
+        <button type="button" id="tempo-1" aria-pressed="true">Normal</button>
+        <button type="button" id="tempo-2" aria-pressed="false">Schnell</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="small" id="l-view">Blick (oder das Bild drehen)</span>
+      <div class="seg" role="group" aria-labelledby="l-view">
+        <button type="button" id="view-0" aria-pressed="true">Ganzer Stab</button>
+        <button type="button" id="view-1" aria-pressed="false">Mitte nah</button>
+      </div>
+    </div>
+
+    <details class="fold">
+      <summary>Darstellung</summary>
+      <div class="stack">
+        <label class="switch" for="show-tint">
+          <span><b>Dehnung einfärben</b><i>Je stärker eine Stelle bleibend gedehnt ist, desto wärmer die Farbe.</i></span>
+          <input type="checkbox" id="show-tint" checked>
+        </label>
+        <label class="switch" for="show-ticks">
+          <span><b>Teilstriche</b><i>Zehn gleiche Abschnitte zwischen den Messmarken. Im Hals rücken sie auseinander.</i></span>
+          <input type="checkbox" id="show-ticks" checked>
+        </label>
+        <label class="switch" for="show-lines">
+          <span><b>Auswertelinien</b><i>Hookesche Gerade, Parallelen und Kennwerte im Diagramm.</i></span>
+          <input type="checkbox" id="show-lines" checked>
+        </label>
+        <label class="switch" for="show-old">
+          <span><b>Frühere Versuche</b><i>Die letzten drei Kurven bleiben grau im Diagramm stehen.</i></span>
+          <input type="checkbox" id="show-old" checked>
+        </label>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>So rechnet der Simulator</summary>
+      <ul class="small">
+        <li><b>Stab aus Scheiben:</b> Der zylindrische Teil des Stabs ist in <span id="calc-n">200</span> Scheiben quer zur Achse geteilt. In jeder Scheibe wirkt dieselbe Kraft.</li>
+        <li><b>Elastisch:</b> Jede Scheibe federt nach Hooke: Dehnung = Spannung / <i>E</i>.</li>
+        <li id="calc-flow"></li>
+        <li id="calc-yield"></li>
+        <li><b>Einschnürung:</b> Jede Scheibe fließt umso schneller, je näher die Kraft an ihrer Tragkraft liegt (Querschnitt · Fließspannung). Solange der Werkstoff schneller fester wird, als der Querschnitt schrumpft, dehnen sich alle Scheiben gleich. Ab der Höchstkraft gewinnt die schwächste Scheibe, und der Hals entsteht.</li>
+        <li><b>Schwachstelle:</b> Damit der Hals in der Mitte entsteht, ist der Stab dort 0,5 % dünner (1 % weniger Querschnitt). Die Delle läuft über 5 · <i>d</i><sub>0</sub> weich aus.</li>
+        <li><b>Stützwirkung im Hals:</b> Wo der Stab tailliert ist, trägt er mehr als ein glatter Stab mit gleichem Querschnitt. Das steckt als Formel nach Bridgman in der Tragkraft jeder Scheibe. Erst dadurch bekommt der Hals eine Länge, die am Durchmesser hängt.</li>
+        <li id="calc-break"></li>
+        <li><b>Auswertung:</b> Wie an der Prüfmaschine, nur aus der Kurve: <i>E</i> aus einer Ausgleichsgeraden durch den geraden Anfang, <i>R</i><sub>p0,2</sub> aus dem Schnitt mit der Parallelen bei 0,2 % Dehnung, <i>R</i><sub>m</sub> aus dem höchsten Punkt, <i>A</i> und <i>Z</i> aus dem gebrochenen Stab.</li>
+        <li><b>Zeit:</b> Gerechnet wird mit einer festen, langsamen Prüfgeschwindigkeit. Angezeigt wird im Zeitraffer: der gerade Anfang langsam, der Rest schneller.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Wie verlässlich ist das?</summary>
+      <div class="stack">
+        <p class="small">Mindestwerte nach Norm, nachgelesen am 08.12.2026 in Datenblättern von Herstellern und Händlern. Werte mit Stern sind Annahmen.</p>
+        <div class="scroll"><table class="facts" id="facts"></table></div>
+        <p class="note">S235JR: DIN EN 10025-2, Dicke bis 16 mm. C45E und 42CrMo4: vergütet, Durchmesser bis 16 mm. EN AW-6082 T6: DIN EN 755-2, gepresste Stange 20 bis 150 mm. 1.4301: DIN EN 10088-3, lösungsgeglüht. EN-GJL-250: DIN EN 1561.</p>
+        <p class="small"><b>Was vorgegeben ist.</b> E-Modul, Streckgrenze oder Dehngrenze, <i>R</i><sub>m</sub>, <i>A</i> am kurzen Stab und <i>Z</i> sind vorgegeben. Die Fließkurve ist so eingestellt, dass die Auswertung genau diese Werte zurückgibt. Dass sie getroffen werden, ist keine Leistung der Rechnung.</p>
+        <p class="small"><b>Was gerechnet ist.</b> Der Verlauf der Kurve dazwischen, der Beginn der Einschnürung, die Form des Halses, <i>A</i> am langen Stab, das Entlasten und Wiederbelasten.</p>
+        <p class="small"><b>Mindestwerte.</b> Die Normwerte sind Untergrenzen. Echte Proben liegen fast immer darüber. Der Simulator zeigt einen Stab, der die Norm gerade so erfüllt.</p>
+        <p class="small"><b>Annahmen.</b> Für die Gleichmaßdehnung <i>A</i><sub>g</sub> gibt es keinen Normwert. Sie ist so gewählt, dass <i>A</i> am kurzen Stab herauskommt: S235JR 13,8 %, C45E 8,9 %, 42CrMo4 4,5 %, EN AW-6082 3,7 %, 1.4301 35,0 %. Ebenfalls Annahmen: <i>Z</i> bei S235JR, EN AW-6082 und 1.4301; bei S235JR <i>R</i><sub>eL</sub> = 225 MPa und 1,5 % Dehnung, während die Fließfront wandert; bei Gusseisen <i>R</i><sub>p0,1</sub>, <i>A</i> und <i>E</i> (Mitte der Spanne im Datenblatt).</p>
+        <p class="small"><b>Langer Stab.</b> Für die Umrechnung der Bruchdehnung auf die lange Messlänge gibt es Normen. S235JR: ISO 2566-1 ergibt 0,759 · 26 % = 19,7 %, der Simulator 20,1 %. 1.4301: ISO 2566-2 ergibt 0,916 · 45 % = 41,2 %, der Simulator 39,9 %. Das sind 1,3 Prozentpunkte zu wenig. Für die anderen Werkstoffe gilt keine der beiden Normen, dort fehlt die Gegenprobe.</p>
+        <p class="small"><b>Hals.</b> Gerechnet wird nur entlang der Stabachse. Was quer dazu im Hals passiert, steckt allein in der Formel für die Stützwirkung. Bei S235JR ist sie dreifach angesetzt, damit die Bruchdehnung am langen Stab stimmt. Der Hals wird dadurch rund zwei Durchmesser lang und flacher als bei einer echten Probe.</p>
+        <p class="small"><b>Streckgrenze.</b> Die obere und untere Streckgrenze von S235JR entstehen durch eine eingebaute Regel. Die Ursache ist nicht gerechnet: Gelöste Kohlenstoff- und Stickstoffatome halten die Versetzungen fest, bis sie sich losreißen.</p>
+        <p class="small"><b>Bruch.</b> Der Stab bricht, sobald die dünnste Stelle um <i>Z</i> geschrumpft ist. Wie ein Riss entsteht und wächst, ist nicht gerechnet. Die Bruchfläche ist nur gezeichnet: Trichter und Kegel bei den zähen Werkstoffen, eben und körnig bei Gusseisen.</p>
+        <p class="small"><b>Entlasten.</b> Die Entlastung läuft hier genau parallel zur Hookeschen Geraden, wie im Skript. Streng gerechnet wird sie mit wachsender Dehnung flacher, weil der Stab länger und dünner geworden ist: Steigung <i>E</i> / (1 + <i>ε</i>)². Bei 3 % Dehnung wären das 198 statt 210 GPa.</p>
+        <p class="small"><b>Temperatur und Geschwindigkeit.</b> Beides hat hier keinen Einfluss. Echte Werkstoffe werden bei Kälte und bei schnellem Ziehen fester, Baustahl auch spröder.</p>
+        <p class="small"><b>1.4301.</b> Die Norm verlangt zusätzlich <i>R</i><sub>p1,0</sub> ≥ 225 MPa. Aus der Fließkurve folgen 213 MPa. Die Kurve wird am Anfang also etwas zu langsam fester.</p>
+        <p class="small"><b>Stab und Maschine.</b> Köpfe und Übergänge sind nur gezeichnet. Die Maschine gilt als starr. Gemessen wird wie mit einem Aufnehmer direkt zwischen den Messmarken. Der Durchmesser hat hier keinen Einfluss auf Spannung und Dehnung.</p>
+        <p class="small"><b>Feinheit.</b> Mit halb oder doppelt so vielen Scheiben ändert sich <i>A</i> um höchstens 0,2 Prozentpunkte.</p>
+      </div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Rechenkern „Zugversuch am Prüfstab“. Kennt keine Knöpfe und kein Bild.
+   1. Fließkurve aus Kennwerten: Sie geht durch Rp0,2 und Rm, und die Höchstkraft liegt genau bei der Gleichmaßdehnung Ag
+      (Bedingung von Considère: Steigung der wahren Kurve = wahre Spannung).
+   2. Prüfstab aus vielen Scheiben. In jeder Scheibe wirkt dieselbe Kraft. Jede Scheibe fließt umso schneller, je näher die
+      Kraft an ihrer Tragkraft liegt (kleine Abhängigkeit von der Dehngeschwindigkeit, Exponent m).
+      Auf Wunsch mit der Stützwirkung im Hals nach Bridgman: Wo der Stab tailliert ist, trägt er etwas mehr.
+   3. Auswertung der Kurve wie an der Prüfmaschine: E, Rp0,2 oder ReH und ReL, Rm, Ag, A, Z.
+   Einheiten: mm, N, MPa, Sekunden. Dehnungen als Zahl (0,01 = 1 %). */
+var Zug = (function () {
+  'use strict';
+
+  // ---------- 1 Fließkurven. phi ist die wahre plastische Dehnung, das Ergebnis die wahre Spannung in MPa.
+  // Kennwerte: rp (Rp0,2 oder ReL), rm, ag (plastische Dehnung bei Höchstkraft), ep (plastische Dehnung, bei der rp gilt; 0,002)
+  function targets(k) {
+    var ep = k.ep === undefined ? 0.002 : k.ep, pp = Math.log(1 + ep), pg = Math.log(1 + k.ag);
+    return { pp: pp, pg: pg, sp: k.rp * (1 + ep), sm: k.rm * (1 + k.ag) };      // wahre Spannungen an beiden Punkten
+  }
+  function bisect(f, lo, hi) {
+    var flo = f(lo), fhi = f(hi), i, mid, fm;
+    if (!(flo * fhi <= 0)) return NaN;
+    for (i = 0; i < 200; i++) { mid = 0.5 * (lo + hi); fm = f(mid); if (fm * flo <= 0) { hi = mid; } else { lo = mid; flo = fm; } }
+    return 0.5 * (lo + hi);
+  }
+  // Voce: s = ss − (ss − s0) · exp(−phi / pc). Die Verfestigung läuft gegen einen Sättigungswert.
+  function voce(k) {
+    var t = targets(k), d = t.pg - t.pp, want = t.sp / t.sm;
+    var pc = bisect(function (x) { return 1 + x - x * Math.exp(d / x) - want; }, d / 40, 1e4);
+    if (!(pc > 0)) return null;
+    var ss = t.sm * (1 + pc), s0 = ss - t.sm * pc * Math.exp(t.pg / pc);
+    return { form: 'Voce', ss: ss, s0: s0, pc: pc, f: function (p) { return ss - (ss - s0) * Math.exp(-p / pc); },
+      df: function (p) { return (ss - s0) / pc * Math.exp(-p / pc); } };
+  }
+  // Swift: s = K · (p0 + phi)^n. Verfestigt immer weiter.
+  function swift(k) {
+    var t = targets(k), d = t.pg - t.pp, want = t.sp / t.sm;
+    var n = bisect(function (x) { return Math.pow((x - d) / x, x) - want; }, d * (1 + 1e-9), 50);
+    if (!(n > 0)) return null;
+    var p0 = n - t.pg, K = t.sm / Math.pow(n, n);
+    if (p0 <= 0) return { form: 'Swift', K: K, n: n, p0: p0, ok: false };
+    return { form: 'Swift', K: K, n: n, p0: p0, ok: true, f: function (p) { return K * Math.pow(p0 + p, n); },
+      df: function (p) { return K * n * Math.pow(p0 + p, n - 1); } };
+  }
+  // Mischung: Anteil w Swift, Rest Voce. Beide erfüllen die drei Bedingungen, also auch jede Mischung.
+  function mix(k, w) {
+    var a = swift(k), b = voce(k);
+    if (!a || !a.ok || !b) return b;
+    return { form: 'Mischung', w: w, swift: a, voce: b, f: function (p) { return w * a.f(p) + (1 - w) * b.f(p); }, df: function (p) { return w * a.df(p) + (1 - w) * b.df(p); } };
+  }
+  // reines Potenzgesetz s = K · phi^n (nur für die Gegenprobe)
+  function hollomon(K, n) {
+    return { form: 'Potenz', K: K, n: n, f: function (p) { return K * Math.pow(Math.max(p, 1e-9), n); }, df: function (p) { return K * n * Math.pow(Math.max(p, 1e-12), n - 1); } };
+  }
+
+  // ---------- 2 Prüfstab aus Scheiben
+  // opt: d0, l0 (Messlänge), lc (Länge des zylindrischen Teils), n (Scheiben), E (MPa), flow, m, rate (1/s), bridgman, dent (Vorschädigung der mittleren Scheibe),
+  //      z (Brucheinschnürung), lueders: { reh, rel, strain }
+  function bar(opt) {
+    var N = opt.n || 200, d0 = opt.d0, lc = opt.lc, l0 = opt.l0, E = opt.E, m = opt.m === undefined ? 0.01 : opt.m, p = 1 / m, rate = opt.rate || 2.5e-4;
+    var flow = opt.flow, S0 = Math.PI * d0 * d0 / 4, h0 = lc / N, mid = N >> 1, i;
+    var phi = new Float64Array(N), s0 = new Float64Array(N), res = new Float64Array(N), rad = new Float64Array(N), zpos = new Float64Array(N), len = new Float64Array(N), area = new Float64Array(N);
+    var yielded = new Uint8Array(N), lu = opt.lueders || null, phiL = lu ? Math.log(1 + lu.strain) : 0, nf = lu ? Math.max(1, Math.round((lu.front || 0.5 * d0) / (lc / N))) : 0;
+    // Vorschädigung: Der Stab ist in der Mitte um den Anteil dent dünner (Fläche). dentWidth = 0: nur die mittlere Scheibe.
+    // Sonst läuft die Delle über die Breite dentWidth weich aus (wie die erlaubte Formabweichung einer gedrehten Probe).
+    var dent = opt.dent === undefined ? 0.001 : opt.dent, dw = opt.dentWidth === undefined ? 0 : opt.dentWidth;
+    for (i = 0; i < N; i++) {
+      var zc = (i + 0.5) * h0 - lc / 2, c = dw > 0 ? (Math.abs(zc) < dw / 2 ? Math.pow(Math.cos(Math.PI * zc / dw), 2) : 0) : (i === mid ? 1 : 0);
+      s0[i] = S0 * (1 - dent * c);
+    }
+    // Messmarken: Scheiben g0 bis g1 liegen in der Messlänge (mittig)
+    var g0 = Math.round((lc - l0) / 2 / h0), g1 = N - g0, L0 = (g1 - g0) * h0;
+    var st = { N: N, S0: S0, L0: L0, F: 0, time: 0, steps: 0, broken: false, phi: phi, rad: rad, zpos: zpos, yielded: yielded, opt: opt, zNow: dent > 0 ? dent : 0, weak: mid };
+    function geometry() {
+      var z = 0;
+      for (i = 0; i < N; i++) { area[i] = s0[i] * Math.exp(-phi[i]); rad[i] = Math.sqrt(area[i] / Math.PI); len[i] = h0 * Math.exp(phi[i]); zpos[i] = z + 0.5 * len[i]; z += len[i]; }
+    }
+    // Tragkraft jeder Scheibe: Fläche · Fließspannung · Stützfaktor
+    function resistance() {
+      geometry();
+      for (i = 0; i < N; i++) {
+        var f;
+        if (lu) {
+          // Ausgeprägte Streckgrenze, als Regel eingebaut (nicht aus der Physik gerechnet):
+          // Eine Scheibe gibt erst bei ReH nach. Liegt sie dicht neben einer Scheibe, die ihre Lüdersdehnung fast hinter sich hat,
+          // gibt sie schon bei ReL nach. So wandert eine Front durch den Stab. Danach verfestigt die Scheibe nach der Fließkurve.
+          if (!yielded[i]) {
+            var near = false, j;
+            for (j = Math.max(0, i - nf); j <= Math.min(N - 1, i + nf) && !near; j++) if (yielded[j] && phi[j] >= 0.8 * phiL) near = true;
+            f = near ? lu.rel * 1.003 : lu.reh * (i === 0 ? (lu.start === undefined ? 0.985 : lu.start) : 1);
+          } else f = phi[i] < phiL ? lu.rel * Math.exp(phi[i]) : flow.f(phi[i]);
+        } else f = flow.f(phi[i]);
+        var B = 1;
+        if (opt.bridgman) {
+          // Krümmung der Taille aus den Halbmessern der Nachbarscheiben (Enden: Halbmesser läuft waagerecht aus)
+          var a = rad[i], am = i > 0 ? rad[i - 1] : rad[i], ap = i < N - 1 ? rad[i + 1] : rad[i];
+          var hm = i > 0 ? zpos[i] - zpos[i - 1] : len[i], hp = i < N - 1 ? zpos[i + 1] - zpos[i] : len[i];
+          var kappa = 2 * ((ap - a) / hp - (a - am) / hm) / (hp + hm), u = 0.5 * a * kappa * (opt.neck || 1);
+          u = u < -0.6 ? -0.6 : (u > 4 ? 4 : u);
+          B = Math.abs(u) < 1e-6 ? 1 + 0.5 * u : (1 + 1 / u) * Math.log(1 + u);
+        }
+        res[i] = area[i] * f * B;
+      }
+    }
+    // Länge zwischen den Messmarken, mit oder ohne elastischen Anteil.
+    // Der elastische Anteil wird wie im Lehrbuch auf Anfangslänge und Anfangsquerschnitt bezogen: Dehnung = Nennspannung / E.
+    // Dann läuft die Entlastung genau parallel zur Hookeschen Geraden. (Streng genommen wird sie mit wachsender Dehnung etwas flacher:
+    // Steigung E / (1 + ε)². Mit opt.exactElastic = true rechnet der Kern so.)
+    var exact = !!opt.exactElastic;
+    function gauge(F) {
+      var L = 0;
+      for (var q = g0; q < g1; q++) L += len[q] + (F ? (exact ? len[q] * F / (area[q] * E) : h0 * F / (S0 * E)) : 0);
+      return L;
+    }
+    // Ein Zeitschritt mit vorgegebener Verlängerung dl des zylindrischen Teils (Traverse). Gibt die größte Zunahme der Dehnung zurück.
+    var lnres = new Float64Array(N), sigCap = opt.dsig ? (opt.dphi || 1e-4) / opt.dsig : 0;
+    function advance(dl, dt, dry) {
+      resistance();
+      var kel = 0, q, k1 = rate * dt, Fo = st.F;
+      for (q = 0; q < N; q++) { kel += exact ? len[q] / (area[q] * E) : h0 / (S0 * E); lnres[q] = Math.log(res[q] > 1e-300 ? res[q] : 1e-300); }
+      // Kraft F aus: plastische Verlängerung(F) + elastische kel · (F − F_alt) = dl. Die linke Seite wächst mit F:
+      // Newton-Schritte, abgesichert durch Einschachteln.
+      var gv = 0, dgv = 0;
+      function g(F) {
+        var lf = Math.log(F), sum = 0;
+        for (var j = 0; j < N; j++) { var e = p * (lf - lnres[j]); sum += len[j] * (e > 600 ? 1e260 : Math.exp(e)); }
+        gv = k1 * sum + kel * (F - Fo) - dl; dgv = p * k1 * sum / F + kel;
+      }
+      var lo = 0, hi = Math.max(Fo + dl / kel, Fo), F, it;
+      if (-kel * Fo - dl >= 0 || hi <= 0) F = 0;
+      else {
+        g(hi);
+        if (gv < 0) { hi *= 1.001; g(hi); }
+        F = hi;
+        for (it = 0; it < 100; it++) {
+          var Fn = F - gv / dgv;
+          if (!(Fn > lo && Fn < hi)) Fn = 0.5 * (lo + hi);
+          if (Math.abs(Fn - F) <= 1e-11 * hi) { F = Fn; break; }
+          F = Fn; g(F);
+          if (gv > 0) hi = F; else lo = F;
+        }
+      }
+      var worst = 0, dphi, lf = F > 0 ? Math.log(F) : -1e9;
+      for (q = 0; q < N; q++) {
+        dphi = k1 * Math.exp(Math.min(600, p * (lf - lnres[q])));
+        // Wird der Werkstoff sehr schnell fester (Gusseisen ganz am Anfang), zählt statt der Dehnung der Zuwachs an Fließspannung:
+        // höchstens opt.dsig je Schritt. Sonst entstehen kleine Stufen in der Kurve.
+        if (sigCap && dphi > 0) { var hs = dphi * flow.df(phi[q]) * sigCap; if (hs > dphi) dphi = hs; }
+        if (dphi > worst) worst = dphi;
+      }
+      if (dry) return worst;
+      for (q = 0; q < N; q++) {
+        dphi = k1 * Math.exp(Math.min(600, p * (lf - lnres[q]))); phi[q] += dphi;
+        if (lu && !yielded[q] && phi[q] > 2e-4) yielded[q] = 1;
+      }
+      st.F = F; st.time += dt; st.steps++;
+      return worst;
+    }
+    // Ziehen (dir = 1) oder Entlasten (dir = −1) um die Traversenstrecke dist; Schrittweite passt sich an
+    // maxSteps begrenzt die Rechenzeit je Aufruf (für die Seite: ein Aufruf je Bild). Rückgabe: die zurückgelegte Strecke.
+    var dtKeep = opt.dt0 || 0.2;
+    st.pull = function (dist, dir, onStep, maxSteps) {
+      var done = 0, v = rate * lc, dt = dtKeep, cap = opt.dphi || 1e-4, count = 0;
+      while (done < dist && !st.broken && !(maxSteps && count >= maxSteps)) {
+        count++;
+        var dl = Math.min(v * dt, dist - done), w = advance(dir * dl, dl / v, true);
+        if (w > cap && dl > 1e-9) { dt *= Math.max(0.2, 0.8 * cap / w); continue; }
+        advance(dir * dl, dl / v, false);
+        done += dl;
+        if (w < 0.3 * cap) dt = Math.min(dt * 1.5, opt.dtMax || 2);
+        if (dir < 0 && st.F <= 1e-6) break;
+        var smin = 1e99;
+        for (i = 0; i < N; i++) { var a = s0[i] * Math.exp(-phi[i]); if (a < smin) { smin = a; st.weak = i; } }
+        st.zNow = 1 - smin / S0;
+        if (opt.z && st.zNow >= opt.z) st.broken = true;
+        if (opt.breakStress && st.F / S0 >= opt.breakStress) st.broken = true;
+        if (onStep && onStep(st) === true) break;      // der Aufrufer kann anhalten (zum Beispiel bei einer gewählten Dehnung)
+      }
+      dtKeep = dt;
+      return done;
+    };
+    st.strain = function () { return gauge(st.F) / L0 - 1; };                 // Anzeige des Dehnungsaufnehmers
+    st.plastic = function () { geometry(); return gauge(0) / L0 - 1; };       // bleibende Dehnung (Probe entlastet)
+    st.stress = function () { return st.F / S0; };
+    st.profile = function () { geometry(); return { z: Array.from(zpos), r: Array.from(rad) }; };
+    st.refresh = geometry;                      // danach sind st.zpos, st.rad und st.len aktuell
+    st.len = len; st.g0 = g0; st.g1 = g1; st.h0 = h0; st.lc = lc; st.d0 = d0;
+    geometry();
+    return st;
+  }
+
+  // ---------- 3 Versuch fahren und Kurve aufzeichnen
+  function test(opt) {
+    var b = bar(opt), eps = [0], sig = [0], last = -1, lastS = 0, fmax = 0, agTrue = 0;
+    b.pull(opt.maxTravel || 3 * opt.lc, 1, function (s) {
+      var e = s.strain(), sg = s.stress();
+      if (s.F > fmax) { fmax = s.F; agTrue = s.plastic(); }
+      // Punkt merken, wenn sich Dehnung oder Spannung merklich geändert haben
+      if (Math.abs(e - last) >= (opt.record || 2e-5) || Math.abs(sg - lastS) >= 0.002 * (opt.E / 1000) || s.broken) { eps.push(e); sig.push(sg); last = e; lastS = sg; }
+    });
+    return { bar: b, eps: eps, sig: sig, A: b.plastic(), Z: b.zNow, broken: b.broken, agTrue: agTrue };
+  }
+  // Auswertung wie an der Prüfmaschine. eps und sig: technische Dehnung und Spannung.
+  function evaluate(eps, sig) {
+    var n = eps.length, i, rm = 0, im = 0;
+    for (i = 0; i < n; i++) if (sig[i] > rm) { rm = sig[i]; im = i; }
+    // E-Modul: Ausgleichsgerade im geraden Anfangsteil. Dessen Ende: Die Steigung von Punkt zu Punkt fällt unter 95 % der Anfangssteigung.
+    var i0 = 1, e0, lin = im;
+    while (i0 < im && sig[i0] < 0.02 * rm) i0++;
+    e0 = sig[i0] / eps[i0];
+    for (i = i0 + 1; i <= im; i++) if ((sig[i] - sig[i - 1]) / (eps[i] - eps[i - 1]) < 0.95 * e0) { lin = i - 1; break; }
+    var sx = 0, sy = 0, sxx = 0, sxy = 0, c = 0, top = sig[lin];
+    for (i = 1; i <= lin; i++) if (sig[i] > 0.1 * top && sig[i] < 0.9 * top) { sx += eps[i]; sy += sig[i]; sxx += eps[i] * eps[i]; sxy += eps[i] * sig[i]; c++; }
+    var E = c > 2 ? (c * sxy - sx * sy) / (c * sxx - sx * sx) : e0;
+    // Dehngrenzen: Schnitt der Kurve mit der Parallelen zur Hookeschen Geraden bei 0,2 % und bei 1 %
+    function proof(off) {
+      for (var q = 1; q <= im; q++) {
+        var a = sig[q - 1] - E * (eps[q - 1] - off), b = sig[q] - E * (eps[q] - off);
+        if (a > 0 && b <= 0) return sig[q - 1] + (sig[q] - sig[q - 1]) * a / (a - b);
+      }
+      return NaN;
+    }
+    var rp = proof(0.002), rp1 = proof(0.01), rp01 = proof(0.001);
+    // Ausgeprägte Streckgrenze: ReH ist der höchste Wert vor dem ersten deutlichen Abfall (mindestens 0,5 %).
+    // ReL ist der kleinste Wert danach, bis die Kurve wieder über ReH steigt; die ersten 0,05 % Dehnung nach dem Abfall zählen nicht (Einschwingen).
+    var reh = NaN, rel = NaN, run = 0, ir = 0;
+    for (i = 1; i < im; i++) {
+      if (sig[i] > run) { run = sig[i]; ir = i; }
+      else if (sig[i] < 0.995 * run) {
+        // Der Abfall zählt als Streckgrenze, wenn er deutlich unter der höchsten Spannung liegt oder ganz am Anfang der bleibenden Dehnung
+        // (so wird ReH auch erkannt, solange die Kurve noch nicht über ReH hinausgewachsen ist).
+        if (run < 0.97 * rm || eps[ir] - run / E < 0.003) {
+          reh = run; rel = run;
+          for (var j = i; j < im && sig[j] <= reh; j++) if (eps[j] > eps[i] + 0.0005 && sig[j] < rel) rel = sig[j];
+          if (rel === reh) for (j = i; j < im && sig[j] <= reh; j++) if (sig[j] < rel) rel = sig[j];
+        }
+        break;
+      }
+    }
+    var ag = eps[im] - rm / E;
+    return { E: E, rp: rp, rp1: rp1, rp01: rp01, reh: reh, rel: rel, rm: rm, agt: eps[im], ag: ag, im: im };
+  }
+  // Schreiber: merkt sich die Kurve eines Versuchs, auch mit Entlasten und Wiederbelasten.
+  // eps, sig: der ganze Weg (Nennwerte). wahr: Kraft durch den kleinsten Querschnitt. erst: nur die Erstbelastung,
+  // ohne die Schleifen aus Entlasten und Wiederbelasten. Diese Kurve wird ausgewertet.
+  function schreiber(b) {
+    var tol = 0.002 * b.opt.E / 1000, r = { eps: [0], sig: [0], wahr: [0], erst: { eps: [0], sig: [0] }, schleife: false, umkehr: 0, fmax: 0, agBleibend: 0, zBeiFmax: 0 };
+    var le = 0, ls = 0, pe = 0, ps = 0, pw = 0, pd = 1, saved = true;
+    function push(e, s, w) {
+      r.eps.push(e); r.sig.push(s); r.wahr.push(w);
+      if (!r.schleife) { r.erst.eps.push(e); r.erst.sig.push(s); }
+      le = e; ls = s;
+    }
+    // nach jedem Rechenschritt aufrufen; dir = 1 beim Ziehen, −1 beim Entlasten
+    r.punkt = function (dir) {
+      var e = b.strain(), s = b.stress(), w = b.F / (b.S0 * (1 - b.zNow));
+      if (dir !== pd) {
+        if (!saved) push(pe, ps, pw);                      // Umkehrpunkt immer festhalten
+        if (dir < 0 && !r.schleife) { r.schleife = true; r.umkehr = pe; }
+        pd = dir;
+      }
+      if (r.schleife && dir > 0 && e >= r.umkehr) r.schleife = false;
+      if (dir > 0 && b.F > r.fmax) { r.fmax = b.F; r.agBleibend = b.plastic(); r.zBeiFmax = b.zNow; }
+      saved = Math.abs(e - le) >= 2e-5 || Math.abs(s - ls) >= tol || b.broken;
+      if (saved) push(e, s, w);
+      pe = e; ps = s; pw = w;
+    };
+    r.auswerten = function () { return r.erst.eps.length > 3 ? evaluate(r.erst.eps, r.erst.sig) : null; };
+    return r;
+  }
+  // ---------- 4 Werkstoffe. Mindestwerte nach Norm (nachgelesen am 08.12.2026), dazu gekennzeichnete Annahmen.
+  // Spannungen in MPa, E in GPa, Dehnungen als Zahl. voce und lu: mit kalibrieren.js bestimmt, so dass die Auswertung der
+  // gerechneten Kurve am kurzen Proportionalstab die Kennwerte zurückgibt. stuetze: Faktor auf die Stützwirkung im Hals.
+  // Annahmen (kein Normwert): ag bei allen; z bei S235JR, EN AW-6082 und 1.4301; rel und lueders bei S235JR;
+  // rp01, A und E bei EN-GJL-250 (Mitte der Spanne aus dem Datenblatt).
+  var HALS = { dent: 0.01, breite: 5, m: 0.01 };            // Delle: 1 Prozent der Fläche, weich auslaufend über 5 · d0
+  var WERKSTOFFE = {
+    S235JR: { name: 'S235JR', art: 'Baustahl', norm: 'DIN EN 10025-2, Dicke bis 16 mm', E: 210, reh: 235, rel: 225, lueders: 0.015, rm: 360, rmMax: 510, A: 0.26, z: 0.60, ag: 0.138, stuetze: 3,
+      voce: {s0: 158.675, ss: 433.425, pc: 0.050542}, lu: {reh: 236.055, rel: 225.397, strain: 0.015}, modell: { kurz: {A: 26.03, ag: 13.8, rp1: 225.9}, lang: {A: 20.05, ag: 13.47} }, umrechnung: { norm: 'ISO 2566-1', faktor: 0.759 } },
+    C45E: { name: 'C45E', art: 'vergütet', norm: 'Vergütungsstahl, Durchmesser bis 16 mm', E: 210, rp: 490, rm: 700, rmMax: 850, A: 0.14, z: 0.35, zNorm: true, ag: 0.089, stuetze: 1,
+      voce: {s0: 475.983, ss: 794.861, pc: 0.03512}, modell: { kurz: {A: 13.99, ag: 8.9, rp1: 546.2}, lang: {A: 11.48, ag: 8.63} } },
+    '42CrMo4': { name: '42CrMo4', art: 'vergütet', norm: 'Vergütungsstahl, Durchmesser bis 16 mm', E: 210, rp: 900, rm: 1100, rmMax: 1300, A: 0.10, z: 0.40, zNorm: true, ag: 0.045, stuetze: 1,
+      voce: {s0: 871.388, ss: 1175.178, pc: 0.016037}, modell: { kurz: {A: 9.97, ag: 4.5, rp1: 996.3}, lang: {A: 7.3, ag: 4.34} } },
+    'EN AW-6082': { name: 'EN AW-6082 T6', art: 'Aluminium', norm: 'Aluminiumlegierung, gepresste Stange 20 bis 150 mm', E: 70, rp: 260, rm: 310, A: 0.08, z: 0.30, ag: 0.037, stuetze: 1,
+      voce: {s0: 250.757, ss: 327.452, pc: 0.0126}, modell: { kurz: {A: 8.04, ag: 3.7, rp1: 288.2}, lang: {A: 5.94, ag: 3.56} } },
+    '1.4301': { name: '1.4301', art: 'nichtrostend', norm: 'DIN EN 10088-3, lösungsgeglüht, Stäbe bis 160 mm', E: 200, rp: 190, rp1Norm: 225, rm: 500, rmMax: 700, A: 0.45, z: 0.60, ag: 0.35, stuetze: 1,
+      voce: {s0: 184.962, ss: 818.354, pc: 0.196898}, modell: { kurz: {A: 45.01, ag: 34.98, rp1: 212.9}, lang: {A: 39.92, ag: 34.2} }, umrechnung: { norm: 'ISO 2566-2', faktor: 0.916 } },
+    'EN-GJL-250': { name: 'EN-GJL-250', art: 'Gusseisen', norm: 'DIN EN 1561, Gusseisen mit Lamellengraphit', E: 110, rp01: 195, rm: 250, rmMax: 350, A: 0.005, z: 0, sproed: true }
+  };
+  function voceFrom(v) {
+    return { form: 'Voce', s0: v.s0, ss: v.ss, pc: v.pc, f: function (p) { return v.ss - (v.ss - v.s0) * Math.exp(-p / v.pc); }, df: function (p) { return (v.ss - v.s0) / v.pc * Math.exp(-p / v.pc); } };
+  }
+  // Prüfstab für einen Werkstoff der Tabelle: Durchmesser d0 in mm, lang = true für L0 = 10 · d0 (sonst 5 · d0).
+  // 210 oder 240 Scheiben: So ist ein Durchmesser genau 30 oder 20 Scheiben lang, und die Messmarken liegen genau auf Scheibengrenzen.
+  function pruefstab(key, d0, lang, extra) {
+    var w = WERKSTOFFE[key], l0 = (lang ? 10 : 5) * d0, o = { d0: d0, l0: l0, lc: l0 + 2 * d0, n: lang ? 240 : 210, E: w.E * 1000, m: HALS.m, bridgman: true, neck: w.stuetze || 1,
+      dent: HALS.dent, dentWidth: HALS.breite * d0 };
+    if (w.sproed) {
+      // Gusseisen: gekrümmte Kurve durch Rp0,1 und Rm (bei der bleibenden Dehnung A), Bruch ohne Einschnürung, sobald Rm erreicht ist
+      var n = Math.log(w.rm * (1 + w.A) / (w.rp01 * 1.001)) / Math.log(Math.log(1 + w.A) / Math.log(1.001)), K = w.rm * (1 + w.A) / Math.pow(Math.log(1 + w.A), n);
+      o.flow = hollomon(K, n); o.breakStress = w.rm; o.dent = 0.002; o.dsig = 0.4;
+    } else {
+      o.flow = voceFrom(w.voce); o.z = w.z;
+      if (w.lu) o.lueders = { reh: w.lu.reh, rel: w.lu.rel, strain: w.lu.strain };
+    }
+    for (var q in extra || {}) o[q] = extra[q];
+    return bar(o);
+  }
+  return { voce: voce, swift: swift, mix: mix, hollomon: hollomon, voceFrom: voceFrom, bar: bar, test: test, evaluate: evaluate, schreiber: schreiber, targets: targets, WERKSTOFFE: WERKSTOFFE, HALS: HALS, pruefstab: pruefstab };
+})();
+</script>
+<script>
+/* 3D-Bühne für den Prüfstab. Kennt keine Rechnung und keine Knöpfe.
+   Der Stab ist eine Drehfläche um die x-Achse. Je Bild bekommt die Bühne eine Liste von Ringen:
+   Ort x, Halbmesser r, Richtung der Flächennormalen (nx, nr), Dehnungston (0 bis 1), Mattheit (0 bis 1),
+   Stoffkoordinate s in mm (für Messmarken und Teilstriche, die mit dem Werkstoff mitwandern) und Art der Fläche
+   (0 Mantel, 1 Stirnfläche, 2 zähe Bruchfläche, 3 spröde Bruchfläche). Zwischen aufeinanderfolgenden Ringen liegt ein Band aus Dreiecken.
+   cut() beendet ein Band (für die beiden Bruchstücke). Einheit: mm. */
+var Stab3D = (function () {
+  'use strict';
+  var RMAX = 512;
+  var VS = '#version 300 es\n' +
+    'precision highp float;\n' +
+    'layout(location = 0) in float aRing;\n' +
+    'layout(location = 1) in float aAng;\n' +
+    'uniform sampler2D uRings;\n' +
+    'uniform mat4 uView, uProj;\n' +
+    'out vec3 vN, vP, vO;\n' +
+    'out vec4 vD;\n' +
+    'void main() {\n' +
+    '  int k = int(aRing + 0.5);\n' +
+    '  vec4 a = texelFetch(uRings, ivec2(k, 0), 0), b = texelFetch(uRings, ivec2(k, 1), 0);\n' +
+    '  float c = cos(aAng), s = sin(aAng);\n' +
+    '  vec3 pos = vec3(a.x, a.y * c, a.y * s);\n' +
+    '  vec4 v = uView * vec4(pos, 1.0);\n' +
+    '  vP = v.xyz; vN = mat3(uView) * vec3(a.z, a.w * c, a.w * s); vO = pos; vD = b;\n' +
+    '  gl_Position = uProj * v;\n' +
+    '}\n';
+  var FS = '#version 300 es\n' +
+    'precision highp float;\n' +
+    'in vec3 vN, vP, vO;\n' +
+    'in vec4 vD;\n' +
+    'uniform vec3 uBase, uHot, uAxis;\n' +
+    'uniform vec4 uMark;\n' +                    // Messmarke links, Messmarke rechts, Abstand der Teilstriche (0 = keine), d0
+    'uniform float uTint;\n' +
+    'out vec4 o;\n' +
+    'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
+    'void main() {\n' +
+    '  vec3 v = normalize(-vP), n = normalize(vN);\n' +
+    '  int kind = int(vD.w + 0.5);\n' +
+    '  float s = vD.z, d0 = uMark.w, fw = fwidth(s) + 1e-6, gloss = 1.0 - 0.8 * clamp(vD.y, 0.0, 1.0);\n' +
+    '  vec3 col = uBase;\n' +
+    '  if (kind == 0) {\n' +
+    // feine Drehriefen quer zur Achse; sie verschwinden, wenn sie kleiner als ein Bildpunkt werden
+    '    float ph = s / (0.035 * d0), fp = fwidth(ph);\n' +
+    '    n = normalize(n + uAxis * (0.07 * gloss * (1.0 - smoothstep(0.2, 0.55, fp)) * sin(6.2832 * ph)));\n' +
+    '    col = mix(col, uHot, uTint * clamp(vD.x, 0.0, 1.0));\n' +
+    '    float wm = max(0.014 * d0, 1.1 * fw), mk = 1.0 - smoothstep(wm - fw, wm + fw, min(abs(s - uMark.x), abs(s - uMark.y)));\n' +
+    '    if (uMark.z > 0.0 && s > uMark.x && s < uMark.y) {\n' +
+    '      float dt = abs(fract((s - uMark.x) / uMark.z + 0.5) - 0.5) * uMark.z, wt = max(0.006 * d0, 0.7 * fw);\n' +
+    '      mk = max(mk, 0.6 * (1.0 - smoothstep(wt - fw, wt + fw, dt)));\n' +
+    '    }\n' +
+    '    col = mix(col, vec3(0.05, 0.06, 0.08), 0.88 * mk);\n' +
+    '    gloss *= 1.0 - 0.7 * mk;\n' +
+    '  } else if (kind == 1) { col *= 0.82; gloss = 0.45; }\n' +
+    '  else {\n' +
+    '    float g = hash(floor(vO.yz * (kind == 2 ? 22.0 : 34.0) / d0)), g2 = hash(floor(vO.zy * 61.0 / d0) + 7.0);\n' +
+    '    col = (kind == 2 ? vec3(0.30, 0.31, 0.33) : vec3(0.40, 0.41, 0.44)) * (0.62 + 0.5 * g + 0.25 * g2);\n' +
+    '    gloss = kind == 3 ? 1.6 * step(0.9, g2) : 0.04;\n' +
+    '  }\n' +
+    '  if (dot(n, v) < 0.0) n = -n;\n' +
+    '  vec3 l1 = normalize(vec3(-0.35, 0.8, 0.55)), l2 = normalize(vec3(0.7, -0.1, 0.6));\n' +
+    '  float d1 = max(dot(n, l1), 0.0), d2 = max(dot(n, l2), 0.0);\n' +
+    '  float sp = pow(max(dot(n, normalize(l1 + v)), 0.0), 60.0), sp2 = pow(max(dot(n, normalize(l2 + v)), 0.0), 24.0);\n' +
+    // blankes Metall spiegelt die Umgebung: ein heller Streifen oben, ein dunkler unten
+    '  float band = exp(-pow((n.y - 0.62) / 0.16, 2.0)) * 0.55 + exp(-pow((n.y + 0.45) / 0.3, 2.0)) * -0.12;\n' +
+    '  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);\n' +
+    '  vec3 c = col * (0.2 + 0.62 * d1 + 0.2 * d2 + band * gloss) + vec3(1.0, 0.98, 0.94) * (0.7 * sp + 0.12 * sp2) * gloss + vec3(0.35, 0.42, 0.55) * rim * 0.22;\n' +
+    '  o = vec4(clamp(c, 0.0, 1.0), 1.0);\n' +
+    '}\n';
+
+  function shader(gl, type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function mul(a, b) {                 // 4 × 4, spaltenweise
+    var o = new Float32Array(16), i, j, k;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var t = 0; for (k = 0; k < 4; k++) t += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = t; }
+    return o;
+  }
+
+  function create(canvas, seg) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'default' });
+    if (!gl) return null;
+    var SEG = seg || 48, COLS = SEG + 1;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, shader(gl, gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl, gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    var U = {};
+    ['uRings', 'uView', 'uProj', 'uBase', 'uHot', 'uAxis', 'uMark', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    // Gitter: je Ring COLS Punkte rund um die Achse
+    var verts = new Float32Array(RMAX * COLS * 2), idx = new Uint32Array((RMAX - 1) * SEG * 6), i, j, q = 0;
+    for (i = 0; i < RMAX; i++) for (j = 0; j < COLS; j++) { verts[(i * COLS + j) * 2] = i; verts[(i * COLS + j) * 2 + 1] = 2 * Math.PI * j / SEG; }
+    for (i = 0; i < RMAX - 1; i++) for (j = 0; j < SEG; j++) {
+      var a = i * COLS + j, b = a + COLS;
+      idx[q++] = a; idx[q++] = b; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = b; idx[q++] = b + 1;
+    }
+    var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 8, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 8, 4);
+    var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    // Ringdaten als kleine Zahlentafel (2 Zeilen, RMAX Spalten)
+    var data = new Float32Array(RMAX * 2 * 4), tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, RMAX, 2, 0, gl.RGBA, gl.FLOAT, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    var view = { gl: gl, yaw: -0.4, pitch: 0.24, target: [0, 0, 0], sceneR: 60, fullR: 60, shift: 0, count: 0, strips: [], bg: [0.02, 0.024, 0.05] };
+    var start = 0, V = new Float32Array(16), P = new Float32Array(16), PV = new Float32Array(16);
+    view.begin = function () { view.count = 0; view.strips = []; start = 0; };
+    view.ring = function (x, r, nx, nr, tint, matt, s, kind) {
+      var k = view.count;
+      if (k >= RMAX) return k;
+      var len = Math.sqrt(nx * nx + nr * nr) || 1;
+      data[k * 4] = x; data[k * 4 + 1] = r; data[k * 4 + 2] = nx / len; data[k * 4 + 3] = nr / len;
+      var o = (RMAX + k) * 4;
+      data[o] = tint; data[o + 1] = matt; data[o + 2] = s; data[o + 3] = kind;
+      view.count = k + 1;
+      return k;
+    };
+    view.cut = function () { if (view.count - start > 1) view.strips.push([start, view.count - 1]); start = view.count; };
+    function matrices() {
+      var W = canvas.width, H = canvas.height, D = 5 * view.fullR, cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+      var t = view.target;
+      // Blick: erst zum Ziel schieben, um die Hochachse drehen (yaw), dann um die Querachse kippen (pitch), dann von der Kamera wegschieben
+      var T = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -t[0], -t[1], -t[2], 1]);
+      var Ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
+      var Rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
+      // shift: Das Ziel liegt um diesen Anteil der Bildhöhe unter der Bildmitte (Platz für die Zahlen oben)
+      var Tz = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -view.shift * 2 * view.sceneR * H / W, -D, 1]);
+      V = mul(Tz, mul(Rx, mul(Ry, T)));
+      var n = Math.max(0.2 * D, D - 2.6 * view.fullR), f = D + 2.6 * view.fullR, px = D / view.sceneR, py = px * W / H;
+      P = new Float32Array([px, 0, 0, 0, 0, py, 0, 0, 0, 0, -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]);
+      PV = mul(P, V);
+    }
+    view.draw = function (o) {
+      view.cut();
+      matrices();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(view.bg[0], view.bg[1], view.bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+      gl.useProgram(prog); gl.bindVertexArray(vao);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RMAX, 2, gl.RGBA, gl.FLOAT, data);
+      gl.uniform1i(U.uRings, 0);
+      gl.uniformMatrix4fv(U.uView, false, V); gl.uniformMatrix4fv(U.uProj, false, P);
+      gl.uniform3f(U.uBase, o.base[0], o.base[1], o.base[2]); gl.uniform3f(U.uHot, o.hot[0], o.hot[1], o.hot[2]);
+      gl.uniform3f(U.uAxis, V[0], V[1], V[2]);
+      gl.uniform4f(U.uMark, o.g0, o.g1, o.tick || 0, o.d0); gl.uniform1f(U.uTint, o.tint ? 1 : 0);
+      view.strips.forEach(function (s) { gl.drawElements(gl.TRIANGLES, (s[1] - s[0]) * SEG * 6, gl.UNSIGNED_INT, s[0] * SEG * 6 * 4); });
+    };
+    // Ort eines Punktes im Bild (Bildpunkte der Zeichenfläche)
+    view.project = function (x, y, z) {
+      var w = PV[3] * x + PV[7] * y + PV[11] * z + PV[15];
+      return [(0.5 + 0.5 * (PV[0] * x + PV[4] * y + PV[8] * z + PV[12]) / w) * canvas.width, (0.5 - 0.5 * (PV[1] * x + PV[5] * y + PV[9] * z + PV[13]) / w) * canvas.height, w];
+    };
+    return view;
+  }
+  return { create: create, RMAX: RMAX };
+})();
+</script>
+<script>
+/* Zugversuch: Bedienung, Bild, Diagramme und Beschriftung.
+   Rechnung: zug.js (Zug). 3D-Bild: stab3d.js (Stab3D).
+   Nichts bewegt sich von selbst: Gezogen und entlastet wird nur nach einem Druck auf einen Knopf unter dem Bild. */
+(function () {
+  'use strict';
+  var WS = Zug.WERKSTOFFE, ORDER = ['S235JR', 'C45E', '42CrMo4', 'EN AW-6082', '1.4301', 'EN-GJL-250'];
+  // Farbe des blanken Stabs
+  var LOOK = { S235JR: [0.60, 0.63, 0.68], C45E: [0.56, 0.59, 0.65], '42CrMo4': [0.52, 0.56, 0.63], 'EN AW-6082': [0.78, 0.80, 0.82], '1.4301': [0.71, 0.73, 0.75], 'EN-GJL-250': [0.40, 0.41, 0.44] };
+  // Einfärbung nach der örtlichen bleibenden Dehnung: für alle Werkstoffe dieselbe Skala, Ende bei 150 % (Querschnitt um 60 % geschrumpft)
+  var HOT = [1.0, 0.47, 0.13], PHIMAX = Math.log(2.5), TPOW = 0.55;
+  var STOPS = [0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40];
+  var TEMPO = [0.35, 1, 3], VIEW0 = { yaw: -0.42, pitch: 0.26 };
+  var $ = function (id) { return document.getElementById(id); };
+  var glCanvas = $('stage'), overlay = $('overlay'), octx = overlay.getContext('2d');
+  var small = Math.min(window.innerWidth, window.innerHeight) < 560;
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var view = null;
+  try { view = Stab3D.create(glCanvas, small ? 40 : 56); } catch (e) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+  else { view.yaw = VIEW0.yaw; view.pitch = VIEW0.pitch; }
+
+  var st = {
+    key: 'S235JR', d0: 10, lang: false, phase: 'bereit', target: Infinity, stopIdx: -1, tempo: 1, blick: 0, mode: 0, zoom: 0,
+    tint: true, ticks: true, lines: true, keep: true, yaw: VIEW0.yaw, pitch: VIEW0.pitch, gap: 0, gapGoal: 0, camX: 0, camR: 0,
+    frames: 0, lastTs: 0, msStep: 0.2, pl0: 0, ev: null, afterMax: false, old: [], stops: [], yWahrSeen: 0,
+    dirty: { chart: true, table: true, local: true, text: true }
+  };
+  var W = null, B = null, R = null;
+
+  // ---------- Zahlen in deutscher Schreibweise
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v) { return v.toLocaleString('de-DE', { maximumFractionDigits: 2 }); }
+  function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(255 * Math.min(1, v)); }).join(',') + ')'; }
+  function niceTop(v) { var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 4 ? 4 : m <= 5 ? 5 : m <= 6 ? 6 : m <= 8 ? 8 : 10) * e; }
+  function tickStep(max) { var raw = max / 5, e = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+  function tickText(v, step) { return num(v, step >= 1 ? 0 : (step >= 0.1 ? 1 : 2)); }
+  function model() { return W.sproed ? { A: W.A * 100, ag: W.A * 100 } : W.modell[st.lang ? 'lang' : 'kurz']; }
+  function yieldName() { return W.lu ? 'R<sub>eL</sub>' : (W.sproed ? 'R<sub>p0,1</sub>' : 'R<sub>p0,2</sub>'); }
+
+  // ---------- Neuer Versuch
+  function neu(remember) {
+    if (remember && st.keep && R && R.eps.length > 20) {
+      st.old.unshift({ name: W.name + ', ' + (st.oldLang ? '10' : '5') + ' · d₀', eps: R.eps, sig: R.sig, wahr: R.wahr, S0: B.S0, L0: B.L0 });
+      if (st.old.length > 3) st.old.length = 3;
+    }
+    W = WS[st.key];
+    B = Zug.pruefstab(st.key, st.d0, st.lang);
+    R = Zug.schreiber(B);
+    st.oldLang = st.lang;
+    st.phase = 'bereit'; st.ev = null; st.afterMax = false; st.gap = 0; st.gapGoal = 0; st.pl0 = 0; st.yWahrSeen = 0; st.front = !W.lu; st.fPeak = 0; st.zPeak = 0;
+    // Achsen: fest von Anfang an, damit die Kurve in ein ruhiges Bild hineinwächst
+    var m = model(), aEnd = m.A / 100, ref = W.reh || W.rp || W.rp01;
+    st.aEnd = aEnd;
+    st.xFull = niceTop((aEnd + (W.sproed ? 1 : 0.8) * W.rm / (W.E * 1000)) * 100 * 1.07);
+    st.xZoom = Math.min(st.xFull, niceTop(3 * ref / (W.E * 10) + 0.5));
+    st.yNenn = niceTop(W.rm * 1.08);
+    st.yWahrGuess = W.sproed ? W.rm * 1.05 : 1.28 * B.opt.flow.f(Math.log(1 / (1 - W.z)));
+    // Halte-Dehnungen passend zum Werkstoff; die oberste Stellung heißt „bis zum Bruch“
+    var keepVal = st.stopIdx >= 0 && st.stopIdx < st.stops.length ? st.stops[st.stopIdx] : null;
+    st.stops = STOPS.filter(function (v) { return v < aEnd * 100 * 0.97; });
+    var idx = keepVal === null ? -1 : st.stops.indexOf(keepVal);
+    st.stopIdx = idx >= 0 ? idx : st.stops.length;
+    st.target = idx >= 0 ? st.stops[idx] / 100 : Infinity;
+    if (stopSlider) stopSlider.range(0, st.stops.length, st.stopIdx);
+    if (view) {
+      var d0 = st.d0;
+      view.fullR = 0.5 * (B.lc + aEnd * B.L0 * 1.15 + 2 * (0.6614 + 1.6) * d0 + 0.8 * d0) * 1.06;
+      st.camR = 0;
+    }
+    st.dirty.chart = st.dirty.table = st.dirty.local = st.dirty.text = true;
+    buttons();
+  }
+  // Ist die Fließfront durch den ganzen Stab gewandert? (nur bei ausgeprägter Streckgrenze)
+  function frontDone() {
+    if (st.front) return true;
+    var y = B.yielded, i;
+    for (i = 0; i < B.N; i++) if (!y[i]) return false;
+    st.front = true;
+    return true;
+  }
+  function minDia() { var r = B.rad, m = 1e9, i; B.refresh(); for (i = 0; i < B.N; i++) if (r[i] < m) m = r[i]; return 2 * m; }
+  function evaluateNow() {
+    st.ev = R.auswerten();
+    var e = st.ev;
+    // Höchstkraft überschritten: Seit dem höchsten Punkt (nach dem Fließbereich) ist die dünnste Stelle merklich weiter geschrumpft
+    st.afterMax = B.broken || !!(e && st.fPeak > 0 && B.zNow > st.zPeak + 0.01);
+    st.dirty.table = true;
+  }
+
+  // ---------- Ablauf
+  function buttons() {
+    var go = $('go'), p = st.phase, t;
+    if (p === 'bereit') t = 'Ziehen';
+    else if (p === 'zieht' || p === 'entlastend') t = 'Anhalten';
+    else if (p === 'gebrochen') t = st.gapGoal > 0 ? 'Bruchstücke zusammenlegen' : 'Bruchstücke trennen';
+    else t = 'Weiter ziehen';
+    if (go.textContent !== t) go.textContent = t;
+    $('unload').disabled = !(B.F > 1e-6 && !B.broken && p !== 'entlastend');
+  }
+  function go() {
+    var p = st.phase;
+    if (p === 'gebrochen') { st.gapGoal = st.gapGoal > 0 ? 0 : 0.7 * st.d0; }
+    else if (p === 'zieht' || p === 'entlastend') { st.phase = B.F > 1e-6 ? 'haelt' : 'entlastet'; evaluateNow(); }
+    else {
+      // Ist die gewählte Dehnung schon erreicht, geht es bis zum Bruch weiter. Der Regler zeigt das an.
+      if (B.strain() >= st.target - 3e-6) { st.stopIdx = st.stops.length; st.target = Infinity; stopSlider.set(st.stopIdx); }
+      st.pl0 = B.plastic(); st.phase = 'zieht';
+    }
+    buttons(); st.dirty.text = true;
+  }
+  function unload() { if (B.F > 1e-6 && !B.broken) { st.phase = 'entlastend'; buttons(); st.dirty.text = true; } }
+  // Tempo der Anzeige (Dehnung je Sekunde): der gerade Anfang langsam, damit man ihn sieht, danach schneller
+  function displayRate(dir) {
+    var eEl = (W.reh || W.rp || W.rp01) / (W.E * 1000), rEl = eEl / 2.2, rPl = Math.max(st.aEnd / 11, rEl);
+    if (dir < 0) return 2.5 * rEl;
+    var wgt = Math.max(0, Math.min(1, (B.plastic() - st.pl0) / (0.05 * st.aEnd + 0.001)));
+    return rEl + (rPl - rEl) * wgt * wgt;
+  }
+  function advance(dt) {
+    var dir = st.phase === 'zieht' ? 1 : -1, hit = false, t0 = performance.now(), s0 = B.steps;
+    var dist = displayRate(dir) * TEMPO[st.tempo] * dt * B.lc, budget = Math.max(3, Math.floor(8 / st.msStep));
+    // Kurz vor der gewählten Dehnung in kleineren Stücken ziehen, damit der Halt genau dort liegt
+    if (dir > 0 && st.target < Infinity) dist = Math.min(dist, Math.max(0.98 * (st.target - B.strain()) * B.L0, 1e-5 * B.L0));
+    B.pull(dist, dir, function (s) {
+      R.punkt(dir);
+      if (dir > 0 && s.F > st.fPeak && frontDone()) { st.fPeak = s.F; st.zPeak = s.zNow; }
+      if (dir > 0 && s.strain() >= st.target - 2e-6) { hit = true; return true; }
+    }, budget);
+    var n = B.steps - s0;
+    if (n > 0) st.msStep += ((performance.now() - t0) / n - st.msStep) * 0.1;
+    var w = R.wahr[R.wahr.length - 1];
+    if (w > st.yWahrSeen) st.yWahrSeen = w;
+    if (B.broken) { st.phase = 'gebrochen'; st.gapGoal = 0.7 * st.d0; evaluateNow(); buttons(); st.dirty.text = true; }
+    else if (hit) { st.phase = 'haelt'; evaluateNow(); buttons(); st.dirty.text = true; }
+    else if (dir < 0 && B.F <= 1e-6) { st.phase = 'entlastet'; evaluateNow(); buttons(); st.dirty.text = true; }
+    st.dirty.chart = st.dirty.local = true;
+  }
+  function regime() {
+    var p = st.phase;
+    if (p === 'bereit') return 'bereit';
+    if (p === 'gebrochen') return st.gapGoal > 0 ? 'gebrochen' : 'zusammengelegt';
+    if (p === 'entlastend') return 'wird entlastet';
+    if (p === 'entlastet') return 'entlastet';
+    if (p === 'haelt') return 'angehalten';
+    var pl = B.plastic();
+    if (pl - st.pl0 < 5e-5 && !(W.lu && pl > 1e-4 && !frontDone())) return 'elastisch';
+    if (W.sproed) return 'Kurve krümmt sich';
+    if (W.lu && !frontDone()) return 'Fließfront wandert';
+    return st.afterMax ? 'Einschnürung' : 'Gleichmaßdehnung';
+  }
+
+  // ---------- Bild: Ringe des Stabs von links nach rechts
+  function tone(phi) { return Math.pow(Math.min(1, Math.max(0, phi) / PHIMAX), TPOW); }
+  function geo() {
+    var N = B.N, d0 = st.d0;
+    B.refresh();
+    var el = B.broken ? 1 : 1 + B.F / (B.S0 * B.opt.E), k = B.broken ? Math.min(N - 2, Math.max(0, B.weak)) : -1;
+    return { N: N, d0: d0, el: el, k: k, Rh: 0.75 * d0, Lh: 1.6 * d0, Lf: 0.6614 * d0, total: (B.zpos[N - 1] + 0.5 * B.len[N - 1]) * el,
+      xb: k >= 0 ? (B.zpos[k] + 0.5 * B.len[k]) * el : 0 };
+  }
+  function xAt(g, s) {                       // Ort eines Stoffpunkts (s in mm vor dem Versuch) im Bild, mit Spalt nach dem Bruch
+    var i = Math.min(g.N - 1, Math.max(0, Math.floor(s / B.h0))), fr = s / B.h0 - i;
+    var x = (B.zpos[i] + (fr - 0.5) * B.len[i]) * g.el;
+    return g.k >= 0 && i > g.k ? x + st.gap : x;
+  }
+  function rAt(s) { return B.rad[Math.min(B.N - 1, Math.max(0, Math.floor(s / B.h0)))]; }
+  function rings(g) {
+    var N = g.N, zp = B.zpos, rd = B.rad, ph = B.phi, h0 = B.h0, el = g.el, Rh = g.Rh, Lf = g.Lf, cham = 0.07 * g.d0, gap = g.k >= 0 ? st.gap : 0, i, j;
+    function fillet(side) {                  // Übergang vom Kopf zum zylindrischen Teil: Kreisbogen, der glatt in den Schaft einläuft
+      var rc = side < 0 ? rd[0] : rd[N - 1], h = Rh - rc, Rf = (Lf * Lf + h * h) / (2 * h), base = side < 0 ? 0 : g.total + gap, t = side < 0 ? tone(ph[0]) : tone(ph[N - 1]);
+      for (j = 0; j <= 12; j++) {
+        var u = side < 0 ? -Lf * (1 - j / 12) : Lf * j / 12, q = Math.sqrt(Rf * Rf - u * u);
+        view.ring(base + u, rc + Rf - q, -u / q, 1, t * (1 - Math.abs(u) / Lf), 0, side < 0 ? u - 1 : B.lc + u + 1, 0);
+      }
+    }
+    view.begin();
+    var xl = -Lf - g.Lh;
+    view.ring(xl, 0, -1, 0, 0, 0, -1e3, 1); view.ring(xl, Rh - cham, -1, 0, 0, 0, -1e3, 1);
+    view.ring(xl, Rh - cham, -1, 1, 0, 0, -1e3, 0); view.ring(xl + cham, Rh, -1, 1, 0, 0, -1e3, 0);
+    view.ring(xl + cham, Rh, 0, 1, 0, 0, -1e3, 0); view.ring(-Lf, Rh, 0, 1, 0, 0, -1e3, 0);
+    fillet(-1);
+    for (i = 0; i < N; i++) {
+      var a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), slope = b > a ? (rd[b] - rd[a]) / ((zp[b] - zp[a]) * el) : 0;
+      view.ring(zp[i] * el + (i > g.k && g.k >= 0 ? gap : 0), rd[i], -slope, 1, tone(ph[i]), Math.min(1, ph[i] / 0.01), (i + 0.5) * h0, 0);
+      if (i === g.k) {
+        // Bruch: links der Trichter, rechts der Kegel (zäh) oder zwei ebene, körnige Flächen (spröde). Nur gezeichnet, nicht gerechnet.
+        var rb = rd[i], rb2 = rb, xb = g.xb, sp = !!W.sproed, kind = sp ? 3 : 2, c = sp ? 0 : 0.38 * rb, ri = sp ? 0 : 0.58 * rb, s = (i + 1) * h0, t1 = tone(ph[i]), t2 = tone(ph[i + 1]);
+        view.ring(xb, rb, -slope, 1, t1, 1, s, 0);
+        if (sp) { view.ring(xb, rb, 1, 0, 0, 1, s, kind); view.ring(xb, 0, 1, 0, 0, 1, s, kind); }
+        else {
+          view.ring(xb, rb, rb - ri, -c, 0, 1, s, kind); view.ring(xb - c, ri, rb - ri, -c, 0, 1, s, kind);
+          view.ring(xb - c, ri, 1, 0, 0, 1, s, kind); view.ring(xb - c, 0, 1, 0, 0, 1, s, kind);
+        }
+        view.cut();
+        if (sp) { view.ring(xb + gap, 0, -1, 0, 0, 1, s, kind); view.ring(xb + gap, rb2, -1, 0, 0, 1, s, kind); }
+        else {
+          view.ring(xb - c + gap, 0, -1, 0, 0, 1, s, kind); view.ring(xb - c + gap, ri, -1, 0, 0, 1, s, kind);
+          view.ring(xb - c + gap, ri, ri - rb, c, 0, 1, s, kind); view.ring(xb + gap, rb2, ri - rb, c, 0, 1, s, kind);
+        }
+        view.ring(xb + gap, rb2, -slope, 1, t2, 1, s, 0);
+      }
+    }
+    fillet(1);
+    var xr = g.total + gap + Lf;
+    view.ring(xr, Rh, 0, 1, 0, 0, -1e3, 0); view.ring(xr + g.Lh - cham, Rh, 0, 1, 0, 0, -1e3, 0);
+    view.ring(xr + g.Lh - cham, Rh, 1, 1, 0, 0, -1e3, 0); view.ring(xr + g.Lh, Rh - cham, 1, 1, 0, 0, -1e3, 0);
+    view.ring(xr + g.Lh, Rh - cham, 1, 0, 0, 0, -1e3, 1); view.ring(xr + g.Lh, 0, 1, 0, 0, 0, -1e3, 1);
+  }
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    [glCanvas, overlay, $('c-curve'), $('c-local')].forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    if (changed) st.dirty.chart = st.dirty.local = true;
+  }
+  function draw() {
+    var g = geo(), ease = calm ? 1 : 0.2, gap = g.k >= 0 ? st.gap : 0;
+    view.yaw += (st.yaw - view.yaw) * ease; view.pitch += (st.pitch - view.pitch) * ease;
+    var goalX, goalR;
+    if (st.blick === 0) { goalX = 0.5 * (g.total + gap); goalR = (0.5 * (g.total + gap) + g.Lf + g.Lh) * 1.07; }
+    else { goalX = B.zpos[Math.max(0, Math.min(g.N - 1, B.weak))] * g.el + 0.5 * gap; goalR = 2.5 * g.d0 + 0.5 * gap; }
+    if (!(st.camR > 0) || calm) { st.camX = goalX; st.camR = goalR; }
+    st.camX += (goalX - st.camX) * 0.15; st.camR += (goalR - st.camR) * 0.15;
+    view.target = [st.camX, 0, 0]; view.sceneR = st.camR; view.shift = glCanvas.clientHeight < 230 ? 0.12 : 0.06;      // kleine Bühne: Stab tiefer, damit oben Platz für die Zahlen bleibt
+    rings(g);
+    view.draw({ base: LOOK[st.key], hot: HOT, tint: st.tint, g0: B.g0 * B.h0, g1: B.g1 * B.h0, tick: st.ticks ? B.L0 / 10 : 0, d0: g.d0 });
+    drawOverlay(g);
+  }
+  // Text mit tiefgestelltem Teil auf einer Zeichenfläche. parts: [Text, tief?] ...
+  function subText(ctx, d, parts, x, y, align) {
+    var big = (12 * d) + 'px ' + st.font, tiny = (9 * d) + 'px ' + st.font, total = 0, ws = [];
+    parts.forEach(function (p) { ctx.font = p[1] ? tiny : big; var w = ctx.measureText(p[0]).width; ws.push(w); total += w; });
+    var x0 = align === 'right' ? x - total : (align === 'center' ? x - total / 2 : x);
+    ctx.textAlign = 'left';
+    parts.forEach(function (p, i) { ctx.font = p[1] ? tiny : big; ctx.fillText(p[0], x0, y + (p[1] ? 3 * d : 0)); x0 += ws[i]; });
+    ctx.font = big;
+    return total;
+  }
+  function drawOverlay(g) {
+    var Wd = overlay.width, H = overlay.height, d = Wd / (overlay.clientWidth || 1), ctx = octx, done = B.broken, apart = done && st.gap > 0.02 * g.d0;
+    ctx.clearRect(0, 0, Wd, H);
+    ctx.lineWidth = 1.2 * d; ctx.strokeStyle = 'rgba(228,228,231,0.85)'; ctx.fillStyle = '#e4e4e7'; ctx.textBaseline = 'alphabetic';
+    function seg(p, q) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+    function inside(p) { return p[0] > 6 * d && p[0] < Wd - 6 * d && p[1] > 6 * d && p[1] < H - 6 * d; }
+    // Abstand der Messmarken
+    var s0 = B.g0 * B.h0, s1 = B.g1 * B.h0, x0 = xAt(g, s0), x1 = xAt(g, s1), yD = g.Rh + 0.32 * g.d0;
+    var a = view.project(x0, yD, 0), b = view.project(x1, yD, 0);
+    if (!apart && st.blick === 0 && inside(a) && inside(b)) {          // in der Nahansicht liegen die Marken am Bildrand, dort keine Maßlinie
+      seg(view.project(x0, rAt(s0) + 0.06 * g.d0, 0), view.project(x0, yD + 0.12 * g.d0, 0));
+      seg(view.project(x1, rAt(s1 - 1e-6) + 0.06 * g.d0, 0), view.project(x1, yD + 0.12 * g.d0, 0));
+      seg(a, b);
+      var L = done ? B.L0 * (1 + B.plastic()) : B.L0 * (1 + B.strain()), rest = st.phase === 'bereit';
+      subText(ctx, d, [['L', 0], [rest ? '0' : (done ? 'u' : ''), 1], [' = ' + num(L, 2) + ' mm', 0]], 0.5 * (a[0] + b[0]), Math.min(a[1], b[1]) - 5 * d, 'center');
+    }
+    // Durchmesser an der dünnsten Stelle
+    var wk = Math.max(0, Math.min(g.N - 1, B.weak)), xn = B.zpos[wk] * g.el, rn = B.rad[wk], p1 = view.project(xn, -rn, 0), p2 = view.project(xn, -(rn + 0.45 * g.d0), 0);
+    if (inside(p2) && p2[1] + 17 * d < H) {
+      seg(p1, p2);
+      subText(ctx, d, [['d', 0], [done ? 'u' : '', 1], [' = ' + num(2 * rn, 2) + ' mm', 0]], p2[0], p2[1] + 14 * d, 'center');
+    }
+    // Farbskala der Einfärbung
+    if (st.tint) {
+      var w = 78 * d, x = 10 * d, y = H - 12 * d, grd = ctx.createLinearGradient(x, 0, x + w, 0), base = LOOK[st.key], i;
+      for (i = 0; i <= 8; i++) { var t = i / 8; grd.addColorStop(t, css([base[0] + (HOT[0] - base[0]) * t, base[1] + (HOT[1] - base[1]) * t, base[2] + (HOT[2] - base[2]) * t])); }
+      ctx.fillStyle = grd; ctx.fillRect(x, y, w, 5 * d);
+      ctx.fillStyle = '#d4d4d8'; ctx.font = (10.5 * d) + 'px ' + st.font; ctx.textBaseline = 'bottom';
+      ctx.textAlign = 'left'; ctx.fillText('bleibende Dehnung', x, y - 15 * d);
+      ctx.textAlign = 'left'; ctx.fillText('0', x, y - 2 * d);
+      ctx.textAlign = 'right'; ctx.fillText('150 %', x + w, y - 2 * d);
+      // Die Skala ist gestaucht: 20 % Dehnung liegen schon bei 41 % der Breite
+      var x20 = x + w * tone(Math.log(1.2));
+      ctx.textAlign = 'center'; ctx.fillText('20', x20, y - 2 * d);
+      ctx.fillStyle = 'rgba(9,9,11,0.6)'; ctx.fillRect(x20 - 0.5 * d, y, d, 5 * d);
+    }
+  }
+  function hud() {
+    var box = $('hud'), F = B.broken ? 0 : B.F, eps = B.broken ? B.plastic() : B.strain(), dl = eps * B.L0;
+    var lines = ['F = ' + num(F / 1000, F >= 99500 ? 1 : 2) + ' kN', 'σ = ' + num(F / B.S0, 0) + ' MPa', 'ε = ' + num(eps * 100, eps < 0.01 ? 3 : 2) + ' %', 'ΔL = ' + num(dl, dl < 1 ? 3 : 2) + ' mm'];
+    lines.forEach(function (t, i) { if (box.children[i].textContent !== t) box.children[i].textContent = t; });
+    var r = regime();
+    if ($('badge').textContent !== r) { $('badge').textContent = r; st.dirty.text = true; }
+  }
+
+  // ---------- Diagramme
+  function base(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), Wd = cv.width, H = cv.height, d = Wd / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement);
+    st.font = cs.getPropertyValue('--font') || 'sans-serif';
+    ctx.clearRect(0, 0, Wd, H);
+    ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    ctx.font = (12 * d) + 'px ' + st.font;
+    return { ctx: ctx, W: Wd, H: H, d: d, l: m.l * d, r: Wd - m.r * d, t: m.t * d, b: H - m.b * d, axis: cs.getPropertyValue('--z300').trim(), grid: cs.getPropertyValue('--z200').trim(), text: cs.getPropertyValue('--z600').trim(),
+      strong: cs.getPropertyValue('--z900').trim(), line: cs.getPropertyValue('--accent-600').trim(), soft: cs.getPropertyValue('--accent-200').trim(), mute: cs.getPropertyValue('--z500').trim(), bg: cs.getPropertyValue('--surface').trim() };
+  }
+  function frameAxes(c, xmax, ymax, xUnit, yUnit, xTitle, yTitle) {
+    var ctx = c.ctx, d = c.d, xs = tickStep(xmax), ys = tickStep(ymax), v;
+    ctx.lineWidth = d; ctx.strokeStyle = c.grid; ctx.fillStyle = c.text;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (v = 0; v <= ymax * 1.0001; v += ys) {
+      var y = c.b - (c.b - c.t) * v / ymax;
+      if (v > 0) { ctx.beginPath(); ctx.moveTo(c.l, y); ctx.lineTo(c.r, y); ctx.stroke(); }
+      ctx.fillText(tickText(v, ys), c.l - 6 * d, y);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (v = 0; v <= xmax * 1.0001; v += xs) {
+      var x = c.l + (c.r - c.l) * v / xmax;
+      if (v > 0) { ctx.beginPath(); ctx.moveTo(x, c.b); ctx.lineTo(x, c.b + 4 * d); ctx.stroke(); }
+      ctx.fillText(tickText(v, xs), x, c.b + 6 * d);
+    }
+    ctx.strokeStyle = c.axis;
+    ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.lineTo(c.r, c.b); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(xTitle + ' in ' + xUnit, 0.5 * (c.l + c.r), c.b + 22 * d);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(yTitle + ' in ' + yUnit, c.l - 44 * d, c.t - 11 * d);
+  }
+  // Linienzug aus zwei Listen; Punkte, die dichter als ein halber Bildpunkt liegen, werden übersprungen
+  function trace(c, X, Y, ex, sy, color, width, alpha) {
+    var ctx = c.ctx, n = ex.length, i, px = -1e9, py = -1e9;
+    ctx.save(); ctx.beginPath(); ctx.rect(c.l, c.t - 2 * c.d, c.r - c.l + 2 * c.d, c.b - c.t + 3 * c.d); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha || 1; ctx.setLineDash([]);
+    ctx.beginPath();
+    for (i = 0; i < n; i++) {
+      var x = X(ex[i]), y = Y(sy[i]);
+      if (i && i < n - 1 && Math.abs(x - px) < 0.5 * c.d && Math.abs(y - py) < 0.5 * c.d) continue;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      px = x; py = y;
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function dashed(c, x0, y0, x1, y1, color) {
+    var ctx = c.ctx;
+    ctx.save(); ctx.beginPath(); ctx.rect(c.l, c.t, c.r - c.l, c.b - c.t); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.2 * c.d; ctx.setLineDash([5 * c.d, 4 * c.d]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
+  }
+  function dot(c, x, y, color, r) {
+    if (x < c.l - 1 || x > c.r + 1 || y < c.t - 1 || y > c.b + 1) return false;
+    var ctx = c.ctx;
+    ctx.fillStyle = c.bg; ctx.beginPath(); ctx.arc(x, y, (r || 4) * c.d + 1.5 * c.d, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, (r || 4) * c.d, 0, 2 * Math.PI); ctx.fill();
+    return true;
+  }
+  function tag(c, x, y, main, sub, align) {            // Beschriftung eines Kennwerts, bleibt im Diagramm
+    var ctx = c.ctx, d = c.d;
+    ctx.fillStyle = c.strong; ctx.textBaseline = 'alphabetic';
+    var w = main.length * 8 * d + sub.length * 6 * d;
+    if (align === 'left') x = Math.min(x, c.r - w); else if (align === 'right') x = Math.max(x, c.l + w + 2 * d); else x = Math.max(c.l + w / 2 + 2 * d, Math.min(c.r - w / 2, x));
+    y = Math.max(c.t + 11 * d, Math.min(c.b - 5 * d, y));
+    subText(ctx, d, [[main, 0], [sub, 1]], x, y, align);
+  }
+  function drawCurve() {
+    var c = base('c-curve', { l: 50, r: 14, t: 32, b: 42 }), ctx = c.ctx, d = c.d, force = st.mode === 2, wahr = st.mode === 1, e = st.ev;
+    var xmax = (st.zoom ? st.xZoom : st.xFull) / 100, ymax = wahr ? niceTop(Math.max(st.yWahrGuess, st.yWahrSeen * 1.03)) : st.yNenn;
+    var xShow = xmax * 100, yShow = ymax;
+    if (force) { xShow = niceTop(xmax * B.L0); xmax = xShow / B.L0; yShow = niceTop(ymax * B.S0 / 1000); ymax = yShow * 1000 / B.S0; }
+    function X(v) { return c.l + (c.r - c.l) * v / xmax; }
+    function Y(v) { return c.b - (c.b - c.t) * v / ymax; }
+    if (force) frameAxes(c, xShow, yShow, 'mm', 'kN', 'Verlängerung ΔL', 'Kraft F');
+    else frameAxes(c, xShow, yShow, '%', 'MPa', 'Dehnung ε', wahr ? 'Spannung' : 'Spannung σ');
+    // frühere Versuche, grau
+    if (st.keep) st.old.forEach(function (o) {
+      var kx = force ? o.L0 / B.L0 : 1, ky = force ? o.S0 / B.S0 : 1;
+      trace(c, function (v) { return X(v * kx); }, function (v) { return Y(v * ky); }, o.eps, wahr ? o.wahr : o.sig, c.mute, 1.5 * d, 0.65);
+    });
+    var n = R.eps.length, ex = R.eps[n - 1], sx = R.sig[n - 1], E = e ? e.E : W.E * 1000, show = st.lines && !force && e && n > 3;
+    var pastLin = e && (B.plastic() > 5e-4 || B.broken);
+    // Auswertelinien: Hookesche Gerade, Parallele für die Dehngrenze, Parallelen für Ag und A
+    if (show && !wahr && pastLin) {
+      var top = W.lu ? (isFinite(e.reh) ? e.reh : sx) : (W.sproed ? (isFinite(e.rp01) ? e.rp01 : sx) : (isFinite(e.rp) ? e.rp : sx)), off = W.sproed ? 0.001 : 0.002;
+      dashed(c, X(0), Y(0), X(1.12 * top / E), Y(1.12 * top), c.text);
+      if (!W.lu && isFinite(W.sproed ? e.rp01 : e.rp)) dashed(c, X(off), Y(0), X(off + 1.12 * top / E), Y(1.12 * top), c.text);
+      if (st.afterMax && !W.sproed) dashed(c, X(e.agt), Y(e.rm), X(e.ag), Y(0), c.text);
+      if (B.broken) dashed(c, X(ex), Y(sx), X(ex - sx / E), Y(0), c.text);
+    }
+    if (wahr) { trace(c, X, Y, R.eps, R.sig, c.soft, 2 * d); trace(c, X, Y, R.eps, R.wahr, c.line, 2.4 * d); }
+    else trace(c, X, Y, R.eps, R.sig, c.line, 2.4 * d);
+    // Kennwerte als Punkte mit Namen
+    if (show && pastLin) {
+      var col = c.strong;
+      if (W.lu) {
+        if (isFinite(e.reh)) { var i = 0; while (i < R.erst.sig.length - 1 && R.erst.sig[i] < e.reh) i++; if (dot(c, X(R.erst.eps[i]), Y(e.reh), col, 3)) tag(c, X(R.erst.eps[i]) + 7 * d, Y(e.reh) - 6 * d, 'R', 'eH', 'left'); }
+        if (isFinite(e.rel) && (frontDone() || B.broken) && st.zoom) { var xl = X(Math.min(0.6 * xmax, 0.5 * W.lueders + e.rel / E)); tag(c, xl, Y(e.rel) + 16 * d, 'R', 'eL', 'center'); }
+      } else {
+        var rp = W.sproed ? e.rp01 : e.rp, o2 = W.sproed ? 0.001 : 0.002;
+        if (isFinite(rp) && dot(c, X(rp / E + o2), Y(rp), col, 3)) tag(c, X(rp / E + o2) + 7 * d, Y(rp) + 15 * d, 'R', W.sproed ? 'p0,1' : 'p0,2', 'left');
+      }
+      if (st.afterMax) {
+        if (dot(c, X(e.agt), Y(e.rm), col, 3)) tag(c, X(e.agt), Y(e.rm) - 9 * d, 'R', 'm', 'center');
+        if (!wahr && !W.sproed && X(e.ag) < c.r) tag(c, X(e.ag) - 4 * d, c.b - 6 * d, 'A', 'g', 'right');
+      }
+      if (B.broken && !wahr && X(ex - sx / E) < c.r) tag(c, X(ex - sx / E) - 4 * d, c.b - (W.sproed ? 6 : 20) * d, 'A', '', 'right');
+    }
+    if (force && st.afterMax && e) { if (dot(c, X(e.agt), Y(e.rm), c.strong, 3)) tag(c, X(e.agt), Y(e.rm) - 9 * d, 'F', 'm', 'center'); }
+    // Stand jetzt; nach dem Bruch ein Kreuz am Bruchpunkt
+    var yNow = wahr ? R.wahr[n - 1] : sx, px = X(ex), py = Y(yNow);
+    if (B.broken) {
+      if (px <= c.r + 1 && py >= c.t - 1) {
+        ctx.strokeStyle = c.strong; ctx.lineWidth = 2 * d; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(px - 5 * d, py - 5 * d); ctx.lineTo(px + 5 * d, py + 5 * d); ctx.moveTo(px - 5 * d, py + 5 * d); ctx.lineTo(px + 5 * d, py - 5 * d); ctx.stroke();
+      }
+    } else if (n > 1) dot(c, px, py, c.line, 4.5);
+  }
+  function drawLocal() {
+    var c = base('c-local', { l: 50, r: 14, t: 32, b: 42 }), ctx = c.ctx, d = c.d, N = B.N, h0 = B.h0, lc = B.lc, i;
+    var ymax = W.sproed ? 1 : niceTop(Math.max(10, (1 / (1 - W.z) - 1) * 100 * 1.04));
+    function X(s) { return c.l + (c.r - c.l) * s / lc; }
+    function Y(v) { return c.b - (c.b - c.t) * Math.min(v, ymax * 1.02) / ymax; }
+    frameAxes(c, lc, ymax, 'mm', '%', 'Ort am Stab vor dem Versuch', 'bleibende Dehnung');
+    // Fläche unter der Kurve
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+    for (i = 0; i < N; i++) ctx.lineTo(X((i + 0.5) * h0), Y((Math.exp(B.phi[i]) - 1) * 100));
+    ctx.lineTo(X(lc), Y(0)); ctx.closePath();
+    ctx.fillStyle = c.soft; ctx.globalAlpha = 0.6; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 2.2 * d; ctx.beginPath();
+    for (i = 0; i < N; i++) { var x = X((i + 0.5) * h0), y = Y((Math.exp(B.phi[i]) - 1) * 100); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+    // Messmarken und Mittelwert dazwischen
+    var s0 = B.g0 * h0, s1 = B.g1 * h0, mean = B.plastic() * 100;
+    dashed(c, X(s0), c.t, X(s0), c.b, c.text); dashed(c, X(s1), c.t, X(s1), c.b, c.text);
+    ctx.strokeStyle = c.strong; ctx.lineWidth = 1.6 * d; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(X(s0), Y(mean)); ctx.lineTo(X(s1), Y(mean)); ctx.stroke();
+    ctx.fillStyle = c.strong; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('Mittel ' + num(mean, mean < 1 ? 2 : 1) + ' %', X(s0) + 6 * d, Math.max(c.t + 14 * d, Y(mean) - 4 * d));
+  }
+
+  // ---------- Texte und Werte
+  function setValues(id, rows) {
+    var ul = $(id), key = rows.map(function (r) { return r[0]; }).join('|');
+    if (ul.getAttribute('data-key') !== key) {
+      ul.textContent = '';
+      rows.forEach(function (r) { var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'); a.innerHTML = r[0]; li.appendChild(a); li.appendChild(b); ul.appendChild(li); });
+      ul.setAttribute('data-key', key);
+    }
+    rows.forEach(function (r, i) { var sp = ul.children[i].lastChild; if (sp.textContent !== r[1]) sp.textContent = r[1]; });
+  }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.textContent = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+  function nowValues() {
+    var F = B.broken ? 0 : B.F, eps = B.broken ? B.plastic() : B.strain(), pl = B.plastic();
+    setValues('v-now', [
+      ['Kraft <i>F</i>', num(F / 1000, 2) + ' kN'],
+      ['Nennspannung <i>σ</i> = <i>F</i> / <i>S</i><sub>0</sub>', num(F / B.S0, 0) + ' MPa'],
+      ['wahre Spannung an der dünnsten Stelle', num(F / (B.S0 * (1 - B.zNow)), 0) + ' MPa'],
+      ['Dehnung <i>ε</i> = Δ<i>L</i> / <i>L</i><sub>0</sub>', num(eps * 100, eps < 0.01 ? 3 : 2) + ' %'],
+      ['davon bleibend', num(pl * 100, pl < 0.01 ? 3 : 2) + ' %'],
+      ['Durchmesser an der dünnsten Stelle', num(minDia(), 2) + ' mm']
+    ]);
+    var cs = getComputedStyle(document.documentElement), line = cs.getPropertyValue('--accent-600').trim(), soft = cs.getPropertyValue('--accent-200').trim(), mute = cs.getPropertyValue('--z500').trim();
+    var items = st.mode === 1 ? [[line, 'wahre Spannung: Kraft / kleinster Querschnitt', 'line'], [soft, 'Nennspannung: Kraft / Anfangsquerschnitt', 'line']] : [[line, W.name + ', ' + (st.lang ? '10' : '5') + ' · d₀', 'line']];
+    if (st.keep) st.old.forEach(function (o) { items.push([mute, 'vorher: ' + o.name, 'line']); });
+    setLegend('curve-legend', items);
+  }
+  function evTable() {
+    var e = st.ev, done = B.broken, open = '<span class="wait">noch offen</span>', rows = [], past = e && (B.plastic() > 5e-4 || done), top = e && st.afterMax, y = NaN;
+    function row(sym, name, val, norm) { rows.push('<tr><td><b>' + sym + '</b><span class="name">' + name + '</span></td><td class="num">' + val + '</td><td class="num">' + norm + '</td></tr>'); }
+    rows.push('<tr><th>Kennwert</th><th class="num">aus der Kurve</th><th class="num">Norm</th></tr>');
+    row('<i>E</i>', 'E-Modul', past ? num(e.E / 1000, 0) + ' GPa' : open, num(W.E, 0) + ' GPa' + (W.sproed ? ' *' : ''));
+    if (W.lu) {
+      var seen = past && isFinite(e.reh), flat = seen && (frontDone() || done);
+      row('<i>R</i><sub>eH</sub>', 'obere Streckgrenze', seen ? num(e.reh, 0) + ' MPa' : open, '≥ ' + W.reh + ' MPa');
+      row('<i>R</i><sub>eL</sub>', 'untere Streckgrenze', flat ? num(e.rel, 0) + ' MPa' : open, W.rel + ' MPa *');
+      if (seen) y = e.reh;
+    } else if (W.sproed) {
+      row('<i>R</i><sub>p0,1</sub>', '0,1-%-Dehngrenze', past && isFinite(e.rp01) ? num(e.rp01, 0) + ' MPa' : open, W.rp01 + ' MPa *');
+      if (past) y = e.rp01;
+    } else {
+      row('<i>R</i><sub>p0,2</sub>', '0,2-%-Dehngrenze', past && isFinite(e.rp) ? num(e.rp, 0) + ' MPa' : open, '≥ ' + W.rp + ' MPa');
+      if (W.rp1Norm) row('<i>R</i><sub>p1,0</sub>', '1-%-Dehngrenze', past && isFinite(e.rp1) ? num(e.rp1, 0) + ' MPa' : open, '≥ ' + W.rp1Norm + ' MPa');
+      if (past) y = e.rp;
+    }
+    row('<i>R</i><sub>m</sub>', 'Zugfestigkeit', top ? num(e.rm, 0) + ' MPa' : open, W.rmMax ? W.rm + ' bis ' + W.rmMax + ' MPa' : '≥ ' + W.rm + ' MPa');
+    row(W.lu ? '<i>R</i><sub>eH</sub> / <i>R</i><sub>m</sub>' : '<i>' + yieldName().replace('R', 'R</i>') + ' / <i>R</i><sub>m</sub>', 'Streckgrenzenverhältnis', top && isFinite(y) ? num(y / e.rm, 2) : open, '–');
+    if (!W.sproed) row('<i>A</i><sub>g</sub>', 'Gleichmaßdehnung', top ? num(e.ag * 100, 1) + ' %' : open, num(W.ag * 100, 1) + ' % *');
+    var normA = W.sproed ? num(W.A * 100, 1) + ' % *' : (!st.lang ? '≥ ' + num(W.A * 100, 0) + ' %' : (W.umrechnung ? num(W.umrechnung.faktor * W.A * 100, 1) + ' % **' : '–'));
+    row('<i>A</i>', 'Bruchdehnung, ' + (st.lang ? 'langer Stab (<i>A</i><sub>10</sub>)' : 'kurzer Stab (<i>A</i><sub>5</sub>)'), done ? num(B.plastic() * 100, 1) + ' %' : open, normA);
+    row('<i>Z</i>', 'Brucheinschnürung', done ? num(B.zNow * 100, 0) + ' %' : open, W.sproed ? '–' : (W.zNorm ? '≥ ' + num(W.z * 100, 0) + ' %' : num(W.z * 100, 0) + ' % *'));
+    row('<i>L</i><sub>u</sub>', 'Markenabstand nach dem Bruch', done ? num(B.L0 * (1 + B.plastic()), 2) + ' mm' : open, '–');
+    row('<i>d</i><sub>u</sub>', 'kleinster Durchmesser nach dem Bruch', done ? num(minDia(), 2) + ' mm' : open, '–');
+    html('ev', rows.join(''));
+    var note = '* Annahme, kein Normwert. Die Normwerte sind Mindestwerte.';
+    if (st.lang && W.umrechnung) note += ' ** Mindestwert des kurzen Stabs, nach ' + W.umrechnung.norm + ' auf die lange Messlänge umgerechnet.';
+    else if (st.lang && !W.sproed) note += ' Die Norm nennt die Bruchdehnung für den kurzen Stab: mindestens ' + num(W.A * 100, 0) + ' %.';
+    html('ev-note', note);
+    $('ev-result').hidden = !done;
+    if (done) html('ev-1', W.sproed
+      ? 'Der Stab ist bei ' + num(R.fmax / 1000, 1) + ' kN ohne Hals gebrochen. Geblieben sind nur ' + num(B.plastic() * 100, 2) + ' % Dehnung.'
+      : 'Höchstkraft ' + num(R.fmax / 1000, 1) + ' kN bei ' + num(e.ag * 100, 1) + ' % bleibender Dehnung. Danach hat sich nur noch der Hals gedehnt, bis zum Bruch bei <i>A</i> = ' + num(B.plastic() * 100, 1) + ' %.');
+  }
+  function lenTable() {
+    var d0 = st.d0, rows = [], mk = st.lang ? ['', ' mark'] : [' mark', ''];
+    function row(name, a, b) { rows.push('<tr><td>' + name + '</td><td class="num' + mk[0] + '">' + a + '</td><td class="num' + mk[1] + '">' + b + '</td></tr>'); }
+    rows.push('<tr><th></th><th class="num' + mk[0] + '">kurz: 5 · <i>d</i><sub>0</sub></th><th class="num' + mk[1] + '">lang: 10 · <i>d</i><sub>0</sub></th></tr>');
+    row('Messlänge <i>L</i><sub>0</sub>', num(5 * d0, 0) + ' mm', num(10 * d0, 0) + ' mm');
+    if (W.sproed) {
+      row('Verlängerung im Hals', 'kein Hals', 'kein Hals');
+      row('Bruchdehnung <i>A</i>', num(W.A * 100, 1) + ' %', num(W.A * 100, 1) + ' %');
+      html('len-1', 'Gusseisen bricht ohne Hals. Darum ist die Bruchdehnung an beiden Stäben gleich.');
+      html('len-2', '');
+    } else {
+      var k = W.modell.kurz, l = W.modell.lang, nk = (k.A - k.ag) / 100 * 5 * d0, nl = (l.A - l.ag) / 100 * 10 * d0;
+      row('Gleichmaßdehnung <i>A</i><sub>g</sub>', num(k.ag, 1) + ' %', num(l.ag, 1) + ' %');
+      row('Verlängerung im Hals', num(nk, 1) + ' mm', num(nl, 1) + ' mm');
+      row('Bruchdehnung <i>A</i>', num(k.A, 1) + ' %', num(l.A, 1) + ' %');
+      if (W.umrechnung) row('nach ' + W.umrechnung.norm, 'Norm: ≥ ' + num(W.A * 100, 0) + ' %', 'umgerechnet: ' + num(W.umrechnung.faktor * W.A * 100, 1) + ' %');
+      html('len-1', 'Der Hals wird an beiden Stäben fast gleich lang: ' + num(nk, 1) + ' und ' + num(nl, 1) + ' mm. Er hängt am Durchmesser, nicht an der Messlänge.');
+      html('len-2', 'Am langen Stab verteilt er sich auf die doppelte Länge. Darum ist <i>A</i> dort kleiner: ' + num(l.A, 1) + ' % statt ' + num(k.A, 1) + ' %.');
+    }
+    html('len', rows.join(''));
+    var cs = getComputedStyle(document.documentElement);
+    setLegend('local-legend', [[cs.getPropertyValue('--accent-600').trim(), 'bleibende Dehnung an jeder Stelle', 'line'], [cs.getPropertyValue('--z600').trim(), 'Messmarken', 'dash'], [cs.getPropertyValue('--z900').trim(), 'Mittel zwischen den Marken', 'line']]);
+  }
+  function caption() {
+    var r = regime(), t, m = W.name;
+    if (r === 'bereit') t = 'Rundstab aus ' + m + ' mit <i>d</i><sub>0</sub> = ' + num(st.d0, 0) + ' mm. Die beiden dunklen Ringe sind die Messmarken im Abstand <i>L</i><sub>0</sub> = ' + num(B.L0, 0) + ' mm.' + (st.ticks ? ' Dazwischen liegen Teilstriche alle ' + loose(B.L0 / 10) + ' mm.' : '') + ' In der Mitte ist der Stab ' + num(st.d0 - minDia(), 2) + ' mm dünner, damit er dort einschnürt.';
+    else if (r === 'elastisch') t = 'Der Stab federt. Er wird nur um Bruchteile eines Millimeters länger. Ohne Kraft ginge alles zurück.';
+    else if (r === 'Fließfront wandert') t = 'Der Stab gibt nach. Eine Fließfront wandert von links nach rechts durch den Stab. Hinter ihr ist die Oberfläche matt, die Spannung bleibt fast gleich.';
+    else if (r === 'Gleichmaßdehnung') t = 'Der Stab wird überall gleichmäßig länger und dünner. Dabei wird der Werkstoff fester, deshalb steigt die Kraft weiter.';
+    else if (r === 'Einschnürung') t = 'Die Höchstkraft ist überschritten. Nur noch der Hals dehnt sich, der Rest des Stabs bleibt, wie er ist.';
+    else if (r === 'Kurve krümmt sich') t = 'Gusseisen hat keine Streckgrenze. Die Kurve krümmt sich von Anfang an leicht, zu sehen ist am Stab fast nichts.';
+    else if (r === 'wird entlastet') t = 'Die Kraft wird weggenommen. Der Stab federt zurück, die Kurve läuft parallel zur Hookeschen Geraden nach unten.';
+    else if (r === 'entlastet') t = 'Ohne Kraft bleiben ' + num(B.plastic() * 100, B.plastic() < 0.01 ? 3 : 2) + ' % Dehnung. Beim Weiterziehen fließt der Stab erst wieder bei der alten Spannung.';
+    else if (r === 'angehalten') t = 'Angehalten bei ' + num(B.strain() * 100, B.strain() < 0.01 ? 3 : 2) + ' % Dehnung. Jetzt entlasten oder weiter ziehen.';
+    else if (r === 'gebrochen') t = W.sproed ? 'Gebrochen, ohne Hals und fast ohne bleibende Dehnung. Die Bruchfläche ist eben und körnig. Sie ist nur gezeichnet, nicht gerechnet.'
+      : 'Gebrochen an der dünnsten Stelle. Die Bruchfläche zeigt Trichter und Kegel: innen rau und eben, außen ein schräger Rand. Sie ist nur gezeichnet, nicht gerechnet.';
+    else t = 'Die Bruchstücke liegen aneinander. Zwischen den Messmarken misst man jetzt <i>L</i><sub>u</sub> = ' + num(B.L0 * (1 + B.plastic()), 2) + ' mm, an der dünnsten Stelle <i>d</i><sub>u</sub> = ' + num(minDia(), 2) + ' mm.';
+    html('caption', t);
+  }
+  function staticTexts() {
+    var f = B.opt.flow;
+    $('calc-n').textContent = B.N;
+    html('len-note', '<i>L</i><sub>0</sub> = ' + num(B.L0, 0) + ' mm, zylindrischer Teil ' + num(B.lc, 0) + ' mm lang. Werkstoff, Durchmesser und Messlänge beginnen einen neuen Versuch.');
+    if (W.sproed) {
+      html('calc-flow', '<b>Kurve von Gusseisen:</b> Sie ist von Anfang an leicht gekrümmt. Gerechnet wird mit einem Potenzgesetz für die wahre Spannung, <i>σ</i><sub>w</sub> = <i>K</i> · <i>φ</i><sup><i>n</i></sup> mit <i>K</i> = ' + num(f.K, 0) + ' MPa und <i>n</i> = ' + num(f.n, 3) + '. Es geht durch <i>R</i><sub>p0,1</sub> und <i>R</i><sub>m</sub>. <i>φ</i> = ln(1 + <i>ε</i>) ist die wahre bleibende Dehnung.');
+      html('calc-break', '<b>Bruch:</b> Der Stab bricht ohne Hals, sobald die Spannung <i>R</i><sub>m</sub> = ' + W.rm + ' MPa erreicht.');
+    } else {
+      html('calc-flow', '<b>Fließkurve:</b> Wie fest der Werkstoff nach einer bleibenden Dehnung ist, beschreibt eine Kurve nach Voce: <i>σ</i><sub>w</sub> = <i>σ</i><sub>s</sub> − (<i>σ</i><sub>s</sub> − <i>σ</i><sub>0</sub>) · exp(−<i>φ</i> / <i>φ</i><sub>c</sub>). <i>σ</i><sub>w</sub> ist die wahre Spannung, <i>φ</i> = ln(1 + <i>ε</i>) die wahre bleibende Dehnung. Für ' + W.name + ': <i>σ</i><sub>0</sub> = ' + num(f.s0, 0) + ' MPa, <i>σ</i><sub>s</sub> = ' + num(f.ss, 0) + ' MPa, <i>φ</i><sub>c</sub> = ' + num(f.pc, 3) + '. Die drei Zahlen folgen aus <i>' + yieldName().replace('R', 'R</i>') + ', <i>R</i><sub>m</sub> und <i>A</i><sub>g</sub>.');
+      html('calc-break', '<b>Bruch:</b> Der Stab bricht, sobald der Querschnitt an der dünnsten Stelle um <i>Z</i> = ' + num(W.z * 100, 0) + ' % geschrumpft ist.');
+    }
+    $('calc-yield').hidden = !W.lu;
+    if (W.lu) html('calc-yield', '<b>Streckgrenze:</b> Eine eingebaute Regel. Eine Scheibe gibt erst bei <i>R</i><sub>eH</sub> nach. Liegt sie neben einer Scheibe, die schon geflossen ist, gibt sie bereits bei <i>R</i><sub>eL</sub> nach. So wandert eine Fließfront durch den Stab. Erst danach wird der Werkstoff fester.');
+    html('ex-yield', W.lu
+      ? '<b><i>R</i><sub>eH</sub> und <i>R</i><sub>eL</sub></b>, obere und untere Streckgrenze: die Spannung, bei der der Stab plötzlich nachgibt, und die kleinste Spannung, während die Fließfront wandert. Das gibt es nur bei Werkstoffen mit ausgeprägter Streckgrenze, hier beim Baustahl.'
+      : (W.sproed ? '<b><i>R</i><sub>p0,1</sub></b>, die 0,1-%-Dehngrenze: die Spannung, bei der 0,1 % Dehnung bleiben. Bei Gusseisen nimmt man diesen Wert, weil es schon bei kleiner Dehnung bricht.'
+        : '<b><i>R</i><sub>p0,2</sub></b>, die 0,2-%-Dehngrenze: die Spannung, bei der 0,2 % Dehnung bleiben. Man findet sie mit einer Parallelen zur Hookeschen Geraden, die bei 0,2 % Dehnung beginnt. Sie ersetzt die Streckgrenze bei Werkstoffen, die allmählich zu fließen beginnen.'));
+  }
+  function factsTable() {
+    var rows = ['<tr><th>Werkstoff</th><th class="num">Streck- oder Dehngrenze</th><th class="num"><i>R</i><sub>m</sub></th><th class="num"><i>A</i></th><th class="num"><i>Z</i></th><th class="num"><i>E</i></th></tr>'];
+    ORDER.forEach(function (key) {
+      var w = WS[key];
+      rows.push('<tr><td>' + w.name + '</td><td class="num">' + (w.lu ? '≥ ' + w.reh + ' (<i>R</i><sub>eH</sub>)' : (w.sproed ? w.rp01 + ' * (<i>R</i><sub>p0,1</sub>)' : '≥ ' + w.rp)) + '</td><td class="num">' + (w.rmMax ? w.rm + ' bis ' + w.rmMax : '≥ ' + w.rm) +
+        '</td><td class="num">' + (w.sproed ? num(w.A * 100, 1) + ' % *' : '≥ ' + num(w.A * 100, 0) + ' %') + '</td><td class="num">' + (w.sproed ? '–' : (w.zNorm ? '≥ ' : '') + num(w.z * 100, 0) + ' %' + (w.zNorm ? '' : ' *')) + '</td><td class="num">' + w.E + (w.sproed ? ' *' : '') + '</td></tr>');
+    });
+    html('facts', rows.join(''));
+  }
+
+  // ---------- Bedienung
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max };
+    box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn';
+    minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus);
+    box.appendChild(head); box.appendChild(row);
+    function show() { var v = +inp.value; out.textContent = fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * step) / step) * step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); });
+    plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v) { inp.value = v; show(); };
+    api.range = function (lo, hi, v) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; inp.value = v; show(); };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  var stopSlider = null;
+  mkSlider('s-d0', 'd-d0', 'Durchmesser <i>d</i><sub>0</sub>', 4, 20, 1, st.d0, function (v) { return num(v, 0) + ' mm  ·  S₀ = ' + num(Math.PI * v * v / 4, 1) + ' mm²'; }, function (v) { st.d0 = v; neu(true); });
+  stopSlider = mkSlider('s-stop', 'd-stop', 'Ziehen bis Dehnung <i>ε</i>', 0, 1, 1, 1, function (v) { return v >= st.stops.length ? 'bis zum Bruch' : loose(st.stops[v]) + ' %'; }, function (v) {
+    st.stopIdx = v; st.target = v >= st.stops.length ? Infinity : st.stops[v] / 100;
+  });
+  ORDER.forEach(function (key) {
+    var b = document.createElement('button'), sm = document.createElement('small');
+    b.type = 'button'; b.className = 'choice'; b.id = 'mat-' + ORDER.indexOf(key); b.textContent = WS[key].name; sm.textContent = WS[key].art;
+    b.appendChild(sm);
+    b.addEventListener('click', function () { if (st.key !== key) { st.key = key; pressMat(); neu(true); } });
+    $('mats').appendChild(b);
+  });
+  function pressMat() { ORDER.forEach(function (key, i) { $('mat-' + i).setAttribute('aria-pressed', key === st.key ? 'true' : 'false'); }); }
+  [0, 1].forEach(function (k) {
+    $('mess-' + k).addEventListener('click', function () { if (st.lang !== !!k) { st.lang = !!k; press(['mess-0', 'mess-1'], k); neu(true); } });
+    $('view-' + k).addEventListener('click', function () { st.blick = k; press(['view-0', 'view-1'], k); });
+    $('zoom-' + k).addEventListener('click', function () { st.zoom = k; press(['zoom-0', 'zoom-1'], k); st.dirty.chart = true; });
+  });
+  [0, 1, 2].forEach(function (k) {
+    $('tempo-' + k).addEventListener('click', function () { st.tempo = k; press(['tempo-0', 'tempo-1', 'tempo-2'], k); });
+    $('mode-' + k).addEventListener('click', function () { st.mode = k; press(['mode-0', 'mode-1', 'mode-2'], k); st.dirty.chart = true; });
+  });
+  $('go').addEventListener('click', go);
+  $('unload').addEventListener('click', unload);
+  $('reset').addEventListener('click', function () { neu(true); });
+  $('show-tint').addEventListener('change', function () { st.tint = $('show-tint').checked; });
+  $('show-ticks').addEventListener('change', function () { st.ticks = $('show-ticks').checked; st.dirty.text = true; });
+  $('show-lines').addEventListener('change', function () { st.lines = $('show-lines').checked; st.dirty.chart = true; });
+  $('show-old').addEventListener('change', function () { st.keep = $('show-old').checked; if (!st.keep) st.old = []; st.dirty.chart = true; });
+  // Leiste mit den Parametern auf- und zuklappen. Der Zustand wird gemerkt, wenn der Browser das erlaubt.
+  function setPanel(open, byUser) {
+    $('app').classList.toggle('closed', !open);
+    $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    st.dirty.chart = st.dirty.local = true;
+    if (!byUser) return;
+    try { window.localStorage.setItem('zugversuch-parameter', open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+    // Schmal: Die Parameter liegen unter dem Bild. Beim Aufklappen dorthin blättern, falls man weiter unten war.
+    if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+      var top = $('panel').offsetTop - $('pin').offsetHeight;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    }
+  }
+  $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+  $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+  try { if (window.localStorage.getItem('zugversuch-parameter') === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  var drag = null;
+  overlay.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+    try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+    overlay.classList.add('dragging');
+  });
+  overlay.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    st.yaw += (e.clientX - drag.x) * 0.008;
+    if (!drag.touch) st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch + (e.clientY - drag.y) * 0.008));
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  function endDrag() { drag = null; overlay.classList.remove('dragging'); }
+  overlay.addEventListener('pointerup', endDrag);
+  overlay.addEventListener('pointercancel', endDrag);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)'), redo = function () { st.dirty.chart = st.dirty.local = st.dirty.table = true; };
+    if (mq.addEventListener) mq.addEventListener('change', redo);
+  }
+
+  // ---------- Schleife. Gerechnet und bewegt wird nur nach einem Knopfdruck.
+  function frame(ts) {
+    var dt = Math.min(0.05, Math.max(0.001, (ts - st.lastTs) / 1000 || 0.016)), run = st.phase === 'zieht' || st.phase === 'entlastend';
+    st.lastTs = ts; st.frames++;
+    fit();
+    if (run) { advance(dt); if (st.frames % 8 === 0) evaluateNow(); }
+    if (Math.abs(st.gapGoal - st.gap) > 1e-4) {
+      st.gap += (st.gapGoal - st.gap) * (calm ? 1 : Math.min(1, 7 * dt));
+      if (Math.abs(st.gapGoal - st.gap) < 2e-3 * st.d0) { st.gap = st.gapGoal; st.dirty.text = true; buttons(); }
+    }
+    if (view) draw();
+    if (run || st.frames % 6 === 0 || st.dirty.text) hud();
+    if (st.dirty.chart) { drawCurve(); nowValues(); st.dirty.chart = false; }
+    if (st.dirty.local) { drawLocal(); st.dirty.local = false; }
+    if (st.dirty.table) { evTable(); lenTable(); st.dirty.table = false; }
+    if (st.dirty.text) { caption(); staticTexts(); st.dirty.text = false; }
+    requestAnimationFrame(frame);
+  }
+  base('c-curve', { l: 0, r: 0, t: 0, b: 0 });
+  pressMat();
+  neu(false);
+  factsTable();
+  requestAnimationFrame(frame);
+  window.__zug = { st: st, view: view, bar: function () { return B; }, rec: function () { return R; }, neu: neu, go: go, unload: unload };
+})();
+</script>
+</body>
+</html>

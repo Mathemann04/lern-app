@@ -27,6 +27,9 @@ Ende, was sich ausprobieren lässt, welcher Schritt welcher Spur als Nächstes d
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
 seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (Unterlagen hochladen).
 
+**Außerhalb der Spuren:** Seite „Werkzeuge“ mit den 13 Simulatoren (M16 Schritt 1, 02.01.2027, [simulatoren/STAND.md](simulatoren/STAND.md)).
+Wer ein Thema baut, zu dem es einen Simulator gibt, muss nichts verlinken: Der Link erscheint von selbst (`src/ui/tools.ts`).
+
 ## Ablauf einer Sitzung (auch automatisch gestartet)
 
 1. **Stand holen:** aktueller `origin/main`, `npm install`. Fehlt diese Datei auf `main`: anhalten.

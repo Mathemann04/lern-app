@@ -4622,3 +4622,10 @@ Neue Entscheidungen unten anfügen.
   - **Nur Nullstäbe, die man mit den drei Regeln findet:** Fachwerke, in denen ein Stab nur zufällig null ist, kommen nicht vor.
   - **Große Fachwerke rechnet die geführte Aufgabe nicht ganz durch:** Gefragt sind zwei bis drei Knoten, der Rest steht in der Tabelle und läuft mit „Knoten für Knoten“ ab.
   - **Zug und Druck immer mit Farbe und Wort,** damit es auch ohne Farbensehen klar ist.
+- 02.01.2027: **M16 Schritt 1** (Seite „Werkzeuge“ mit den 13 Simulatoren). Idee des Nutzers, Entwurf freigegeben am selben Tag. Entschieden beim Bauen:
+  - **Eigener Knopf unten,** gleich nach „Start“. Die Schrift der Leiste ist dafür am Handy etwas kleiner, sonst wäre „Einstellungen“ abgeschnitten.
+  - **Die fertigen Seiten übernehmen, nicht nachbauen:** Sie wurden dafür gebaut und sind geprüft. Sie liegen als eigene Dateien in der App und laufen offline.
+  - **Eigene Zahlen statt Beispielen aus den Unterlagen,** weil App und Repo öffentlich sind. Kennwerte der Vorlesung bleiben, mit dem Schalter „Literaturwerte“.
+  - **Fächer ohne Werkzeug blass mit „kommt noch“,** wie bei den Gebieten. So sieht man, wo Graphen zeichnen und die Rechner hinkommen.
+  - **Zurück führt dorthin, wo man herkam:** vom Thema aus geöffnet zum Thema, sonst zu den Werkzeugen des Fachs.
+  - **Graphen zeichnen (2D und 3D) und die Rechner für Konstruktion erst nach den Klausuren,** je mit eigenem Plan.
