@@ -29,3 +29,5 @@ Stand und Herkunft: docs/simulatoren/STAND.md; Regeln für neue Simulatoren: doc
   (Kennwerte, pK_S, feste Punkte im Diagramm) sind erlaubt, der Schalter heißt „Skript“ und „Literaturwerte“.
 - **Große Dateien** (je 90 bis 180 KB): nie ganz lesen, gezielt mit `grep` suchen.
 - **Browser-Test** braucht WebGL: `test.use({ launchOptions: … swiftshader })` in der Spec.
+- **Leiste unten mit fünf Bereichen:** Bei 360 px hat jede Beschriftung 72 px. „Einstellungen“ passt nur mit 11 px Schrift und `tracking-tight`, auch solange
+  die breitere Ersatzschrift zu sehen ist (auf GitHub der Fall). Ein sechster Bereich passt so nicht mehr (`e2e/navigation.spec.ts` prüft das).

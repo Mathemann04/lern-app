@@ -3,7 +3,8 @@ import type { Section } from './routes.ts'
 
 // Hauptmenü: am Handy (und schmalen Fenstern) als Leiste unten wie in Apps, am Laptop oben im Kopf.
 // Während einer Aufgabe und in einem Simulator ausgeblendet. Am Handy 11 px Schrift ohne Abstand: Mit fünf Bereichen ist sonst
-// „Einstellungen“ bei 360 px Breite abgeschnitten.
+// „Einstellungen“ bei 360 px Breite abgeschnitten; etwas enger gesetzt, damit es auch mit der breiteren Ersatzschrift passt,
+// solange Inter noch lädt.
 
 const icon = (path: ReactNode) => (
   <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -58,7 +59,7 @@ export function MainNav({ active }: { active: Section | null }) {
               <a
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
-                className={`flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium md:min-h-11 md:flex-row md:gap-1.5 md:rounded-lg md:px-3 md:py-2 md:text-sm md:hover:bg-zinc-100 ${
+                className={`flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium tracking-tight md:min-h-11 md:flex-row md:gap-1.5 md:rounded-lg md:px-3 md:py-2 md:text-sm md:tracking-normal md:hover:bg-zinc-100 ${
                   current ? 'text-accent-700' : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
