@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eisen-Kohlenstoff-Diagramm, Gefüge und Glühen</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan.
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Becherglas: Bühne im Format 3 zu 2, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+/* Säuren und Basen */
+.stage .hud { grid-template-columns: auto; }
+.stage .hud b { font-size: 1.05rem; line-height: 1.35rem; font-weight: 600; }
+.bar { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); }
+.bar span { display: block; min-width: 0; }
+.bars { display: flex; flex-direction: column; gap: 0.75rem; }
+.bars .small b { font-weight: 600; color: var(--z900); }
+.chip { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
+.chart.strip { height: 4.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.panel .grid3 .choice { padding: 0.375rem 0.375rem; text-align: center; }
+.panel .grid3 .choice small { font-size: 0.6875rem; line-height: 0.875rem; overflow-wrap: anywhere; }
+.panel .grid3 .choice { min-width: 0; }
+.todo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.todo li { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--z200); }
+.todo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo .secondary { align-self: flex-start; font-size: 0.875rem; }
+details.fold > .todo { padding: 0.125rem 0.875rem 0.875rem; }
+.try { order: 1; padding: 0.75rem 1rem; border-bottom: 1px solid var(--z200); }
+.try > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+.try summary { font-weight: 600; }
+.app.closed .try { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) { .try { order: 0; padding: 0; border-bottom: 0; } .try > * { max-width: none; } }
+/* Chemisches Gleichgewicht */
+.chart.qk { height: 5.5rem; }
+.zeile { display: flex; align-items: center; gap: 0.5rem; }
+.zeile > span { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; }
+.zeile > span b { font-weight: 600; color: var(--z900); }
+.zeile .stepbtn { flex: 0 0 auto; width: auto; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0.8125rem; }
+.mengen { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Eisen-Kohlenstoff-Diagramm: Bühne mit zwei Hälften (Diagramm und Gefügebild) */
+.stage .half { position: absolute; inset: 0; }
+#h-diag { background: var(--surface); box-shadow: inset 0 0 0 1px var(--z200); border-radius: 0.75rem; }
+#diag { touch-action: pan-y; cursor: crosshair; }
+.stage:not(.zwei).nur-diag #h-bild, .stage:not(.zwei).nur-bild #h-diag { display: none; }
+.stage.zwei { aspect-ratio: 2 / 1; width: min(100%, 110vh); }
+@supports (height: 1dvh) { .stage.zwei { width: min(100%, 110dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage.zwei { width: min(100%, max(24rem, calc((100vh - 16rem) * 2))); }
+  @supports (height: 1dvh) { .stage.zwei { width: min(100%, max(24rem, calc((100dvh - 16rem) * 2))); } }
+}
+.stage.zwei .half { width: 50%; }
+.stage.zwei #h-bild { left: 50%; }
+.stage.zwei #h-diag { border-radius: 0.75rem 0 0 0.75rem; }
+.stage #gitter { display: none; }
+.stage.gitter #gitter { display: block; }
+.stage.gitter #stage { visibility: hidden; }
+.stage .hud { display: block; left: auto; right: 0.5rem; top: 0.5rem; max-width: min(15rem, 62%); white-space: normal; text-align: right; }
+.stage .hud b, .stage .hud span { display: block; }
+.stage .badge { top: auto; bottom: 0.5rem; right: 0.5rem; left: auto; }
+.stage.nur-diag:not(.zwei) .hud, .stage.nur-diag:not(.zwei) .badge { display: none; }
+.satz b { font-weight: 600; color: var(--z900); }
+.satz { margin: 0; min-height: 2.5rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z700); }
+.balken { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); box-shadow: inset 0 0 0 1px var(--z300); }
+.balken span { display: block; min-width: 0; box-shadow: inset -1px 0 0 rgb(0 0 0 / 0.25); }
+.paar { display: flex; flex-direction: column; gap: 0.375rem; }
+.paar h3 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.chart.hebel { height: 6.5rem; }
+#verfahren .choice, #stahl .choice { min-width: 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Eisen-Kohlenstoff-Diagramm</h1>
+      <p class="lead">Stell Kohlenstoffgehalt und Temperatur ein und sieh zu, welches Gefüge beim langsamen Abkühlen und beim Glühen entsteht.</p>
+    </header>
+
+    <div class="pin" id="pin">
+      <div class="stage nur-diag" id="stagebox">
+        <div class="half" id="h-diag">
+          <canvas id="diag" aria-label="Eisen-Kohlenstoff-Diagramm mit dem eingestellten Punkt"></canvas>
+        </div>
+        <div class="half" id="h-bild">
+          <canvas id="stage" aria-label="Gefügeblock in 3D mit Schliffbild"></canvas>
+          <canvas id="gitter" aria-label="Elementarzelle mit Kohlenstoffatom in der Lücke"></canvas>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2. Diagramm und Zahlen funktionieren trotzdem.</div>
+        </div>
+        <div class="hud" id="hud" aria-hidden="true"><b></b><span></span><span></span></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <p class="satz" id="satz" role="status"></p>
+      <div class="actions four">
+        <button type="button" class="primary" id="go">Langsam abkühlen</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="seite">Gefüge zeigen</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="try">
+      <details class="fold" id="probier">
+        <summary>Probier mal</summary>
+        <ul class="todo">
+          <li><p>Stahl mit 0,6 % C oder mit 0,3 % C: Welcher hat nach dem langsamen Abkühlen mehr Perlit? Schätze beide Anteile, dann sieh nach.</p><button type="button" class="secondary" id="try-0">Dazu einstellen</button></li>
+          <li><p>Stahl mit 0,8 % C: Beim Abkühlen gibt es keinen Halt für „erster Ferrit“. Warum nicht? Vergleiche mit 0,3 % C.</p><button type="button" class="secondary" id="try-1">Dazu einstellen</button></li>
+          <li><p>Wie viel Zementit steckt in einem Stahl mit 0,3 % C: mehr oder weniger als 10 %? Und wo sitzt er im Gefüge?</p><button type="button" class="secondary" id="try-2">Dazu einstellen</button></li>
+          <li><p>Weichglühen: Was bringt die doppelte Haltezeit? Werden die Zementitkugeln doppelt so groß?</p><button type="button" class="secondary" id="try-3">Dazu einstellen</button></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="out" id="out">
+      <p class="caption" id="caption"></p>
+
+      <section class="card" id="karte-glueh" aria-labelledby="h-glueh" hidden>
+        <h2 id="h-glueh">Glühen</h2>
+        <div class="chart" id="glueh-chart"><canvas id="c-glueh" aria-labelledby="h-glueh"></canvas></div>
+        <div class="legend" id="glueh-legend" aria-hidden="true"></div>
+        <div class="scroll"><table class="facts" id="glueh-tab"></table></div>
+        <p class="note" id="glueh-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Spannungsarmglühen</b> baut Eigenspannungen ab, zum Beispiel nach dem Schweißen. Das Gefüge ändert sich nicht sichtbar.</p>
+          <p class="small"><b>Rekristallisationsglühen</b> lässt nach dem Kaltverformen neue Körner wachsen. <b>Weichglühen</b> formt die Zementit-Lamellen des Perlits zu Kugeln um, dann lässt sich der Stahl besser umformen und zerspanen.</p>
+          <p class="small"><b>Normalglühen</b> macht aus grobem, ungleichmäßigem Gefüge ein feines: Der Stahl wandelt beim Erwärmen in Austenit um und beim Abkühlen zurück, dabei entstehen jedes Mal neue Körner.</p>
+          <p class="small"><b>Grobkornglühen</b> lässt die Körner wachsen (kurz brechender Span). <b>Diffusionsglühen</b> gleicht Unterschiede in der Zusammensetzung aus, die beim Erstarren entstanden sind (Seigerungen).</p>
+          <p class="small">Härten (schnelles Abschrecken) gehört nicht hierher. Dafür kommt ein eigener Simulator.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-hebel">
+        <h2 id="h-hebel">Hebelgesetz</h2>
+        <div class="chart hebel"><canvas id="c-hebel" aria-labelledby="h-hebel"></canvas></div>
+        <p class="small" id="hebel-text"></p>
+        <div class="scroll"><table class="facts" id="phasen-tab"></table></div>
+        <p class="note" id="hebel-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">In einem Feld mit zwei Phasen liest man auf der Höhe der Temperatur links und rechts ab, wie viel Kohlenstoff jede Phase enthält. Die Legierung liegt dazwischen wie der Drehpunkt einer Wippe.</p>
+          <p class="small">Der Anteil einer Phase ist der Hebelarm auf der <b>gegenüberliegenden</b> Seite, geteilt durch den ganzen Hebel. Liegt die Legierung nah an einer Phase, gibt es von dieser Phase viel.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-anteile">
+        <h2 id="h-anteile">Phasen und Gefüge</h2>
+        <div class="paar">
+          <h3 id="t-phasen">Phasen</h3>
+          <div class="balken" id="b-phasen" aria-hidden="true"></div>
+          <div class="legend" id="l-phasen"></div>
+        </div>
+        <div class="paar">
+          <h3>Gefügebestandteile nach dem langsamen Abkühlen</h3>
+          <div class="balken" id="b-gefuege" aria-hidden="true"></div>
+          <div class="legend" id="l-gefuege"></div>
+        </div>
+        <p class="note" id="anteile-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Phasen</b> sind die einheitlichen Bausteine: Ferrit (krz-Eisen mit sehr wenig Kohlenstoff), Austenit (kfz-Eisen, löst viel Kohlenstoff), Zementit (Fe<sub>3</sub>C mit 6,67 % C) und die Schmelze.</p>
+          <p class="small"><b>Gefügebestandteile</b> sind das, was man im Schliffbild sieht. Perlit ist keine Phase, sondern ein Gemisch aus Ferrit und Zementit in feinen Lamellen. Ledeburit ist das Gemisch, zu dem die letzte Schmelze im Gusseisen erstarrt.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-weg">
+        <h2 id="h-weg">Abkühlweg</h2>
+        <div class="scroll"><table class="facts" id="weg-tab"></table></div>
+        <p class="note" id="weg-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Beim langsamen Abkühlen wandert der Punkt im Diagramm senkrecht nach unten. An jeder Linie ändert sich etwas. An den waagrechten Linien bleibt die Temperatur stehen, bis die Umwandlung fertig ist.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="dim">
+      <h3>Versuch</h3>
+      <div class="seg" role="group" aria-label="Versuch">
+        <button type="button" id="modus-0" aria-pressed="true">Abkühlen</button>
+        <button type="button" id="modus-1" aria-pressed="false">Glühen</button>
+      </div>
+    </div>
+
+    <div class="dim">
+      <h3>Kohlenstoffgehalt</h3>
+      <div id="s-c"></div>
+      <div class="grid2" id="stahl"></div>
+    </div>
+
+    <div class="dim" id="blk-temp">
+      <h3>Temperatur</h3>
+      <div id="s-temp"></div>
+      <div class="seg" role="group" aria-label="Tempo beim Abkühlen" id="tempos"></div>
+    </div>
+
+    <div class="dim" id="blk-glueh" hidden>
+      <h3>Glühverfahren</h3>
+      <div class="grid2" id="verfahren"></div>
+      <div id="s-gt"></div>
+      <div id="s-zeit"></div>
+      <div id="s-lambda"></div>
+      <div id="s-sig"></div>
+      <p class="small">Härten kommt in einem eigenen Simulator.</p>
+    </div>
+
+    <div class="dim">
+      <h3>Werte</h3>
+      <div class="seg" role="group" aria-label="Zahlenwerte des Diagramms">
+        <button type="button" id="satz-0" aria-pressed="true">Skript-Werte</button>
+        <button type="button" id="satz-1" aria-pressed="false">Literaturwerte</button>
+      </div>
+    </div>
+
+    <div class="dim">
+      <h3>Ansicht</h3>
+      <div class="seg" role="group" aria-label="Bild">
+        <button type="button" id="bild-0" aria-pressed="true">Gefügeblock</button>
+        <button type="button" id="bild-1" aria-pressed="false">Lamellen nah</button>
+        <button type="button" id="bild-2" aria-pressed="false">Gitter</button>
+      </div>
+      <div class="seg" role="group" aria-label="Ausschnitt des Diagramms">
+        <button type="button" id="dia-0" aria-pressed="true">Stahlseite</button>
+        <button type="button" id="dia-1" aria-pressed="false">Ganzes Diagramm</button>
+      </div>
+    </div>
+
+    <details class="fold">
+      <summary>So rechnet der Simulator</summary>
+      <ul class="small">
+        <li><b>Diagramm:</b> Eisen mit Zementit (metastabiles System), wie im Skript. Die festen Punkte stammen aus dem Skript, über den Schalter aus der Literatur. Dazwischen liegen gerade Stücke.</li>
+        <li><b>Gekrümmte Linien:</b> Die Linie, an der der erste Ferrit entsteht, und die Schmelzlinie sind nach dem Schaubild der Vorlesung geformt. Die Linie für den ersten Zementit folgt dem Löslichkeitsgesetz (ln <i>c</i> gerade über 1 / <i>T</i>) durch ihre beiden Endpunkte.</li>
+        <li><b>Hebelgesetz:</b> Anteil einer Phase = gegenüberliegender Hebelarm geteilt durch den ganzen Hebel. Für den Perlit unter 0,8 % C: (<i>c</i> − 0,02) / (0,8 − 0,02). Darüber: (6,67 − <i>c</i>) / (6,67 − 0,8).</li>
+        <li><b>Gefügebild:</b> Die Körner kommen aus einer Karte mit 81 Körnern. Ferrit, Zementit oder Ledeburit wächst von den Korngrenzen nach innen, bis die Fläche zum Hebelgesetz passt. Was dann noch Austenit ist, wird bei 723 °C zu Perlit.</li>
+        <li><b>Abkühlen:</b> unendlich langsam gedacht. Der Halt an jeder Linie dient nur der Anzeige.</li>
+        <li><b>Weichglühen:</b> Die Zementitkugeln wachsen nach <i>r</i>³ − <i>r</i><sub>0</sub>³ = <i>k</i> · <i>t</i>. Eingeformter Anteil: 1 − exp(−<i>t</i> / τ). Beides wird mit der Temperatur schneller.</li>
+        <li><b>Kornwachstum:</b> <i>d</i>² − <i>d</i><sub>0</sub>² = <i>k</i> · <i>t</i>.</li>
+        <li><b>Diffusionsglühen:</b> Ein Unterschied mit dem Abstand λ klingt ab wie exp(−4 · π² · <i>D</i> · <i>t</i> / λ²), mit <i>D</i> = <i>D</i><sub>0</sub> · exp(−<i>Q</i> / (<i>R</i> · <i>T</i>)).</li>
+        <li><b>Spannungsarmglühen:</b> Was über der Streckgrenze bei der Glühtemperatur liegt, fließt sofort weg: σ<sub>Rest</sub> = kleinerer Wert aus σ<sub>0</sub> und <i>R</i><sub>e</sub>(<i>T</i>).</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Wie verlässlich ist das?</summary>
+      <ul class="small">
+        <li><b>Hebelgesetz:</b> Die Rechnung ist genau, sie hängt nur an den festen Punkten. Mit Skript-Werten hat Stahl mit 0,3 % C 35,9 % Perlit, mit Literaturwerten 37,7 %.</li>
+        <li><b>Feste Punkte, Spannen der Quellen:</b> Perlitpunkt 0,76 bis 0,83 % C bei 723 bis 727 °C; Ferrit löst höchstens 0,02 bis 0,025 %; Austenit höchstens 2,06 bis 2,14 %; Eutektikum 4,3 % C bei 1147 bis 1148 °C; Peritektikum 1493 bis 1495 °C. Der Schalter „Literaturwerte“ nimmt 0,76 % / 727 °C / 0,022 % / 2,14 % / 4,30 % / 1147 °C aus einem Lehrbuch.</li>
+        <li><b>Linien zwischen den Punkten:</b> Die gekrümmten Linien können bis etwa 20 K danebenliegen. Vergleich mit der Formel von Andrews (910 − 203 · √C, gilt von 0,1 bis 0,6 % C): bei 0,2 % C 843 gegen 819 °C, bei 0,4 % C 790 gegen 782 °C, bei 0,6 % C 751 gegen 753 °C.</li>
+        <li><b>Schmelzpunkt des Zementits</b> (1320 °C) und <b>Curie-Temperatur</b> (769 °C): Werte der Vorlesung, in beiden Sätzen gleich.</li>
+        <li><b>Halt bei 1493 °C:</b> Zwischen 0,09 und 0,53 % C wandeln δ-Ferrit und Schmelze dort zu Austenit um.</li>
+        <li><b>Raumtemperatur:</b> Ferrit löst kalt fast keinen Kohlenstoff mehr. Deshalb sind es bei 0,3 % C knapp unter 723 °C 95,8 % Ferrit, bei Raumtemperatur 95,5 %. Die Form dieser Löslichkeitskurve ist ein Richtwert.</li>
+        <li><b>Glühtemperaturen:</b> Richtwerte aus Nachschlagewerken. Normalglühen 20 bis 30 K über der Umwandlung, manche Quellen nennen bis 50 K. Für den einzelnen Stahl gilt das Datenblatt.</li>
+        <li><b>Weichglühen:</b> Die Zeitachse ist angepasst: 700 °C und 4 h ergeben 90 % eingeformt und Kugeln mit 0,5 µm Radius (Datenblatt 42CrMo4: 680 bis 720 °C, 2 bis 5 h). Auch die Aktivierungsenergie (250 kJ/mol) ist gewählt. Die Form des Gesetzes ist nicht angepasst.</li>
+        <li><b>Kornwachstum:</b> Vorfaktor und Aktivierungsenergie (300 kJ/mol) sind gewählt: 1000 °C und 2 h ergeben 110 µm. Echte Stähle wachsen je nach Zusätzen viel langsamer.</li>
+        <li><b>Diffusionsglühen:</b> Kohlenstoff mit Messwerten (<i>D</i><sub>0</sub> = 2,0 · 10⁻⁵ m²/s, <i>Q</i> = 142 kJ/mol, wie im Simulator „Diffusion“). Mangan: <i>Q</i> = 264 kJ/mol passt zur Literatur (265), der Vorfaktor 1,6 · 10⁻⁵ m²/s ist ein Richtwert.</li>
+        <li><b>Spannungsarmglühen:</b> Gerechnet ist nur, was sofort wegfließt. Während der Haltezeit kriecht der Stahl und baut weiter ab, das fehlt. Die Streckgrenze bei Wärme folgt den Faktoren für Baustahl (EN 1993-1-2: 500 °C 0,78; 600 °C 0,47; 700 °C 0,23).</li>
+        <li><b>Rekristallisation:</b> nur ja oder nein, ab etwa 0,4 · Schmelztemperatur in Kelvin (450 °C). Die Zeit ist nicht gerechnet.</li>
+        <li><b>Grenzen:</b> Alles gilt für unendlich langsames Abkühlen. In echt liegen die Umwandlungen beim Erwärmen etwas höher und beim Abkühlen etwas tiefer. Kein Graphit (stabiles System), keine Legierungselemente: 100Cr6 zählt hier nur mit seinem Kohlenstoff.</li>
+        <li><b>Bilder:</b> schematisch. Korngröße, Lamellenabstand und Maßstab sind Richtwerte. Im Gitterbild sind die Kugeln verkleinert gezeichnet.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Tabelle: Zahlenwerte</span></summary>
+      <div class="scroll"><table class="facts" id="facts"></table></div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Eisen-Kohlenstoff-Diagramm (metastabil, Fe-Fe3C): Linien, Hebelgesetz, Abkuehlweg, Gluehen.
+   Rechenkern ohne Oberflaeche. Alle Gehalte in Gewichtsprozent C, Temperaturen in Grad Celsius. */
+(function (root) {
+  'use strict';
+  var R = 8.314462618, CZ = 6.67;
+
+  /* Feste Punkte. skript = Werte der Vorlesung, lit = Lehrbuchwerte (Callister), an Quellen geprueft. */
+  var SATZ = {
+    skript: { key: 'skript', A: 1536, N: 1392, G: 911, curie: 769, TP: 1493, cH: 0.09, cJ: 0.17, cB: 0.53,
+              TE: 1147, cE: 2.06, cC: 4.3, TD: 1320, T1: 723, cS: 0.8, cP: 0.02 },
+    lit:    { key: 'lit', A: 1538, N: 1394, G: 912, curie: 769, TP: 1495, cH: 0.09, cJ: 0.17, cB: 0.53,
+              TE: 1147, cE: 2.14, cC: 4.30, TD: 1320, T1: 727, cS: 0.76, cP: 0.022 }
+  };
+  function satz(s) { return typeof s === 'object' && s ? s : SATZ[s || 'skript']; }
+
+  /* Glatte Kurve durch Stuetzpunkte, ohne Ueberschwingen (monotone kubische Interpolation). */
+  function kurve(xs, ys) {
+    var n = xs.length, d = [], m = [], i, h0, h1;
+    for (i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    function rand(ha, hb, da, db) {
+      var v = ((2 * ha + hb) * da - ha * db) / (ha + hb);
+      if (v * da <= 0) return 0;
+      if (da * db <= 0 && Math.abs(v) > 3 * Math.abs(da)) return 3 * da;
+      return v;
+    }
+    if (n === 2) { m = [d[0], d[0]]; } else {
+      m.push(rand(xs[1] - xs[0], xs[2] - xs[1], d[0], d[1]));
+      for (i = 1; i < n - 1; i++) {
+        h0 = xs[i] - xs[i - 1]; h1 = xs[i + 1] - xs[i];
+        m.push(d[i - 1] * d[i] <= 0 ? 0 : (3 * (h0 + h1)) / ((2 * h1 + h0) / d[i - 1] + (h1 + 2 * h0) / d[i]));
+      }
+      m.push(rand(xs[n - 1] - xs[n - 2], xs[n - 2] - xs[n - 3], d[n - 2], d[n - 3]));
+    }
+    return function (x) {
+      var k = 0, h, t;
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      while (x > xs[k + 1]) k++;
+      h = xs[k + 1] - xs[k]; t = (x - xs[k]) / h;
+      return (2 * t * t * t - 3 * t * t + 1) * ys[k] + (t * t * t - 2 * t * t + t) * h * m[k] +
+             (-2 * t * t * t + 3 * t * t) * ys[k + 1] + (t * t * t - t * t) * h * m[k + 1];
+    };
+  }
+  /* Formen der gekruemmten Linien, auf 0..1 bezogen. Stuetzpunkte aus dem Schaubild
+     (0,4 % C: A3 etwa 790 Grad; 0,8 % und 1,4 % C: Liquidus etwa 1480 und 1440 Grad). */
+  var FORM_GS = kurve([0, 0.5, 1], [0, (911 - 790) / (911 - 723), 1]);
+  var FORM_BC = kurve([0, (0.8 - 0.53) / 3.77, (1.4 - 0.53) / 3.77, 1], [0, 13 / 346, 53 / 346, 1]);
+  function formCD(v) { return 1 - (1 - v) * (1 - v); }           /* nur als Skizze, Punkt D ist unsicher */
+
+  function umkehr(f, lo, hi, ziel) {                               /* f steigt oder faellt monoton */
+    var a = lo, b = hi, fa = f(a) - ziel, i, m, fm;
+    for (i = 0; i < 60; i++) { m = 0.5 * (a + b); fm = f(m) - ziel; if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; }
+    return 0.5 * (a + b);
+  }
+
+  /* ---- Linien ---- */
+  function liquidus(c, s) {
+    s = satz(s);
+    if (c <= s.cB) return s.A - (s.A - s.TP) * c / s.cB;
+    if (c <= s.cC) return s.TP - (s.TP - s.TE) * FORM_BC((c - s.cB) / (s.cC - s.cB));
+    return s.TE + (s.TD - s.TE) * formCD((c - s.cC) / (CZ - s.cC));
+  }
+  function solidus(c, s) {
+    s = satz(s);
+    if (c <= s.cH) return s.A - (s.A - s.TP) * c / s.cH;
+    if (c <= s.cJ) return s.TP;
+    if (c <= s.cE) return s.TP - (s.TP - s.TE) * (c - s.cJ) / (s.cE - s.cJ);
+    return s.TE;
+  }
+  function linieNH(c, s) { s = satz(s); return s.N + (s.TP - s.N) * c / s.cH; }
+  function linieNJ(c, s) { s = satz(s); return s.N + (s.TP - s.N) * c / s.cJ; }
+  function a3(c, s) { s = satz(s); return s.G - (s.G - s.T1) * FORM_GS(Math.min(1, c / s.cS)); }
+  /* SE-Linie: Loeslichkeit von C im Austenit, ln c gerade ueber 1/T, durch S und E. Keine Anpassung. */
+  function acm(c, s) {
+    s = satz(s);
+    var b = Math.log(s.cE / s.cS) / (1 / (s.T1 + 273.15) - 1 / (s.TE + 273.15));
+    return 1 / (1 / (s.T1 + 273.15) - Math.log(c / s.cS) / b) - 273.15;
+  }
+  function cAustenitZementit(T, s) {                               /* Umkehrung von acm */
+    s = satz(s);
+    var b = Math.log(s.cE / s.cS) / (1 / (s.T1 + 273.15) - 1 / (s.TE + 273.15));
+    return s.cS * Math.exp(b * (1 / (s.T1 + 273.15) - 1 / (T + 273.15)));
+  }
+  function cAustenitFerrit(T, s) { s = satz(s); return umkehr(function (c) { return a3(c, s); }, 0, s.cS, T); }
+  /* Ferrit: Linie GP gerade; darunter faellt die Loeslichkeit schnell (Form: Richtwert). */
+  var B_FERRIT = 9300;
+  function cFerrit(T, s) {
+    s = satz(s);
+    if (T >= s.G) return 0;
+    if (T >= s.T1) return s.cP * (s.G - T) / (s.G - s.T1);
+    return s.cP * Math.exp(-B_FERRIT * (1 / (T + 273.15) - 1 / (s.T1 + 273.15)));
+  }
+  function andrews(c) { return 910 - 203 * Math.sqrt(c); }        /* Andrews 1965, gilt bis 0,6 % C */
+
+  /* ---- Gefuegebestandteile nach langsamer Abkuehlung (unter A1) ---- */
+  function gefuege(c, s) {
+    s = satz(s);
+    var p, l, a, z;
+    if (c <= s.cP) return [{ n: 'Ferrit', a: 1 }];
+    if (c < s.cS) { p = (c - s.cP) / (s.cS - s.cP); return [{ n: 'Ferrit', a: 1 - p }, { n: 'Perlit', a: p }]; }
+    if (c <= s.cE) { p = (CZ - c) / (CZ - s.cS); return [{ n: 'Perlit', a: p }, { n: 'Korngrenzenzementit', a: 1 - p }]; }
+    if (c < s.cC) {
+      l = (c - s.cE) / (s.cC - s.cE); a = 1 - l; z = a * (s.cE - s.cS) / (CZ - s.cS);
+      return [{ n: 'Perlit', a: a - z }, { n: 'Sekundärzementit', a: z }, { n: 'Ledeburit', a: l }];
+    }
+    l = (CZ - c) / (CZ - s.cC);
+    return [{ n: 'Ledeburit', a: l }, { n: 'Primärzementit', a: 1 - l }];
+  }
+  function zementitImPerlit(s) { s = satz(s); return (s.cS - s.cP) / (CZ - s.cP); }
+
+  /* ---- Zustand bei c und T: Feld, Phasen mit Gehalt und Anteil (Hebelgesetz) ---- */
+  function zwei(feld, n1, c1, n2, c2, c) {
+    var a2 = (c - c1) / (c2 - c1); a2 = Math.max(0, Math.min(1, a2));
+    return { feld: feld, phasen: [{ n: n1, c: c1, a: 1 - a2 }, { n: n2, c: c2, a: a2 }] };
+  }
+  function eine(feld, c) { return { feld: feld, phasen: [{ n: feld, c: c, a: 1 }] }; }
+  function zustand(c, T, s) {
+    s = satz(s);
+    var L = liquidus(c, s), S = solidus(c, s), q, ca, cg, cl;
+    if (T >= L) return eine('Schmelze', c);
+    if (T > S) {
+      if (c < s.cB && T > s.TP) { q = (s.A - T) / (s.A - s.TP); return zwei('δ-Ferrit + Schmelze', 'δ-Ferrit', s.cH * q, 'Schmelze', s.cB * q, c); }
+      if (c <= s.cC) {
+        cg = s.cJ + (s.cE - s.cJ) * (s.TP - T) / (s.TP - s.TE);
+        cl = umkehr(function (x) { return liquidus(x, s); }, s.cB, s.cC, T);
+        return zwei('Austenit + Schmelze', 'Austenit', cg, 'Schmelze', cl, c);
+      }
+      cl = umkehr(function (x) { return liquidus(x, s); }, s.cC, CZ, T);
+      return zwei('Schmelze + Primärzementit', 'Schmelze', cl, 'Zementit', CZ, c);
+    }
+    if (c < s.cJ && T > linieNJ(c, s)) {
+      if (c < s.cH && T > linieNH(c, s)) return eine('δ-Ferrit', c);
+      q = (T - s.N) / (s.TP - s.N);
+      return zwei('δ-Ferrit + Austenit', 'δ-Ferrit', s.cH * q, 'Austenit', s.cJ * q, c);
+    }
+    if (T > s.T1) {
+      if (c < s.cS && T < a3(c, s)) {
+        ca = cFerrit(T, s);
+        if (c <= ca) return eine('Ferrit', c);
+        return zwei('Ferrit + Austenit', 'Ferrit', ca, 'Austenit', cAustenitFerrit(T, s), c);
+      }
+      if (c > s.cE || (c > s.cS && T < acm(c, s))) return zwei('Austenit + Zementit', 'Austenit', cAustenitZementit(T, s), 'Zementit', CZ, c);
+      return eine('Austenit', c);
+    }
+    ca = cFerrit(T, s);
+    if (c <= ca) return eine('Ferrit', c);
+    return zwei('Ferrit + Zementit', 'Ferrit', ca, 'Zementit', CZ, c);
+  }
+
+  /* ---- Schliffbild: Kern (Korninneres), Saum (an den Korngrenzen) und der Anteil des Saums ---- */
+  function schliff(c, T, s) {
+    s = satz(s);
+    var z = zustand(c, T, s), f = z.feld, g, l;
+    function an(n) { var p = z.phasen.filter(function (x) { return x.n === n; })[0]; return p ? p.a : 0; }
+    if (f === 'Schmelze') return { kern: 'schmelze', saum: null, anteil: 0 };
+    if (f === 'δ-Ferrit + Schmelze') return { kern: 'delta', saum: 'schmelze', anteil: an('Schmelze') };
+    if (f === 'Austenit + Schmelze') return { kern: 'austenit', saum: 'schmelze', anteil: an('Schmelze') };
+    if (f === 'Schmelze + Primärzementit') return { kern: 'zementit', saum: 'schmelze', anteil: an('Schmelze') };
+    if (f === 'δ-Ferrit') return { kern: 'delta', saum: null, anteil: 0 };
+    if (f === 'δ-Ferrit + Austenit') return { kern: 'delta', saum: 'austenit', anteil: an('Austenit') };
+    if (f === 'Austenit') return { kern: 'austenit', saum: null, anteil: 0 };
+    if (f === 'Ferrit') return { kern: 'ferrit', saum: null, anteil: 0 };
+    if (f === 'Ferrit + Austenit') return { kern: 'austenit', saum: 'ferrit', anteil: an('Ferrit') };
+    if (f === 'Austenit + Zementit') {
+      if (c <= s.cE) return { kern: 'austenit', saum: 'zementit', anteil: an('Zementit') };
+      if (c < s.cC) return { kern: 'austenit', saum: 'ledeburit', anteil: (c - s.cE) / (s.cC - s.cE) };
+      return { kern: 'zementit', saum: 'ledeburit', anteil: (CZ - c) / (CZ - s.cC) };
+    }
+    g = gefuege(c, s);                                               /* unter A1 */
+    function teil(n) { var p = g.filter(function (x) { return x.n === n; })[0]; return p ? p.a : 0; }
+    if (g.length === 1 && g[0].n === 'Ferrit') return { kern: 'ferrit', saum: null, anteil: 0 };
+    if (c < s.cS) return { kern: 'perlit', saum: 'ferrit', anteil: teil('Ferrit') };
+    if (c <= s.cE) return { kern: 'perlit', saum: teil('Korngrenzenzementit') > 0 ? 'zementit' : null, anteil: teil('Korngrenzenzementit') };
+    l = teil('Ledeburit');
+    return c < s.cC ? { kern: 'perlit', saum: 'ledeburit', anteil: l, zwei: true } : { kern: 'zementit', saum: 'ledeburit', anteil: l, zwei: true };
+  }
+
+  /* ---- Abkuehlweg: Temperaturen, bei denen sich etwas aendert ---- */
+  function weg(c, s) {
+    s = satz(s);
+    var w = [], T;
+    w.push({ T: liquidus(c, s), was: c > s.cC ? 'Erster Zementit aus der Schmelze' : c < s.cB ? 'Erste δ-Ferrit-Kristalle aus der Schmelze' : 'Erste Austenit-Kristalle aus der Schmelze' });
+    if (c > s.cH && c < s.cB) w.push({ T: s.TP, was: 'Peritektikum: δ-Ferrit und Schmelze werden zu Austenit', halt: true, peri: true });
+    if (c <= s.cH) { w.push({ T: solidus(c, s), was: 'Alles erstarrt: δ-Ferrit' }); w.push({ T: linieNH(c, s), was: 'Erster Austenit' }); }
+    if (c < s.cJ) w.push({ T: linieNJ(c, s), was: 'Alles ist Austenit' });
+    else if (c <= s.cE) w.push({ T: solidus(c, s), was: 'Alles erstarrt: Austenit' });
+    else w.push({ T: s.TE, was: 'Eutektikum: Die restliche Schmelze erstarrt zu Ledeburit', halt: true });
+    if (c < s.cS) { if (c > 0) w.push({ T: a3(c, s), was: 'Erster Ferrit an den Korngrenzen' }); }
+    else if (c > s.cS && c <= s.cE) w.push({ T: acm(c, s), was: 'Erster Zementit an den Korngrenzen' });
+    if (c > s.cP) w.push({ T: s.T1, was: c === s.cS ? 'Der Austenit zerfällt ganz zu Perlit' : 'Der restliche Austenit zerfällt zu Perlit', halt: true });
+    else if (c > 0) { T = umkehr(function (x) { return cFerrit(x, s); }, s.T1, s.G, c); w.push({ T: T, was: 'Alles ist Ferrit' }); }
+    return w;
+  }
+
+  /* ---- Gluehen ---- */
+  var GLUEHEN = {
+    normal:   { name: 'Normalglühen' },
+    weich:    { name: 'Weichglühen' },
+    spannung: { name: 'Spannungsarmglühen', lo: 550, hi: 650 },
+    rekrist:  { name: 'Rekristallisationsglühen', lo: 500, hi: 700 },
+    grobkorn: { name: 'Grobkornglühen', lo: 950, hi: 1200 },
+    diffusion:{ name: 'Diffusionsglühen', lo: 1050, hi: 1250 }
+  };
+  function gluehBereich(art, c, s) {
+    s = satz(s);
+    var g = GLUEHEN[art], o, deckel;
+    if (art === 'normal') { o = c <= s.cS ? a3(c, s) : s.T1; return { lo: o + 20, hi: o + 30, ueber: o }; }
+    if (art === 'weich') return c <= s.cS ? { lo: 680, hi: 720 } : { lo: s.T1 - 20, hi: s.T1 + 20, pendeln: true };
+    deckel = solidus(Math.min(c, s.cE), s) - 30;
+    return { lo: Math.min(g.lo, deckel), hi: Math.min(g.hi, deckel) };
+  }
+  /* Diffusion: D = D0 * exp(-Q/(R*T)); eine Welle mit Abstand lambda klingt ab wie exp(-4*pi^2*D*t/lambda^2). */
+  var DIFF = {
+    C:  { name: 'Kohlenstoff', D0: 2.0e-5, Q: 142e3 },             /* wie Simulator 2 */
+    Mn: { name: 'Mangan', D0: 1.6e-5, Q: 264e3, richtwert: true }  /* Q an Quelle bestaetigt (265), D0 nicht */
+  };
+  function D(el, T) { var d = DIFF[el]; return d.D0 * Math.exp(-d.Q / (R * (T + 273.15))); }
+  function seigerRest(el, T, t, lambda) { return Math.exp(-4 * Math.PI * Math.PI * D(el, T) * t / (lambda * lambda)); }
+  function seigerZeit(el, T, lambda) { return lambda * lambda / (4 * Math.PI * Math.PI * D(el, T)); }
+  /* Spannungsarmgluehen: Was ueber der Warmstreckgrenze liegt, fliesst sofort weg. Faktoren EN 1993-1-2, Tab. 3.1. */
+  var KY = [[20, 1], [400, 1], [500, 0.78], [600, 0.47], [700, 0.23], [800, 0.11]];
+  function ky(T) {
+    var i;
+    if (T <= KY[0][0]) return 1;
+    for (i = 1; i < KY.length; i++) if (T <= KY[i][0]) return KY[i - 1][1] + (KY[i][1] - KY[i - 1][1]) * (T - KY[i - 1][0]) / (KY[i][0] - KY[i - 1][0]);
+    return KY[KY.length - 1][1];
+  }
+  function restSpannung(sig0, Re, T) { return Math.min(sig0, Re * ky(T)); }
+  /* Weichgluehen: Zementitkugeln wachsen nach r^3 - r0^3 = k*t. Kornwachstum: d^2 - d0^2 = k*t.
+     Je ein Vorfaktor ist gewaehlt (siehe Seite), die Form der Gesetze nicht. */
+  var WEICH = { k0: 2.28e-10, Q: 250e3, r0: 0.05e-6 };               /* 700 Grad, 4 h: r etwa 0,5 Mikrometer */
+  var KORN  = { k0: 3.30, Q: 300e3, d0: 20e-6 };                 /* 1000 Grad, 2 h: d etwa 110 Mikrometer */
+  function kugelRadius(T, t, r0) { r0 = r0 || WEICH.r0; return Math.pow(r0 * r0 * r0 + WEICH.k0 * Math.exp(-WEICH.Q / (R * (T + 273.15))) * t, 1 / 3); }
+  function kWeich(T) { return WEICH.k0 * Math.exp(-WEICH.Q / (R * (T + 273.15))); }
+  /* Anteil des Zementits, der schon zu Kugeln eingeformt ist. Zeitachse angepasst: 700 Grad und 4 h ergeben 90 %. */
+  function einformgrad(T, t) { return 1 - Math.exp(-Math.LN10 * kWeich(T) * t / (kWeich(700) * 4 * 3600)); }
+  /* Rekristallisation: erst ab etwa 0,4 mal Schmelztemperatur in Kelvin (so im Skript). */
+  function rekristTemperatur(s) { s = satz(s); return 0.4 * (s.A + 273.15) - 273.15; }
+  function kornGroesse(T, t, d0) { d0 = d0 || KORN.d0; return Math.sqrt(d0 * d0 + KORN.k0 * Math.exp(-KORN.Q / (R * (T + 273.15))) * t); }
+
+  var api = { CZ: CZ, SATZ: SATZ, satz: satz, kurve: kurve, liquidus: liquidus, solidus: solidus, linieNH: linieNH, linieNJ: linieNJ,
+    a3: a3, acm: acm, cAustenitZementit: cAustenitZementit, cAustenitFerrit: cAustenitFerrit, cFerrit: cFerrit, andrews: andrews,
+    gefuege: gefuege, zementitImPerlit: zementitImPerlit, zustand: zustand, schliff: schliff, weg: weg,
+    GLUEHEN: GLUEHEN, gluehBereich: gluehBereich, DIFF: DIFF, D: D, seigerRest: seigerRest, seigerZeit: seigerZeit,
+    KY: KY, ky: ky, restSpannung: restSpannung, WEICH: WEICH, KORN: KORN, kugelRadius: kugelRadius, kornGroesse: kornGroesse, einformgrad: einformgrad, rekristTemperatur: rekristTemperatur };
+  root.FeC = api;
+})(this);
+</script>
+<script>
+/* Gefuegekarte fuer das Schliffbild: Koerner (verschobenes Raster, kachelbar), je Bildpunkt
+   Abstand zur naechsten Korngrenze, Kornrichtung und Zufallswert. Ohne Oberflaeche. */
+(function (root) {
+  'use strict';
+  function zufall(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  /* n = Kantenlaenge in Bildpunkten, k = Koerner je Kante. Rueckgabe: { daten (RGBA), schwelle(anteil), dmax } */
+  function karte(n, k, seed) {
+    var rnd = zufall(seed || 7), sx = new Float32Array(k * k), sy = new Float32Array(k * k), win = new Float32Array(k * k), zf = new Float32Array(k * k);
+    var i, j, x, y, gx, gy, a, b, ci, px, py, dx, dy, d, d1, d2, i1, i2, e, q, idx, dist = new Float32Array(n * n), wer = new Uint16Array(n * n), dmax = 0;
+    for (i = 0; i < k * k; i++) { sx[i] = (i % k + 0.15 + 0.7 * rnd()) / k; sy[i] = (Math.floor(i / k) + 0.15 + 0.7 * rnd()) / k; win[i] = rnd(); zf[i] = rnd(); }
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      px = (x + 0.5) / n; py = (y + 0.5) / n; gx = Math.floor(px * k); gy = Math.floor(py * k); d1 = 9; d2 = 9; i1 = 0; i2 = 0;
+      for (b = -2; b <= 2; b++) for (a = -2; a <= 2; a++) {
+        ci = ((gy + b + k) % k) * k + ((gx + a + k) % k);
+        dx = sx[ci] + Math.floor((gx + a) / k) - px; dy = sy[ci] + Math.floor((gy + b) / k) - py; d = dx * dx + dy * dy;
+        if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = ci | ((a + 2) << 12) | ((b + 2) << 9); } else if (d < d2) { d2 = d; i2 = ci | ((a + 2) << 12) | ((b + 2) << 9); }
+      }
+      /* genauer Abstand zur Mittelsenkrechten zwischen den zwei naechsten Keimen */
+      a = ((i1 >> 12) & 7) - 2; b = ((i1 >> 9) & 7) - 2; ci = i1 & 511;
+      dx = sx[ci] + Math.floor((gx + a) / k); dy = sy[ci] + Math.floor((gy + b) / k);
+      a = ((i2 >> 12) & 7) - 2; b = ((i2 >> 9) & 7) - 2; q = i2 & 511;
+      e = Math.sqrt(Math.pow(sx[q] + Math.floor((gx + a) / k) - dx, 2) + Math.pow(sy[q] + Math.floor((gy + b) / k) - dy, 2));
+      d = (d2 - d1) / (2 * e); idx = y * n + x; dist[idx] = d; wer[idx] = ci; if (d > dmax) dmax = d;
+    }
+    var daten = new Uint8Array(n * n * 4), sortiert = Float32Array.from(dist).sort();
+    for (i = 0; i < n * n; i++) { j = wer[i]; daten[4 * i] = Math.round(255 * win[j]); daten[4 * i + 1] = Math.round(255 * dist[i] / dmax); daten[4 * i + 2] = Math.round(255 * zf[j]); daten[4 * i + 3] = 255; }
+    return { n: n, k: k, daten: daten, dmax: dmax,
+      /* Schwelle (0..1), unter der genau der gewuenschte Flaechenanteil liegt: Ferrit waechst von den Korngrenzen */
+      schwelle: function (anteil) { var p = Math.min(n * n - 1, Math.max(0, Math.round(anteil * (n * n - 1)))); return anteil <= 0 ? -1 : sortiert[p] / dmax; },
+      anteilUnter: function (s) { var lo = 0, hi = n * n, m; while (lo < hi) { m = (lo + hi) >> 1; if (sortiert[m] / dmax < s) lo = m + 1; else hi = m; } return lo / (n * n); } };
+  }
+  var api = { karte: karte, zufall: zufall };
+  root.Gefuege = api;
+})(this);
+</script>
+<script>
+/* Gemeinsame Hilfen für die Bedienung der Simulator-Seiten: Zahlen als Text, Regler mit Minus und Plus, Wahlknöpfe, Leiste, Drehen, Diagrammfläche.
+   Kennt keine Rechnung. Wird unverändert von mehreren Seiten benutzt. */
+var Hilfen = (function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v, d) { return v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 3 : d }); }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+  function setValues(id, rows) { html(id, rows.map(function (r) { return '<li><span>' + r[0] + '</span><span>' + r[1] + '</span></li>'; }).join('')); }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.innerHTML = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max, step: step };
+    box.textContent = ''; box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn'; minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); box.appendChild(head); box.appendChild(row);
+    function show(text) { var v = +inp.value; out.textContent = text || fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * api.step) / api.step) * api.step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); }); plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v, text) { inp.value = v; show(text); };
+    api.range = function (lo, hi, st) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; if (st) { api.step = st; inp.step = st; } };
+    api.sperren = function (zu) { inp.disabled = zu; if (zu) { minus.disabled = plus.disabled = true; } else show(); };
+    api.wert = function () { return +inp.value; };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  function knoepfe(host, n, id, text, klick) {
+    var box = $(host), ids = [], i; box.textContent = '';
+    for (i = 0; i < n; i++) { var b = document.createElement('button'); b.type = 'button'; b.id = id + '-' + i; b.innerHTML = text(i); if (box.className.indexOf('seg') < 0) b.className = 'choice'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', klick.bind(null, i)); box.appendChild(b); ids.push(b.id); }
+    return ids;
+  }
+  // Leiste mit den Parametern auf- und zuklappen. key: Name für den Speicher des Browsers. onChange: wird danach gerufen.
+  function leiste(key, onChange) {
+    function setPanel(open, byUser) {
+      $('app').classList.toggle('closed', !open);
+      $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      onChange();
+      if (!byUser) return;
+      try { window.localStorage.setItem(key, open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+      if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+        var top = $('panel').offsetTop - $('pin').offsetHeight;
+        if (window.scrollY > top) window.scrollTo(0, top);
+      }
+    }
+    $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+    $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+    try { if (window.localStorage.getItem(key) === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', onChange); }
+    return setPanel;
+  }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  function drehen(overlay, st, lo, hi) {
+    var drag = null;
+    overlay.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+      try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+      overlay.classList.add('dragging');
+    });
+    overlay.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      st.yaw += (e.clientX - drag.x) * 0.008;
+      if (!drag.touch) st.pitch = Math.max(lo, Math.min(hi, st.pitch + (e.clientY - drag.y) * 0.008));
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    function ende() { drag = null; overlay.classList.remove('dragging'); }
+    overlay.addEventListener('pointerup', ende); overlay.addEventListener('pointercancel', ende);
+  }
+  // Zeichenflächen an die Bildpunkte des Geräts anpassen. Liefert true, wenn sich eine Größe geändert hat.
+  function passend(list) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    list.forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    return changed;
+  }
+  // Diagrammfläche mit Rändern m = { l, r, t, b } in CSS-Bildpunkten und den Farben der Seite
+  function flaeche(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement), f = cs.getPropertyValue('--font') || 'sans-serif';
+    var v = function (n) { return cs.getPropertyValue(n).trim(); };
+    ctx.clearRect(0, 0, W, H); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.font = (12 * d) + 'px ' + f;
+    return { ctx: ctx, W: W, H: H, d: d, l: m.l * d, r: W - m.r * d, t: m.t * d, b: H - m.b * d, font: f, axis: v('--z300'), grid: v('--z200'), text: v('--z600'), strong: v('--z900'), line: v('--accent-600'), soft: v('--accent-200'), mute: v('--z500'), bg: v('--surface'),
+      dunkel: v('--surface').indexOf('oklch(14') === 0 };
+  }
+  return { $: $, calm: calm, num: num, loose: loose, html: html, setValues: setValues, setLegend: setLegend, mkSlider: mkSlider, press: press, knoepfe: knoepfe, leiste: leiste, drehen: drehen, passend: passend, flaeche: flaeche };
+})();
+</script>
+<script>
+/* 3D-Bühne für den Gefügeblock: ein Quader, auf dessen Flächen das Schliffbild liegt. WebGL 2.
+   Kennt keine Rechnung. Braucht eine Kornkarte aus gefuege.js (Abstand zur Korngrenze, Richtung, Zufallswert je Korn).
+   Kern: 0 Schmelze, 1 Austenit, 2 δ-Ferrit, 3 Ferrit, 4 Perlit, 5 Zementit.
+   Saum an den Korngrenzen: 0 keiner, 1 Ferrit, 2 Zementit, 3 Schmelze, 4 Ledeburit, 5 Austenit. */
+var Block3D = (function () {
+  'use strict';
+  var VS = '#version 300 es\nin vec3 aP; in vec3 aN; uniform mat4 uM; out vec3 vP; out vec3 vN;\nvoid main(){ vP = aP; vN = aN; gl_Position = uM * vec4(aP, 1.0); }';
+  var FS = ['#version 300 es', 'precision highp float;', 'in vec3 vP; in vec3 vN; out vec4 o;',
+    'uniform sampler2D uD, uG; uniform vec4 uA, uB; uniform vec3 uH;',
+    'uniform float uMix, uGlut, uZoom, uZoomNeu, uRek, uEin, uSeig, uSpann, uNah, uCem;', 'uniform vec2 uStreck;',
+    'const float PI = 3.14159265;', 'vec2 wf;',
+    'vec3 schmelze(vec2 uv){ return vec3(1.0, 0.70, 0.28) * (1.0 + 0.05 * sin(uv.x * 23.0 + 2.0 * sin(uv.y * 17.0))); }',
+    'float streifen(vec2 uv, vec4 g){',                       /* Zementitlamellen im Perlit, 1 = Lamelle. Ihr Abstand hängt nicht an der Korngröße (wf: Ort auf der Fläche). */
+    '  float w = g.r * PI; vec2 r = vec2(cos(w), sin(w)); float ph = dot(wf, r) * 200.0 + g.b * 6.283; float aa = fwidth(ph) * 0.7;',
+    '  float lam = smoothstep(-aa, aa, sin(ph) - 0.55); float punkt = smoothstep(-aa, aa, sin(dot(wf, vec2(-r.y, r.x)) * 180.0) - 0.15);',
+    '  lam *= mix(1.0, punkt, uEin); return mix(0.22 - 0.09 * uEin, lam, clamp(1.0 - aa * 0.9, 0.0, 1.0)); }',
+    'vec3 kern(float k, vec2 uv, vec4 g){',
+    '  if (k < 0.5) return schmelze(uv);',
+    '  if (k < 1.5) return vec3(0.76, 0.82, 0.86) * (0.90 + 0.12 * g.b);',
+    '  if (k < 2.5) return vec3(0.87, 0.83, 0.70) * (0.90 + 0.12 * g.b);',
+    '  if (k < 3.5) return vec3(0.94, 0.93, 0.89) * (0.93 + 0.07 * g.b);',
+    '  if (k < 4.5) return mix(vec3(0.85, 0.83, 0.78), vec3(0.20, 0.20, 0.23), streifen(uv, g));',
+    '  float w = g.r * PI; float ph = dot(wf, vec2(cos(w), sin(w))) * 70.0 + g.b * 6.283; float aa = fwidth(ph);',
+    '  return mix(vec3(0.97), vec3(0.62), smoothstep(-aa, aa, sin(ph) - 0.93) * clamp(1.0 - aa, 0.0, 1.0)); }',
+    'vec3 saum(float s, float perl, vec2 uv, vec4 g){',
+    '  if (s < 1.5) return vec3(0.94, 0.93, 0.89) * (0.94 + 0.06 * g.b);',
+    '  if (s < 2.5) return vec3(0.99);',
+    '  if (s < 3.5) return schmelze(uv);',
+    '  if (s < 4.5) { vec2 z = fract(wf * 29.0) - 0.5; float aa = fwidth(wf.x) * 29.0; float p = 1.0 - smoothstep(0.30 - aa, 0.30 + aa, length(z));',
+    '    return mix(vec3(0.98), mix(vec3(0.72, 0.79, 0.84), vec3(0.36, 0.35, 0.36), perl), p * clamp(1.4 - aa * 2.0, 0.0, 1.0) + 0.28 * clamp(aa * 2.0 - 0.4, 0.0, 1.0)); }',
+    '  return vec3(0.76, 0.82, 0.86) * (0.90 + 0.12 * g.b); }',
+    'vec3 bild(vec4 P, vec2 uv, vec4 g, float d, float px){',
+    '  vec3 c = kern(P.x, uv, g); float linie = P.x > 0.5 ? 1.0 : 0.0;',
+    '  if (P.y > 0.5) { float m = 1.0 - smoothstep(P.z - px, P.z + px, d); c = mix(c, saum(P.y, P.w, uv, g), m);',
+    '    float kante = (1.0 - smoothstep(0.0, 1.6 * px, abs(d - P.z))) * step(0.004, P.z); c = mix(c, c * 0.62, kante * 0.55);',
+    '    if (P.y > 1.5 && P.y < 4.5) linie = 0.0; }',
+    '  float gr = 1.0 - smoothstep(0.0, 1.7 * px, d); return mix(c, c * 0.5, gr * 0.75 * linie); }',
+    'vec3 nah(vec2 uv){',                                     /* Perlit aus der Nähe, ohne Karte gerechnet: Lamellen werden beim Einformen zu Kugeln */
+    '  float seite = dot(uv - vec2(1.2, -0.6), vec2(0.82, 0.57)); float w = seite > 0.0 ? 0.42 : 1.95; vec2 r = vec2(cos(w), sin(w));',
+    '  float u = dot(uv, r), v = dot(uv, vec2(-r.y, r.x)); float reihe = floor(u + 0.5), du = u - reihe; float L = 2.2;',
+    '  float dv = (fract(v / L + fract(sin(reihe * 12.9898) * 43758.5453)) - 0.5) * L;',
+    '  float s = mix(abs(du) - 0.5 * uCem, length(vec2(du, dv)) - sqrt(uCem * L / PI), uEin); float aa = fwidth(u) * 0.9;',
+    '  vec3 c = mix(vec3(0.93, 0.92, 0.88), vec3(0.99), 1.0 - smoothstep(-aa, aa, s));',
+    '  c = mix(c, vec3(0.22), (1.0 - smoothstep(0.006, 0.02 + aa, abs(s))) * 0.85);',
+    '  return mix(c, vec3(0.3), (1.0 - smoothstep(0.012, 0.035 + aa, abs(seite))) * 0.7); }',
+    'void main(){',
+    '  vec3 n = abs(vN); vec2 f = n.y > 0.5 ? vP.xz : (n.x > 0.5 ? vP.zy + vec2(3.7, 1.3) : vP.xy + vec2(1.9, 5.1));',
+    '  vec3 c; wf = f;',
+    '  if (uNah > 1.5) c = kern(uA.x, f, vec4(0.5));',
+    '  else if (uNah > 0.5) c = nah(f * 3.9);',
+    '  else {',
+    '    vec2 uv = f * uZoom * uStreck, un = f * uZoomNeu + vec2(0.37, 0.61); vec4 g = texture(uG, uv), gn = texture(uG, un);',
+    '    float d = texture(uD, uv).r, dn = texture(uD, un).r, px = fwidth(d) * 0.8 + 0.004;',
+    '    if (gn.b * 0.98 < uRek) { uv = un; g = gn; d = dn; px = fwidth(dn) * 0.8 + 0.004; }',
+    '    c = bild(uA, uv, g, d, px); if (uMix > 0.001) c = mix(c, bild(uB, uv, g, d, px), uMix);',
+    '  }',
+    '  c *= 1.0 - uSeig * 0.24 * sin(vP.x * 11.0 + 0.9 * sin(vP.z * 3.1 + vP.y * 2.3));',
+    '  c = mix(c, vec3(0.92, 0.30, 0.25), uSpann * 0.42 * (0.65 + 0.35 * sin(vP.x * 6.0 + vP.y * 8.0 + vP.z * 5.0)));',
+    '  c = mix(c, c * vec3(1.0, 0.60, 0.28) + vec3(0.32, 0.10, 0.0), uGlut * 0.78);',
+    '  float licht = n.y > 0.5 ? 1.0 : (n.z > 0.5 ? 0.84 : 0.70);',
+    '  vec3 a = uH - abs(vP); float e = n.y > 0.5 ? min(a.x, a.z) : (n.x > 0.5 ? min(a.y, a.z) : min(a.x, a.y));',
+    '  c *= licht * (0.80 + 0.20 * smoothstep(0.0, 0.012, e));',
+    '  o = vec4(c, 1.0); }'].join('\n');
+
+  function create(canvas, karte) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return null;
+    function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    var H = [0.78, 0.40, 0.56], v = [], i, a, s, u, w, ax, k, ecken = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+    for (ax = 0; ax < 3; ax++) for (s = -1; s <= 1; s += 2) for (k = 0; k < 6; k++) {
+      u = (ax + 1) % 3; w = (ax + 2) % 3; a = [0, 0, 0]; a[ax] = s * H[ax];
+      a[u] = ecken[k][0] * H[u] * s; a[w] = ecken[k][1] * H[w];              /* Drehsinn so, dass die Fläche nach außen zeigt */
+      v.push(a[0], a[1], a[2], ax === 0 ? s : 0, ax === 1 ? s : 0, ax === 2 ? s : 0);
+    }
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    var lp = gl.getAttribLocation(pr, 'aP'), ln = gl.getAttribLocation(pr, 'aN');
+    gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 24, 12);
+    var n = karte.n, dist = new Uint8Array(n * n);
+    for (i = 0; i < n * n; i++) dist[i] = karte.daten[4 * i + 1];
+    function tex(einheit, fmtI, fmt, daten, filter) {
+      var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + einheit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, fmtI, n, n, 0, fmt, gl.UNSIGNED_BYTE, daten);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    }
+    tex(0, gl.R8, gl.RED, dist, gl.LINEAR); tex(1, gl.RGBA, gl.RGBA, karte.daten, gl.NEAREST);
+    var U = {}; ['uM', 'uD', 'uG', 'uA', 'uB', 'uH', 'uMix', 'uGlut', 'uZoom', 'uZoomNeu', 'uRek', 'uEin', 'uSeig', 'uSpann', 'uNah', 'uCem', 'uStreck'].forEach(function (x) { U[x] = gl.getUniformLocation(pr, x); });
+    gl.uniform1i(U.uD, 0); gl.uniform1i(U.uG, 1); gl.uniform3f(U.uH, H[0], H[1], H[2]);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+    var api = { ok: true, yaw: -0.55, pitch: 0.5, halb: H, bilder: 0 };
+    function matrix(asp) {
+      var cy = Math.cos(api.yaw), sy = Math.sin(api.yaw), cp = Math.cos(api.pitch), sp = Math.sin(api.pitch), dist = asp < 1.25 ? 4.4 / Math.max(0.6, asp) * 1.02 : 3.6, f = 1 / Math.tan(0.26), nah = 0.5, fern = 20;
+      /* Ansicht = Verschieben(0,0,-dist) * DrehenX(pitch) * DrehenY(yaw), Spalten hintereinander */
+      var V = [cy, sp * sy, -cp * sy, 0, 0, cp, sp, 0, sy, -sp * cy, cp * cy, 0, 0, 0, -dist, 1];
+      var P = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fern + nah) / (nah - fern), -1, 0, 0, 2 * fern * nah / (nah - fern), 0], M = new Float32Array(16), r, c2, q;
+      for (c2 = 0; c2 < 4; c2++) for (r = 0; r < 4; r++) { q = 0; for (i = 0; i < 4; i++) q += P[i * 4 + r] * V[c2 * 4 + i]; M[c2 * 4 + r] = q; }
+      return M;
+    }
+    api.matrix = matrix;
+    /* p: { A, B (je [Kern, Saum, Schwelle, Perlit im Ledeburit]), mix, glut, zoom, zoomNeu, rek, streck, ein, seig, spann, nah, cem, grund } */
+    api.draw = function (p) {
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(p.grund[0], p.grund[1], p.grund[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U.uM, false, matrix(canvas.width / Math.max(1, canvas.height)));
+      gl.uniform4fv(U.uA, p.A); gl.uniform4fv(U.uB, p.B || p.A); gl.uniform1f(U.uMix, p.mix || 0); gl.uniform1f(U.uGlut, p.glut || 0);
+      gl.uniform1f(U.uZoom, p.zoom); gl.uniform1f(U.uZoomNeu, p.zoomNeu || p.zoom); gl.uniform1f(U.uRek, p.rek || 0); gl.uniform2f(U.uStreck, p.streck ? p.streck[0] : 1, p.streck ? p.streck[1] : 1);
+      gl.uniform1f(U.uEin, p.ein || 0); gl.uniform1f(U.uSeig, p.seig || 0); gl.uniform1f(U.uSpann, p.spann || 0); gl.uniform1f(U.uNah, p.nah || 0); gl.uniform1f(U.uCem, p.cem || 0.117);
+      gl.drawArrays(gl.TRIANGLES, 0, 36); api.bilder++;
+    };
+    return api;
+  }
+  return { create: create };
+})();
+</script>
+<script>
+/* Bedienung und Bilder der Seite „Eisen-Kohlenstoff-Diagramm“ (Auftrag 12). Gerechnet wird in fec.js, die Körner kommen aus gefuege.js.
+   Bühne: block3d.js. Hilfen: hilfen.js. Nichts bewegt sich, bevor ein Knopf gedrückt wurde. */
+(function () {
+  'use strict';
+  var F = FeC, X = Hilfen, $ = X.$, num = X.num, html = X.html;
+  var glCanvas = $('stage'), overlay = $('overlay'), diag = $('diag'), gitter = $('gitter'), box = $('stagebox');
+  var KARTE = Gefuege.karte(512, 9, 3), view = null;
+  try { view = Block3D.create(glCanvas, KARTE); } catch (err) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+
+  var STAHL = [['0,3 % C', 0.3], ['0,8 % C', 0.8], ['1,2 % C', 1.2], ['C15', 0.15], ['C45', 0.45], ['C60', 0.6], ['100Cr6', 1.0], ['Gusseisen 3,0 %', 3.0]];
+  var ARTEN = ['spannung', 'rekrist', 'weich', 'normal', 'grobkorn', 'diffusion'];
+  var ZEITEN = [60, 300, 600, 1800, 3600, 7200, 14400, 28800, 57600, 86400, 180000, 360000];
+  var KERN = { schmelze: 0, austenit: 1, delta: 2, ferrit: 3, perlit: 4, zementit: 5 }, SAUM = { ferrit: 1, zementit: 2, schmelze: 3, ledeburit: 4, austenit: 5 };
+  var FARBE = { 'Schmelze': '#f59e0b', 'δ-Ferrit': '#d4c46a', 'Austenit': '#8fb0c4', 'Ferrit': '#ece9dc', 'Zementit': '#3f3f46', 'Perlit': '#a39c90', 'Korngrenzenzementit': '#3f3f46', 'Sekundärzementit': '#5b5b66', 'Ledeburit': '#7c7c85', 'Primärzementit': '#27272a' };
+  var GRUND = [0.02, 0.024, 0.05], KANTE = 200e-6, RE = 235, TEMPO = [60, 150, 400], HALT = [2.4, 1.6, 0.9];
+  var st = { modus: 0, c: 0.3, T: 1600, key: 'skript', run: false, pause: 0, nach: null, tempo: 1, ganz: false, bild: 0, seite: 0, zwei: null, yaw: -0.55, pitch: 0.5, ly: 9, lp: 9,
+    text: '', art: 'weich', gT: 700, zi: 6, lambda: 100e-6, sig: 235, x: 0, lief: false, bl: { von: null, t: 1, letzt: null, key: null }, geo: null, dirty: { alles: true, bild: true }, frames: 0 };
+  var cur = {}, R = {};
+
+  function S() { return F.SATZ[st.key]; }
+  function gr(T) { return String(Math.round(T)) + ' °C'; }
+  function geh(c) { return c < 0.0005 ? '0' : num(c, c < 0.1 ? 3 : 2); }
+  function pc(c) { return geh(c) + ' % C'; }
+  function pz(a) { return num(100 * a, 1) + ' %'; }
+  function zeit(s) { return s < 59.5 ? num(s, 0) + ' s' : s < 3600 ? num(s / 60, s < 60 ? 1 : 0) + ' min' : num(s / 3600, s % 3600 && s < 36000 ? 1 : 0) + ' h'; }
+  function mikro(d) { return d < 1e-3 ? num(d * 1e6, d < 2e-6 ? 2 : 0) + ' µm' : num(d * 1e3, 1) + ' mm'; }
+  function glatt(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function glut(T) { return Math.max(0, Math.min(1, (T - 520) / 1000)); }
+  function zoomVon(d) { return KANTE / (1.56 * 9 * Math.min(d, 110e-6)); }   /* größere Körner passen nicht mehr ins Bild */
+  function anteil(z, n) { var p = z.phasen.filter(function (q) { return q.n === n; })[0]; return p ? p.a : 0; }
+
+  /* ---------- Rechnen ---------- */
+  function gluehen() {
+    var s = S(), art = st.art, T = st.gT, tv = ZEITEN[st.zi], t = tv * st.x, b = F.gluehBereich(art, st.c, s), zT = F.zustand(st.c, T, s), au = anteil(zT, 'Austenit');
+    var g = { art: art, name: F.GLUEHEN[art].name, T: T, t: t, tv: tv, b: b, kalt: F.schliff(st.c, 20, s), zoom: zoomVon(30e-6), warn: '', fest: T < F.solidus(st.c, s) };
+    if (T < b.lo - 0.5) g.warn = 'Die Temperatur liegt unter dem üblichen Bereich. '; else if (T > b.hi + 0.5) g.warn = 'Die Temperatur liegt über dem üblichen Bereich. ';
+    if (!g.fest) g.warn = 'Bei dieser Temperatur schmilzt der Werkstoff schon an. ';
+    if (art === 'spannung') { g.rest = F.restSpannung(st.sig, RE, T); g.jetzt = st.sig + (g.rest - st.sig) * Math.min(1, st.x * 2.5); g.spann = g.jetzt / 400; }
+    if (art === 'rekrist') { g.ja = T >= F.rekristTemperatur(s); g.streck = [0.34, 1.7]; g.zoom = zoomVon(40e-6); g.zoomNeu = zoomVon(18e-6); g.rek = g.ja ? glatt(st.x) : 0; }
+    if (art === 'weich') { g.zu = T > s.T1 + (b.pendeln ? 20.5 : 0.5); g.ein = g.zu ? 0 : F.einformgrad(T, t); g.einEnde = g.zu ? 0 : F.einformgrad(T, tv); g.r = F.kugelRadius(T, t); g.rEnde = F.kugelRadius(T, tv); }
+    if (art === 'normal') { g.um = au; g.d0 = 120e-6; g.d = F.kornGroesse(T, t, 20e-6); g.dEnde = F.kornGroesse(T, tv, 20e-6); g.zoom = zoomVon(g.d0); g.zoomNeu = zoomVon(g.d); g.rek = au * glatt(Math.min(1, st.x * 1.6)); }
+    if (art === 'grobkorn') { g.d0 = 20e-6; g.d = au > 0 ? F.kornGroesse(T, t, g.d0) : g.d0; g.dEnde = au > 0 ? F.kornGroesse(T, tv, g.d0) : g.d0; g.um = au; g.zoom = zoomVon(g.d); }
+    if (art === 'diffusion') { g.cJetzt = F.seigerRest('C', T, t, st.lambda); g.mnJetzt = F.seigerRest('Mn', T, t, st.lambda); g.cEnde = F.seigerRest('C', T, tv, st.lambda); g.mnEnde = F.seigerRest('Mn', T, tv, st.lambda);
+      g.d = F.kornGroesse(T, t, 30e-6); g.dEnde = F.kornGroesse(T, tv, 30e-6); g.zoom = zoomVon(g.d); g.seig = g.mnJetzt; }
+    return g;
+  }
+  function rechne() {
+    var s = S(), Tz = st.modus ? 20 : st.T, zg;
+    cur.s = s; cur.Tz = Tz; cur.z = F.zustand(st.c, Tz, s); cur.sch = F.schliff(st.c, Tz, s); cur.gef = F.gefuege(st.c, s);
+    cur.weg = F.weg(st.c, s).slice().sort(function (a, b) { return b.T - a.T; });
+    cur.gl = st.modus ? gluehen() : null;
+    zg = st.modus ? F.zustand(st.c, st.gT, s) : cur.z;
+    cur.gitter = anteil(zg, 'Austenit') > 0 ? 'kfz' : (zg.feld === 'Schmelze' ? 'fl' : 'krz');
+    cur.unter = F.zustand(st.c, s.T1 - 0.1, s); cur.kalt = F.zustand(st.c, 20, s);
+  }
+
+  /* ---------- Ablauf ---------- */
+  function tick(dt) {
+    var kand = null, Tn, i, w;
+    if (!st.run) return;
+    st.dirty.alles = true;
+    if (st.modus === 1) { st.x += dt / 5; if (st.x >= 1) { st.x = 1; st.run = false; st.lief = true; } return; }
+    if (st.pause > 0) { st.pause -= dt; if (st.pause <= 0 && st.nach !== null) { st.T = st.nach; st.nach = null; st.pause = 0.9 * HALT[st.tempo]; } return; }
+    Tn = st.T - TEMPO[st.tempo] * dt;
+    for (i = 0; i < cur.weg.length; i++) { w = cur.weg[i]; if (w.T < st.T - 1e-6 && w.T >= Tn && (!kand || w.T > kand.T)) kand = w; }
+    if (kand) {
+      st.T = kand.T + (kand.halt ? 0.02 : 0); st.pause = HALT[st.tempo]; st.nach = kand.halt ? kand.T - 0.02 : null;
+      st.text = gr(kand.T) + ': ' + kand.was + '.' + (kand.halt ? ' Die Temperatur bleibt stehen, bis das fertig ist.' : '');
+    } else { st.T = Math.max(20, Tn); if (st.pause <= 0 && st.text && !halteText()) st.text = ''; }
+    if (st.T <= 20) { st.T = 20; st.run = false; st.text = ''; }
+    R.temp.set(Math.round(st.T / 5) * 5, gr(st.T));
+  }
+  function halteText() { var i; for (i = 0; i < cur.weg.length; i++) if (cur.weg[i].T >= st.T && cur.weg[i].T - st.T < 45) return true; return false; }
+  function go() {
+    if (st.modus === 1) { if (st.run) st.run = false; else { if (st.x >= 1) st.x = 0; st.run = true; } }
+    else if (st.run) st.run = false;
+    else { if (st.T <= 20.5) { st.T = 1600; st.text = ''; } st.run = true; st.pause = 0; st.nach = null; }
+    st.dirty.alles = true;
+  }
+  function neu() { st.run = false; st.pause = 0; st.nach = null; st.text = ''; if (st.modus === 1) { st.x = 0; st.lief = false; } else { st.T = 1600; R.temp.set(1600, gr(1600)); } st.dirty.alles = true; }
+  function setze(c, T) {
+    st.run = false; st.pause = 0; st.nach = null; st.text = '';
+    st.c = Math.max(0, Math.min(6.67, Math.round(c * 100) / 100)); R.c.set(st.c, pc(st.c));
+    if (T !== undefined) { st.T = Math.max(20, Math.min(1600, T)); R.temp.set(Math.round(st.T / 5) * 5, gr(st.T)); }
+    if (st.c > 2.2 && !st.ganz) setGanz(true);
+    if (st.modus === 1) { st.x = 0; st.lief = false; bereichNeu(false); }
+    X.press(stahlIds, STAHL.map(function (q) { return Math.abs(q[1] - st.c) < 0.005; }).indexOf(true));
+    st.dirty.alles = true;
+  }
+  function setGanz(g) { st.ganz = g; X.press(['dia-0', 'dia-1'], g ? 1 : 0); st.dirty.alles = true; }
+  function bereichNeu(mitte) {
+    var b = F.gluehBereich(st.art, st.c, S()), lo = Math.max(100, Math.floor((b.lo - 250) / 10) * 10), hi = Math.min(1450, Math.ceil((b.hi + 150) / 10) * 10);
+    R.gt.range(lo, hi, 5);
+    if (mitte || st.gT < lo || st.gT > hi) st.gT = Math.round((b.lo + b.hi) / 10) * 5;
+    if (mitte && st.art === 'weich' && !b.pendeln) st.gT = 700;
+    R.gt.set(st.gT, gr(st.gT));
+  }
+  function setArt(i) {
+    st.art = ARTEN[i]; st.x = 0; st.run = false; st.lief = false; X.press(artIds, i);
+    $('s-lambda').hidden = st.art !== 'diffusion'; $('s-sig').hidden = st.art !== 'spannung'; $('s-zeit').hidden = st.art === 'spannung' || st.art === 'rekrist';
+    bereichNeu(true); st.dirty.alles = true;
+  }
+  function setModus(m) {
+    st.modus = m; st.run = false; st.pause = 0; st.nach = null; st.text = ''; st.x = 0; st.lief = false; X.press(['modus-0', 'modus-1'], m);
+    $('blk-temp').hidden = m === 1; $('blk-glueh').hidden = m === 0; $('karte-glueh').hidden = m === 0;
+    if (m === 1) bereichNeu(false);
+    st.dirty.alles = true;
+  }
+  function setBild(i) { st.bild = i; X.press(['bild-0', 'bild-1', 'bild-2'], i); if (!st.zwei) st.seite = 1; st.dirty.alles = true; }
+
+  /* ---------- Gefügeblock und Gitter ---------- */
+  function male() {
+    var p, sch, g, P, bl = st.bl, key;
+    if (st.bild === 2) { zeichneGitter(); return; }
+    if (!view) return;
+    view.yaw = st.yaw; view.pitch = st.pitch;
+    p = { grund: GRUND, zoom: zoomVon(30e-6), cem: F.zementitImPerlit(cur.s) };
+    if (st.modus === 0) { sch = cur.sch; p.glut = glut(st.T); }
+    else { g = cur.gl; sch = g.kalt; p.glut = glut(g.T) * Math.max(0, Math.min(1, st.x * 8, (1 - st.x) * 8)); p.zoom = g.zoom; p.zoomNeu = g.zoomNeu; p.rek = g.rek; p.streck = g.streck; p.ein = g.ein; p.seig = g.seig; p.spann = g.spann; }
+    P = [KERN[sch.kern], sch.saum ? SAUM[sch.saum] : 0, sch.saum ? KARTE.schwelle(sch.anteil) : 0, sch.zwei ? 1 : 0];
+    key = P[0] + '/' + P[1] + '/' + P[3];
+    if (bl.key !== null && bl.key !== key && bl.letzt) { bl.von = bl.letzt; bl.t = 0; }
+    bl.key = key; bl.letzt = P;
+    if (bl.t < 1 && bl.von) { p.A = bl.von; p.B = P; p.mix = glatt(bl.t); } else p.A = P;
+    if (st.bild === 1) p.nah = sch.kern === 'perlit' ? 1 : 2;
+    view.draw(p);
+  }
+  function zeichneGitter() {
+    var ctx = gitter.getContext('2d'), W = gitter.width, H = gitter.height, d = W / (gitter.clientWidth || 1), kfz = cur.gitter === 'kfz', at = [], kanten = [], i, j, k, q, a, b, rFe, sk = Math.min(W, H) * 0.2;
+    var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch * 0.8), sp = Math.sin(st.pitch * 0.8);
+    function pr(v) { var x = cy * v[0] + sy * v[2], z = -sy * v[0] + cy * v[2], y = cp * v[1] - sp * z, zz = sp * v[1] + cp * z, f = 5 / (5 - zz); return [W / 2 + x * sk * f, H * 0.52 - y * sk * f, zz, f]; }
+    ctx.clearRect(0, 0, W, H); ctx.font = (12 * d) + 'px sans-serif'; ctx.fillStyle = '#e4e4e7'; ctx.textAlign = 'center';
+    if (cur.gitter === 'fl') { ctx.fillText('Schmelze: Die Atome haben keine feste Ordnung.', W / 2, H / 2); return; }
+    for (i = -1; i <= 1; i += 2) for (j = -1; j <= 1; j += 2) for (k = -1; k <= 1; k += 2) at.push([i, j, k, 0]);
+    if (kfz) { for (i = 0; i < 3; i++) for (j = -1; j <= 1; j += 2) { q = [0, 0, 0, 0]; q[i] = j; at.push(q); } at.push([0, 0, 0, 1]); rFe = Math.SQRT2 / 2; }
+    else { at.push([0, 0, 0, 0]); at.push([0, 0, 1, 1]); rFe = Math.sqrt(3) / 2; }
+    for (i = 0; i < 8; i++) for (j = i + 1; j < 8; j++) { q = 0; for (k = 0; k < 3; k++) if (at[i][k] !== at[j][k]) q++; if (q === 1) kanten.push([i, j]); }
+    ctx.strokeStyle = 'rgba(228,228,231,0.55)'; ctx.lineWidth = 1.2 * d;
+    kanten.forEach(function (e) { a = pr(at[e[0]]); b = pr(at[e[1]]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+    at.map(function (v) { var p = pr(v); return { x: p[0], y: p[1], z: p[2], r: (v[3] ? 0.6 : 1) * rFe * 0.45 * sk * p[3], c: v[3] }; }).sort(function (u, v) { return u.z - v.z; }).forEach(function (o) {
+      var gd = ctx.createRadialGradient(o.x - o.r * 0.35, o.y - o.r * 0.4, o.r * 0.1, o.x, o.y, o.r);
+      if (o.c) { gd.addColorStop(0, '#fbbf24'); gd.addColorStop(1, '#92400e'); } else { gd.addColorStop(0, '#e2e8f0'); gd.addColorStop(1, '#475569'); }
+      ctx.fillStyle = gd; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.fillStyle = '#e4e4e7'; ctx.textAlign = 'left';
+    ctx.fillText(kfz ? 'kfz (Austenit)' : 'krz (Ferrit)', 10 * d, H - 26 * d); ctx.fillText('grau: Eisen, gelb: Kohlenstoff in der Lücke', 10 * d, H - 10 * d);
+  }
+
+  /* ---------- Diagramm ---------- */
+  function zeichneDiagramm() {
+    var a = X.flaeche('diag', { l: 38, r: 12, t: 24, b: 30 }), ctx = a.ctx, d = a.d, s = cur.s, cmax = st.ganz ? 6.95 : 2.2, i, c, T, b, z, ph, mc = st.c, mT = st.modus ? st.gT : st.T, namen;
+    function px(c) { return a.l + (a.r - a.l) * c / cmax; }
+    function py(T) { return a.b - (a.b - a.t) * T / 1600; }
+    function pfad(f, c0, c1, n) { ctx.beginPath(); for (i = 0; i <= n; i++) { c = c0 + (c1 - c0) * i / n; if (i) ctx.lineTo(px(c), py(f(c))); else ctx.moveTo(px(c), py(f(c))); } ctx.stroke(); }
+    function strecke(c0, T0, c1, T1) { ctx.beginPath(); ctx.moveTo(px(c0), py(T0)); ctx.lineTo(px(c1), py(T1)); ctx.stroke(); }
+    st.geo = { l: a.l / d, r: a.r / d, t: a.t / d, b: a.b / d, cmax: cmax };
+    ctx.font = (11 * d) + 'px ' + a.font; ctx.lineWidth = d; ctx.strokeStyle = a.grid; ctx.fillStyle = a.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (T = 0; T <= 1600; T += 200) { strecke(0, T, cmax, T); if (T % 400 === 0) ctx.fillText(String(T), a.l - 5 * d, py(T)); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (c = 0; c <= cmax; c += st.ganz ? 1 : 0.5) { strecke(c, 0, c, 1600); ctx.fillText(num(c, st.ganz ? 0 : 1), px(c), a.b + 5 * d); }
+    ctx.textAlign = 'right'; ctx.fillText('% C', a.r, a.b + 17 * d); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('°C', 6 * d, a.t - 11 * d);
+    ctx.save(); ctx.beginPath(); ctx.rect(a.l, a.t - d, a.r - a.l + d, a.b - a.t + 2 * d); ctx.clip();
+    if (st.modus === 1) {                                                        /* üblicher Temperaturbereich des Glühverfahrens */
+      ctx.fillStyle = a.line; ctx.globalAlpha = 0.22; ctx.beginPath();
+      for (i = 0; i <= 60; i++) { c = s.cE * i / 60; b = F.gluehBereich(st.art, c, s); if (i) ctx.lineTo(px(c), py(b.hi)); else ctx.moveTo(px(c), py(b.hi)); }
+      for (i = 60; i >= 0; i--) { c = s.cE * i / 60; b = F.gluehBereich(st.art, c, s); ctx.lineTo(px(c), py(b.lo)); }
+      ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = a.strong; ctx.lineWidth = 1.6 * d;
+    pfad(function (q) { return F.liquidus(q, s); }, 0, 6.67, 200); pfad(function (q) { return F.solidus(q, s); }, 0, s.cE, 100);
+    strecke(s.cH, s.TP, s.cB, s.TP); strecke(s.cE, s.TE, 6.67, s.TE); strecke(0, s.N, s.cH, s.TP); strecke(0, s.N, s.cJ, s.TP);
+    pfad(function (q) { return F.a3(q, s); }, 0, s.cS, 40); pfad(function (q) { return F.acm(q, s); }, s.cS, s.cE, 40); strecke(s.cP, s.T1, 6.67, s.T1); strecke(6.67, 0, 6.67, s.TD);
+    ctx.beginPath(); ctx.moveTo(px(0), py(s.G)); for (T = s.G; T >= 0; T -= 10) ctx.lineTo(px(F.cFerrit(T, s)), py(T)); ctx.stroke();
+    ctx.setLineDash([4 * d, 4 * d]); ctx.lineWidth = d; ctx.strokeStyle = a.mute; strecke(0, s.curie, F.cAustenitFerrit(s.curie, s), s.curie); ctx.setLineDash([]);
+    ctx.fillStyle = a.mute; ctx.textAlign = 'center'; ctx.font = (10.5 * d) + 'px ' + a.font;
+    namen = st.ganz ? [['Schmelze', 3.1, 1480], ['Austenit', 1.0, 1040], ['Austenit\n+ Schmelze', 2.75, 1270], ['Schmelze\n+ Zementit', 5.75, 1200], ['Austenit\n+ Ledeburit', 3.2, 960], ['Zementit\n+ Ledeburit', 5.5, 960], ['Perlit\n+ Ledeburit', 3.2, 420], ['Zementit\n+ Ledeburit', 5.5, 420], ['Perlit +\nZementit', 1.42, 420]]
+      : [['Schmelze', 1.45, 1530], ['Austenit', 0.85, 1120], ['Austenit\n+ Schmelze', 1.68, 1318], ['Austenit\n+ Zementit', 1.72, 880], ['Ferrit\n+ Perlit', 0.4, 420], ['Perlit + Zementit', 1.45, 420]];
+    namen.forEach(function (n) { n[0].split('\n').forEach(function (zl, k) { ctx.fillText(zl, px(n[1]), py(n[2]) + k * 12 * d); }); });
+    ctx.textAlign = 'right'; ctx.fillText(gr(s.T1), Math.min(a.r, px(6.67)) - 4 * d, py(s.T1) - 4 * d); if (st.ganz) ctx.fillText(gr(s.TE), px(6.67) - 4 * d, py(s.TE) + 12 * d);
+    /* Legierung, Weg und Hebel */
+    ctx.strokeStyle = a.line; ctx.lineWidth = d; ctx.setLineDash([3 * d, 3 * d]); strecke(mc, 0, mc, 1600); ctx.setLineDash([]);
+    if (st.modus === 0) { ctx.lineWidth = 3 * d; strecke(mc, 1600, mc, mT); }
+    z = st.modus ? F.zustand(mc, mT, s) : cur.z; ph = z.phasen;
+    if (ph.length === 2) { ctx.strokeStyle = a.line; ctx.globalAlpha = 0.55; ctx.lineWidth = 4 * d; strecke(ph[0].c, mT, ph[1].c, mT); ctx.globalAlpha = 1; ctx.fillStyle = a.line; [ph[0].c, ph[1].c].forEach(function (q) { ctx.beginPath(); ctx.arc(px(q), py(mT), 3.5 * d, 0, 2 * Math.PI); ctx.fill(); }); }
+    ctx.restore();
+    ctx.fillStyle = a.bg; ctx.beginPath(); ctx.arc(px(mc), py(mT), 7.5 * d, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = a.line; ctx.beginPath(); ctx.arc(px(mc), py(mT), 5.5 * d, 0, 2 * Math.PI); ctx.fill();
+  }
+  function zeiger(e) {
+    var r = diag.getBoundingClientRect(), g = st.geo, c, T;
+    if (!g) return;
+    c = (e.clientX - r.left - g.l) / (g.r - g.l) * g.cmax; T = (g.b - (e.clientY - r.top)) / (g.b - g.t) * 1600;
+    if (st.modus === 1) { setze(c); return; }
+    setze(c, Math.round(T / 5) * 5);
+  }
+
+  /* ---------- Karten ---------- */
+  function zeichneHebel() {
+    var a = X.flaeche('c-hebel', { l: 16, r: 16, t: 10, b: 10 }), ctx = a.ctx, d = a.d, ph = cur.z.phasen, y = (a.t + a.b) / 2 + 2 * d, x1 = a.l, x2 = a.r, xm, f1, f2;
+    ctx.font = (12 * d) + 'px ' + a.font; ctx.fillStyle = a.text; ctx.textBaseline = 'alphabetic';
+    if (ph.length < 2) { ctx.textAlign = 'center'; ctx.fillText('Nur eine Phase: ' + ph[0].n + '. Hier gibt es keinen Hebel.', (x1 + x2) / 2, y); return; }
+    xm = x1 + (x2 - x1) * ph[1].a; f1 = FARBE[ph[0].n]; f2 = FARBE[ph[1].n];
+    ctx.lineCap = 'butt'; ctx.lineWidth = 12 * d; ctx.strokeStyle = f2; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(xm, y); ctx.stroke(); ctx.strokeStyle = f1; ctx.beginPath(); ctx.moveTo(xm, y); ctx.lineTo(x2, y); ctx.stroke();
+    ctx.lineWidth = d; ctx.strokeStyle = a.mute; ctx.strokeRect(x1, y - 6 * d, x2 - x1, 12 * d);
+    ctx.fillStyle = a.strong; ctx.beginPath(); ctx.moveTo(xm, y + 7 * d); ctx.lineTo(xm - 7 * d, y + 19 * d); ctx.lineTo(xm + 7 * d, y + 19 * d); ctx.closePath(); ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillText(ph[0].n + ': ' + pc(ph[0].c), x1, y - 14 * d); ctx.textAlign = 'right'; ctx.fillText(ph[1].n + ': ' + pc(ph[1].c), x2, y - 14 * d);
+    ctx.textAlign = xm < (x1 + x2) / 2 ? 'left' : 'right'; ctx.fillStyle = a.text; ctx.fillText('Legierung: ' + pc(st.c), xm + (xm < (x1 + x2) / 2 ? 12 : -12) * d, y + 20 * d);
+  }
+  function balken(id, lid, teile) {
+    html(id, teile.map(function (t) { return '<span style="flex:' + Math.max(0.0001, t.a).toFixed(4) + ';background:' + FARBE[t.n] + '"></span>'; }).join(''));
+    X.setLegend(lid, teile.map(function (t) { return [FARBE[t.n], t.n + ' ' + pz(t.a)]; }));
+  }
+  function feldSatz() {
+    var f = cur.z.feld, s = cur.s, m = {
+      'Schmelze': 'Alles ist flüssig.', 'δ-Ferrit + Schmelze': 'Erste Kristalle aus δ-Ferrit wachsen in der Schmelze.', 'Austenit + Schmelze': 'Austenit-Kristalle wachsen. Dazwischen ist noch Schmelze.',
+      'Schmelze + Primärzementit': 'Zementit wächst als erste feste Phase aus der Schmelze.', 'δ-Ferrit': 'Alles ist δ-Ferrit (krz).', 'δ-Ferrit + Austenit': 'δ-Ferrit wandelt zu Austenit um.',
+      'Austenit': 'Alles ist Austenit (kfz). Der Kohlenstoff sitzt gelöst in den Lücken des Gitters.', 'Ferrit': 'Alles ist Ferrit (krz).',
+      'Ferrit + Austenit': 'Ferrit wächst an den Korngrenzen. Der restliche Austenit wird dabei reicher an Kohlenstoff.',
+      'Austenit + Zementit': st.c <= s.cE ? 'Zementit scheidet sich an den Korngrenzen aus. Der Austenit wird dabei ärmer an Kohlenstoff.' : (st.c < s.cC ? 'Austenit-Kristalle, dazwischen Ledeburit.' : 'Zementit-Kristalle, dazwischen Ledeburit.'),
+      'Ferrit + Zementit': 'Gefüge: ' + cur.gef.map(function (g) { return g.n; }).join(', ') + '.' };
+    return m[f] || '';
+  }
+  function zeigeGluehen() {
+    var g = cur.gl, a, ctx, d, n = 60, i, x, xmax, ymax, reihen = [], legende = [], zeilen = [], vor = '', nach = '', note = g.warn, einheitX = zeit, markX;
+    function kornText(v) { return mikro(v); }
+    if (g.art === 'spannung') {
+      xmax = 800; ymax = 400; markX = g.T; einheitX = gr; reihen = [[a = [], '#0891b2']]; for (i = 0; i <= n; i++) { x = 20 + (xmax - 20) * i / n; a.push([x, F.restSpannung(st.sig, RE, x)]); }
+      legende = [['#0891b2', 'Eigenspannung nach dem Glühen in MPa, über der Glühtemperatur', 'line']];
+      vor = 'Eigenspannung ' + num(st.sig, 0) + ' MPa'; nach = num(g.rest, 0) + ' MPa' + (g.rest >= st.sig - 0.5 ? ' (kein Abbau: Bei dieser Temperatur liegt die Streckgrenze noch höher.)' : '');
+      note += 'Gerechnet mit einer Streckgrenze von 235 MPa bei 20 °C (wie S235JR). Nur der Abbau, der sofort geschieht. Das Gefüge ändert sich nicht.';
+    } else if (g.art === 'rekrist') {
+      vor = 'gestreckte Körner nach dem Kaltverformen'; nach = g.ja ? 'neue, gleichmäßige Körner; die Verfestigung ist weg' : 'unverändert: Unter etwa ' + gr(F.rekristTemperatur(cur.s)) + ' entstehen keine neuen Körner (nur Erholung).';
+      note += 'Die Zeit ist hier nicht gerechnet. Der Zementit im Perlit bleibt dabei erhalten.';
+    } else {
+      xmax = g.tv; markX = g.t;
+      if (g.art === 'weich') { ymax = 100; reihen = [[a = [], '#0891b2']]; for (i = 0; i <= n; i++) { x = xmax * i / n; a.push([x, g.zu ? 0 : 100 * F.einformgrad(g.T, x)]); }
+        legende = [['#0891b2', 'eingeformter Zementit in %', 'line']]; vor = 'Zementit in Lamellen';
+        nach = g.zu ? 'Über ' + gr(cur.s.T1) + ' entsteht Austenit. Beim Abkühlen wird daraus wieder Perlit mit Lamellen.' : pz(g.einEnde) + ' eingeformt, Kugeln mit etwa ' + mikro(g.rEnde) + ' Radius';
+        note += 'Zeitachse angepasst: 700 °C und 4 h ergeben 90 %. Die Kugeln siehst du in der Ansicht „Lamellen nah“.' + (g.b.pendeln ? ' Über 0,8 % C pendelt man um 723 °C.' : '');
+      } else if (g.art === 'diffusion') { ymax = 100; reihen = [[a = [], '#0891b2'], [[], '#d97706']]; for (i = 0; i <= n; i++) { x = xmax * i / n; a.push([x, 100 * F.seigerRest('C', g.T, x, st.lambda)]); reihen[1][0].push([x, 100 * F.seigerRest('Mn', g.T, x, st.lambda)]); }
+        legende = [['#0891b2', 'Kohlenstoff: Rest des Unterschieds in %', 'line'], ['#d97706', 'Mangan: Rest in %', 'line']];
+        vor = 'Seigerungen (Unterschiede in der Zusammensetzung) im Abstand von ' + mikro(st.lambda); nach = 'Kohlenstoff: noch ' + pz(g.cEnde) + ' des Unterschieds; Mangan: noch ' + pz(g.mnEnde) + '. Das Korn wächst dabei auf etwa ' + kornText(g.dEnde) + '.';
+        note += 'Kohlenstoff gleicht sich in ' + (F.seigerZeit('C', g.T, st.lambda) < 60 ? num(F.seigerZeit('C', g.T, st.lambda), 1) + ' s' : zeit(F.seigerZeit('C', g.T, st.lambda))) + ' auf 37 % aus, Mangan braucht dafür ' + zeit(F.seigerZeit('Mn', g.T, st.lambda)) + '. Danach ist das Korn grob und wird meist durch Normalglühen wieder gefeint.';
+      } else { reihen = [[a = [], '#0891b2']]; for (i = 0; i <= n; i++) { x = xmax * i / n; a.push([x, 1e6 * (g.um > 0 ? F.kornGroesse(g.T, x, g.art === 'normal' ? 20e-6 : g.d0) : g.d0)]); }
+        ymax = Math.max(50, Math.ceil(a[n][1] / 50) * 50); legende = [['#0891b2', 'Korngröße in µm', 'line']];
+        if (g.art === 'normal') { vor = 'grobes, ungleichmäßiges Korn, etwa ' + kornText(g.d0); nach = g.um >= 0.999 ? 'neues, feines Korn, etwa ' + kornText(g.dEnde) : (g.um > 0 ? 'Nur ' + pz(g.um) + ' wandeln in Austenit um und werden fein. Der Rest bleibt grob.' : 'unverändert: Unter ' + gr(cur.s.T1) + ' wandelt nichts um.');
+          note += 'Üblich sind 20 bis 30 K über der Umwandlung (' + gr(g.b.ueber) + '), manche Quellen nennen bis 50 K. Zu heiß oder zu lange: Das Korn wächst wieder.'; }
+        else { vor = 'feines Korn, etwa ' + kornText(g.d0); nach = g.um > 0 ? 'Korn etwa ' + kornText(g.dEnde) : 'unverändert: Ohne Austenit wächst das Korn hier nicht.'; note += 'Für Stähle mit wenig Kohlenstoff. Danach wird meist normalgeglüht.'; }
+      }
+    }
+    $('glueh-chart').hidden = !reihen.length; $('glueh-legend').hidden = !reihen.length;
+    if (reihen.length) {
+      a = X.flaeche('c-glueh', { l: 40, r: 12, t: 10, b: 26 }); ctx = a.ctx; d = a.d; ctx.font = (11 * d) + 'px ' + a.font;
+      var x0 = g.art === 'spannung' ? 20 : 0, fx = function (v) { return a.l + (a.r - a.l) * (v - x0) / (xmax - x0); }, fy = function (v) { return a.b - (a.b - a.t) * v / ymax; };
+      ctx.strokeStyle = a.grid; ctx.lineWidth = d; ctx.fillStyle = a.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0, 0.5, 1].forEach(function (q) { ctx.beginPath(); ctx.moveTo(a.l, fy(q * ymax)); ctx.lineTo(a.r, fy(q * ymax)); ctx.stroke(); ctx.fillText(num(q * ymax, 0), a.l - 5 * d, fy(q * ymax)); });
+      ctx.textBaseline = 'top'; [0, 0.5, 1].forEach(function (q) { ctx.textAlign = q === 0 ? 'left' : (q === 1 ? 'right' : 'center'); ctx.fillText(einheitX(x0 + q * (xmax - x0)), fx(x0 + q * (xmax - x0)), a.b + 6 * d); });
+      reihen.forEach(function (r) { ctx.strokeStyle = r[1]; ctx.lineWidth = 2 * d; ctx.beginPath(); r[0].forEach(function (p, k) { if (k) ctx.lineTo(fx(p[0]), fy(Math.min(ymax, p[1]))); else ctx.moveTo(fx(p[0]), fy(Math.min(ymax, p[1]))); }); ctx.stroke(); });
+      ctx.strokeStyle = a.strong; ctx.lineWidth = d; ctx.setLineDash([3 * d, 3 * d]); ctx.beginPath(); ctx.moveTo(fx(markX), a.t); ctx.lineTo(fx(markX), a.b); ctx.stroke(); ctx.setLineDash([]);
+      X.setLegend('glueh-legend', legende);
+    }
+    zeilen = [['Verfahren', g.name], ['Üblicher Bereich', gr(g.b.lo).replace(' °C', '') + ' bis ' + gr(g.b.hi) + (g.b.pendeln ? ' (pendeln um ' + gr(cur.s.T1) + ')' : '') + ' <small>Richtwert</small>'],
+      ['Eingestellt', gr(g.T) + (g.art === 'spannung' || g.art === 'rekrist' ? '' : ', ' + zeit(g.tv))], ['Vorher', vor], ['Nachher', nach]];
+    html('glueh-tab', zeilen.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join(''));
+    html('glueh-note', note);
+    cur.glText = { vor: vor, nach: nach };
+  }
+  function zeige() {
+    var s = cur.s, z = cur.z, ph = z.phasen, g = cur.gl, hud = $('hud').children, i, zeilen, jetzt = -1, peri = false, t, kurz;
+    function vorn() { return !st.zwei && !st.seite ? '<b>' + hud[0].textContent + ' · ' + hud[1].textContent + '.</b> ' : ''; }
+    /* Zahlen im Bild, Satz, Knöpfe */
+    if (st.modus === 0) {
+      hud[0].textContent = pc(st.c) + ' · ' + gr(st.T); hud[1].textContent = z.feld; hud[2].textContent = st.T < s.T1 && cur.gef.length > 1 ? 'Gefüge: ' + cur.gef.map(function (q) { return q.n + ' ' + pz(q.a); }).join(', ') : (ph.length === 2 ? ph[0].n + ' ' + pz(ph[0].a) + ', ' + ph[1].n + ' ' + pz(ph[1].a) : '');
+      html('satz', vorn() + (st.text || feldSatz()));
+      $('badge').textContent = st.run ? (st.pause > 0 ? 'Halt' : 'kühlt ab') : (st.T >= 1599.5 ? 'bereit' : (st.T <= 20.5 ? 'abgekühlt' : 'angehalten'));
+      $('go').textContent = st.run ? 'Anhalten' : (st.T >= 1599.5 || st.T <= 20.5 ? 'Langsam abkühlen' : 'Weiter abkühlen');
+    } else {
+      kurz = g.art === 'spannung' ? num(g.jetzt, 0) + ' MPa' : g.art === 'rekrist' ? (g.rek > 0.5 ? 'neue Körner' : 'gestreckte Körner') : g.art === 'weich' ? 'eingeformt ' + pz(g.ein) : g.art === 'diffusion' ? 'Mangan: Rest ' + pz(g.mnJetzt) : 'Korn ' + mikro(g.art === 'normal' && g.rek < 0.5 ? g.d0 : g.d);
+      hud[0].textContent = g.name; hud[1].textContent = pc(st.c) + ' · ' + gr(g.T) + (g.art === 'spannung' || g.art === 'rekrist' ? '' : ' · ' + zeit(g.t)); hud[2].textContent = kurz;
+      $('badge').textContent = st.run ? 'glüht' : (st.x >= 1 ? 'nachher' : (st.x > 0 ? 'angehalten' : 'vorher'));
+      $('go').textContent = st.run ? 'Anhalten' : (st.x >= 1 ? 'Noch einmal glühen' : (st.x > 0 ? 'Weiter glühen' : 'Glühen starten'));
+      zeigeGluehen();
+      html('satz', vorn() + (st.x >= 1 ? 'Nachher: ' + cur.glText.nach : (st.x > 0 ? g.name + ' läuft: ' + gr(g.T) + '.' : 'Vorher: ' + cur.glText.vor + '.')));
+    }
+    $('seite').textContent = st.seite ? 'Diagramm zeigen' : 'Gefüge zeigen';
+    html('caption', st.bild === 2 ? (cur.gitter === 'kfz' ? 'Austenit ist kubisch flächenzentriert (kfz). Die größte Lücke liegt in der Würfelmitte. Dort passt eine Kugel mit 0,41 · <i>r</i> hinein (<i>r</i>: Radius des Eisenatoms). Das Kohlenstoffatom ist mit etwa 0,6 · <i>r</i> nur wenig zu groß. Deshalb löst Austenit bis ' + num(s.cE, 2) + ' % C.'
+        : cur.gitter === 'krz' ? 'Ferrit ist kubisch raumzentriert (krz). Die Lücke auf der Würfelfläche ist nur 0,15 · <i>r</i> groß. Das Kohlenstoffatom (etwa 0,6 · <i>r</i>, Richtwert) muss das Gitter stark aufdrücken. Deshalb löst Ferrit höchstens ' + num(s.cP, 3) + ' % C.' : 'In der Schmelze haben die Atome keine feste Ordnung.')
+      : st.bild === 1 ? (cur.sch.kern === 'perlit' ? 'Perlit aus der Nähe, Bildbreite etwa 3 µm (Richtwert). Weiß mit dunklem Rand: Zementit, dazwischen Ferrit. ' + pz(F.zementitImPerlit(s)) + ' des Perlits sind Zementit.' : 'Bei dieser Einstellung gibt es keinen Perlit. Lamellen entstehen erst unter ' + gr(s.T1) + '.')
+      : 'Gefügeblock mit Schliffbild, lange Kante etwa 0,2 mm. Hell: Ferrit. Gestreift: Perlit. Weiß an den Korngrenzen: Zementit. Weiß mit Punkten: Ledeburit. Bläulich: Austenit. Orange: Schmelze. Schematisch.');
+    /* Hebelgesetz */
+    zeichneHebel();
+    html('hebel-text', ph.length === 2 ? 'Bei ' + gr(cur.Tz) + ': Anteil ' + ph[1].n + ' = (' + num(st.c, 2) + ' − ' + geh(ph[0].c) + ') / (' + geh(ph[1].c) + ' − ' + geh(ph[0].c) + ') = <b>' + pz(ph[1].a) + '</b>. Anteil ' + ph[0].n + ' = <b>' + pz(ph[0].a) + '</b>.' : 'Bei ' + gr(cur.Tz) + ' liegt nur ' + ph[0].n + ' vor.');
+    html('phasen-tab', '<tr><th>Phase</th><th class="num">Kohlenstoff</th><th class="num">Anteil</th></tr>' + ph.map(function (p) { return '<tr><td>' + p.n + '</td><td class="num">' + pc(p.c) + '</td><td class="num">' + pz(p.a) + '</td></tr>'; }).join(''));
+    html('hebel-note', cur.kalt.phasen.length === 2 ? 'Nach dem Abkühlen, knapp unter ' + gr(s.T1) + ': ' + pz(anteil(cur.unter, 'Ferrit')) + ' Ferrit und ' + pz(anteil(cur.unter, 'Zementit')) + ' Zementit. Bei Raumtemperatur: ' + pz(anteil(cur.kalt, 'Ferrit')) + ' und ' + pz(anteil(cur.kalt, 'Zementit')) + ', weil der Ferrit kalt fast keinen Kohlenstoff mehr löst.' : '');
+    /* Phasen und Gefüge */
+    html('t-phasen', 'Phasen bei ' + gr(cur.Tz));
+    balken('b-phasen', 'l-phasen', ph.map(function (p) { return { n: p.n, a: p.a }; })); balken('b-gefuege', 'l-gefuege', cur.gef);
+    t = cur.gef.filter(function (q) { return q.n === 'Perlit'; })[0];
+    html('anteile-note', (t ? 'Im Perlit stecken ' + pz(F.zementitImPerlit(s)) + ' Zementit und ' + pz(1 - F.zementitImPerlit(s)) + ' Ferrit. ' : '') + (st.c > s.cE ? 'Ledeburit ist das Gemisch, zu dem die letzte Schmelze bei ' + gr(s.TE) + ' erstarrt: Zementit mit eingelagertem Austenit, der unter ' + gr(s.T1) + ' zu Perlit wird. Grauguss mit Graphit zeigt diese Seite nicht.' : ''));
+    /* Abkühlweg */
+    for (i = 0; i < cur.weg.length; i++) { if (cur.weg[i].T >= cur.Tz - 0.05) jetzt = i; if (cur.weg[i].peri) peri = true; }
+    zeilen = cur.weg.map(function (w, k) { return '<tr' + (k === jetzt ? ' class="now"' : '') + '><td style="white-space:nowrap">' + gr(w.T) + '</td><td>' + w.was + '</td></tr>'; });
+    html('weg-tab', '<tr><th>Temperatur</th><th>Was passiert bei ' + pc(st.c) + '</th></tr>' + zeilen.join(''));
+    html('weg-note', (peri ? 'Der Halt bei ' + gr(s.TP) + ' gilt für alle Stähle zwischen ' + num(s.cH, 2) + ' und ' + num(s.cB, 2) + ' % C. ' : '') + (st.c > 0 && st.c < s.cS ? 'Formel von Andrews für den ersten Ferrit' + (st.c >= 0.1 && st.c <= 0.6 ? ': ' + gr(F.andrews(st.c)) + '.' : ' gilt nur von 0,1 bis 0,6 % C.') : ''));
+    zeichneDiagramm();
+  }
+  function tabelle() {
+    var a = F.SATZ.skript, b = F.SATZ.lit, z = [['Eisen schmilzt', gr(a.A), gr(b.A)], ['δ-Ferrit wird zu Austenit', gr(a.N), gr(b.N)], ['Austenit wird zu Ferrit', gr(a.G), gr(b.G)],
+      ['Peritektikum', gr(a.TP) + '; 0,09 / 0,17 / 0,53 % C', gr(b.TP) + '; 0,09 / 0,17 / 0,53 % C'], ['Austenit löst höchstens', num(a.cE, 2) + ' % C bei ' + gr(a.TE), num(b.cE, 2) + ' % C bei ' + gr(b.TE)],
+      ['Eutektikum (Ledeburit)', num(a.cC, 2) + ' % C bei ' + gr(a.TE), num(b.cC, 2) + ' % C bei ' + gr(b.TE)], ['Perlitpunkt', num(a.cS, 2) + ' % C bei ' + gr(a.T1), num(b.cS, 2) + ' % C bei ' + gr(b.T1)],
+      ['Ferrit löst höchstens', num(a.cP, 3) + ' % C', num(b.cP, 3) + ' % C'], ['Eisen wird unmagnetisch (gestrichelt)', gr(a.curie), gr(b.curie)], ['Zementit Fe<sub>3</sub>C', '6,67 % C', '6,67 % C']];
+    html('facts', '<tr><th>Punkt</th><th>Skript</th><th>Literatur</th></tr>' + z.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
+      '<tr><th>Erster Ferrit bei</th><th>Linie (Skript)</th><th>Formel von Andrews</th></tr>' + [0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map(function (c) { return '<tr><td>' + num(c, 1) + ' % C</td><td>' + gr(F.a3(c, a)) + '</td><td>' + gr(F.andrews(c)) + '</td></tr>'; }).join(''));
+  }
+
+  /* ---------- Bedienung ---------- */
+  R.c = X.mkSlider('s-c', 'd-c', 'Kohlenstoff', 0, 6.67, 0.01, st.c, pc, function (v) { setze(v, st.modus ? undefined : st.T); });
+  R.temp = X.mkSlider('s-temp', 'd-temp', 'Temperatur', 20, 1600, 5, st.T, gr, function (v) { st.T = v; st.run = false; st.pause = 0; st.nach = null; st.text = ''; st.dirty.alles = true; });
+  R.gt = X.mkSlider('s-gt', 'd-gt', 'Glühtemperatur', 400, 900, 5, st.gT, gr, function (v) { st.gT = v; st.x = 0; st.run = false; st.dirty.alles = true; });
+  R.zeit = X.mkSlider('s-zeit', 'd-zeit', 'Haltezeit', 0, ZEITEN.length - 1, 1, st.zi, function (i) { return zeit(ZEITEN[i]); }, function (v) { st.zi = v; st.x = st.lief ? 1 : 0; st.run = false; st.dirty.alles = true; });
+  R.lambda = X.mkSlider('s-lambda', 'd-lambda', 'Abstand der Unterschiede', 20, 500, 10, 100, function (v) { return num(v, 0) + ' µm'; }, function (v) { st.lambda = v * 1e-6; st.dirty.alles = true; });
+  R.sig = X.mkSlider('s-sig', 'd-sig', 'Eigenspannung vorher', 50, 400, 5, st.sig, function (v) { return num(v, 0) + ' MPa'; }, function (v) { st.sig = v; st.dirty.alles = true; });
+  var stahlIds = X.knoepfe('stahl', STAHL.length, 'stahl', function (i) { return STAHL[i][0] + (i > 2 && i < 7 ? '<small>' + num(STAHL[i][1], 2) + ' % C</small>' : ''); }, function (i) { setze(STAHL[i][1], st.modus ? undefined : st.T); });
+  var artIds = X.knoepfe('verfahren', ARTEN.length, 'art', function (i) { return ['Spannungs&shy;arm&shy;glühen', 'Rekristalli&shy;sations&shy;glühen', 'Weich&shy;glühen', 'Normal&shy;glühen', 'Grobkorn&shy;glühen', 'Diffusions&shy;glühen'][i]; }, setArt);
+  var tempoIds = X.knoepfe('tempos', 3, 'tempo', function (i) { return ['langsam', 'normal', 'schnell'][i]; }, function (i) { st.tempo = i; X.press(tempoIds, i); });
+  X.press(stahlIds, 0); X.press(artIds, 2); X.press(tempoIds, 1);
+  $('s-lambda').hidden = true; $('s-sig').hidden = true;
+  $('go').addEventListener('click', go); $('reset').addEventListener('click', neu);
+  $('seite').addEventListener('click', function () { st.seite = st.seite ? 0 : 1; st.dirty.alles = true; });
+  [0, 1].forEach(function (i) {
+    $('modus-' + i).addEventListener('click', function () { setModus(i); });
+    $('satz-' + i).addEventListener('click', function () { st.key = i ? 'lit' : 'skript'; X.press(['satz-0', 'satz-1'], i); if (st.modus) bereichNeu(false); st.dirty.alles = true; });
+    $('dia-' + i).addEventListener('click', function () { setGanz(i === 1); });
+  });
+  [0, 1, 2].forEach(function (i) { $('bild-' + i).addEventListener('click', function () { setBild(i); }); });
+  $('try-0').addEventListener('click', function () { setModus(0); setze(0.6, 20); });
+  $('try-1').addEventListener('click', function () { setModus(0); setze(0.8, 1600); });
+  $('try-2').addEventListener('click', function () { setModus(0); setze(0.3, 20); });
+  $('try-3').addEventListener('click', function () { setModus(1); setze(0.45); setArt(2); st.zi = 6; R.zeit.set(6); setBild(1); });
+  (function () {
+    var unten = false;
+    diag.addEventListener('pointerdown', function (e) { unten = true; try { diag.setPointerCapture(e.pointerId); } catch (err) { /* geht auch ohne */ } zeiger(e); });
+    diag.addEventListener('pointermove', function (e) { if (unten) zeiger(e); });
+    function ende() { unten = false; }
+    diag.addEventListener('pointerup', ende); diag.addEventListener('pointercancel', ende);
+  })();
+  X.leiste('fec-parameter', function () { st.dirty.alles = true; });
+  X.drehen(overlay, st, -0.1, 1.3);
+  tabelle();
+
+  var last = 0;
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0), zwei = $('pin').clientWidth >= 620, kl = 'stage' + (zwei ? ' zwei' : (st.seite ? ' nur-bild' : ' nur-diag')) + (st.bild === 2 ? ' gitter' : '');
+    last = now;
+    if (box.className !== kl) { box.className = kl; st.dirty.alles = true; }
+    if (zwei !== st.zwei) { st.zwei = zwei; $('seite').hidden = zwei; }
+    if (X.passend([glCanvas, overlay, diag, gitter, $('c-hebel'), $('c-glueh')])) st.dirty.alles = true;
+    tick(dt);
+    if (st.bl.t < 1) { st.bl.t = Math.min(1, st.bl.t + dt / 0.45); st.dirty.bild = true; }
+    if (st.yaw !== st.ly || st.pitch !== st.lp) { st.ly = st.yaw; st.lp = st.pitch; st.dirty.bild = true; }
+    if (st.dirty.alles) { rechne(); zeige(); st.dirty.alles = false; st.dirty.bild = true; }
+    if (st.dirty.bild) { male(); st.dirty.bild = false; }
+    st.frames++;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.__fc = { st: st, cur: function () { return cur; }, view: view, karte: KARTE, go: go, neu: neu, setze: setze, modus: setModus, art: setArt, bild: setBild, R: R };
+})();
+</script>
+</body>
+</html>

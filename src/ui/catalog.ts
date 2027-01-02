@@ -82,6 +82,7 @@ export type AreaIcon =
   | 'oscillation'
   // Spielwiese (M11 Schritt 1b-3): Balken auf zwei Lagern, darüber eine Kraft mit Doppelpfeil zum Verschieben
   | 'playground'
+  | 'simulator'
   | 'freebody'
   | 'truss'
 

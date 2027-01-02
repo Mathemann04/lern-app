@@ -284,6 +284,16 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <rect x="28" y="37.5" width="16" height="2.5" rx="1.25" className="fill-tone-300" />
     </>
   ),
+  // Simulator (Seite „Werkzeuge“): Bild mit Startknopf, darunter ein Regler
+  simulator: () => (
+    <>
+      <Card />
+      <rect x="9" y="9" width="30" height="20" rx="3" className="fill-tone-300" />
+      <path d="M21 13.5v11l8.5-5.5z" className="fill-tone-700" />
+      <path d="M10 36h28" className="stroke-tone-400" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="27" cy="36" r="3.6" className="fill-tone-600" />
+    </>
+  ),
   // Fachwerke (M11 Schritt 5a): Fachwerkträger aus Dreiecken auf Fest- und Loslager
   truss: () => (
     <>

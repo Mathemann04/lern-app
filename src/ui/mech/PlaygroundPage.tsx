@@ -8,7 +8,7 @@ import { beamXAt } from '../draw/staticsLayout.ts'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
-import { courseHref } from '../routes.ts'
+import { courseHref, toolsHref } from '../routes.ts'
 
 // Spielwiese „Last verschieben“ (M11 Schritt 1b-3, #/spielwiese/tm-lager, docs/PLAN-M11.md „Bilder zum Anfassen“): oben
 // wählen, was sich verschieben lässt (sechs Spielwiesen), dann das Tragwerk (im Bild ziehen oder antippen), darunter die
@@ -52,7 +52,7 @@ function settle(prev: AllProgress, pg: Playground, pos: number): AllProgress {
   return solved === old.solved ? prev : { ...prev, [pg.id]: { ...old, solved } }
 }
 
-export default function PlaygroundPage({ course }: { course: string }) {
+export default function PlaygroundPage({ course, fromTools }: { course: string; fromTools: boolean }) {
   const found = courseById(course)!
   const info = found.course.playground!
   const playgrounds = useMemo(() => PLAYGROUND_IDS.map((id) => buildPlayground(id)), [])
@@ -70,7 +70,7 @@ export default function PlaygroundPage({ course }: { course: string }) {
   return (
     <main className="space-y-6">
       <div className="space-y-3">
-        <BackLink href={courseHref(course)} label={found.course.title} />
+        {fromTools ? <BackLink href={toolsHref(found.subject.id)} label={found.subject.title} /> : <BackLink href={courseHref(course)} label={found.course.title} />}
         <div className="flex items-center gap-4">
           <AreaIcon kind="playground" className="size-16 shrink-0" />
           <div className="min-w-0 space-y-1">

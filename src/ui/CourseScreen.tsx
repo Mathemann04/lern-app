@@ -8,6 +8,7 @@ import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
 import { areaHref, practiceHref, subjectHref } from './routes.ts'
 import { isSelectionPlayable, levelPartCount } from './selection.ts'
+import { SimulatorLinks } from './ToolsScreen.tsx'
 
 // Ein Thema, z. B. „Brüche": Art und Stufe wählen, dann üben. Die Stufe merkt sich jedes Thema
 // selbst, die Art (geführt oder frei) gilt für alle. Themen mit Unterthemen (Chemie) haben zusätzlich
@@ -155,6 +156,8 @@ export function CourseScreen({ id }: { id: string }) {
         )}
         <CourseLinks course={course} />
       </section>
+
+      <SimulatorLinks topic={id} />
     </main>
   )
 }

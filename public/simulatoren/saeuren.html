@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Säuren, Basen, Titration und Puffer</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan.
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Becherglas: Bühne im Format 3 zu 2, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+/* Säuren und Basen */
+.stage .hud { grid-template-columns: auto; }
+.stage .hud b { font-size: 1.05rem; line-height: 1.35rem; font-weight: 600; }
+.bar { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); }
+.bar span { display: block; min-width: 0; }
+.bars { display: flex; flex-direction: column; gap: 0.75rem; }
+.bars .small b { font-weight: 600; color: var(--z900); }
+.chip { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
+.chart.strip { height: 4.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.panel .grid3 .choice { padding: 0.375rem 0.375rem; text-align: center; }
+.panel .grid3 .choice small { font-size: 0.6875rem; line-height: 0.875rem; overflow-wrap: anywhere; }
+.panel .grid3 .choice { min-width: 0; }
+.todo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.todo li { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--z200); }
+.todo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo .secondary { align-self: flex-start; font-size: 0.875rem; }
+details.fold > .todo { padding: 0.125rem 0.875rem 0.875rem; }
+.try { order: 1; padding: 0.75rem 1rem; border-bottom: 1px solid var(--z200); }
+.try > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+.try summary { font-weight: 600; }
+.app.closed .try { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) { .try { order: 0; padding: 0; border-bottom: 0; } .try > * { max-width: none; } }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Säuren, Basen, Titration und Puffer</h1>
+      <p class="lead">Ein Becherglas mit Lösung: Welche Teilchen schwimmen darin, wie groß ist der pH-Wert, und was passiert, wenn Säure oder Lauge dazukommt?</p>
+    </header>
+
+    <!-- Bild mit den wichtigsten Knöpfen. Auf dem Handy bleibt dieser Teil oben stehen, während man blättert. -->
+    <div class="pin" id="pin">
+      <div class="stage">
+        <canvas id="stage" aria-label="Becherglas mit gelösten Teilchen in 3D"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="fail" id="fail">Dieser Browser kann die 3D-Ansicht nicht zeigen. Sie braucht WebGL 2. Kurven und Zahlen funktionieren trotzdem.</div>
+        <div class="hud" id="hud" aria-hidden="true"><b></b><span></span><span></span></div>
+        <span class="badge" id="badge" role="status"></span>
+      </div>
+      <div class="actions four">
+        <button type="button" class="primary" id="go">Teilchen bewegen</button>
+        <button type="button" class="secondary" id="step">+ 1 Schritt</button>
+        <button type="button" class="secondary" id="reset">Neu</button>
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="try">
+      <details class="fold" id="probier">
+      <summary>Probier mal</summary>
+      <ul class="todo">
+        <li><p>Verdünne Salzsäure immer weiter, bis auf 10⁻⁸ mol/L. Wird sie irgendwann basisch? Erst vermuten, dann den Regler schieben.</p><button type="button" class="secondary" id="try-0">Dazu einstellen</button></li>
+        <li><p>Salzsäure und Essigsäure, beide mit 0,1 mol/L: Wie groß ist der Unterschied im pH-Wert? Und wie viele von 200 Essigsäure-Molekülen haben ihr Proton abgegeben?</p><button type="button" class="secondary" id="try-1">Dazu einstellen</button></li>
+        <li><p>Gib 0,01 mol Säure in einen Liter Phosphatpuffer und in einen Liter reines Wasser. Wie stark ändert sich der pH-Wert jeweils?</p><button type="button" class="secondary" id="try-2">Dazu einstellen</button></li>
+        <li><p>Titriere Essigsäure mit Natronlauge. Welcher Indikator zeigt den Äquivalenzpunkt richtig an: Methylorange oder Phenolphthalein?</p><button type="button" class="secondary" id="try-3">Dazu einstellen</button></li>
+      </ul>
+    </details>
+    </div>
+
+    <div class="out" id="out">
+      <p class="caption" id="caption"></p>
+      <div class="legend" id="models" aria-label="Teilchen im Bild"></div>
+
+      <section class="card" aria-labelledby="h-curve">
+        <h2 id="h-curve">Kurve</h2>
+        <div class="chart big"><canvas id="c-curve" aria-labelledby="h-curve"></canvas></div>
+        <div class="legend" id="curve-legend" aria-hidden="true"></div>
+        <ul class="values" id="v-now"></ul>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Lösung ansetzen:</b> Die Kurve zeigt den pH-Wert des gewählten Stoffs für jede Konzentration. Durchgezogen ist die exakte Rechnung, gestrichelt die Näherungsformel aus dem Skript. Wo die beiden auseinanderlaufen, gilt die Näherung nicht mehr.</p>
+          <p class="small"><b>Titrieren:</b> In der Vorlage sind 10 mL Lösung. Aus der Bürette kommt die Maßlösung dazu. Am <b>Äquivalenzpunkt</b> ist genau so viel Lauge zugegeben, wie Säure da war: <i>n</i>(Säure) = <i>n</i>(Base), also <i>c</i>(Säure) · <i>V</i>(Säure) = <i>c</i>(Base) · <i>V</i>(Base). Dort springt der pH-Wert.</p>
+          <p class="small">Bei einer schwachen Säure liegt der Äquivalenzpunkt im Basischen. Am <b>Halbäquivalenzpunkt</b> ist die Hälfte der Säure umgesetzt, dort gilt pH = p<i>K</i><sub>S</sub>. Rund um diesen Punkt ändert sich der pH-Wert nur wenig: Das ist der <b>Pufferbereich</b>, pH = p<i>K</i><sub>S</sub> ± 1.</p>
+          <p class="small"><b>Puffer:</b> Eine schwache Säure und ihre Base liegen zusammen vor. Kommt starke Säure dazu, fängt die Base die Protonen ab. Kommt Lauge dazu, gibt die Säure Protonen her. Der pH-Wert ändert sich deshalb kaum, bis einer der beiden Partner fast verbraucht ist. Die graue Linie zeigt dieselbe Zugabe in reinem Wasser.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-ph">
+        <h2 id="h-ph">pH-Wert: exakt und nach der Näherungsformel</h2>
+        <div class="scroll"><table class="facts" id="ph-tab"></table></div>
+        <p class="note" id="ph-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">pH = −log <i>c</i>(H₃O⁺). In Wasser gilt bei 25 °C immer <i>c</i>(H₃O⁺) · <i>c</i>(OH⁻) = <i>K</i><sub>W</sub> = 10⁻¹⁴ mol²/L², also pH + pOH = 14.</p>
+          <p class="small">Die Näherungsformeln aus dem Skript: starke Säure pH = −log <i>c</i>₀; starke Base pH = 14 + log <i>c</i>₀; schwache Säure pH = ½ · (p<i>K</i><sub>S</sub> − log <i>c</i>₀); schwache Base pOH = ½ · (p<i>K</i><sub>B</sub> − log <i>c</i>₀); Puffer (Henderson-Hasselbalch-Gleichung) pH = p<i>K</i><sub>S</sub> + log(<i>c</i>(Base) / <i>c</i>(Säure)).</p>
+          <p class="small">Die exakte Rechnung braucht keine dieser Annahmen. Sie sucht den pH-Wert, bei dem die Lösung nach außen ungeladen ist: Alle positiven und alle negativen Ladungen zusammen ergeben null.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-bars">
+        <h2 id="h-bars">Wer hat sein Proton abgegeben?</h2>
+        <div class="bars" id="bars"></div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Der Balken zeigt, in welcher Form die Teilchen eines Säure-Base-Paares gerade vorliegen. Grau ist die Form mit allen Protonen. Liegt der pH-Wert genau beim p<i>K</i><sub>S</sub>, sind Säure und Base gleich häufig. Eine pH-Einheit darunter steht es 10 zu 1 für die Säure, eine darüber 1 zu 10.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-count">
+        <h2 id="h-count">Teilchen zählen</h2>
+        <div class="scroll"><table class="facts" id="count"></table></div>
+        <p class="note" id="count-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">In einem Liter stecken unvorstellbar viele Teilchen: 1 mol sind 6,022 · 10²³ Stück. Deshalb zeigt das Bild nur einen winzigen Würfel aus der Lösung, sehr stark vergrößert. Seine Kante steht im Bild.</p>
+          <p class="small">Die Spalte „im Bild“ nennt, wie viele Teilchen dieser Art im Mittel in dem Würfel sind. Ist es weniger als eines, steht dort, in wie vielen solchen Würfeln man eines fände.</p>
+          <p class="small">Wasser ist nicht gezeichnet, sonst sähe man nichts anderes. Nur dort, wo ein Proton überspringt, erscheint das Wassermolekül kurz als H₃O⁺ oder OH⁻.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-ind">
+        <h2 id="h-ind">Indikator</h2>
+        <div class="chart strip"><canvas id="c-ind" aria-labelledby="h-ind"></canvas></div>
+        <p class="small" id="ind-text"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Ein Indikator ist selbst eine schwache Säure. Seine Säure-Form hat eine andere Farbe als seine Base-Form. Im Umschlagbereich liegen beide nebeneinander vor, man sieht eine Mischfarbe.</p>
+          <p class="small">Für eine Titration passt ein Indikator, wenn sein Umschlagbereich im steilen Sprung der Kurve liegt. Dann wechselt die Farbe mit einem einzigen Tropfen.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-kalk" id="card-kalk">
+        <h2 id="h-kalk">Fertiger Fall: Entkalken</h2>
+        <p class="small">Kalk löst sich in Salzsäure: CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂. Ein Teilchen Kalk braucht zwei Teilchen HCl.</p>
+        <div id="s-kalk"></div>
+        <div id="s-hcl"></div>
+        <ul class="values" id="v-kalk"></ul>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="dim">
+      <h3>Fertige Fälle</h3>
+      <div class="grid2" id="faelle"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Was willst du tun?</h3>
+      <div class="seg" role="group" aria-label="Art des Versuchs">
+        <button type="button" id="mode-0" aria-pressed="true">Lösung ansetzen</button>
+        <button type="button" id="mode-1" aria-pressed="false">Titrieren</button>
+        <button type="button" id="mode-2" aria-pressed="false">Puffer</button>
+      </div>
+    </div>
+
+    <div class="dim" id="blk-stoff">
+      <h3 id="h-stoff">Stoff</h3>
+      <div class="grid3" id="stoffe"></div>
+      <div id="s-c"></div>
+    </div>
+
+    <div class="dim" id="blk-tit" hidden>
+      <h3>Maßlösung in der Bürette</h3>
+      <p class="small" id="tit-text"></p>
+      <div id="s-ct"></div>
+      <div class="seg wrap" role="group" aria-label="Schrittweite der Zugabe" id="tit-steps"></div>
+    </div>
+
+    <div class="dim" id="blk-puf" hidden>
+      <h3>Puffer mischen (1 L)</h3>
+      <div class="grid2" id="paare"></div>
+      <div id="s-ca"></div>
+      <div id="s-cb"></div>
+      <h3>Zugeben</h3>
+      <div class="seg" role="group" aria-label="Was zugegeben wird">
+        <button type="button" id="zu-0" aria-pressed="true">Salzsäure</button>
+        <button type="button" id="zu-1" aria-pressed="false">Natronlauge</button>
+      </div>
+      <div class="seg" role="group" aria-label="Schrittweite der Zugabe" id="puf-steps"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Indikator</h3>
+      <div class="grid2" id="inds"></div>
+    </div>
+
+    <div class="dim">
+      <h3>Zahlenwerte</h3>
+      <div class="seg" role="group" aria-label="Woher die Zahlenwerte kommen">
+        <button type="button" id="satz-0" aria-pressed="true">Skript</button>
+        <button type="button" id="satz-1" aria-pressed="false">Literaturwerte</button>
+      </div>
+    </div>
+
+    <div class="dim">
+      <h3>Ansicht</h3>
+      <div class="seg" role="group" aria-label="Blick">
+        <button type="button" id="view-0" aria-pressed="true">Ganzes Glas</button>
+        <button type="button" id="view-1" aria-pressed="false">Nah</button>
+      </div>
+      <div class="seg" role="group" aria-label="Tempo">
+        <button type="button" id="tempo-0" aria-pressed="false">langsam</button>
+        <button type="button" id="tempo-1" aria-pressed="true">normal</button>
+        <button type="button" id="tempo-2" aria-pressed="false">schnell</button>
+      </div>
+      <label class="switch"><span><b>Teilchen zeigen</b><i>Kugelmodelle der gelösten Teilchen</i></span><input type="checkbox" id="show-teil" checked></label>
+      <label class="switch"><span><b>Ganze Kurve vorab zeigen</b><i>sonst entsteht sie beim Zugeben</i></span><input type="checkbox" id="show-all"></label>
+    </div>
+
+    <details class="fold">
+      <summary>So rechnet der Simulator</summary>
+      <ul class="small">
+        <li><b>pH-Wert:</b> exakt über die Ladungsbilanz. Für jeden pH-Wert liegt fest, welcher Anteil jeder Säure sein Proton abgegeben hat (Massenwirkungsgesetz mit <i>K</i><sub>S</sub>). Gesucht wird der pH-Wert, bei dem positive und negative Ladungen sich aufheben. Mehrprotonige Säuren rechnen mit allen Stufen.</li>
+        <li><b>Mischen und Titrieren:</b> Stoffmengen werden addiert, Volumen auch. Im Puffer-Versuch bleibt das Volumen bei 1 L.</li>
+        <li><b>Näherung:</b> die Formeln aus dem Skript, je nach Fall. Die Seite zeigt die Abweichung zur exakten Rechnung.</li>
+        <li><b>Teilchen im Bild:</b> ein Würfel aus der Lösung, in dem die häufigste Teilchenart 200-mal vorkommt. Jedes Molekül gibt sein Proton mit einer Rate ab und nimmt es mit einer Rate auf, die zum Massenwirkungsgesetz passen. H₃O⁺ und OH⁻ wandern auch über den Rand des Würfels. So schwanken die Zahlen im Bild um den Rechenwert.</li>
+        <li><b>Indikator:</b> Anteil der Base-Form = 1 / (1 + 10<sup>p<i>K</i> − pH</sup>). Als p<i>K</i> dient die Mitte des Umschlagbereichs aus der Vorlesung, bei Bromthymolblau der genannte Wert 7,1.</li>
+        <li><b>Kurven:</b> für jeden Punkt neu gerechnet, nicht abgezeichnet.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Wie verlässlich ist das?</summary>
+      <ul class="small">
+        <li><b>Gerechnet, nicht gemessen.</b> Gegenproben: die fertigen Fälle mit den Näherungsformeln (Brezellauge 14,0; Salmiakgeist 11,8; Ameisensäure 2,1; Phosphatpuffer 7,5), dazu zwei Titrationskurven an 16 Punkten.</li>
+        <li><b>Grenzen:</b> ideal verdünnte Lösung. Über etwa 0,1 mol/L weichen echte Lösungen ab, bei 1 mol/L und mehr deutlich. Immer 25 °C. Volumen addieren sich einfach. Kein CO₂ aus der Luft, und Kohlensäure entweicht nicht.</li>
+        <li><b>Skript und Literatur:</b> Vorgabe sind die p<i>K</i><sub>S</sub>-Werte aus dem Skript. Der Schalter „Literaturwerte“ nimmt heutige Tabellenwerte (CRC Handbook). Der pH-Wert ändert sich dadurch um höchstens etwa 0,1.</li>
+        <li><b>Essigsäure:</b> Die Seite rechnet mit p<i>K</i><sub>S</sub> = 4,6 aus der Vorlesung und für Acetat mit p<i>K</i><sub>B</sub> = 14 − 4,6 = 9,4. Literatur: p<i>K</i><sub>S</sub> = 4,76.</li>
+        <li><b>Schwefelsäure:</b> Für die zweite Stufe nennt die Vorlesung keinen Wert. Benutzt ist der Literaturwert 1,99.</li>
+        <li><b>Phenolphthalein:</b> Die Seite richtet sich nach dem Umschlagbereich 8,3 bis 10,0 aus der Vorlesung. Unter „Literaturwerte“ gilt p<i>K</i> = 9,5.</li>
+        <li><b>Bild:</b> Die Kugelmodelle sind Schemazeichnungen, Abstände und Winkel stimmen nur ungefähr. Wie oft Protonen springen, ist für das Auge gewählt. In echt geht es viele Milliarden Mal schneller. Die Zahlen im Bild schwanken, ihr Mittelwert stimmt.</li>
+        <li><b>Farben</b> der Indikatoren sind nach den üblichen Farbwörtern gemischt, nicht gemessen. Für fünf Indikatoren gibt es nur die Werte aus dem Skript.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Tabellen: p<i>K</i><sub>S</sub> und Indikatoren</span></summary>
+      <div class="stack">
+        <div class="scroll"><table class="facts" id="facts"></table></div>
+        <div class="scroll"><table class="facts" id="facts-ind"></table></div>
+      </div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Gemeinsamer Rechenkern „Massenwirkungsgesetz“ für Auftrag 19 (Säuren und Basen) und Auftrag 8 (Chemisches Gleichgewicht).
+   Kennt keine Knöpfe und kein Bild.
+   Eine Reaktion wird als Liste von Stoffen mit Vorzahlen geschrieben: Ausgangsstoffe negativ, Produkte positiv.
+   Beispiel N2 + 3 H2 ⇌ 2 NH3: nu = [-1, -3, 2]. Gesucht ist der Umsatz x, bei dem das Massenwirkungsgesetz erfüllt ist. */
+var Gleichgewicht = (function () {
+  'use strict';
+  var NA = 6.02214076e23, R = 8.314462618;
+  // Nullstelle einer Funktion, die zwischen lo und hi das Vorzeichen wechselt (Intervallhalbierung)
+  function nullstelle(f, lo, hi, n) {
+    var flo = f(lo), i, mid, fm;
+    for (i = 0; i < (n || 200); i++) {
+      mid = 0.5 * (lo + hi); fm = f(mid);
+      if ((fm > 0) === (flo > 0)) { lo = mid; flo = fm; } else hi = mid;
+      if (hi - lo <= 1e-15 * Math.max(1, Math.abs(mid))) break;
+    }
+    return 0.5 * (lo + hi);
+  }
+  // Grenzen des Umsatzes: Kein Stoff darf negativ werden.
+  function grenzen(nu, start) {
+    var lo = -Infinity, hi = Infinity, i;
+    for (i = 0; i < nu.length; i++) {
+      if (nu[i] > 0) lo = Math.max(lo, -start[i] / nu[i]);
+      if (nu[i] < 0) hi = Math.min(hi, start[i] / -nu[i]);
+    }
+    return [lo, hi];
+  }
+  // Lösung: Konzentrationen in mol/L. fest[i] = true heißt: Der Stoff steht nicht im Massenwirkungsgesetz (Wasser als Lösungsmittel, Feststoff).
+  // K = Π c_i^nu_i im Gleichgewicht. Rückgabe: Umsatz x und die Konzentrationen.
+  function loesung(nu, start, K, fest) {
+    var g = grenzen(nu, start), lnK = Math.log(K), eps = 1e-300;
+    function lnQ(x) { var s = 0, i; for (i = 0; i < nu.length; i++) if (!(fest && fest[i])) s += nu[i] * Math.log(Math.max(eps, start[i] + nu[i] * x)); return s - lnK; }
+    var x = nullstelle(lnQ, g[0], g[1]);
+    return { x: x, c: start.map(function (c0, i) { return c0 + nu[i] * x; }) };
+  }
+  // Gase bei festem Gesamtdruck p: Teildruck = Stoffmengenanteil · p. K = Π p_i^nu_i (Drücke in der Einheit von K).
+  function gas(nu, n0, K, p) {
+    var g = grenzen(nu, n0), lnK = Math.log(K), eps = 1e-300, dn = nu.reduce(function (a, b) { return a + b; }, 0), nSum = n0.reduce(function (a, b) { return a + b; }, 0);
+    function lnQ(x) { var s = 0, i, tot = nSum + dn * x; for (i = 0; i < nu.length; i++) s += nu[i] * Math.log(Math.max(eps, (n0[i] + nu[i] * x) / tot * p)); return s - lnK; }
+    var x = nullstelle(lnQ, g[0], g[1]), tot = nSum + dn * x;
+    return { x: x, n: n0.map(function (n, i) { return n + nu[i] * x; }), anteil: n0.map(function (n, i) { return (n + nu[i] * x) / tot; }) };
+  }
+  // Gleichgewichtskonstante aus Reaktionsenthalpie (J/mol) und Reaktionsentropie (J/(mol·K)): K = exp(−(ΔH − T·ΔS) / (R·T))
+  function ausEnthalpie(dH, dS, T) { return Math.exp(-(dH - T * dS) / (R * T)); }
+  return { NA: NA, R: R, nullstelle: nullstelle, loesung: loesung, gas: gas, ausEnthalpie: ausEnthalpie };
+})();
+</script>
+<script>
+/* Rechenkern „Säuren, Basen, Titration und Puffer“ (Auftrag 19). Kennt keine Knöpfe und kein Bild.
+   Exakt gerechnet wird über die Ladungsbilanz: Summe der positiven Ladungen = Summe der negativen Ladungen.
+   Mit c(OH⁻) = K_W / c(H₃O⁺) und den Anteilen jeder Säurestufe bleibt eine Gleichung mit einer Unbekannten, dem pH-Wert.
+   Annahmen: ideal verdünnte Lösung (keine Aktivitäten), 25 °C, Volumina addieren sich. Einheiten: mol, L, mol/L. */
+var Saeure = (function (G) {
+  'use strict';
+  var PKW = 14;
+  // ---------- 1 Säure-Base-Paare. z: Ladung der Form mit allen Protonen. Stufen nacheinander.
+  // skript: pK_S-Werte der Vorlesung. Das ist der Satz, mit dem gerechnet wird, solange nichts anderes gewählt ist.
+  // lit: heutige Tabellenwerte bei 25 °C (CRC Handbook of Chemistry and Physics, 84. Auflage, nachgelesen am 08.12.2026 in einer Tabelle, die diese Quelle nennt).
+  // ergaenzt: Stufen, die in der Skript-Tabelle fehlen und deshalb in beiden Sätzen der Literaturwert sind.
+  // Starke Säuren (pK_S unter 0) geben in Wasser praktisch jedes Proton ab; für sie nennt die CRC-Tabelle keinen Wert, es bleibt der Skript-Wert.
+  var PAARE = {
+    HCl: { name: 'Salzsäure', formen: ['HCl', 'Cl⁻'], z: 0, skript: [-6], lit: [-6] },
+    HNO3: { name: 'Salpetersäure', formen: ['HNO₃', 'NO₃⁻'], z: 0, skript: [-1.3], lit: [-1.3] },
+    H2SO4: { name: 'Schwefelsäure', formen: ['H₂SO₄', 'HSO₄⁻', 'SO₄²⁻'], z: 0, skript: [-3, 1.99], lit: [-3, 1.99], ergaenzt: [1] },
+    H3PO4: { name: 'Phosphorsäure', formen: ['H₃PO₄', 'H₂PO₄⁻', 'HPO₄²⁻', 'PO₄³⁻'], z: 0, skript: [2.1, 7.2, 12.3], lit: [2.16, 7.21, 12.32] },
+    HF: { name: 'Flusssäure', formen: ['HF', 'F⁻'], z: 0, skript: [3.1], lit: [3.20] },
+    HCOOH: { name: 'Ameisensäure', formen: ['HCOOH', 'HCOO⁻'], z: 0, skript: [3.8], lit: [3.75] },
+    CH3COOH: { name: 'Essigsäure', formen: ['CH₃COOH', 'CH₃COO⁻'], z: 0, skript: [4.6], lit: [4.76] },
+    H2CO3: { name: 'Kohlensäure', formen: ['H₂CO₃', 'HCO₃⁻', 'CO₃²⁻'], z: 0, skript: [6.5, 10.4], lit: [6.35, 10.33] },
+    NH4: { name: 'Ammonium / Ammoniak', formen: ['NH₄⁺', 'NH₃'], z: 1, skript: [9.25], lit: [9.25] }
+  };
+  // Stoffe, die man zugibt: welches Paar, wie viele Protonen fehlen gegenüber der vollen Form (als Gegen-Ionen gerechnet), dazu Ionen, die nur zuschauen.
+  // plus und minus: Ladungen der Zuschauer-Ionen je Formeleinheit (Na⁺, Cl⁻).
+  // art: ss starke Säure, ws schwache Säure, sb starke Base, wb schwache Base, am Ampholyt (kann Protonen abgeben und aufnehmen), ns neutrales Salz.
+  // fehlt: so viele Protonen fehlen gegenüber der vollen Form. stufe: welcher pK_S für die Näherungsformel zählt. eins: gibt oder nimmt genau ein Proton.
+  var STOFFE = {
+    HCl: { paar: 'HCl', name: 'Salzsäure', formel: 'HCl', art: 'ss', eins: true },
+    HNO3: { paar: 'HNO3', name: 'Salpetersäure', formel: 'HNO₃', art: 'ss', eins: true },
+    H2SO4: { paar: 'H2SO4', name: 'Schwefelsäure', formel: 'H₂SO₄', art: 'ss' },
+    H3PO4: { paar: 'H3PO4', name: 'Phosphorsäure', formel: 'H₃PO₄', art: 'ws', stufe: 0 },
+    HF: { paar: 'HF', name: 'Flusssäure', formel: 'HF', art: 'ws', stufe: 0, eins: true },
+    HCOOH: { paar: 'HCOOH', name: 'Ameisensäure', formel: 'HCOOH', art: 'ws', stufe: 0, eins: true },
+    CH3COOH: { paar: 'CH3COOH', name: 'Essigsäure', formel: 'CH₃COOH', art: 'ws', stufe: 0, eins: true },
+    H2CO3: { paar: 'H2CO3', name: 'Kohlensäure', formel: 'H₂CO₃', art: 'ws', stufe: 0 },
+    NH4Cl: { paar: 'NH4', minus: 1, name: 'Ammoniumchlorid', formel: 'NH₄Cl', art: 'ws', stufe: 0, eins: true },
+    NaOH: { plus: 1, name: 'Natronlauge', formel: 'NaOH', art: 'sb', eins: true },
+    NH3: { paar: 'NH4', minus: 0, fehlt: 1, name: 'Ammoniak', formel: 'NH₃', art: 'wb', stufe: 0, eins: true },
+    CH3COONa: { paar: 'CH3COOH', plus: 1, fehlt: 1, name: 'Natriumacetat', formel: 'CH₃COONa', art: 'wb', stufe: 0, eins: true },
+    NaHCO3: { paar: 'H2CO3', plus: 1, fehlt: 1, name: 'Natriumhydrogencarbonat', formel: 'NaHCO₃', art: 'am' },
+    Na2CO3: { paar: 'H2CO3', plus: 2, fehlt: 2, name: 'Natriumcarbonat', formel: 'Na₂CO₃', art: 'wb', stufe: 1 },
+    NaH2PO4: { paar: 'H3PO4', plus: 1, fehlt: 1, name: 'Natriumdihydrogenphosphat', formel: 'NaH₂PO₄', art: 'am' },
+    Na2HPO4: { paar: 'H3PO4', plus: 2, fehlt: 2, name: 'Dinatriumhydrogenphosphat', formel: 'Na₂HPO₄', art: 'am' },
+    NaCl: { plus: 1, minus: 1, name: 'Kochsalz', formel: 'NaCl', art: 'ns' }
+  };
+  // Anteile der Stufen eines Paares bei gegebenem c(H₃O⁺): Anteil k hat k Protonen abgegeben.
+  function anteile(pks, h) {
+    var n = pks.length, t = [1], sum = 1, k;
+    for (k = 1; k <= n; k++) { t[k] = t[k - 1] * Math.pow(10, -pks[k - 1]) / h; sum += t[k]; }
+    return t.map(function (v) { return v / sum; });
+  }
+  // satz: nichts oder 'skript' = Werte aus dem Skript; 'lit' = Literaturwerte.
+  function pksVon(key, satz) { var p = PAARE[key]; return satz === 'lit' ? p.lit : p.skript; }
+  // Mischung: { paare: { CH3COOH: c, ... }, plus: c, minus: c }, alles in mol/L.
+  function ph(m, satz) {
+    var keys = Object.keys(m.paare || {});
+    function bilanz(pH) {                           // positive minus negative Ladungen; fällt mit steigendem pH
+      var h = Math.pow(10, -pH), s = h - Math.pow(10, pH - PKW) + (m.plus || 0) - (m.minus || 0);
+      keys.forEach(function (key) {
+        var a = anteile(pksVon(key, satz), h), z = PAARE[key].z, q = 0, k;
+        for (k = 0; k < a.length; k++) q += (z - k) * a[k];
+        s += m.paare[key] * q;
+      });
+      return s;
+    }
+    var pH = G.nullstelle(bilanz, -2, 16), h = Math.pow(10, -pH), out = { pH: pH, h: h, oh: Math.pow(10, pH - PKW), formen: {}, rest: bilanz(pH) };
+    keys.forEach(function (key) { out.formen[key] = anteile(pksVon(key, satz), h).map(function (a) { return a * m.paare[key]; }); });
+    return out;
+  }
+  // Becherglas: Stoffmengen sammeln, Volumina addieren. zutaten: [{ stoff, n (mol) } oder { stoff, c (mol/L), V (L) }], dazu Wasser als { V }.
+  function mischen(zutaten) {
+    var m = { paare: {}, plus: 0, minus: 0 }, V = 0;
+    zutaten.forEach(function (z) { V += z.V || 0; });
+    zutaten.forEach(function (z) {
+      if (!z.stoff) return;
+      var s = STOFFE[z.stoff], n = z.n !== undefined ? z.n : z.c * z.V;
+      if (s.paar) m.paare[s.paar] = (m.paare[s.paar] || 0) + n / V;
+      m.plus += (s.plus || 0) * n / V; m.minus += (s.minus || 0) * n / V;
+    });
+    m.V = V;
+    return m;
+  }
+  // Titration: Vorlage (Liste von Zutaten) und Maßlösung { stoff, c }; pH nach Zugabe von Vzu Litern
+  function titration(vorlage, mass, Vzu, satz) { return ph(mischen(vorlage.concat([{ stoff: mass.stoff, c: mass.c, V: Vzu }])), satz); }
+
+  // Alle gelösten Teilchenarten einer Mischung mit Konzentration und Ladung. Gleiche Formeln (Cl⁻ aus Salzsäure und aus einem Salz) werden zusammengefasst.
+  function arten(m, r) {
+    var list = [], idx = {};
+    function add(formel, c, z, paar, k) { if (idx[formel] === undefined) { idx[formel] = list.length; list.push({ formel: formel, c: 0, z: z, paar: paar, k: k }); } list[idx[formel]].c += c; }
+    add('H₃O⁺', r.h, 1); add('OH⁻', r.oh, -1);
+    Object.keys(m.paare || {}).forEach(function (key) { var p = PAARE[key]; r.formen[key].forEach(function (c, k) { add(p.formen[k], c, p.z - k, key, k); }); });
+    if (m.plus) add('Na⁺', m.plus, 1);
+    if (m.minus) add('Cl⁻', m.minus, -1);
+    return list;
+  }
+  // Wie viele Äquivalenzpunkte eine Vorlage haben kann: Säuren geben so viele Protonen ab, Basen nehmen so viele auf.
+  function stufen(stoff) {
+    var s = STOFFE[stoff], n = s.paar ? PAARE[s.paar].skript.length : 0, f = s.fehlt || 0;
+    return { sauer: s.art === 'ss' || s.art === 'ws', ab: n - f, auf: s.paar ? f : 1 };
+  }
+
+  // ---------- 2 Näherungsformeln aus dem Skript
+  var naeherung = {
+    starkeSaeure: function (c0) { return -Math.log10(c0); },
+    starkeBase: function (c0) { return PKW + Math.log10(c0); },
+    schwacheSaeure: function (pks, c0) { return 0.5 * (pks - Math.log10(c0)); },
+    schwacheBase: function (pkb, c0) { return PKW - 0.5 * (pkb - Math.log10(c0)); },
+    puffer: function (pks, cBase, cSaeure) { return pks + Math.log10(cBase / cSaeure); }
+  };
+  var L = Math.log10;
+  // Welche Näherungsformel des Skripts zu einer Lösung aus einem Stoff gehört. Rückgabe { text, pH } oder null, wenn das Skript keine nennt.
+  function einzel(stoff, c0, satz) {
+    var s = STOFFE[stoff], pk = s.paar ? pksVon(s.paar, satz)[s.stufe || 0] : 0;
+    if (s.art === 'ss') return { text: 'starke Säure: pH = −log c₀', pH: -L(c0) };
+    if (s.art === 'sb') return { text: 'starke Base: pH = 14 + log c₀', pH: PKW + L(c0) };
+    if (s.art === 'ws') return { text: 'schwache Säure: pH = ½ · (pK_S − log c₀)', pH: 0.5 * (pk - L(c0)) };
+    if (s.art === 'wb') return { text: 'schwache Base: pOH = ½ · (pK_B − log c₀)', pH: PKW - 0.5 * (PKW - pk - L(c0)) };
+    if (s.art === 'ns') return { text: 'neutrales Salz: pH = 7', pH: 7 };
+    return null;
+  }
+  // Titration eines Stoffs, der genau ein Proton abgibt oder aufnimmt: Näherung je nach Abschnitt der Kurve. n0, nt in mol, Vg Gesamtvolumen in L.
+  function naeheTitration(stoff, c0, V0, ct, V, satz) {
+    var s = STOFFE[stoff];
+    if (!s.eins) return null;
+    var n0 = c0 * V0, nt = ct * V, Vg = V0 + V, e = 1e-9 * n0, pk = s.paar ? pksVon(s.paar, satz)[s.stufe || 0] : 0, sauer = s.art === 'ss' || s.art === 'ws';
+    if (nt < e) return einzel(stoff, c0, satz);
+    if (nt < n0 - e) {
+      if (s.art === 'ss') return { text: 'Rest der starken Säure: pH = −log c', pH: -L((n0 - nt) / Vg) };
+      if (s.art === 'sb') return { text: 'Rest der starken Base: pH = 14 + log c', pH: PKW + L((n0 - nt) / Vg) };
+      return { text: 'Puffergleichung: pH = pK_S + log(c(Base) / c(Säure))', pH: pk + (s.art === 'ws' ? L(nt / (n0 - nt)) : L((n0 - nt) / nt)) };
+    }
+    if (nt <= n0 + e) {
+      if (s.art === 'ss' || s.art === 'sb') return { text: 'neutrales Salz: pH = 7', pH: 7 };
+      if (s.art === 'ws') return { text: 'das Salz ist eine schwache Base: pOH = ½ · (pK_B − log c)', pH: PKW - 0.5 * (PKW - pk - L(n0 / Vg)) };
+      return { text: 'das Salz ist eine schwache Säure: pH = ½ · (pK_S − log c)', pH: 0.5 * (pk - L(n0 / Vg)) };
+    }
+    return sauer ? { text: 'Überschuss der Lauge: pH = 14 + log c', pH: PKW + L((nt - n0) / Vg) } : { text: 'Überschuss der Säure: pH = −log c', pH: -L((nt - n0) / Vg) };
+  }
+  // Puffer aus nS mol Säure und nB mol Base (gleiches Volumen), dazu zu mol starke Säure (mit = 'saeure') oder starke Base.
+  function naehePuffer(pk, nS, nB, zu, mit) {
+    var a = mit === 'saeure' ? nS + zu : nS - zu, b = mit === 'saeure' ? nB - zu : nB + zu;
+    if (a <= 1e-12 || b <= 1e-12) return null;
+    return { text: 'Puffergleichung: pH = pK_S + log(c(Base) / c(Säure))', pH: pk + L(b / a), nS: a, nB: b };
+  }
+
+  // ---------- 3 Indikatoren. bereich und Farbwörter aus der Tabelle im Skript. pkSkript: pK-Wert, den das Skript zusätzlich nennt.
+  // lit: Umschlagbereich und pK aus heutigen Tabellen, nur wo am 08.12.2026 nachgelesen; sonst gilt die Skript-Tabelle in beiden Sätzen.
+  // sauer, basisch: Farben für das Bild (Rot, Grün, Blau von 0 bis 1). klar: die saure Form ist farblos.
+  var ROT = [0.86, 0.14, 0.18], GELB = [0.98, 0.82, 0.12], BLAU = [0.13, 0.36, 0.85], PINK = [0.88, 0.1, 0.55], VIOLETT = [0.42, 0.25, 0.78], KLAR = [1, 1, 1];
+  var INDIKATOREN = {
+    thymolblau1: { name: 'Thymolblau (erster Umschlag)', bereich: [1.2, 2.8], worte: ['rot', 'gelb'], sauer: ROT, basisch: GELB },
+    methylorange: { name: 'Methylorange', bereich: [3.1, 4.5], worte: ['rot', 'gelb'], sauer: ROT, basisch: GELB, lit: { bereich: [3.1, 4.4], pk: 3.7 } },
+    bromkresolgruen: { name: 'Bromkresolgrün', bereich: [3.8, 5.5], worte: ['gelb', 'blau'], sauer: GELB, basisch: BLAU },
+    methylrot: { name: 'Methylrot', bereich: [4.2, 6.3], worte: ['rot', 'gelb'], sauer: ROT, basisch: GELB, lit: { bereich: [4.4, 6.2], pk: 5.1 } },
+    lackmus: { name: 'Lackmus', bereich: [5.0, 8.0], worte: ['rot', 'blau'], sauer: ROT, basisch: BLAU },
+    bromthymolblau: { name: 'Bromthymolblau', bereich: [6.0, 7.6], worte: ['gelb', 'blau'], sauer: GELB, basisch: BLAU, pkSkript: 7.1, lit: { bereich: [6.0, 7.6], pk: 7.1 } },
+    thymolblau2: { name: 'Thymolblau (zweiter Umschlag)', bereich: [8.0, 9.6], worte: ['gelb', 'blau'], sauer: GELB, basisch: BLAU },
+    phenolphthalein: { name: 'Phenolphthalein', bereich: [8.3, 10.0], worte: ['farblos', 'rot'], sauer: KLAR, basisch: PINK, klar: true, pkSkript: 8.2, lit: { bereich: [8.2, 10.0], pk: 9.5 } },
+    alizaringelb: { name: 'Alizaringelb', bereich: [10.0, 12.1], worte: ['gelb', 'blauviolett'], sauer: GELB, basisch: VIOLETT }
+  };
+  function anteilBasisch(pH, pk) { return 1 / (1 + Math.pow(10, pk - pH)); }
+  // Umschlagpunkt, mit dem das Bild rechnet. Skript-Satz: der pK aus dem Skript, wenn er im Umschlagbereich der Skript-Tabelle liegt, sonst die Mitte dieses Bereichs.
+  function umschlag(ind, satz) {
+    var i = INDIKATOREN[ind], b = i.bereich, mitte = (b[0] + b[1]) / 2;
+    if (satz === 'lit' && i.lit) return { pk: i.lit.pk, bereich: i.lit.bereich, quelle: 'lit' };
+    if (i.pkSkript !== undefined && i.pkSkript >= b[0] && i.pkSkript <= b[1]) return { pk: i.pkSkript, bereich: b, quelle: 'pK aus dem Skript' };
+    return { pk: mitte, bereich: b, quelle: 'Mitte des Bereichs' };
+  }
+  function farbe(ind, pH, satz) {
+    var i = INDIKATOREN[ind], a = anteilBasisch(pH, umschlag(ind, satz).pk);
+    return i.sauer.map(function (v, k) { return v + (i.basisch[k] - v) * a; });
+  }
+
+  // ---------- 4 Teilchen zählen
+  function teilchenJeLiter(c) { return c * G.NA; }
+  // Ausschnitt der Lösung, der N Teilchen eines Stoffs mit der Konzentration c enthält: Volumen in L, Kantenlänge des Würfels in nm
+  function ausschnitt(N, c) { var V = N / (c * G.NA); return { V: V, kante: Math.pow(V * 1e-3, 1 / 3) * 1e9, wasser: 55.51 * G.NA * V }; }
+
+  // ---------- 5 Stoffmengen
+  var M = { NaOH: 39.997, CaCO3: 100.087, HCl: 36.461, CH3COOH: 60.052 };
+  var M_GANZ = { NaOH: 40, CaCO3: 100, HCOOH: 46, NH3: 17 };      // gerundet, für die fertigen Fälle
+  return { PKW: PKW, PAARE: PAARE, STOFFE: STOFFE, anteile: anteile, pksVon: pksVon, ph: ph, mischen: mischen, titration: titration, naeherung: naeherung,
+    arten: arten, stufen: stufen, einzel: einzel, naeheTitration: naeheTitration, naehePuffer: naehePuffer,
+    INDIKATOREN: INDIKATOREN, anteilBasisch: anteilBasisch, umschlag: umschlag, farbe: farbe, teilchenJeLiter: teilchenJeLiter, ausschnitt: ausschnitt, M: M, M_GANZ: M_GANZ };
+})(typeof module !== 'undefined' ? require('./gleichgewicht.js') : Gleichgewicht);
+</script>
+<script>
+/* Teilchen im Bildausschnitt (Auftrag 19). Kennt keine Knöpfe und kein Bild.
+   Der Ausschnitt ist offen: H₃O⁺ und OH⁻ wandern über den Rand hinein und hinaus. Jedes Molekül eines Säure-Base-Paares gibt Protonen
+   an Wasser ab oder nimmt sie auf, mit Raten nach dem Massenwirkungsgesetz. So schwanken die Zahlen im Bild um genau die Mittelwerte,
+   die der Rechenkern saeure.js liefert. Wie schnell gesprungen wird, ist für das Auge gewählt und kein Messwert. */
+var Teilchen = (function (G) {
+  'use strict';
+  var RHO = 1.5, FLUSS = 4, RAND = 0.4;                 // höchste Rate je Teilchen in 1/s; höchstens so viele Sprünge je Sekunde und Reaktion; Austausch über den Rand in 1/s (höchstens 2 Ionen je Sekunde)
+  function zufall(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // M Teilchen auf die Stufen verteilen, ganzzahlig, so nah an den Anteilen wie möglich
+  function verteilen(M, anteile) {
+    var roh = anteile.map(function (a) { return a * M; }), n = roh.map(Math.floor), rest = M - n.reduce(function (a, b) { return a + b; }, 0);
+    var ord = roh.map(function (v, i) { return [v - n[i], i]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
+    for (var i = 0; i < rest; i++) n[ord[i][1]]++;
+    return n;
+  }
+  // Plan des Bildes: Die häufigste Teilchenart bekommt nref Stück. S: Rechenkern saeure.js, m: Mischung, r: Ergebnis von S.ph
+  function plan(S, m, r, satz, nref) {
+    var keys = Object.keys(m.paare || {}).filter(function (k) { return m.paare[k] > 0; }), cmax = Math.max(r.h, r.oh, m.plus || 0, m.minus || 0);
+    keys.forEach(function (k) { cmax = Math.max(cmax, m.paare[k]); });
+    var sc = nref / cmax, V = sc / G.NA, kw = Math.pow(10, -S.PKW) * sc * sc;
+    var p = { scale: sc, cmax: cmax, V: V, randH: Math.min(RAND, 2 / Math.max(1, r.h * sc)), randOH: Math.min(RAND, 2 / Math.max(1, r.oh * sc)), kante: Math.pow(V * 1e-3, 1 / 3) * 1e9, wasser: 55.51 * G.NA * V, h: r.h * sc, oh: r.oh * sc, na: Math.round((m.plus || 0) * sc), cl: Math.round((m.minus || 0) * sc), paare: [] };
+    keys.forEach(function (key) {
+      var pks = S.pksVon(key, satz), f = S.anteile(pks, r.h), M = Math.round(m.paare[key] * sc), raten = [];
+      pks.forEach(function (pk, k) {
+        var K = Math.pow(10, -pk) * sc, Kb = kw / K, a = M * f[k], b = M * f[k + 1], q;
+        var kr = RHO / Math.max(1, b), kf = kr * K; if (kf > RHO) { kf = RHO; kr = RHO / K; }
+        q = kf * a; if (q > FLUSS) { kf *= FLUSS / q; kr *= FLUSS / q; }
+        var br = RHO / Math.max(1, a), bf = br * Kb; if (bf > RHO) { bf = RHO; br = RHO / Kb; }
+        q = bf * b; if (q > FLUSS) { bf *= FLUSS / q; br *= FLUSS / q; }
+        raten.push({ kf: kf, kr: kr, bf: bf, br: br, tausch: Math.min(2, 0.25 * Math.sqrt(a * b)) });
+      });
+      p.paare.push({ key: key, M: M, anteile: f, mittel: f.map(function (v) { return v * M; }), raten: raten });
+    });
+    return p;
+  }
+  // Zustand: für jedes Paar die Stufe jedes Moleküls, dazu die Zahl der H₃O⁺ und OH⁻. Der Anfang ist gerundet, nicht gewürfelt.
+  function neu(p, seed) {
+    var z = { plan: p, rng: zufall(seed || 1), mol: {}, n: {}, nH: Math.round(p.h), nOH: Math.round(p.oh), zeit: 0 };
+    p.paare.forEach(function (q) {
+      var n = verteilen(q.M, q.anteile), arr = new Int8Array(q.M), i = 0, k, j;
+      for (k = 0; k < n.length; k++) for (j = 0; j < n[k]; j++) arr[i++] = k;
+      for (i = q.M - 1; i > 0; i--) { j = Math.floor(z.rng() * (i + 1)); k = arr[i]; arr[i] = arr[j]; arr[j] = k; }      // mischen, damit die Stufen im Bild verteilt sind
+      z.mol[q.key] = arr; z.n[q.key] = n;
+    });
+    return z;
+  }
+  function wie(z, a) { var n = Math.floor(a); return n + (z.rng() < a - n ? 1 : 0); }
+  function waehle(z, key, k) {                           // ein zufälliges Molekül des Paares in Stufe k
+    var arr = z.mol[key], j = Math.floor(z.rng() * z.n[key][k]), i;
+    for (i = 0; i < arr.length; i++) if (arr[i] === k && j-- === 0) return i;
+    return -1;
+  }
+  // Ein Zeitschritt. Ereignisse landen in out: { art, paar, i, von, nach }.
+  // ab: Molekül gibt ein Proton an Wasser (H₃O⁺ entsteht). auf: nimmt eines von H₃O⁺. nimmt: holt eines aus Wasser (OH⁻ entsteht). gibt: gibt eines an OH⁻.
+  // tausch: Proton wechselt zwischen Säure und ihrer Base (Zahlen bleiben). h+, h-, oh+, oh-: Ion wandert in den Ausschnitt oder hinaus.
+  function schritt(z, dt, out) {
+    var p = z.plan, h0 = z.nH, oh0 = z.nOH, tun = [];
+    // Erst alle Sprünge aus dem Stand am Anfang des Schritts auswürfeln, dann ausführen. Sonst würde ein Sprung im selben Schritt gleich seinen Rücksprung begünstigen.
+    p.paare.forEach(function (q) {
+      var n = z.n[q.key];
+      q.raten.forEach(function (ra, k) {
+        tun.push([q, k, k + 1, 'ab', Math.min(4, wie(z, ra.kf * n[k] * dt))], [q, k + 1, k, 'auf', Math.min(4, wie(z, ra.kr * n[k + 1] * h0 * dt))],
+          [q, k + 1, k, 'nimmt', Math.min(4, wie(z, ra.bf * n[k + 1] * dt))], [q, k, k + 1, 'gibt', Math.min(4, wie(z, ra.br * n[k] * oh0 * dt))],
+          [q, k, k + 1, 'tausch', n[k] > 0 && n[k + 1] > 0 && z.rng() < ra.tausch * dt ? 1 : 0]);
+      });
+    });
+    var rein = wie(z, p.randH * p.h * dt), raus = Math.min(4, wie(z, p.randH * h0 * dt)), ohRein = wie(z, p.randOH * p.oh * dt), ohRaus = Math.min(4, wie(z, p.randOH * oh0 * dt));
+    tun.forEach(function (t) {
+      var q = t[0], von = t[1], nach = t[2], art = t[3], c = t[4], n = z.n[q.key], arr = z.mol[q.key], i;
+      for (; c > 0; c--) {
+        if (n[von] <= 0 || (art === 'auf' && z.nH <= 0) || (art === 'gibt' && z.nOH <= 0)) break;
+        i = waehle(z, q.key, von);
+        if (i < 0) break;
+        if (art === 'tausch') { if (n[nach] > 0) out.push({ art: art, paar: q.key, i: i, von: von, nach: nach }); continue; }
+        arr[i] = nach; n[von]--; n[nach]++;
+        if (art === 'ab') z.nH++; else if (art === 'auf') z.nH--; else if (art === 'nimmt') z.nOH++; else z.nOH--;
+        out.push({ art: art, paar: q.key, i: i, von: von, nach: nach });
+      }
+    });
+    for (; rein > 0; rein--) { z.nH++; out.push({ art: 'h+' }); }
+    for (; raus > 0 && z.nH > 0; raus--) { z.nH--; out.push({ art: 'h-' }); }
+    for (; ohRein > 0; ohRein--) { z.nOH++; out.push({ art: 'oh+' }); }
+    for (; ohRaus > 0 && z.nOH > 0; ohRaus--) { z.nOH--; out.push({ art: 'oh-' }); }
+    z.zeit += dt;
+  }
+  return { plan: plan, neu: neu, schritt: schritt, verteilen: verteilen, zufall: zufall };
+})(typeof module !== 'undefined' ? require('./gleichgewicht.js') : Gleichgewicht);
+</script>
+<script>
+/* 3D-Bühne „Becherglas“ (WebGL 2). Kennt keine Rechnung und keine Knöpfe.
+   Zeichnet erstens viele Kugeln (die Kugelmodelle der Teilchen) und zweitens durchsichtige Drehkörper: Glas, Flüssigkeit, Bürette.
+   Maße der Szene: Das Becherglas hat innen den Radius 1 und steht auf y = 0. */
+var Becher3D = (function () {
+  'use strict';
+  var VS_K = '#version 300 es\nlayout(location=0) in vec2 aEcke; layout(location=1) in vec4 aOrt; layout(location=2) in vec3 aFarbe;\n' +
+    'uniform mat4 uSicht, uProj; out vec2 vUv; out vec3 vFarbe; out vec3 vMitte; out float vR;\n' +
+    'void main(){ vec4 c = uSicht * vec4(aOrt.xyz, 1.0); vMitte = c.xyz; vR = aOrt.w; vUv = aEcke; vFarbe = aFarbe; gl_Position = uProj * vec4(c.xyz + vec3(aEcke * aOrt.w, 0.0), 1.0); }';
+  var FS_K = '#version 300 es\nprecision highp float; in vec2 vUv; in vec3 vFarbe; in vec3 vMitte; in float vR; uniform mat4 uProj; out vec4 o;\n' +
+    'void main(){ float d = dot(vUv, vUv); if (d > 1.0) discard; vec3 n = vec3(vUv, sqrt(1.0 - d)); vec4 clip = uProj * vec4(vMitte + n * vR, 1.0); gl_FragDepth = 0.5 * clip.z / clip.w + 0.5;\n' +
+    '  vec3 l = normalize(vec3(0.45, 0.7, 0.55)); float diff = max(dot(n, l), 0.0); float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);\n' +
+    '  vec3 col = vFarbe * (0.34 + 0.66 * diff) + vec3(0.3) * spec; col *= 1.0 - 0.4 * smoothstep(0.72, 1.0, d); o = vec4(col, 1.0); }';
+  var VS_M = '#version 300 es\nlayout(location=0) in vec3 aOrt; layout(location=1) in vec3 aNormale; uniform mat4 uSicht, uProj; uniform vec3 uVersatz, uMass; out vec3 vN; out vec3 vP;\n' +
+    'void main(){ vec4 p = uSicht * vec4(aOrt * uMass + uVersatz, 1.0); vP = p.xyz; vN = mat3(uSicht) * aNormale; gl_Position = uProj * p; }';
+  var FS_M = '#version 300 es\nprecision highp float; in vec3 vN; in vec3 vP; uniform vec4 uFarbe; uniform float uGlas; out vec4 o;\n' +
+    'void main(){ vec3 n = normalize(vN); vec3 v = normalize(-vP); float nv = abs(dot(n, v)); if (dot(n, v) < 0.0) n = -n; float f = pow(1.0 - nv, 2.5);\n' +
+    '  vec3 l = normalize(vec3(0.45, 0.7, 0.55)); float diff = 0.6 + 0.4 * abs(dot(n, l)); float spec = pow(max(dot(n, normalize(l + v)), 0.0), 70.0);\n' +
+    '  o = vec4(uFarbe.rgb * diff + vec3(spec) * 0.7 * uGlas, min(1.0, uFarbe.a + uGlas * (0.5 * f + 0.6 * spec))); }';
+
+  function mul(a, b) { var o = new Float32Array(16), i, j, k; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function persp(fovy, asp, n, f) { var t = 1 / Math.tan(fovy / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+  // Drehkörper aus einem Linienzug [[r, y], ...]
+  function drehkoerper(profil, seg) {
+    var n = profil.length, ort = [], nor = [], idx = [], i, j;
+    for (i = 0; i < n; i++) {
+      var a = profil[Math.max(0, i - 1)], b = profil[Math.min(n - 1, i + 1)], dr = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dr, dy) || 1, nr = dy / len, ny = -dr / len;
+      for (j = 0; j <= seg; j++) { var w = 2 * Math.PI * j / seg, c = Math.cos(w), s = Math.sin(w); ort.push(profil[i][0] * c, profil[i][1], profil[i][0] * s); nor.push(nr * c, ny, nr * s); }
+    }
+    for (i = 0; i < n - 1; i++) for (j = 0; j < seg; j++) { var p = i * (seg + 1) + j, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    return { ort: new Float32Array(ort), nor: new Float32Array(nor), idx: new Uint16Array(idx) };
+  }
+  function create(canvas) {
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return null;
+    function prog(vs, fs) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (t) { var s = gl.createShader(t[0]); gl.shaderSource(s, t[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+    var pk, pm;
+    try { pk = prog(VS_K, FS_K); pm = prog(VS_M, FS_M); } catch (e) { return null; }
+    var uni = function (p, n) { return gl.getUniformLocation(p, n); };
+    // Kugeln: ein Viereck, viele Male gezeichnet
+    var vaoK = gl.createVertexArray(), ecken = gl.createBuffer(), inst = gl.createBuffer();
+    gl.bindVertexArray(vaoK);
+    gl.bindBuffer(gl.ARRAY_BUFFER, ecken); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(1, 1);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 28, 16); gl.vertexAttribDivisor(2, 1);
+    gl.bindVertexArray(null);
+    function netz(profil, seg) {
+      var d = drehkoerper(profil, seg || 48), vao = gl.createVertexArray(), b1 = gl.createBuffer(), b2 = gl.createBuffer(), b3 = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, d.ort, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, d.nor, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.idx, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { vao: vao, n: d.idx.length };
+    }
+    var glas = netz([[0, -0.04], [1.04, -0.04], [1.07, 0], [1.07, 2.3], [1.12, 2.36]]);
+    var saeule = netz([[0, 0], [1, 0], [1, 1], [0, 1]]);                       // Zylinder mit Radius 1 und Höhe 1, für Flüssigkeit im Glas und in der Bürette
+    var rohr = netz([[0.012, 2.52], [0.03, 2.56], [0.05, 2.74], [0.12, 2.86], [0.12, 3.7]], 24);
+    var api = { ok: true, count: 0, yaw: -0.5, pitch: 0.3, target: [0, 1.1, 0], sceneR: 1.9, mats: null, w: 1, h: 1 };
+    var FOV = 28 * Math.PI / 180;
+    function kamera() {
+      var asp = canvas.width / canvas.height, dist = api.sceneR / Math.tan(FOV / 2) * Math.max(1, 1 / asp), cy = Math.cos(api.yaw), sy = Math.sin(api.yaw), cp = Math.cos(api.pitch), sp = Math.sin(api.pitch);
+      // Sicht = Verschiebung(0, 0, −dist) · Drehung um x (pitch) · Drehung um y (yaw) · Verschiebung(−Ziel)
+      var ry = new Float32Array([cy, 0, sy, 0, 0, 1, 0, 0, -sy, 0, cy, 0, 0, 0, 0, 1]), rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
+      var t1 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -api.target[0], -api.target[1], -api.target[2], 1]), t2 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -dist, 1]);
+      var sicht = mul(t2, mul(rx, mul(ry, t1))), proj = persp(FOV, asp, Math.max(0.05, dist - 6), dist + 8);
+      api.mats = { sicht: sicht, proj: proj, alle: mul(proj, sicht) };
+      return api.mats;
+    }
+    // Kugeln setzen: je Kugel 7 Zahlen (x, y, z, Radius, Rot, Grün, Blau)
+    api.setSpheres = function (arr, n) { gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * 7), gl.DYNAMIC_DRAW); api.count = n; };
+    function teil(m, farbe, glasig, versatz, mass) {
+      gl.uniform4fv(uni(pm, 'uFarbe'), farbe); gl.uniform1f(uni(pm, 'uGlas'), glasig); gl.uniform3fv(uni(pm, 'uVersatz'), versatz || [0, 0, 0]); gl.uniform3fv(uni(pm, 'uMass'), mass || [1, 1, 1]);
+      gl.bindVertexArray(m.vao);
+      gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);          // erst die Rückseiten, dann die Vorderseiten
+      gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+    }
+    // o: { grund: [r,g,b], hoehe: Füllhöhe, farbe: [r,g,b,a] der Flüssigkeit, buerette: null oder { stand: 0..1, farbe: [r,g,b,a] }, kugeln: true/false }
+    api.draw = function (o) {
+      var m = kamera();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(o.grund[0], o.grund[1], o.grund[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+      if (o.kugeln && api.count) {
+        gl.useProgram(pk); gl.uniformMatrix4fv(uni(pk, 'uSicht'), false, m.sicht); gl.uniformMatrix4fv(uni(pk, 'uProj'), false, m.proj);
+        gl.bindVertexArray(vaoK); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, api.count);
+      }
+      gl.useProgram(pm); gl.uniformMatrix4fv(uni(pm, 'uSicht'), false, m.sicht); gl.uniformMatrix4fv(uni(pm, 'uProj'), false, m.proj);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE);
+      teil(saeule, o.farbe, 0.25, [0, 0, 0], [1.0, o.hoehe, 1.0]);
+      teil(glas, [0.75, 0.85, 0.95, 0.05], 1);
+      if (o.buerette) {
+        teil(saeule, o.buerette.farbe, 0.2, [0, 2.86, 0], [0.1, 0.8 * o.buerette.stand, 0.1]);
+        teil(rohr, [0.75, 0.85, 0.95, 0.07], 1);
+      }
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.bindVertexArray(null);
+    };
+    // Ort im Bild (CSS-Bildpunkte) zu einem Punkt der Szene
+    api.project = function (x, y, z) {
+      var m = (api.mats || kamera()).alle, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      return { x: (0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) / w) * canvas.clientWidth, y: (0.5 - 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * canvas.clientHeight, vorn: w > 0 };
+    };
+    return api;
+  }
+  return { create: create };
+})();
+</script>
+<script>
+/* Bedienung und Bild der Seite „Säuren, Basen, Titration und Puffer“ (Auftrag 19).
+   Gerechnet wird in saeure.js (pH-Wert) und teilchen.js (Teilchen im Bildausschnitt). Gezeichnet wird mit becher3d.js.
+   Nichts bewegt sich, bevor ein Knopf gedrückt wurde. */
+(function () {
+  'use strict';
+  var S = Saeure, T = Teilchen, G = Gleichgewicht;
+  var $ = function (id) { return document.getElementById(id); };
+  var glCanvas = $('stage'), overlay = $('overlay'), octx = overlay.getContext('2d');
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var view = null;
+  try { view = Becher3D.create(glCanvas); } catch (err) { view = null; }
+  if (!view) $('fail').style.display = 'flex';
+
+  // ---------- Feste Listen
+  var STOPS = [], CT = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+  (function () { for (var e = -8; e <= 0; e++) [1, 2, 5].forEach(function (m) { STOPS.push(+(m + 'e' + e)); }); })();
+  var LISTE = [['HCl', 'HNO3', 'H2SO4', 'H3PO4', 'HF', 'HCOOH', 'CH3COOH', 'H2CO3', 'NH4Cl', 'NaOH', 'NH3', 'CH3COONa', 'NaHCO3', 'Na2CO3', 'NaCl'],
+    ['HCl', 'HNO3', 'H2SO4', 'H3PO4', 'HF', 'HCOOH', 'CH3COOH', 'H2CO3', 'NaOH', 'NH3', 'Na2CO3']];
+  var PUFFER = [{ s: 'CH3COOH', b: 'CH3COONa', paar: 'CH3COOH', stufe: 0, name: 'Essigsäure und Acetat' }, { s: 'NH4Cl', b: 'NH3', paar: 'NH4', stufe: 0, name: 'Ammonium und Ammoniak' },
+    { s: 'NaHCO3', b: 'Na2CO3', paar: 'H2CO3', stufe: 1, name: 'Hydrogencarbonat und Carbonat' }, { s: 'NaH2PO4', b: 'Na2HPO4', paar: 'H3PO4', stufe: 1, name: 'Dihydrogenphosphat und Hydrogenphosphat' }];
+  var INDS = [null].concat(Object.keys(S.INDIKATOREN));
+  var FAELLE = [['brezel', 'Brezellauge'], ['salmiak', 'Salmiakgeist'], ['ameise', 'Ameisensäure'], ['phosphat', 'Phosphatpuffer'], ['kalk', 'Entkalken']];
+  var TEMPO = [0.4, 1, 3], TSTEP = [1 / 200, 1 / 100, 1 / 20, 1 / 10], PSTEP = [0.005, 0.01, 0.05];
+  var STUFE = ['#a1a1aa', '#06b6d4', '#f59e0b', '#8b5cf6'], WASSER = [0.55, 0.75, 0.95], GRUND = [0.02, 0.024, 0.05];
+  var HOCH = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+
+  // ---------- Kugelmodelle. Längen in Å, nur ungefähr. fest: Atome, die bleiben. h: die Protonen, die nacheinander abgegeben werden.
+  var EL = { H: [[0.95, 0.95, 0.95], 0.34, 'weiß'], O: [[0.9, 0.22, 0.2], 0.62, 'rot'], C: [[0.4, 0.42, 0.46], 0.68, 'grau'], N: [[0.27, 0.42, 0.95], 0.64, 'blau'], Cl: [[0.3, 0.78, 0.36], 0.98, 'grün'],
+    S: [[0.95, 0.82, 0.2], 0.95, 'gelb'], P: [[0.95, 0.55, 0.15], 0.95, 'orange'], F: [[0.62, 0.9, 0.5], 0.62, 'hellgrün'], Na: [[0.66, 0.46, 0.92], 0.9, 'violett'] };
+  function tet(r) { var a = r / Math.sqrt(3); return [[a, a, a], [-a, -a, a], [-a, a, -a], [a, -a, -a]]; }
+  function hAn(o) { var l = Math.hypot(o[0], o[1], o[2]), d = [o[0] / l + 0.35, o[1] / l + 0.5, o[2] / l + 0.2], m = Math.hypot(d[0], d[1], d[2]); return [o[0] + 0.95 * d[0] / m, o[1] + 0.95 * d[1] / m, o[2] + 0.95 * d[2] / m]; }
+  function mitO(mitte, orte) { return [[mitte, 0, 0, 0]].concat(orte.map(function (o) { return ['O', o[0], o[1], o[2]]; })); }
+  var t15 = tet(1.5), t155 = tet(1.55), trig = [[0, 1.25, 0], [1.08, -0.63, 0], [-1.08, -0.63, 0]];
+  var BAU = {
+    HCl: { fest: [['Cl', 0, 0, 0]], h: [[1.28, 0, 0]] }, HF: { fest: [['F', 0, 0, 0]], h: [[0.93, 0, 0]] },
+    HNO3: { fest: mitO('N', trig), h: [hAn(trig[0])] },
+    H2SO4: { fest: mitO('S', t15), h: [hAn(t15[0]), hAn(t15[1])] },
+    H3PO4: { fest: mitO('P', t155), h: [hAn(t155[0]), hAn(t155[1]), hAn(t155[2])] },
+    HCOOH: { fest: [['C', 0, 0, 0], ['O', 1.1, 0.6, 0], ['O', -1.1, 0.65, 0], ['H', 0, -1.08, 0]], h: [[-1.7, 1.4, 0]] },
+    CH3COOH: { fest: [['C', 0, 0, 0], ['C', 0, -1.5, 0], ['O', 1.1, 0.6, 0], ['O', -1.1, 0.65, 0], ['H', 0.98, -1.88, 0.25], ['H', -0.8, -1.95, 0.55], ['H', -0.15, -1.85, -1.0]], h: [[-1.7, 1.4, 0]] },
+    H2CO3: { fest: mitO('C', trig), h: [hAn(trig[1]), hAn(trig[2])] },
+    NH4: { fest: [['N', 0, 0, 0]], h: tet(1.02) },
+    Na: { fest: [['Na', 0, 0, 0]], h: [] }, Cl: { fest: [['Cl', 0, 0, 0]], h: [] },
+    H3O: { fest: [['O', 0, 0, 0], ['H', 0.92, -0.3, 0], ['H', -0.46, -0.3, 0.8], ['H', -0.46, -0.3, -0.8]], h: [] },
+    OH: { fest: [['O', 0, 0, 0], ['H', 0.96, 0, 0]], h: [] },
+    H2O: { fest: [['O', 0, 0, 0], ['H', 0.76, 0.59, 0], ['H', -0.76, 0.59, 0]], h: [] }
+  };
+  var MOD = {};                                           // MOD[typ][k] = Liste aus [x, y, z, r, R, G, B]
+  Object.keys(BAU).forEach(function (typ) {
+    var b = BAU[typ]; MOD[typ] = [];
+    for (var k = 0; k <= b.h.length; k++) {
+      MOD[typ].push(b.fest.concat(b.h.slice(k).map(function (o) { return ['H', o[0], o[1], o[2]]; })).map(function (a) { var e = EL[a[0]]; return [a[1], a[2], a[3], e[1], e[0][0], e[0][1], e[0][2], a[0]]; }));
+      if (typ === 'NH4' && k === 1) break;               // Ammoniak gibt in Wasser kein weiteres Proton ab
+    }
+  });
+
+  // ---------- Zustand
+  var st = { mode: 0, stoff: 'CH3COOH', c: 0.1, ct: 0.1, tstep: 0, paar: 0, ca: 0.1, cb: 0.1, zu: 'saeure', pstep: 0, x: 0, ind: 'bromthymolblau', satz: 'skript', fall: null,
+    run: false, auto: false, drop: null, wait: 0, blick: 0, tempo: 1, showTeil: true, showAll: false, yaw: -0.5, pitch: 0.28, frames: 0, lastTs: 0, font: 'sans-serif',
+    dirty: { chart: true, text: true, live: true, kugeln: true } };
+  var cur = { m: null, r: null, plan: null, z: null, sz: 'skript', tit: null, kurve: null, key: '', ms: 0.036, hoehe: 1.45 };
+  var ent = { paare: {}, Na: [], Cl: [], H3O: [], OH: [] }, geist = [], flug = [];
+  var ort = T.zufall(4711), wurf = T.zufall(99), BUF = new Float32Array(7 * 16000);
+
+  // ---------- Zahlen als Text
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v, d) { return v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 3 : d }); }
+  function hoch(n) { return String(n).split('').map(function (ch) { return HOCH[ch] || ch; }).join(''); }
+  function sci(v) { if (!(v > 0)) return '0'; var e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); if (m >= 9.95) { m = 1; e++; } return num(m, 1) + ' · 10' + hoch(e); }
+  function konz(c) { return (c >= 0.001 ? loose(+c.toPrecision(3)) : sci(c)) + ' mol/L'; }
+  function fm(t) { return t.replace(/pK_S/g, 'p<i>K</i><sub>S</sub>').replace(/pK_B/g, 'p<i>K</i><sub>B</sub>').replace(/c₀/g, '<i>c</i>₀').replace(/log c\b/g, 'log <i>c</i>').replace(/c\(/g, '<i>c</i>('); }
+  function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(255 * Math.min(1, Math.max(0, v))); }).join(',') + ')'; }
+  function laenge(nm) { return nm < 1000 ? loose(+nm.toPrecision(3)) + ' nm' : loose(+(nm / 1000).toPrecision(2)) + ' µm'; }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+
+  // ---------- Was im Glas ist
+  function titrant() { return st.mode === 2 ? (st.zu === 'saeure' ? 'HCl' : 'NaOH') : (S.stufen(st.stoff).sauer ? 'NaOH' : 'HCl'); }
+  function mischung(x) {
+    if (st.mode === 0) return S.mischen([{ stoff: st.stoff, c: st.c, V: 1 }]);
+    if (st.mode === 1) return S.mischen([{ stoff: st.stoff, c: st.c, V: 0.010 }, { stoff: titrant(), c: st.ct, V: x / 1000 }]);
+    var P = PUFFER[st.paar], z = [{ stoff: P.s, n: st.ca }, { stoff: P.b, n: st.cb }, { V: 1 }];
+    if (x > 0) z.push({ stoff: titrant(), n: x });
+    return S.mischen(z);
+  }
+  function phBei(x) { return S.ph(mischung(x), cur.sz).pH; }
+  function schrittweite() { return st.mode === 1 ? TSTEP[st.tstep] * cur.tit.V1 : PSTEP[st.pstep]; }
+  function xmax() { return st.mode === 1 ? cur.tit.xmax : (st.mode === 2 ? 1.5 * (st.zu === 'saeure' ? st.cb : st.ca) : 0); }
+  // Titration: Äquivalenzpunkte (nur wo die Kurve wirklich springt), Halbäquivalenzpunkte (nur wo dort pH = pK_S gilt), Pufferbereiche
+  function titInfo() {
+    var s = S.stufen(st.stoff), n = s.sauer ? s.ab : s.auf, V1 = st.c * 10 / st.ct, start = S.STOFFE[st.stoff].fehlt || 0, pks = S.STOFFE[st.stoff].paar ? S.pksVon(S.STOFFE[st.stoff].paar, cur.sz) : [], k;
+    var info = { titrant: s.sauer ? 'NaOH' : 'HCl', V1: V1, n: n, xmax: (n + 1) * V1, marks: [], baender: [] };
+    for (k = 1; k <= n; k++) {
+      // Sprung: Zwischen 10 % vor und 10 % nach dem Punkt ändert sich der pH-Wert um mindestens 1,5, und am Punkt selbst ist die Kurve am steilsten.
+      var xk = k * V1, d = 0.002 * V1, w = 0.1 * V1, s0 = Math.abs(phBei(xk + d) - phBei(xk - d)), s1 = Math.abs(phBei(xk - w + d) - phBei(xk - w - d)), s2 = Math.abs(phBei(xk + w + d) - phBei(xk + w - d));
+      if (s0 > s1 && s0 > s2 && Math.abs(phBei(xk + w) - phBei(xk - w)) >= 1.5) info.marks.push({ x: xk, pH: phBei(xk), art: 'ep' });
+      var pk = pks[s.sauer ? start + k - 1 : start - k], xh = (k - 0.5) * V1, ph = phBei(xh);
+      if (pk !== undefined && Math.abs(ph - pk) < 0.1) { info.marks.push({ x: xh, pH: ph, art: 'halb', pk: pk }); info.baender.push({ x0: (k - 1) * V1, x1: k * V1, pk: pk }); }
+    }
+    return info;
+  }
+  function kurve() {
+    var key = [st.mode, st.stoff, st.c, st.ct, st.paar, st.ca, st.cb, st.zu, st.satz, st.fall].join('|'), X = [], Y = [], Y2 = [], i;
+    if (cur.key === key) return;
+    cur.key = key;
+    if (st.mode === 0) {
+      for (i = 0; i <= 87; i++) { var lc = -8 + 0.1 * i, c = Math.min(5, Math.pow(10, lc)), nh = S.einzel(st.stoff, c, cur.sz); X.push(Math.log10(c)); Y.push(S.ph(S.mischen([{ stoff: st.stoff, c: c, V: 1 }]), cur.sz).pH); Y2.push(nh ? nh.pH : NaN); }
+    } else if (st.mode === 1) {
+      var t = cur.tit, set = {}, add = function (x) { if (x >= 0 && x <= t.xmax) set[x.toFixed(6)] = x; };
+      for (i = 0; i <= 240; i++) add(t.xmax * i / 240);
+      for (i = 1; i <= t.n; i++) [0.0005, 0.001, 0.002, 0.004, 0.008, 0.015, 0.03, 0.06].forEach(function (f) { add(i * t.V1 * (1 - f)); add(i * t.V1 * (1 + f)); add(i * t.V1); });
+      X = Object.keys(set).map(function (q) { return set[q]; }).sort(function (a, b) { return a - b; });
+      Y = X.map(phBei);
+    } else {
+      var xm = xmax(), tr = titrant();
+      for (i = 0; i <= 150; i++) { var x = xm * i / 150; X.push(x); Y.push(phBei(x)); Y2.push(x > 0 ? S.ph(S.mischen([{ stoff: tr, n: x }, { V: 1 }])).pH : 7); }
+    }
+    cur.kurve = { X: X, Y: Y, Y2: Y2 };
+  }
+  function rechne(oben) {
+    cur.sz = st.satz;
+    if (st.mode === 1) cur.tit = titInfo();
+    st.x = Math.max(0, Math.min(xmax(), st.x));
+    cur.m = mischung(st.x); cur.r = S.ph(cur.m, cur.sz);
+    cur.plan = T.plan(S, cur.m, cur.r, cur.sz, 200); cur.z = T.neu(cur.plan, 11);
+    var alt = cur.hoehe;
+    cur.hoehe = st.mode === 1 ? 0.75 + 1.05 * st.x / cur.tit.xmax : 1.45;
+    if (alt !== cur.hoehe) alle(function (e) { e.pos[1] = 0.09 + (e.pos[1] - 0.09) * (cur.hoehe - 0.18) / (alt - 0.18); });      // steigt der Spiegel, verteilen sich die Teilchen auf die neue Höhe
+    kurve(); sync(oben);
+    st.dirty.chart = st.dirty.text = st.dirty.live = st.dirty.kugeln = true;
+  }
+
+  // ---------- Teilchen im Bild
+  function inGlas(p) { var r = Math.hypot(p[0], p[2]), R = 0.9, top = cur.hoehe - 0.09; if (r > R) { p[0] *= R / r; p[2] *= R / r; } p[1] = Math.max(0.09, Math.min(top, p[1])); return p; }
+  function neuEnt(oben, bei) {
+    var w = 2 * Math.PI * ort(), r = 0.9 * Math.sqrt(ort()), y = 0.09 + (cur.hoehe - 0.18) * ort(), p, best = -1, t, q, d;
+    if (bei) p = [bei[0], bei[1], bei[2]];
+    else for (t = 0; t < 5; t++) {                       // gleichmäßig verteilen: von fünf Würfen den nehmen, der am weitesten von allen anderen liegt
+      q = [r * Math.cos(w), y, r * Math.sin(w)]; d = 1e9;
+      alle(function (e) { var a = abstand2(e.pos, q); if (a < d) d = a; });
+      if (d > best) { best = d; p = q; }
+      w = 2 * Math.PI * ort(); r = 0.9 * Math.sqrt(ort()); y = 0.09 + (cur.hoehe - 0.18) * ort();
+    }
+    return { pos: inGlas(p), v: [0, 0, 0], a: 6.28 * ort(), b: 6.28 * ort(), da: 1.6 * (ort() - 0.5), db: 1.6 * (ort() - 0.5), s: 1, k: 0, hold: 0, kAlt: 0 };
+  }
+  function passe(arr, n, oben) { while (arr.length > n) arr.pop(); while (arr.length < n) arr.push(neuEnt(oben)); }
+  function sync(oben) {
+    var p = cur.plan, z = cur.z, da = {}, total = p.na + p.cl + z.nH + z.nOH, top = cur.hoehe - 0.09;
+    p.paare.forEach(function (q) {
+      var a = ent.paare[q.key] || (ent.paare[q.key] = []), i;
+      passe(a, q.M, oben);
+      for (i = 0; i < q.M; i++) { a[i].k = z.mol[q.key][i]; a[i].hold = 0; }
+      da[q.key] = 1; total += q.M;
+    });
+    Object.keys(ent.paare).forEach(function (k) { if (!da[k]) delete ent.paare[k]; });
+    passe(ent.Na, p.na, oben); passe(ent.Cl, p.cl, oben); passe(ent.H3O, z.nH, false); passe(ent.OH, z.nOH, false);
+    alle(function (e) { if (e.pos[1] > top) e.pos[1] = top; e.s = 1; });
+    geist.length = 0; flug.length = 0;
+    cur.ms = 0.036 * Math.min(1, Math.cbrt(450 / Math.max(1, total)));
+  }
+  function alle(f) { Object.keys(ent.paare).forEach(function (k) { ent.paare[k].forEach(f); }); ent.Na.forEach(f); ent.Cl.forEach(f); ent.H3O.forEach(f); ent.OH.forEach(f); }
+  function abstand2(a, b) { var x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return x * x + y * y + z * z; }
+  function naechstes(arr, pos, test) { var best = -1, bd = 1e9, i; for (i = 0; i < arr.length; i++) { if (test && !test(arr[i], i)) continue; var d = abstand2(arr[i].pos, pos); if (d < bd) { bd = d; best = i; } } return best; }
+  function neben(pos) { var w = 6.28 * wurf(), u = 2 * wurf() - 1, q = Math.sqrt(1 - u * u), d = 4.2 * cur.ms; return inGlas([pos[0] + d * q * Math.cos(w), pos[1] + d * u, pos[2] + d * q * Math.sin(w)]); }
+  function amRand() { var w = 6.28 * wurf(); return inGlas([0.9 * Math.cos(w), 0.09 + (cur.hoehe - 0.18) * wurf(), 0.9 * Math.sin(w)]); }
+  // Ein Sprung aus dem Rechenkern wird im Bild dort gezeigt, wo die Partner nah beieinander sind. Dazu darf ein anderes Molekül derselben Stufe den Sprung übernehmen.
+  function ereignis(e) {
+    var arr = e.paar ? ent.paare[e.paar] : null, mol = e.paar ? cur.z.mol[e.paar] : null, m, ion, j, i;
+    function nah(liste) {                                // ein zufälliges Ion wählen und das nächste Molekül in der alten Stufe dazu suchen
+      j = Math.floor(wurf() * liste.length); i = naechstes(arr, liste[j].pos, function (q, n) { return n === e.i || (mol[n] === e.von && q.hold <= 0); });
+      if (i !== e.i && i >= 0) { mol[e.i] = e.von; mol[i] = e.nach; arr[e.i].k = e.von; }
+      return arr[i >= 0 ? i : e.i];
+    }
+    if (e.art === 'ab') { m = arr[e.i]; m.k = e.nach; ion = neuEnt(false, neben(m.pos)); ion.s = 0; ent.H3O.push(ion); flug.push({ von: m.pos.slice(), zu: ion, t: 0 }); }
+    else if (e.art === 'auf') { if (!ent.H3O.length) { arr[e.i].k = e.nach; return; } m = nah(ent.H3O); ion = ent.H3O.splice(j, 1)[0]; ion.typ = 'H2O'; geist.push(ion); m.kAlt = e.von; m.hold = 0.3; m.k = e.nach; flug.push({ von: ion.pos.slice(), zu: m, t: 0 }); }
+    else if (e.art === 'nimmt') { m = arr[e.i]; ion = neuEnt(false, neben(m.pos)); ion.s = 0; ent.OH.push(ion); m.kAlt = e.von; m.hold = 0.3; m.k = e.nach; flug.push({ von: ion.pos.slice(), zu: m, t: 0 }); }
+    else if (e.art === 'gibt') { if (!ent.OH.length) { arr[e.i].k = e.nach; return; } m = nah(ent.OH); m.k = e.nach; ion = ent.OH.splice(j, 1)[0]; ion.typ = 'H2O'; geist.push(ion); flug.push({ von: m.pos.slice(), zu: ion, t: 0 }); }
+    else if (e.art === 'tausch') {
+      m = arr[e.i]; i = naechstes(arr, m.pos, function (q, n) { return mol[n] === e.nach && q.hold <= 0; });
+      if (i < 0 || abstand2(arr[i].pos, m.pos) > 0.16) return;
+      mol[e.i] = e.nach; mol[i] = e.von; m.k = e.nach; arr[i].kAlt = e.nach; arr[i].hold = 0.3; arr[i].k = e.von; flug.push({ von: m.pos.slice(), zu: arr[i], t: 0 });
+    }
+    else if (e.art === 'h+' || e.art === 'oh+') { ion = neuEnt(false, amRand()); ion.s = 0; (e.art === 'h+' ? ent.H3O : ent.OH).push(ion); }
+    else { var l = e.art === 'h-' ? ent.H3O : ent.OH; if (l.length) { ion = l.splice(Math.floor(wurf() * l.length), 1)[0]; ion.typ = e.art === 'h-' ? 'H3O' : 'OH'; geist.push(ion); } }
+  }
+  function bewege(dt) {
+    var K = 0.55 * Math.sqrt(dt), damp = Math.max(0, 1 - 1.8 * dt), top = cur.hoehe - 0.09;
+    alle(function (e) {
+      var p = e.pos, v = e.v, r;
+      v[0] = v[0] * damp + (wurf() - 0.5) * K; v[1] = v[1] * damp + (wurf() - 0.5) * K; v[2] = v[2] * damp + (wurf() - 0.5) * K;
+      p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt;
+      r = Math.hypot(p[0], p[2]);
+      if (r > 0.9) { p[0] *= 0.9 / r; p[2] *= 0.9 / r; v[0] = -v[0]; v[2] = -v[2]; }
+      if (p[1] < 0.09) { p[1] = 0.09; v[1] = Math.abs(v[1]); } else if (p[1] > top) { p[1] = top; v[1] = -Math.abs(v[1]); }
+      e.a += e.da * dt; e.b += e.db * dt;
+      if (e.s < 1) e.s = Math.min(1, e.s + 5 * dt);
+      if (e.hold > 0) e.hold -= dt;
+    });
+  }
+  function nachlauf(dt) {                                  // fliegende Protonen und verblassende Teilchen
+    var i;
+    for (i = flug.length - 1; i >= 0; i--) { flug[i].t += dt / 0.3; if (flug[i].t >= 1) flug.splice(i, 1); }
+    for (i = geist.length - 1; i >= 0; i--) { geist[i].s -= dt / 0.35; if (geist[i].s <= 0) geist.splice(i, 1); }
+    if (flug.length || geist.length) st.dirty.kugeln = true;
+  }
+  function kugeln() {
+    var n = 0, ms = cur.ms;
+    function eins(e, atoms, sc) {
+      var ca = Math.cos(e.a), sa = Math.sin(e.a), cb = Math.cos(e.b), sb = Math.sin(e.b), i, a, x, y, z, y2, z2, o;
+      for (i = 0; i < atoms.length; i++) {
+        a = atoms[i]; x = a[0] * sc; y = a[1] * sc; z = a[2] * sc;
+        y2 = y * cb - z * sb; z2 = y * sb + z * cb;                     // Drehung um x, dann um y
+        o = n * 7; if (o + 7 > BUF.length) return;
+        BUF[o] = e.pos[0] + x * ca + z2 * sa; BUF[o + 1] = e.pos[1] + y2; BUF[o + 2] = e.pos[2] - x * sa + z2 * ca; BUF[o + 3] = a[3] * sc; BUF[o + 4] = a[4]; BUF[o + 5] = a[5]; BUF[o + 6] = a[6]; n++;
+      }
+    }
+    function kugel(p, r, c) { var o = n * 7; if (o + 7 > BUF.length) return; BUF[o] = p[0]; BUF[o + 1] = p[1]; BUF[o + 2] = p[2]; BUF[o + 3] = r; BUF[o + 4] = c[0]; BUF[o + 5] = c[1]; BUF[o + 6] = c[2]; n++; }
+    if (st.showTeil) {
+      Object.keys(ent.paare).forEach(function (key) { var M = MOD[key]; ent.paare[key].forEach(function (e) { eins(e, M[Math.min(M.length - 1, e.hold > 0 ? e.kAlt : e.k)], ms * e.s); }); });
+      ent.Na.forEach(function (e) { eins(e, MOD.Na[0], ms * e.s); }); ent.Cl.forEach(function (e) { eins(e, MOD.Cl[0], ms * e.s); });
+      ent.H3O.forEach(function (e) { eins(e, MOD.H3O[0], ms * e.s); }); ent.OH.forEach(function (e) { eins(e, MOD.OH[0], ms * e.s); });
+      geist.forEach(function (e) { eins(e, MOD[e.typ][0], ms * Math.max(0, e.s)); });
+      flug.forEach(function (f) { var z = f.zu.pos, t = f.t; kugel([f.von[0] + (z[0] - f.von[0]) * t, f.von[1] + (z[1] - f.von[1]) * t, f.von[2] + (z[2] - f.von[2]) * t], 0.42 * ms, [1, 1, 0.8]); });
+    }
+    if (st.drop) kugel([0, 2.5 - (2.5 - cur.hoehe) * st.drop.t * st.drop.t, 0], 0.05, [0.7, 0.85, 1]);
+    view.setSpheres(BUF, n);
+  }
+  function fluessig() {
+    if (!st.ind) return [WASSER[0], WASSER[1], WASSER[2], 0.13];
+    var i = S.INDIKATOREN[st.ind], a = S.anteilBasisch(cur.r.pH, S.umschlag(st.ind, st.satz).pk), c = i.klar ? i.basisch : S.farbe(st.ind, cur.r.pH, st.satz), s = i.klar ? Math.min(1, 3 * a) : 1;
+    return [WASSER[0] + (c[0] - WASSER[0]) * s, WASSER[1] + (c[1] - WASSER[1]) * s, WASSER[2] + (c[2] - WASSER[2]) * s, 0.13 + 0.25 * (i.klar ? a : 1)];
+  }
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    [glCanvas, overlay, $('c-curve'), $('c-ind')].forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    if (changed) st.dirty.chart = true;
+  }
+  function zeichne() {
+    var ease = calm ? 1 : 0.2, bur = st.mode > 0, ziel = st.blick === 1 ? [0, 0.5 * cur.hoehe, 0] : [0, bur ? 1.78 : 1.12, 0], zr = st.blick === 1 ? 0.6 : (bur ? 2.2 : 1.62), f = fluessig();
+    view.yaw += (st.yaw - view.yaw) * ease; view.pitch += (st.pitch - view.pitch) * ease;
+    if (!(st.camR > 0) || calm) { st.camR = zr; st.camY = ziel[1]; }
+    st.camR += (zr - st.camR) * 0.18; st.camY += (ziel[1] - st.camY) * 0.18;
+    view.target = [0, st.camY, 0]; view.sceneR = st.camR;
+    if (st.dirty.kugeln) { kugeln(); st.dirty.kugeln = false; }
+    view.draw({ grund: GRUND, hoehe: cur.hoehe, farbe: f, kugeln: true, buerette: bur ? { stand: Math.max(0.02, 1 - st.x / xmax()), farbe: [WASSER[0], WASSER[1], WASSER[2], 0.3] } : null });
+    var d = overlay.width / (overlay.clientWidth || 1);
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    if (bur && st.blick === 0) {
+      var p = view.project(0.14, 3.2, 0), tr = S.STOFFE[titrant()];
+      octx.font = '500 ' + (11 * d) + 'px ' + st.font; octx.fillStyle = '#d4d4d8'; octx.textAlign = 'left'; octx.textBaseline = 'middle';
+      octx.fillText(tr.name + (st.mode === 1 ? ', ' + konz(st.ct) : ''), (p.x + 8) * d, p.y * d);
+    }
+  }
+
+  // ---------- Diagramme
+  function base(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), Wd = cv.width, H = cv.height, d = Wd / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement);
+    st.font = cs.getPropertyValue('--font') || 'sans-serif';
+    ctx.clearRect(0, 0, Wd, H); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.font = (12 * d) + 'px ' + st.font;
+    return { ctx: ctx, W: Wd, H: H, d: d, l: m.l * d, r: Wd - m.r * d, t: m.t * d, b: H - m.b * d, axis: cs.getPropertyValue('--z300').trim(), grid: cs.getPropertyValue('--z200').trim(), text: cs.getPropertyValue('--z600').trim(),
+      strong: cs.getPropertyValue('--z900').trim(), line: cs.getPropertyValue('--accent-600').trim(), soft: cs.getPropertyValue('--accent-200').trim(), mute: cs.getPropertyValue('--z500').trim(), bg: cs.getPropertyValue('--surface').trim() };
+  }
+  function zug(c, X, Y, xs, ys, color, width, dash, bis, yBis) {
+    var ctx = c.ctx, i, on = false;
+    ctx.save(); ctx.beginPath(); ctx.rect(c.l, c.t - 2 * c.d, c.r - c.l + 2 * c.d, c.b - c.t + 3 * c.d); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = width * c.d; ctx.setLineDash(dash ? [5 * c.d, 4 * c.d] : []); ctx.beginPath();
+    for (i = 0; i < xs.length; i++) { if (bis !== undefined && xs[i] > bis) break; if (isNaN(ys[i])) { on = false; continue; } if (on) ctx.lineTo(X(xs[i]), Y(ys[i])); else ctx.moveTo(X(xs[i]), Y(ys[i])); on = true; }
+    if (bis !== undefined && on && i < xs.length) ctx.lineTo(X(bis), Y(yBis === undefined ? cur.r.pH : yBis));
+    ctx.stroke(); ctx.restore();
+  }
+  function punkt(c, x, y, color, r) { var ctx = c.ctx; ctx.fillStyle = c.bg; ctx.beginPath(); ctx.arc(x, y, (r + 1.5) * c.d, 0, 6.2832); ctx.fill(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r * c.d, 0, 6.2832); ctx.fill(); }
+  function schild(c, x, y, text, align) {
+    var ctx = c.ctx, w = ctx.measureText(text).width;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    x = align === 'right' ? x - w - 8 * c.d : x + 8 * c.d; x = Math.max(c.l + 2 * c.d, Math.min(c.r - w - 2 * c.d, x)); y = Math.max(c.t + 8 * c.d, Math.min(c.b - 8 * c.d, y));
+    ctx.globalAlpha = 0.8; ctx.fillStyle = c.bg; ctx.fillRect(x - 2 * c.d, y - 8 * c.d, w + 4 * c.d, 16 * c.d); ctx.globalAlpha = 1; ctx.fillStyle = c.strong; ctx.fillText(text, x, y);
+  }
+  function indFarbe(key, pH, grund) {                    // Farbe des Indikators auf hellem oder dunklem Grund (farblos = Grund)
+    var i = S.INDIKATOREN[key], a = S.anteilBasisch(pH, S.umschlag(key, st.satz).pk);
+    return i.klar ? grund.map(function (g, k) { return g + (i.basisch[k] - g) * a; }) : S.farbe(key, pH, st.satz);
+  }
+  function drawCurve() {
+    var c = base('c-curve', { l: 34, r: 10, t: 22, b: 38 }), ctx = c.ctx, d = c.d, K = cur.kurve, x0, x1, ticks = [], v, i;
+    if (st.mode === 0) { x0 = -8; x1 = Math.log10(5); for (v = -8; v <= 0; v += (c.r - c.l < 330 * d ? 2 : 1)) ticks.push([v, v === 0 ? '1' : '10' + hoch(v)]); }
+    else { x0 = 0; x1 = xmax(); var stp = x1 / 5, e = Math.pow(10, Math.floor(Math.log10(stp))), mm = stp / e; stp = (mm < 1.5 ? 1 : mm < 3.5 ? 2 : mm < 7.5 ? 5 : 10) * e; for (v = 0; v <= x1 * 1.0001; v += stp) ticks.push([v, loose(+v.toPrecision(6))]); }
+    var X = function (x) { return c.l + (c.r - c.l) * (x - x0) / (x1 - x0); }, Y = function (y) { return c.b - (c.b - c.t) * y / 14; };
+    // Bänder: Pufferbereich und Umschlagbereich des Indikators
+    if (st.mode === 1) cur.tit.baender.forEach(function (b) { ctx.fillStyle = c.soft; ctx.globalAlpha = 0.45; ctx.fillRect(X(b.x0), Y(b.pk + 1), X(b.x1) - X(b.x0), Y(b.pk - 1) - Y(b.pk + 1)); ctx.globalAlpha = 1; });
+    if (st.mode === 2) { var pkp = S.pksVon(PUFFER[st.paar].paar, cur.sz)[PUFFER[st.paar].stufe]; ctx.fillStyle = c.soft; ctx.globalAlpha = 0.45; ctx.fillRect(c.l, Y(pkp + 1), c.r - c.l, Y(pkp - 1) - Y(pkp + 1)); ctx.globalAlpha = 1; }
+    ctx.lineWidth = d; ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (v = 0; v <= 14; v += 2) { ctx.strokeStyle = v === 7 ? c.axis : c.grid; if (v > 0) { ctx.beginPath(); ctx.moveTo(c.l, Y(v)); ctx.lineTo(c.r, Y(v)); ctx.stroke(); } ctx.fillText(String(v), c.l - 6 * d, Y(v)); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.strokeStyle = c.grid;
+    ticks.forEach(function (t) { var x = X(t[0]); ctx.beginPath(); ctx.moveTo(x, c.b); ctx.lineTo(x, c.b + 4 * d); ctx.stroke(); ctx.fillText(t[1], x, c.b + 6 * d); });
+    ctx.strokeStyle = c.axis; ctx.beginPath(); ctx.moveTo(c.l, c.t); ctx.lineTo(c.l, c.b); ctx.lineTo(c.r, c.b); ctx.stroke();
+    ctx.fillText(st.mode === 0 ? 'Konzentration c₀ in mol/L' : (st.mode === 1 ? 'zugegebene ' + S.STOFFE[titrant()].name + ' in mL' : 'zugegebene ' + S.STOFFE[titrant()].name + ' in mol'), 0.5 * (c.l + c.r), c.b + 22 * d);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('pH-Wert', c.l - 28 * d, c.t - 8 * d);
+    if (st.ind) {                                          // Umschlagbereich als Farbstreifen an der pH-Achse
+      var u = S.umschlag(st.ind, st.satz), g = ctx.createLinearGradient(0, Y(u.bereich[0] - 0.6), 0, Y(u.bereich[1] + 0.6)), grund = c.bg.indexOf('oklch(14') === 0 ? [0.1, 0.1, 0.12] : [1, 1, 1];
+      for (i = 0; i <= 8; i++) g.addColorStop(i / 8, css(indFarbe(st.ind, u.bereich[0] - 0.6 + (u.bereich[1] - u.bereich[0] + 1.2) * i / 8, grund)));
+      ctx.fillStyle = g; ctx.fillRect(c.l + d, Y(u.bereich[1] + 0.6), 7 * d, Y(u.bereich[0] - 0.6) - Y(u.bereich[1] + 0.6));
+      ctx.strokeStyle = c.mute; ctx.setLineDash([2 * d, 3 * d]); [0, 1].forEach(function (k) { ctx.beginPath(); ctx.moveTo(c.l, Y(u.bereich[k])); ctx.lineTo(c.r, Y(u.bereich[k])); ctx.stroke(); }); ctx.setLineDash([]);
+    }
+    var jetzt = st.mode === 0 ? Math.log10(st.c) : st.x, leg = [];
+    if (st.mode === 0) {
+      zug(c, X, Y, K.X, K.Y2, c.mute, 1.5, true); zug(c, X, Y, K.X, K.Y, c.line, 2.2);
+      leg = [[c.line, 'exakt', 'line'], [c.mute, 'Näherungsformel', 'dash']];
+    } else if (st.mode === 1) {
+      if (st.showAll) zug(c, X, Y, K.X, K.Y, c.mute, 1.2);
+      zug(c, X, Y, K.X, K.Y, c.line, 2.2, false, st.x);
+      cur.tit.marks.forEach(function (m) {
+        if (!st.showAll && m.x > st.x + 1e-9) return;
+        ctx.strokeStyle = c.mute; ctx.lineWidth = d; ctx.setLineDash([4 * d, 3 * d]); ctx.beginPath(); ctx.moveTo(X(m.x), c.b); ctx.lineTo(X(m.x), Y(m.pH)); ctx.lineTo(c.l, Y(m.pH)); ctx.stroke(); ctx.setLineDash([]);
+        punkt(c, X(m.x), Y(m.pH), m.art === 'ep' ? c.strong : c.line, 3.5);
+        schild(c, X(m.x), Y(m.pH) + (m.art === 'ep' ? 12 : -12) * d, (m.art === 'ep' ? 'Äquivalenzpunkt, pH ' : 'Halbäquivalenzpunkt, pH ') + num(m.pH, 2), m.x > 0.6 * x1 ? 'right' : 'left');
+      });
+      leg = [[c.line, 'pH-Wert im Glas', 'line']].concat(cur.tit.baender.length ? [[c.soft, 'Pufferbereich pK_S ± 1']] : []);
+    } else {
+      zug(c, X, Y, K.X, K.Y2, c.mute, 1.5, false, st.showAll ? undefined : st.x, st.x > 0 ? S.ph(S.mischen([{ stoff: titrant(), n: st.x }, { V: 1 }])).pH : 7);
+      if (st.showAll) zug(c, X, Y, K.X, K.Y, c.soft, 1.5);
+      zug(c, X, Y, K.X, K.Y, c.line, 2.2, false, st.x);
+      if (st.x > 0) punkt(c, X(st.x), Y(K.Y2[Math.round(150 * st.x / x1)]), c.mute, 3);
+      leg = [[c.line, 'Puffer', 'line'], [c.mute, 'reines Wasser', 'line'], [c.soft, 'Pufferbereich pK_S ± 1']];
+    }
+    if (st.ind) leg.push([css(S.INDIKATOREN[st.ind].basisch), 'Umschlag ' + S.INDIKATOREN[st.ind].name.replace(/ \(.*/, '')]);
+    punkt(c, X(jetzt), Y(cur.r.pH), c.line, 5);
+    setLegend('curve-legend', leg);
+  }
+  function drawInd() {
+    var c = base('c-ind', { l: 8, r: 8, t: 6, b: 22 }), ctx = c.ctx, d = c.d, x, grund = c.bg.indexOf('oklch(14') === 0 ? [0.1, 0.1, 0.12] : [1, 1, 1], X = function (p) { return c.l + (c.r - c.l) * p / 14; }, v;
+    if (st.ind) for (x = Math.floor(c.l); x < c.r; x++) { ctx.fillStyle = css(indFarbe(st.ind, 14 * (x - c.l) / (c.r - c.l), grund)); ctx.fillRect(x, c.t + 10 * d, 1.5, c.b - c.t - 10 * d); }
+    ctx.strokeStyle = c.axis; ctx.lineWidth = d; ctx.strokeRect(c.l, c.t + 10 * d, c.r - c.l, c.b - c.t - 10 * d);
+    ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (v = 0; v <= 14; v += 2) ctx.fillText(String(v), X(v), c.b + 4 * d);
+    if (st.ind) { var u = S.umschlag(st.ind, st.satz).bereich; ctx.strokeStyle = c.strong; ctx.lineWidth = 1.5 * d; ctx.beginPath(); ctx.moveTo(X(u[0]), c.t + 10 * d); ctx.lineTo(X(u[0]), c.b); ctx.moveTo(X(u[1]), c.t + 10 * d); ctx.lineTo(X(u[1]), c.b); ctx.stroke(); }
+    var px = X(Math.max(0, Math.min(14, cur.r.pH)));
+    ctx.fillStyle = c.strong; ctx.beginPath(); ctx.moveTo(px, c.t + 10 * d); ctx.lineTo(px - 6 * d, c.t); ctx.lineTo(px + 6 * d, c.t); ctx.closePath(); ctx.fill();
+  }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.innerHTML = fm(it[1]); if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function setValues(id, rows) { html(id, rows.map(function (r) { return '<li><span>' + r[0] + '</span><span>' + r[1] + '</span></li>'; }).join('')); }
+
+  // ---------- Texte und Tabellen
+  function naehe() {
+    if (st.mode === 0) return S.einzel(st.stoff, st.c, cur.sz);
+    if (st.mode === 1) return S.naeheTitration(st.stoff, st.c, 0.010, st.ct, st.x / 1000, cur.sz);
+    var P = PUFFER[st.paar]; return S.naehePuffer(S.pksVon(P.paar, cur.sz)[P.stufe], st.ca, st.cb, st.x, st.zu);
+  }
+  function anteilAb() {                                   // Anteil der Teilchen des ersten Paares, die nicht mehr in der Ausgangsform sind (nur Modus „Lösung“)
+    var s = S.STOFFE[st.stoff]; if (!s.paar) return null;
+    var f = cur.r.formen[s.paar], k0 = s.fehlt || 0; return { teil: 1 - f[k0] / cur.m.paare[s.paar], auf: s.art === 'wb' };
+  }
+  function texte() {
+    var r = cur.r, p = cur.plan, s = S.STOFFE[st.stoff], n = naehe(), rows, note = '', ab, P = PUFFER[st.paar], tr = S.STOFFE[titrant()];
+    html('h-curve', st.mode === 0 ? 'pH-Wert bei jeder Konzentration' : (st.mode === 1 ? 'Titrationskurve' : 'Puffer: pH-Wert beim Zugeben'));
+    // Zahlen unter der Kurve
+    if (st.mode === 0) {
+      ab = anteilAb();
+      rows = [['Lösung', s.name + ', <i>c</i>₀ = ' + konz(st.c)], ['pH-Wert', num(r.pH, 2)]];
+      if (ab && (s.art === 'ws' || s.art === 'wb' || s.art === 'ss')) rows.push([ab.auf ? 'Anteil, der ein Proton aufgenommen hat' : 'Anteil, der sein Proton abgegeben hat', ab.teil > 0.9995 ? 'praktisch 100 %' : loose(100 * ab.teil, ab.teil < 0.1 ? 2 : 1) + ' %']);
+    } else if (st.mode === 1) {
+      rows = [['Vorlage', '10 mL ' + s.name + ', ' + konz(st.c)], ['Maßlösung', tr.name + ', ' + konz(st.ct)], ['zugegeben', num(st.x, 2) + ' mL'], ['pH-Wert', num(r.pH, 2)], ['<i>n</i>(Säure) = <i>n</i>(Base) bei', num(cur.tit.V1, 2) + ' mL' + (cur.tit.n > 1 ? ' <small>(erstes Proton)</small>' : '')]];
+    } else {
+      var w = st.x > 0 ? S.ph(S.mischen([{ stoff: titrant(), n: st.x }, { V: 1 }])).pH : 7, p0 = phBei(0);
+      rows = [['Puffer', P.name + ': ' + loose(st.ca) + ' und ' + loose(st.cb) + ' mol in 1 L'], ['zugegeben', loose(st.x) + ' mol ' + tr.name], ['pH-Wert im Puffer', num(r.pH, 2) + ' <small>(vorher ' + num(p0, 2) + ')</small>'],
+        ['dieselbe Zugabe in 1 L reinem Wasser', st.x > 0 ? 'pH ' + num(w, 2) + ' <small>(vorher 7,00)</small>' : 'noch nichts zugegeben']];
+    }
+    setValues('v-now', rows);
+    // exakt und Näherung
+    rows = [['exakt (Ladungsbilanz)', num(r.pH, 2)]];
+    if (n) {
+      var dv = n.pH - r.pH;
+      rows.push(['Näherung: ' + fm(n.text), num(n.pH, 2)], ['Abweichung der Näherung', Math.abs(dv) < 0.005 ? '0,00' : (dv > 0 ? '+' : '−') + num(Math.abs(dv), 2)]);
+      if (Math.abs(dv) > 0.05) {
+        ab = st.mode === 0 ? anteilAb() : null;
+        note = 'Die Näherung liegt hier daneben. ' + (st.mode === 0 && (s.art === 'ss' || s.art === 'sb') && st.c < 2e-6 ? 'So stark verdünnt liefert das Wasser selbst einen spürbaren Teil der H₃O⁺ und OH⁻.' :
+          st.stoff === 'H2SO4' && st.mode === 0 ? 'Die Formel zählt nur das erste Proton. Die zweite Stufe gibt weitere Protonen ab.' :
+          ab && ab.teil > 0.05 ? 'Die Formel setzt voraus, dass nur wenige Teilchen reagiert haben. Hier sind es schon ' + loose(100 * ab.teil, 0) + ' %.' :
+          st.mode === 2 ? 'Der Puffer ist fast erschöpft.' : 'Ihre Annahmen passen an dieser Stelle nicht mehr.');
+      }
+    } else {
+      rows.push(['Näherung', 'keine']);
+      note = st.mode === 2 ? 'Der Puffer ist erschöpft: Ein Partner ist verbraucht. Die Puffergleichung gilt nicht mehr.' : (st.mode === 1 ? 'Für die Titration eines Stoffs mit mehreren Stufen gibt es keine einfache Formel für die ganze Kurve.' : 'Dieser Stoff kann Protonen abgeben und aufnehmen (Ampholyt). Dafür nennt das Skript keine Näherungsformel.');
+    }
+    rows.push(['<i>c</i>(H₃O⁺)', sci(r.h) + ' mol/L'], ['<i>c</i>(OH⁻)', sci(r.oh) + ' mol/L'], ['pOH = 14 − pH', num(14 - r.pH, 2)]);
+    html('ph-tab', '<tr><th>Rechnung</th><th class="num">pH-Wert</th></tr>' + rows.map(function (q, i) { return '<tr' + (i === 0 ? ' class="now"' : '') + '><td>' + q[0] + '</td><td class="num">' + q[1] + '</td></tr>'; }).join(''));
+    html('ph-note', note);
+    // Balken
+    html('bars', Object.keys(cur.m.paare).filter(function (k) { return cur.m.paare[k] > 0; }).map(function (key) {
+      var f = r.formen[key].map(function (v) { return v / cur.m.paare[key]; }), nm = S.PAARE[key].formen, pk = S.pksVon(key, cur.sz);
+      return '<div><div class="bar" role="img" aria-label="Anteile der Formen">' + f.map(function (v, k) { return '<span style="flex:' + Math.max(0, v).toFixed(5) + ' 0 0;background:' + STUFE[k] + '"></span>'; }).join('') + '</div>' +
+        '<p class="small">' + f.map(function (v, k) { return '<span class="chip" style="background:' + STUFE[k] + '"></span><b>' + nm[k] + '</b> ' + (v > 0.9995 ? 'praktisch 100' : v < 5e-5 ? 'praktisch 0' : loose(100 * v, v < 0.1 || v > 0.9 ? 2 : 1)) + ' %'; }).join(' &nbsp; ') +
+        '<br>p<i>K</i><sub>S</sub> ' + pk.map(function (v) { return loose(v, 2); }).join(' / ') + '</p></div>';
+    }).join('') || '<p class="small">In dieser Lösung gibt es kein Säure-Base-Paar außer dem Wasser selbst.</p>');
+    // Teilchen zählen
+    var ar = S.arten(cur.m, r).filter(function (a) { return a.c > 0; }).sort(function (a, b) { return b.c - a.c; });
+    html('count', '<tr><th>Teilchen</th><th class="num">mol/L</th><th class="num">Stück je Liter</th><th class="num">im Bild (Mittel)</th></tr>' +
+      '<tr><td>H₂O <small>(nicht gezeichnet)</small></td><td class="num">55,5</td><td class="num">' + sci(55.51 * G.NA) + '</td><td class="num">' + sci(p.wasser) + '</td></tr>' +
+      ar.map(function (a) { var b = a.c * p.scale; return '<tr><td>' + a.formel + '</td><td class="num">' + sci(a.c) + '</td><td class="num">' + sci(a.c * G.NA) + '</td><td class="num">' + (b >= 0.05 ? loose(b, b < 20 ? 1 : 0) : (1 / b > 1e9 ? 'praktisch nie' : 'eines in ' + loose(+(1 / b).toPrecision(2), 0) + ' Bildern')) + '</td></tr>'; }).join(''));
+    // Indikator
+    if (st.ind) {
+      var I = S.INDIKATOREN[st.ind], u = S.umschlag(st.ind, st.satz), a = S.anteilBasisch(r.pH, u.pk);
+      html('ind-text', '<b>' + I.name + ':</b> ' + I.worte[0] + ' unter pH ' + loose(u.bereich[0]) + ', ' + I.worte[1] + ' über pH ' + loose(u.bereich[1]) + ' (' + (st.satz === 'lit' && I.lit ? 'Literaturwert' : 'Tabelle im Skript') + '). ' +
+        'Bei pH ' + num(r.pH, 2) + ' liegen ' + (a > 0.995 ? 'praktisch 100' : a < 0.005 ? 'praktisch 0' : loose(100 * a, 0)) + ' % in der Form „' + I.worte[1] + '“ vor.' + (st.satz === 'lit' && !I.lit ? ' Für diesen Indikator gibt es hier nur die Werte aus dem Skript.' : ''));
+    } else html('ind-text', 'Kein Indikator gewählt. Die Flüssigkeit bleibt farblos.');
+    // Bildunterschrift
+    var fallText = { brezel: 'Brezellauge: 40 g Natriumhydroxid je Liter, rund 4 %. Mit <i>M</i> = 40 g/mol ist das 1 mol/L. ', salmiak: 'Salmiakgeist: 34 g Ammoniak je Liter. Mit <i>M</i> = 17 g/mol sind das 2 mol/L. ',
+      ameise: 'Ameisensäure zum Entkalken, verdünnt auf 23 g je Liter. Mit <i>M</i> = 46 g/mol sind das 0,5 mol/L. ', phosphat: 'Phosphatpuffer: 0,05 mol Natriumdihydrogenphosphat und 0,10 mol Dinatriumhydrogenphosphat in 1 L. ' };
+    html('caption', (fallText[st.fall] || '') + 'Gezeichnet sind nur die gelösten Teilchen aus einem Würfel mit ' + laenge(p.kante) + ' Kante, stark vergrößert. Darin wären noch ' + (p.wasser < 1e6 ? loose(+p.wasser.toPrecision(2), 0) : sci(p.wasser)) + ' Wassermoleküle.');
+    // Knöpfe
+    var leer = st.mode > 0 && st.x >= xmax() - 1e-9;
+    $('go').textContent = st.run ? 'Anhalten' : (st.mode === 1 && !leer ? 'Titrieren' : 'Teilchen bewegen');
+    $('step').disabled = st.mode === 0 || leer || !!st.drop;
+    $('step').textContent = st.mode === 2 ? '+ ' + loose(PSTEP[st.pstep]) + ' mol' : (st.mode === 1 ? '+ ' + loose(+schrittweite().toPrecision(3)) + ' mL' : '+ 1 Schritt');
+    if (st.mode === 1) html('tit-text', 'In der Bürette ist ' + tr.name + '. ' + (S.stufen(st.stoff).sauer ? 'Säuren werden mit Lauge titriert.' : 'Basen werden mit Säure titriert.'));
+  }
+  function live() {                                       // Zahlen im Bild; ändern sich, während die Teilchen springen
+    var r = cur.r, z = cur.z, hud = $('hud').children, tr = S.STOFFE[titrant()], teile = [], el = {}, ep = false;
+    hud[0].textContent = 'pH ' + num(r.pH, 2);
+    hud[1].textContent = st.mode === 0 ? S.STOFFE[st.stoff].formel + ', ' + konz(st.c) : (st.mode === 1 ? 'V(' + tr.formel + ') = ' + num(st.x, 2) + ' mL' : '+ ' + loose(st.x) + ' mol ' + tr.formel);
+    hud[2].textContent = 'Würfel: ' + laenge(cur.plan.kante);
+    if (st.mode === 1) cur.tit.marks.forEach(function (m) { if (m.art === 'ep' && Math.abs(m.x - st.x) < 0.5 * schrittweite() + 1e-9) ep = true; });
+    $('badge').textContent = ep ? 'Äquivalenzpunkt' : (st.mode > 0 && st.x >= xmax() - 1e-9 ? (st.mode === 1 ? 'Bürette leer' : 'Ende der Zugabe') : (r.pH < 6.5 ? 'sauer' : r.pH > 7.5 ? 'basisch' : 'neutral'));
+    function zaehl(name, n, typ, k) { if (n > 0) { teile.push(name + ' ' + n); MOD[typ][Math.min(MOD[typ].length - 1, k)].forEach(function (a) { el[a[7]] = 1; }); } }
+    cur.plan.paare.forEach(function (q) { z.n[q.key].forEach(function (n, k) { zaehl(S.PAARE[q.key].formen[k], n, q.key, k); }); });
+    zaehl('Na⁺', cur.plan.na, 'Na', 0); zaehl('Cl⁻', cur.plan.cl, 'Cl', 0); zaehl('H₃O⁺', z.nH, 'H3O', 0); zaehl('OH⁻', z.nOH, 'OH', 0);
+    html('count-note', 'Im Bild gerade: ' + (teile.join(' · ') || 'kein gelöstes Teilchen') + '. Die häufigste Art ist 200-mal gezeichnet.');
+    setLegend('models', Object.keys(EL).filter(function (k) { return el[k]; }).map(function (k) { return [css(EL[k][0]), (k === 'Na' ? 'Na⁺' : k) + ' ' + EL[k][2]]; }));
+  }
+
+  // ---------- Bedienung
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max };
+    box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn'; minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); box.appendChild(head); box.appendChild(row);
+    function show(text) { var v = +inp.value; out.textContent = text || fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * step) / step) * step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); }); plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v, text) { inp.value = v; show(text); };
+    api.range = function (lo, hi) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  function knoepfe(host, n, id, text, klick) {
+    var box = $(host), ids = [], i; box.textContent = '';
+    for (i = 0; i < n; i++) { var b = document.createElement('button'); b.type = 'button'; b.id = id + '-' + i; b.innerHTML = text(i); if (box.className.indexOf('seg') < 0) b.className = 'choice'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', klick.bind(null, i)); box.appendChild(b); ids.push(b.id); }
+    return ids;
+  }
+  function naechsterStop(list, c) { var best = 0, i; for (i = 1; i < list.length; i++) if (Math.abs(Math.log(list[i] / c)) < Math.abs(Math.log(list[best] / c))) best = i; return best; }
+  var sl = {}, ids = {};
+  function halt() { st.run = false; st.auto = false; st.drop = null; }
+  function aendern(ohneFall) { if (!ohneFall) st.fall = null; if (st.mode === 1) st.c = Math.max(0.001, Math.min(1, st.c)); st.x = 0; halt(); rechne(false); zeigeWahl(); }
+  function stoffListe() {
+    var L = LISTE[st.mode === 1 ? 1 : 0];
+    if (L.indexOf(st.stoff) < 0) st.stoff = 'CH3COOH';
+    ids.stoff = knoepfe('stoffe', L.length, 'stoff', function (i) { var s = S.STOFFE[L[i]]; return s.formel + '<small>' + s.name.replace('Natrium', 'Na-').replace(/(säure|chlorid|carbonat|acetat|lauge)$/, '&shy;$1') + '</small>'; }, function (i) { st.stoff = L[i]; aendern(); });
+  }
+  function zeigeWahl() {
+    var L = LISTE[st.mode === 1 ? 1 : 0], i;
+    press(['mode-0', 'mode-1', 'mode-2'], st.mode);
+    $('blk-stoff').hidden = st.mode === 2; $('blk-tit').hidden = st.mode !== 1; $('blk-puf').hidden = st.mode !== 2;
+    html('h-stoff', st.mode === 1 ? 'Vorlage (10 mL)' : 'Stoff');
+    press(ids.stoff, L.indexOf(st.stoff)); press(ids.paar, st.paar); press(ids.ind, INDS.indexOf(st.ind)); press(ids.fall, FAELLE.map(function (f) { return f[0]; }).indexOf(st.fall));
+    press(['zu-0', 'zu-1'], st.zu === 'saeure' ? 0 : 1); press(['satz-0', 'satz-1'], st.satz === 'lit' ? 1 : 0); press(['view-0', 'view-1'], st.blick); press(['tempo-0', 'tempo-1', 'tempo-2'], st.tempo);
+    press(ids.pstep, st.pstep); press(ids.tstep, st.tstep);
+    if (st.mode === 1) { sl.c.range(15, 24); for (i = 0; i < 4; i++) $('tstep-' + i).innerHTML = (i === 0 ? 'Tropfen, ' : '') + loose(+(TSTEP[i] * st.c * 10 / st.ct).toPrecision(3)) + ' mL'; } else sl.c.range(0, 26);
+    sl.c.set(naechsterStop(STOPS, st.c), konz(st.c)); sl.ct.set(naechsterStop(CT, st.ct)); sl.ca.set(naechsterStop(CT, st.ca), loose(st.ca) + ' mol'); sl.cb.set(naechsterStop(CT, st.cb), loose(st.cb) + ' mol');
+    var P = PUFFER[st.paar]; $('s-ca').querySelector('label').textContent = 'Säure: ' + S.STOFFE[P.s].formel; $('s-cb').querySelector('label').textContent = 'Base: ' + S.STOFFE[P.b].formel;
+  }
+  function fall(key) {
+    if (key === 'kalk') { $('card-kalk').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (key === 'brezel') { st.mode = 0; st.stoff = 'NaOH'; st.c = 1; }
+    else if (key === 'salmiak') { st.mode = 0; st.stoff = 'NH3'; st.c = 2; }
+    else if (key === 'ameise') { st.mode = 0; st.stoff = 'HCOOH'; st.c = 0.5; }
+    else { st.mode = 2; st.paar = 3; st.ca = 0.05; st.cb = 0.10; st.zu = 'saeure'; st.pstep = 0; }
+    st.fall = key; stoffListe(); aendern(true);
+  }
+  function tropfen() {                                    // ein Schritt Zugabe: Tropfen fällt, dann ändert sich die Mischung
+    if (st.mode === 0 || st.drop || st.x >= xmax() - 1e-9) return;
+    if (calm) { landen(); return; }
+    st.drop = { t: 0, dauer: Math.min(0.32, 0.28 / TEMPO[st.tempo] + 0.06) }; st.dirty.kugeln = true;
+  }
+  function landen() {
+    var lief = st.run, auto = st.auto;
+    st.drop = null; st.x = Math.min(xmax(), +(st.x + schrittweite()).toPrecision(10));
+    rechne(true); st.run = lief; st.auto = auto && st.x < xmax() - 1e-9; st.wait = 0.3 / TEMPO[st.tempo];
+    if (auto && !st.auto) st.dirty.text = true;
+  }
+  function go() {
+    st.run = !st.run; st.auto = st.run && st.mode === 1 && st.x < xmax() - 1e-9; st.wait = 0;
+    st.dirty.text = true;
+  }
+  function reset() { st.x = 0; halt(); rechne(false); }
+
+  // Knöpfe und Regler anlegen
+  ids.fall = knoepfe('faelle', FAELLE.length, 'fall', function (i) { return FAELLE[i][1]; }, function (i) { fall(FAELLE[i][0]); });
+  ids.paar = knoepfe('paare', PUFFER.length, 'paar', function (i) { return PUFFER[i].name; }, function (i) { st.paar = i; aendern(); });
+  ids.ind = knoepfe('inds', INDS.length, 'ind', function (i) { return INDS[i] ? S.INDIKATOREN[INDS[i]].name.replace('(erster Umschlag)', '<small>erster Umschlag</small>').replace('(zweiter Umschlag)', '<small>zweiter Umschlag</small>') : 'ohne'; },
+    function (i) { st.ind = INDS[i]; press(ids.ind, i); st.dirty.chart = st.dirty.text = true; });
+  ids.tstep = knoepfe('tit-steps', 4, 'tstep', function () { return ''; }, function (i) { st.tstep = i; press(ids.tstep, i); st.dirty.text = true; });
+  ids.pstep = knoepfe('puf-steps', 3, 'pstep', function (i) { return loose(PSTEP[i]) + ' mol'; }, function (i) { st.pstep = i; press(ids.pstep, i); st.dirty.text = true; });
+  sl.c = mkSlider('s-c', 'd-c', 'Konzentration <i>c</i>₀', 0, 26, 1, 21, function (v) { return konz(STOPS[v]); }, function (v) { st.c = STOPS[v]; aendern(); });
+  sl.ct = mkSlider('s-ct', 'd-ct', 'Konzentration der Maßlösung', 0, 6, 1, 3, function (v) { return konz(CT[v]); }, function (v) { st.ct = CT[v]; aendern(); });
+  sl.ca = mkSlider('s-ca', 'd-ca', 'Säure', 0, 6, 1, 3, function (v) { return loose(CT[v]) + ' mol'; }, function (v) { st.ca = CT[v]; aendern(); });
+  sl.cb = mkSlider('s-cb', 'd-cb', 'Base', 0, 6, 1, 3, function (v) { return loose(CT[v]) + ' mol'; }, function (v) { st.cb = CT[v]; aendern(); });
+  [0, 1, 2].forEach(function (i) {
+    $('mode-' + i).addEventListener('click', function () { st.mode = i; stoffListe(); aendern(); });
+    $('tempo-' + i).addEventListener('click', function () { st.tempo = i; press(['tempo-0', 'tempo-1', 'tempo-2'], i); });
+  });
+  [0, 1].forEach(function (i) {
+    $('zu-' + i).addEventListener('click', function () { st.zu = i ? 'base' : 'saeure'; aendern(st.fall === 'phosphat' && i === 0); });
+    $('satz-' + i).addEventListener('click', function () { st.satz = i ? 'lit' : 'skript'; rechne(false); zeigeWahl(); });
+    $('view-' + i).addEventListener('click', function () { st.blick = i; press(['view-0', 'view-1'], i); });
+  });
+  $('show-teil').addEventListener('change', function () { st.showTeil = this.checked; st.dirty.kugeln = true; });
+  $('show-all').addEventListener('change', function () { st.showAll = this.checked; st.dirty.chart = true; });
+  $('go').addEventListener('click', go); $('step').addEventListener('click', tropfen); $('reset').addEventListener('click', reset);
+  $('try-0').addEventListener('click', function () { st.mode = 0; st.stoff = 'HCl'; st.c = 0.1; stoffListe(); aendern(); });
+  $('try-1').addEventListener('click', function () { st.mode = 0; st.stoff = 'CH3COOH'; st.c = 0.1; stoffListe(); aendern(); });
+  $('try-2').addEventListener('click', function () { fall('phosphat'); });
+  $('try-3').addEventListener('click', function () { st.mode = 1; st.stoff = 'CH3COOH'; st.c = 0.1; st.ct = 0.1; st.ind = 'methylorange'; stoffListe(); aendern(); });
+  // Entkalken: reine Stoffmengen-Rechnung mit M(CaCO₃) = 100 g/mol
+  var kalk = { m: 30, c: 2 };
+  function kalkText() { var n = kalk.m / S.M_GANZ.CaCO3; setValues('v-kalk', [['<i>n</i>(CaCO₃) = <i>m</i> / <i>M</i>', loose(n) + ' mol'], ['<i>n</i>(HCl) = 2 · <i>n</i>(CaCO₃)', loose(2 * n) + ' mol'], ['<i>V</i>(HCl) = <i>n</i> / <i>c</i>', loose(2 * n / kalk.c) + ' L']]); }
+  mkSlider('s-kalk', 'd-kalk', 'Masse Kalk', 10, 200, 10, 30, function (v) { return v + ' g'; }, function (v) { kalk.m = v; kalkText(); });
+  mkSlider('s-hcl', 'd-hcl', 'Konzentration der Salzsäure', 0.5, 5, 0.5, 2, function (v) { return loose(v) + ' mol/L'; }, function (v) { kalk.c = v; kalkText(); });
+  kalkText();
+  // Tabellen mit den Zahlenwerten
+  html('facts', '<tr><th>Säure</th><th class="num">p<i>K</i><sub>S</sub> Skript</th><th class="num">Literatur</th></tr>' + Object.keys(S.PAARE).map(function (k) {
+    var p = S.PAARE[k], f = function (a, lit) { return a.map(function (v, i) { return v < 0 ? (lit ? 'stark' : loose(v, 2)) : loose(v, 2) + (!lit && p.ergaenzt && p.ergaenzt.indexOf(i) >= 0 ? '*' : ''); }).join(' / '); };
+    return '<tr><td>' + p.formen[0] + '<span class="name">' + p.name + '</span></td><td class="num">' + f(p.skript, false) + '</td><td class="num">' + f(p.lit, true) + '</td></tr>';
+  }).join('') + '<tr><td colspan="3"><small>* fehlt in der Tabelle im Skript, Literaturwert</small></td></tr>');
+  html('facts-ind', '<tr><th>Indikator</th><th class="num">Umschlag Skript</th><th class="num">Literatur</th></tr>' + Object.keys(S.INDIKATOREN).map(function (k) {
+    var i = S.INDIKATOREN[k], b = function (r) { return loose(r[0]) + ' bis ' + loose(r[1]); };
+    return '<tr><td>' + i.name.replace(/ \((.*)\)/, '<span class="name">$1</span>') + '<span class="name">' + i.worte[0] + ' → ' + i.worte[1] + '</span></td><td class="num">' + b(i.bereich) + '</td><td class="num">' + (i.lit ? b(i.lit.bereich) : '–') + '</td></tr>';
+  }).join(''));
+
+  function setPanel(open, byUser) {
+    $('app').classList.toggle('closed', !open);
+    $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    st.dirty.chart = true;
+    if (!byUser) return;
+    try { window.localStorage.setItem('saeure-parameter', open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+    if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+      var top = $('panel').offsetTop - $('pin').offsetHeight;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    }
+  }
+  $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+  $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+  try { if (window.localStorage.getItem('saeure-parameter') === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  var drag = null;
+  overlay.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+    try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+    overlay.classList.add('dragging');
+  });
+  overlay.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    st.yaw += (e.clientX - drag.x) * 0.008;
+    if (!drag.touch) st.pitch = Math.max(-0.2, Math.min(1.3, st.pitch + (e.clientY - drag.y) * 0.008));
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  function endDrag() { drag = null; overlay.classList.remove('dragging'); }
+  overlay.addEventListener('pointerup', endDrag); overlay.addEventListener('pointercancel', endDrag);
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', function () { st.dirty.chart = true; }); }
+
+  // ---------- Schleife. Gerechnet und bewegt wird nur nach einem Knopfdruck.
+  var events = [];
+  function frame(ts) {
+    var dt = Math.min(0.05, Math.max(0.001, (ts - st.lastTs) / 1000 || 0.016)), tempo = TEMPO[st.tempo];
+    st.lastTs = ts; st.frames++;
+    fit();
+    if (st.drop) { st.drop.t += dt / st.drop.dauer; st.dirty.kugeln = true; if (st.drop.t >= 1) landen(); }
+    if (st.run) {
+      bewege(dt * Math.min(2, tempo + 0.3));
+      events.length = 0; T.schritt(cur.z, dt * tempo, events); events.forEach(ereignis);
+      st.dirty.kugeln = true;
+      if (events.length || st.frames % 20 === 0) st.dirty.live = true;
+      if (st.auto && !st.drop) { st.wait -= dt; if (st.wait <= 0) tropfen(); }
+    }
+    nachlauf(dt);
+    if (view) zeichne();
+    if (st.dirty.chart) { drawCurve(); drawInd(); st.dirty.chart = false; }
+    if (st.dirty.text) { texte(); st.dirty.text = false; st.dirty.live = true; }
+    if (st.dirty.live) { live(); st.dirty.live = false; }
+    requestAnimationFrame(frame);
+  }
+  if (view) { view.yaw = st.yaw; view.pitch = st.pitch; }
+  stoffListe(); rechne(false); zeigeWahl();
+  requestAnimationFrame(frame);
+  window.__sb = { st: st, cur: function () { return cur; }, view: view, ent: ent, flug: flug, go: go, tropfen: tropfen, reset: reset, fall: fall };
+})();
+</script>
+</body>
+</html>

@@ -63,7 +63,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   (Ladezeit); alle anderen Seiten lädt `App.tsx` erst bei Bedarf. Ob es
   eine Lernkarte oder einen typischen Fehler aus der Adresse gibt, prüfen
   `cards/cardRoute.ts` und `practice.ts`. Hauptmenü `MainNav.tsx`: am Handy
-  Leiste unten (Start, Lernkarten, Fortschritt, Einstellungen), ab `md` oben
+  Leiste unten (Start, Werkzeuge: `werkzeuge.md`, Lernkarten, Fortschritt, Einstellungen), ab `md` oben
   rechts (sonst nichts im Kopf), in Aufgaben ausgeblendet (das X führt zum Thema). Unterseiten
   haben oben `BackLink` („← Ordner", eine Ebene höher; Gebiet, Mischung und
   Klausur-Überblick führen zur Seite ihres Fachs). Die Nummer einer Aufgabe

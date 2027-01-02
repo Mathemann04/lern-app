@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstoffbezeichnungen</title>
+<script>
+// Hell oder dunkel nach der Einstellung der App (wie index.html); bei „Automatisch“ entscheidet das Gerät
+(function () {
+  var theme;
+  try { theme = JSON.parse(localStorage.getItem('rechenweg') || '{}').settings.theme; } catch (e) {}
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+})();
+</script>
+<style>
+/* Schrift Inter wie in der App, aus dem eigenen Ordner (Lizenz: schrift/LICENSE.txt) */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('schrift/inter-greek.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+:root {
+  /* Schema der App „Rechenweg“: Inter, weißer Grund, Zinkgrau, Akzent Cyan.
+     Layout: links Bild und Ergebnisse, rechts eine Leiste mit den Parametern, die sich zuklappen lässt.
+     Auf schmalen Geräten bleibt das Bild oben stehen, die Parameter liegen direkt darunter. */
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --on-accent: #fff;
+  --z50: oklch(98.5% 0 0);
+  --z100: oklch(96.7% 0.001 286.375);
+  --z200: oklch(92% 0.004 286.32);
+  --z300: oklch(87.1% 0.006 286.286);
+  --z500: oklch(55.2% 0.016 285.938);
+  --z600: oklch(44.2% 0.017 285.786);
+  --z700: oklch(37% 0.013 285.805);
+  --z900: oklch(21% 0.006 285.885);
+  --tone-400: oklch(78.9% 0.154 211.53);
+  --tone-500: oklch(71.5% 0.143 215.221);
+  --accent-50: oklch(98.4% 0.019 200.873);
+  --accent-200: oklch(91.7% 0.08 205.041);
+  --accent-600: oklch(60.9% 0.126 221.723);
+  --accent-700: oklch(52% 0.105 223.128);
+  --accent-800: oklch(45% 0.085 224.283);
+  --stage: #05060d;
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: oklch(14.1% 0.005 285.823);
+    --raised: oklch(37% 0.013 285.805);
+    --on-accent: oklch(14.1% 0.005 285.823);
+    --z50: oklch(21% 0.006 285.885);
+    --z100: oklch(27.4% 0.006 286.033);
+    --z200: oklch(31% 0.008 285.9);
+    --z300: oklch(37% 0.013 285.805);
+    --z500: oklch(70.5% 0.015 286.067);
+    --z600: oklch(78% 0.011 286.2);
+    --z700: oklch(87.1% 0.006 286.286);
+    --z900: oklch(96.7% 0.001 286.375);
+    --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+    --accent-600: var(--tone-400);
+    --accent-700: var(--tone-400);
+    --accent-800: oklch(86.5% 0.127 207.078);
+  }
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --surface: oklch(14.1% 0.005 285.823);
+  --raised: oklch(37% 0.013 285.805);
+  --on-accent: oklch(14.1% 0.005 285.823);
+  --z50: oklch(21% 0.006 285.885);
+  --z100: oklch(27.4% 0.006 286.033);
+  --z200: oklch(31% 0.008 285.9);
+  --z300: oklch(37% 0.013 285.805);
+  --z500: oklch(70.5% 0.015 286.067);
+  --z600: oklch(78% 0.011 286.2);
+  --z700: oklch(87.1% 0.006 286.286);
+  --z900: oklch(96.7% 0.001 286.375);
+  --accent-50: color-mix(in oklab, var(--tone-500) 16%, var(--surface));
+  --accent-200: color-mix(in oklab, var(--tone-500) 42%, var(--surface));
+  --accent-600: var(--tone-400);
+  --accent-700: var(--tone-400);
+  --accent-800: oklch(86.5% 0.127 207.078);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--z900); font-family: var(--font);
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html, body { height: 100%; }
+/* Schmal (Handy): eine Spalte. Reihenfolge: Titel, Bild mit Knöpfen (bleibt oben stehen), Parameter, Ergebnisse. */
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.left { display: contents; }
+.head { order: 0; padding: 1rem 1rem 0.5rem; }
+.pin { order: 1; position: sticky; top: 0; z-index: 10; background: var(--surface); padding: 0.5rem 1rem 0.625rem; display: flex; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid var(--z200); }
+.panel { order: 2; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--z50); border-bottom: 1px solid var(--z200); }
+.out { order: 3; padding: 1rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.app.closed .panel { display: none; }
+@media (max-height: 480px) { .pin { position: static; } }
+.pin > :not(.stage), .panel > *, .out > *, .head > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Breit (Tablet quer, Rechner): zwei Spalten, jede blättert für sich. Rechts die Leiste mit den Parametern. */
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; height: 100vh; height: 100dvh; min-height: 0; }
+  .app.closed { grid-template-columns: minmax(0, 1fr); }
+  .left { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-height: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .left > * { width: 100%; max-width: 58rem; margin-left: auto; margin-right: auto; flex: none; }
+  .head, .pin, .out { order: 0; padding: 0; }
+  .pin > :not(.stage), .panel > *, .out > *, .head > * { max-width: none; }
+  .pin { position: static; border-bottom: 0; }
+  .panel { order: 0; overflow-y: auto; min-height: 0; border-bottom: 0; border-left: 1px solid var(--z200); }
+}
+h1 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; hyphens: auto; }
+h2 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
+.lead { color: var(--z600); margin-top: 0.25rem; }
+.small { font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.card { border: 1px solid var(--z200); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 640px) { .card { padding: 1.25rem; } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.choice {
+  min-height: 2.75rem; border-radius: 0.75rem; border: 2px solid var(--z200); padding: 0.375rem 0.5rem;
+  font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z700); transition: border-color 150ms, background-color 150ms;
+}
+.choice:hover { border-color: var(--accent-600); }
+.choice[aria-pressed="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); }
+.stage { position: relative; border-radius: 0.75rem; overflow: hidden; background: var(--stage); aspect-ratio: 3 / 2; margin: 0 auto; width: min(100%, 63vh); }
+@supports (height: 1dvh) { .stage { width: min(100%, 63dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage { width: min(100%, max(16rem, calc((100vh - 14.5rem) * 1.5))); }
+  @supports (height: 1dvh) { .stage { width: min(100%, max(16rem, calc((100dvh - 14.5rem) * 1.5))); } }
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage #overlay { touch-action: pan-y; cursor: grab; }
+.stage #overlay.dragging { cursor: grabbing; }
+.stage .fail { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #e4e4e7; font-size: 0.875rem; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.choice small { display: block; font-weight: 400; font-size: 0.75rem; line-height: 1rem; color: var(--z500); }
+.choice[aria-pressed="true"] small { color: var(--accent-700); }
+.dim { border-top: 1px solid var(--z200); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.dim:first-of-type { border-top: 0; padding-top: 0; }
+.dim h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.dim h3 small { font-weight: 400; color: var(--z500); font-size: 0.875rem; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.runs th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); vertical-align: bottom; }
+.runs td { padding: 0.375rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--z200); vertical-align: top; font-variant-numeric: tabular-nums; }
+.runs td:first-child::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.runs .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
+.facts th { text-align: left; font-weight: 500; color: var(--z600); padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); }
+.facts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--z200); font-variant-numeric: tabular-nums; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 40%; }
+.stage .badge {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.72); border-radius: 0.5rem; padding: 0.25rem 0.5rem;
+}
+.stage .badge:empty { display: none; }
+.caption { text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.field-head label { font-weight: 500; }
+.field-head output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.5rem; }
+.slider input { height: 2.75rem; min-width: 0; flex: 1; cursor: pointer; accent-color: var(--accent-600); margin: 0; }
+.stepbtn {
+  display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border-radius: 0.75rem;
+  border: 2px solid var(--z300); font-size: 1.25rem; line-height: 1; font-weight: 600;
+}
+.stepbtn:disabled { color: var(--z500); opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.primary {
+  flex: 1 1 14rem; border-radius: 0.75rem; background: var(--accent-700); padding: 0.75rem 1rem;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--on-accent);
+}
+.primary:hover { background: var(--accent-800); }
+.secondary {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem;
+  border: 2px solid var(--z300); padding: 0 1rem; font-weight: 500; box-shadow: 0 3px 0 var(--z300);
+}
+.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z300); }
+.seg { display: flex; gap: 0.25rem; border-radius: 0.75rem; background: var(--z100); padding: 0.25rem; }
+.seg button { flex: 1; min-height: 2.25rem; border-radius: 0.5rem; padding: 0.375rem 0.5rem; font-size: 0.875rem; line-height: 1.25; font-weight: 500; color: var(--z600); }
+.seg button:hover { color: var(--z900); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent-700); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--z200); border-radius: 1rem; padding: 0.75rem 1rem; cursor: pointer; }
+.switch span b { display: block; font-weight: 500; }
+.switch span i { display: block; font-style: normal; font-size: 0.875rem; line-height: 1.25rem; color: var(--z500); }
+.switch input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent-700); margin: 0; }
+.values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.values li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.values li span:first-child { color: var(--z600); }
+.values li span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.box { border-radius: 0.75rem; background: var(--z50); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.box ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.result { border-left: 2px solid var(--accent-600); padding-left: 0.75rem; }
+.result p + p { margin-top: 0.25rem; }
+.chart { position: relative; height: 10rem; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.legend span::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.4rem; background: var(--c); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 560px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+[hidden] { display: none !important; }
+.facts th, .facts td { vertical-align: top; }
+#part td:nth-child(n+2), #part th:nth-child(n+2) { white-space: nowrap; text-align: right; padding-right: 0; padding-left: 0.5rem; }
+/* Knöpfe direkt unter dem Bild */
+.pin .actions { flex-wrap: nowrap; gap: 0.5rem; }
+.pin .primary { flex: 1 1 6rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.5rem; }
+.pin .secondary { flex: none; padding: 0 0.75rem; }
+#toggle[aria-expanded="true"] { border-color: var(--accent-600); background: var(--accent-50); color: var(--accent-800); box-shadow: 0 3px 0 var(--accent-600); }
+/* Zahlen im Bild */
+.stage .hud {
+  position: absolute; left: 0.5rem; top: 0.5rem; max-width: calc(100% - 1rem); pointer-events: none; font-size: 0.75rem; line-height: 1.05rem; font-weight: 500;
+  color: #e4e4e7; background: rgba(9, 9, 11, 0.62); border-radius: 0.5rem; padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums;
+}
+.stage .hud:empty { display: none; }
+/* Leiste mit den Parametern */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.iconbtn { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; color: var(--z600); font-size: 1rem; }
+.iconbtn:hover { background: var(--z100); color: var(--z900); }
+.panel .seg button { padding: 0.375rem 0.25rem; }
+.panel .switch { background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.75rem; }
+/* Aufklappbare Abschnitte: in der Leiste (.fold) und als kurze Erklärung in einer Karte (.hint) */
+details.fold { border: 1px solid var(--z200); border-radius: 0.75rem; background: var(--surface); }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 0.625rem 0.875rem; font-weight: 500; list-style: none; border-radius: 0.75rem; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--z500); border-bottom: 2px solid var(--z500); transform: translateY(-2px) rotate(45deg); transition: transform 150ms; }
+details.fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+details.fold > .stack { padding: 0.125rem 0.875rem 0.875rem; gap: 0.625rem; }
+details.fold > ul { margin: 0; padding: 0.125rem 0.875rem 0.875rem 1.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+details.hint > summary { width: fit-content; cursor: pointer; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--accent-700); }
+details.hint[open] > summary { margin-bottom: 0.375rem; }
+details.hint p + p { margin-top: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+.facts td.num, .facts th.num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 0.5rem; }
+.facts tr.now td { background: var(--accent-50); color: var(--accent-800); font-weight: 500; }
+.facts tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent-600); padding-left: 0.375rem; }
+.facts td small, .values small { color: var(--z500); font-weight: 400; font-size: inherit; }
+.switch[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.legend span.dash::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px dashed var(--c); vertical-align: middle; }
+.legend span.line::before { height: 0; width: 0.9rem; border-radius: 0; background: none; border-top: 2px solid var(--c); vertical-align: middle; }
+/* Alles, was man antippt, ist mindestens 44 px hoch */
+.seg button { min-height: 2.75rem; }
+.iconbtn { width: 2.75rem; height: 2.75rem; margin: -0.25rem -0.5rem -0.25rem 0; }
+details.hint > summary { padding: 0.75rem 0.75rem 0.75rem 0; margin: -0.5rem 0 -0.75rem; }
+details.hint[open] > summary { margin-bottom: 0; }
+/* Becherglas: Bühne im Format 3 zu 2, vier Knöpfe unter dem Bild, großes Diagramm */
+.stage .hud { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; white-space: nowrap; }
+.stage .badge { left: auto; bottom: auto; right: 0.5rem; top: 0.5rem; }
+.pin .actions.four { flex-wrap: wrap; }
+.pin .actions.four .primary { flex: 1 1 100%; }
+.pin .actions.four .secondary { flex: 1 1 auto; }
+@media (min-width: 600px) {
+  .pin .actions.four { flex-wrap: nowrap; }
+  .pin .actions.four .primary { flex: 1 1 9rem; }
+  .pin .actions.four .secondary { flex: none; }
+}
+.secondary:disabled { opacity: 0.45; cursor: default; box-shadow: 0 3px 0 var(--z300); transform: none; }
+.chart.big { height: 15rem; }
+@media (min-width: 640px) { .chart.big { height: 19rem; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools .seg { flex: 1 1 15rem; }
+.facts td.wait, .facts .wait { color: var(--z500); }
+.facts td b { font-weight: 600; }
+.facts td .name { display: block; color: var(--z500); font-size: 0.8125rem; line-height: 1.1rem; }
+.facts sub, .values sub, .small sub, h2 sub, h3 sub, label sub, .result sub, .caption sub, .choice sub { font-size: 0.75em; line-height: 0; }
+.facts td.mark, .facts th.mark { background: var(--accent-50); }
+.panel .choice { text-align: left; padding: 0.375rem 0.625rem; }
+.note { font-size: 0.8125rem; line-height: 1.15rem; color: var(--z500); }
+/* Säuren und Basen */
+.stage .hud { grid-template-columns: auto; }
+.stage .hud b { font-size: 1.05rem; line-height: 1.35rem; font-weight: 600; }
+.bar { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); }
+.bar span { display: block; min-width: 0; }
+.bars { display: flex; flex-direction: column; gap: 0.75rem; }
+.bars .small b { font-weight: 600; color: var(--z900); }
+.chip { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
+.chart.strip { height: 4.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.panel .grid3 .choice { padding: 0.375rem 0.375rem; text-align: center; }
+.panel .grid3 .choice small { font-size: 0.6875rem; line-height: 0.875rem; overflow-wrap: anywhere; }
+.panel .grid3 .choice { min-width: 0; }
+.todo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.todo li { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--z200); }
+.todo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo .secondary { align-self: flex-start; font-size: 0.875rem; }
+details.fold > .todo { padding: 0.125rem 0.875rem 0.875rem; }
+.try { order: 1; padding: 0.75rem 1rem; border-bottom: 1px solid var(--z200); }
+.try > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+.try summary { font-weight: 600; }
+.app.closed .try { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) { .try { order: 0; padding: 0; border-bottom: 0; } .try > * { max-width: none; } }
+/* Chemisches Gleichgewicht */
+.chart.qk { height: 5.5rem; }
+.zeile { display: flex; align-items: center; gap: 0.5rem; }
+.zeile > span { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; }
+.zeile > span b { font-weight: 600; color: var(--z900); }
+.zeile .stepbtn { flex: 0 0 auto; width: auto; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0.8125rem; }
+.mengen { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Eisen-Kohlenstoff-Diagramm: Bühne mit zwei Hälften (Diagramm und Gefügebild) */
+.stage .half { position: absolute; inset: 0; }
+#h-diag { background: var(--surface); box-shadow: inset 0 0 0 1px var(--z200); border-radius: 0.75rem; }
+#diag { touch-action: pan-y; cursor: crosshair; }
+.stage:not(.zwei).nur-diag #h-bild, .stage:not(.zwei).nur-bild #h-diag { display: none; }
+.stage.zwei { aspect-ratio: 2 / 1; width: min(100%, 110vh); }
+@supports (height: 1dvh) { .stage.zwei { width: min(100%, 110dvh); } }
+@media (min-width: 900px), (min-width: 720px) and (orientation: landscape) {
+  .stage.zwei { width: min(100%, max(24rem, calc((100vh - 16rem) * 2))); }
+  @supports (height: 1dvh) { .stage.zwei { width: min(100%, max(24rem, calc((100dvh - 16rem) * 2))); } }
+}
+.stage.zwei .half { width: 50%; }
+.stage.zwei #h-bild { left: 50%; }
+.stage.zwei #h-diag { border-radius: 0.75rem 0 0 0.75rem; }
+.stage #gitter { display: none; }
+.stage.gitter #gitter { display: block; }
+.stage.gitter #stage { visibility: hidden; }
+.stage .hud { display: block; left: auto; right: 0.5rem; top: 0.5rem; max-width: min(15rem, 62%); white-space: normal; text-align: right; }
+.stage .hud b, .stage .hud span { display: block; }
+.stage .badge { top: auto; bottom: 0.5rem; right: 0.5rem; left: auto; }
+.stage.nur-diag:not(.zwei) .hud, .stage.nur-diag:not(.zwei) .badge { display: none; }
+.satz b { font-weight: 600; color: var(--z900); }
+.satz { margin: 0; min-height: 2.5rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z700); }
+.balken { display: flex; height: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--z100); box-shadow: inset 0 0 0 1px var(--z300); }
+.balken span { display: block; min-width: 0; box-shadow: inset -1px 0 0 rgb(0 0 0 / 0.25); }
+.paar { display: flex; flex-direction: column; gap: 0.375rem; }
+.paar h3 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.chart.hebel { height: 6.5rem; }
+#verfahren .choice, #stahl .choice { min-width: 0; overflow-wrap: anywhere; }
+#mittel .choice, #staehle .choice { min-width: 0; overflow-wrap: anywhere; }
+.chart.mittel { height: 9rem; }
+.farbtafel { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.375rem; }
+.farbtafel span { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; overflow-wrap: anywhere; font-size: 0.75rem; line-height: 1rem; color: var(--z600); border-radius: 0.5rem; padding: 0.25rem; border: 1px solid transparent; }
+.farbtafel span::before { content: ''; display: block; height: 1.25rem; border-radius: 0.375rem; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+.farbtafel span b { font-weight: 600; color: var(--z900); font-variant-numeric: tabular-nums; }
+.farbtafel span.jetzt { border-color: var(--accent-600); background: var(--accent-50); }
+.chart.gitter { height: 11rem; }
+#staehle0 .choice, #staehle2 .choice { min-width: 0; overflow-wrap: anywhere; }
+.merk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.merk .secondary { min-height: 2.75rem; padding: 0 0.875rem; font-size: 0.875rem; }
+.warn { border-left: 2px solid #d97706; padding-left: 0.75rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z700); }
+.warn:empty { display: none; }
+/* Kerbschlagbiegeversuch */
+#stoffe .choice { min-width: 0; overflow-wrap: anywhere; }
+.chart.bruch { height: 9.5rem; }
+.chart.warum { height: 13rem; }
+.rechnung { display: flex; flex-direction: column; gap: 0.375rem; font-variant-numeric: tabular-nums; }
+.rechnung p { padding-left: 0.75rem; border-left: 2px solid var(--accent-600); }
+.rechnung b { font-weight: 600; }
+.panel .seg.eng button { padding: 0.375rem 0.125rem; font-size: 0.8125rem; white-space: nowrap; }
+@media (max-width: 599px) { .pin .actions.four { gap: 0.375rem 0.375rem; } .pin .actions.four .secondary { padding: 0 0.375rem; font-size: 0.9375rem; } }
+.stage:not(.zwei) .hud span:last-child { display: none; }
+.card .field { margin-top: -0.25rem; }
+details.fold > .scroll { padding: 0 0.875rem 0.875rem; }
+/* Dauerschwingversuch und Wöhlerkurve */
+.chart.zeit { height: 10rem; }
+.chart.haigh { height: 15rem; }
+@media (min-width: 640px) { .chart.haigh { height: 18rem; } }
+.note.warn { color: var(--z900); border-left: 2px solid #d97706; padding-left: 0.625rem; }
+.note.warn:empty { display: none; }
+#diag, #c-haigh { cursor: crosshair; }
+/* Werkstoffbezeichnungen */
+.pin.frei { position: static; }
+.eingabe { display: flex; gap: 0.5rem; align-items: stretch; }
+.eingabe input { flex: 1; min-width: 0; min-height: 3rem; padding: 0 0.875rem; border: 1px solid var(--z300); border-radius: 0.75rem; background: var(--raised); color: var(--z900); font: 600 1.25rem/1.2 var(--font); }
+.eingabe input:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.eingabe .secondary { min-height: 3rem; }
+.zerlegung { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.zerlegung li { flex: 0 1 auto; min-width: 4.5rem; max-width: 100%; border-radius: 0.75rem; border: 1px solid var(--z200); border-top: 4px solid var(--c, var(--accent-600)); background: var(--raised); padding: 0.5rem 0.625rem; }
+.zerlegung b { display: block; font-size: 1.25rem; line-height: 1.5rem; font-weight: 600; color: var(--z900); }
+.zerlegung span { display: block; font-size: 0.8125rem; line-height: 1.1rem; color: var(--z600); max-width: 14rem; }
+.zerlegung em { display: block; font-style: normal; font-weight: 600; font-size: 0.875rem; line-height: 1.25rem; color: var(--z900); font-variant-numeric: tabular-nums; }
+.ergebnis { margin: 0; font-size: 0.9375rem; line-height: 1.35rem; color: var(--z700); }
+.ergebnis b { color: var(--z900); font-weight: 600; }
+.hinweise { margin: 0; padding: 0 0 0 1.1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--z700); }
+.hinweise:empty { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.chips button { min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.75rem; border-radius: 0.75rem; border: 1px solid var(--z300); background: var(--raised); color: var(--z900); font: 500 0.9375rem/1 var(--font); }
+.chips button:hover, .tasten button:hover { border-color: var(--accent-600); }
+.tasten { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.375rem; padding: 0.5rem 0.75rem 0.75rem; }
+.tasten button { min-height: 2.75rem; border-radius: 0.625rem; border: 1px solid var(--z300); background: var(--raised); color: var(--z900); font: 500 0.9375rem/1 var(--font); padding: 0 0.25rem; }
+.tasten button.breit { grid-column: span 2; }
+.anteile td { vertical-align: middle; }
+.anteile .spur { display: block; width: 100%; min-width: 3rem; height: 0.5rem; border-radius: 0.25rem; background: var(--z100); overflow: hidden; }
+.anteile .strich { display: block; height: 100%; border-radius: 0.25rem; background: var(--c, var(--accent-600)); min-width: 2px; }
+.anteile .punkt { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--c, var(--z500)); margin-right: 0.375rem; vertical-align: -1px; }
+.gitterbox { position: relative; width: 100%; max-width: 44rem; margin: 0 auto; aspect-ratio: 16 / 10; border-radius: 0.75rem; overflow: hidden; background: #05070d; }
+.gitterbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.gitterbox canvas.dragging { cursor: grabbing; }
+.namen { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.namen div { border: 1px solid var(--z200); border-radius: 0.75rem; padding: 0.625rem 0.75rem; background: var(--raised); min-width: 0; }
+.namen span { display: block; font-size: 0.8125rem; line-height: 1.1rem; color: var(--z600); }
+.namen b { display: block; font-size: 1.25rem; line-height: 1.6rem; font-weight: 600; color: var(--z900); overflow-wrap: anywhere; }
+.zerlegung li.trenner { flex: 1 1 100%; min-width: 0; border: 0; background: none; padding: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--z600); }
+.zerlegung li.trenner b { display: inline; font-size: inherit; line-height: inherit; }
+.anteile td:first-child { white-space: nowrap; }
+.anteile td:first-child b { font-weight: 600; }
+.anteile .name { display: block; font-size: 0.75rem; line-height: 1rem; color: var(--z500); font-weight: 400; white-space: normal; }
+.anteile .spur { margin-top: 0.25rem; }
+.anteile tr.rest td { color: var(--z600); }
+@media (max-width: 599px) { .gitterbox { aspect-ratio: 4 / 3; } }
+.anteile td { width: 38%; }
+.anteile td:first-child { width: 24%; }
+.namen .klasse { grid-column: 1 / -1; }
+.namen.kleb { position: sticky; top: 0; z-index: 5; background: var(--z50); padding: 0.375rem 0; }
+.namen.kleb b { font-size: 1.0625rem; line-height: 1.4rem; }
+.namen.kleb div { padding: 0.375rem 0.625rem; }
+.namen .klasse b { font-size: 1rem; line-height: 1.4rem; }
+.facts th.kopf { padding-top: 0.625rem; color: var(--z900); font-weight: 600; }
+.eingabe input::placeholder { color: var(--z500); font-weight: 400; }
+#regler[hidden] { display: none; }
+</style>
+</head>
+<body><div class="app" id="app">
+  <div class="left">
+    <header class="head">
+      <h1>Werkstoffbezeichnungen</h1>
+      <p class="lead">Tipp einen Kurznamen oder eine Werkstoffnummer ein. Das Werkzeug zerlegt ihn und sagt, was jeder Teil bedeutet. Umgekehrt bildet es aus einer Zusammensetzung den Namen.</p>
+    </header>
+
+    <div class="pin frei" id="pin">
+      <div class="eingabe">
+        <input type="text" id="eingabe" value="42CrMo4" aria-label="Kurzname oder Werkstoffnummer" placeholder="zum Beispiel 42CrMo4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+        <button type="button" class="secondary" id="leeren">Leeren</button>
+      </div>
+      <div class="chips" id="beispiele" role="group" aria-label="Beispiele"></div>
+      <details class="fold" id="bausteine">
+        <summary>Bausteine zum Antippen</summary>
+        <div class="tasten" id="tasten"></div>
+      </details>
+      <ul class="zerlegung" id="zerlegung" aria-label="Zerlegung des Namens"></ul>
+      <p class="ergebnis" id="ergebnis" role="status"></p>
+      <ul class="hinweise" id="hinweise"></ul>
+      <div class="actions">
+        <button type="button" class="secondary" id="toggle" aria-expanded="true" aria-controls="panel">Parameter</button>
+      </div>
+    </div>
+
+    <div class="try">
+      <details class="fold" id="probier">
+        <summary>Probier mal</summary>
+        <ul class="todo">
+          <li><p>Bau den Namen für einen Stahl mit 0,2&nbsp;% C und 1,25&nbsp;% Mn. Warum steht dort eine 5?</p><button type="button" class="secondary" id="try-0">Dazu einstellen</button></li>
+          <li><p>Wie viele Atome in 42CrMo4 sind Kohlenstoff? Schätz erst, dann schau ins Gitter.</p><button type="button" class="secondary" id="try-1">Dazu einstellen</button></li>
+          <li><p>S235JR oder S235J2 für eine Konstruktion, die im Winter draußen steht? Was unterscheidet die beiden? Der Simulator „Kerbschlagbiegeversuch“ zeigt, warum das zählt.</p><button type="button" class="secondary" id="try-2">Dazu einstellen</button></li>
+          <li><p>Was bedeuten die beiden Zahlen in EN-GJS-400-15?</p><button type="button" class="secondary" id="try-3">Dazu einstellen</button></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="out" id="out">
+      <section class="card" aria-labelledby="h-zus">
+        <h2 id="h-zus">Zusammensetzung</h2>
+        <div class="scroll"><table class="facts anteile" id="zus-tab"></table></div>
+        <p class="note" id="zus-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Masseprozent</b> sagt, wie viel ein Element wiegt. <b>Atomprozent</b> sagt, wie viele Atome es sind. Leichte Atome wie Kohlenstoff zählen in Atomprozent viel mehr als in Masseprozent, schwere wie Molybdän weniger.</p>
+          <p class="small">Atomanteil eines Elements = (Massenanteil / molare Masse), geteilt durch die Summe dieser Brüche für alle Elemente.</p>
+          <p class="small">Der Kurzname nennt nur die wichtigsten Gehalte. Die Tabelle zeigt deshalb, wenn es geht, die typische Zusammensetzung aus dem Datenblatt.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-gitter">
+        <h2 id="h-gitter">Gitterausschnitt mit Fremdatomen</h2>
+        <div class="gitterbox" id="gitterbox">
+          <canvas id="stage" role="img" aria-label="Gitterausschnitt in 3D, mit Finger oder Maus drehbar"></canvas>
+        </div>
+        <div class="legend" id="gitter-legend" aria-label="Atome im Bild"></div>
+        <p class="note" id="gitter-note"></p>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Das Bild zeigt 1 000 Gitterplätze. Die Fremdatome sind so oft gezeichnet, wie es ihrem Atomanteil entspricht, und zufällig verteilt. Zieh mit dem Finger oder der Maus, um das Gitter zu drehen.</p>
+          <p class="small">Große Atome wie Chrom oder Mangan sitzen auf Gitterplätzen und ersetzen dort ein Eisenatom. Kleine Atome wie Kohlenstoff und Stickstoff sitzen in den Lücken dazwischen.</p>
+          <p class="small">krz heißt kubisch raumzentriert (Ferrit), kfz kubisch flächenzentriert (Austenit, Aluminium, Kupfer).</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-name">
+        <h2 id="h-name">Name aus der Zusammensetzung</h2>
+        <div class="namen" id="namen"></div>
+        <ul class="hinweise" id="namen-hinweise"></ul>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small"><b>Unlegiert</b> (Mangan unter 1&nbsp;%): Buchstabe C und der hundertfache Kohlenstoffgehalt, zum Beispiel C45.</p>
+          <p class="small"><b>Legiert, alle Gehalte unter 5&nbsp;%:</b> hundertfacher Kohlenstoffgehalt, dann die Elemente nach fallendem Gehalt, dann die Kennzahlen. Kennzahl = Gehalt mal Faktor. So werden auch kleine Gehalte zu ganzen Zahlen.</p>
+          <p class="small"><b>Hochlegiert</b> (ein Element ab 5&nbsp;%): X, hundertfacher Kohlenstoffgehalt, Elemente, Gehalte direkt in Prozent.</p>
+          <p class="small">Der <b>Regelname</b> gibt jedem Element seine Kennzahl. Die Normen lassen hintere Kennzahlen oft weg. Das ist der <b>übliche Name</b>.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-faktor">
+        <h2 id="h-faktor">Faktoren im Kurznamen</h2>
+        <div class="scroll"><table class="facts" id="faktor-tab"></table></div>
+        <p class="note">Gilt nur für legierte Stähle mit allen Gehalten unter 5&nbsp;%. Bei hochlegierten Stählen (X), Schnellarbeitsstählen (HS) und Nichteisenmetallen stehen die Gehalte direkt in Prozent.</p>
+      </section>
+
+      <section class="card" aria-labelledby="h-nummer">
+        <h2 id="h-nummer">Werkstoffnummer</h2>
+        <ul class="zerlegung" id="nummer-teile"></ul>
+        <p class="note" id="nummer-note"></p>
+        <div class="scroll"><table class="facts" id="gruppen-tab"></table></div>
+        <details class="hint"><summary>Erklärung</summary>
+          <p class="small">Die Werkstoffnummer hat die Form #.####. Die erste Ziffer ist die Werkstoffhauptgruppe. Bei Stahl folgen die zweistellige Stahlgruppe und eine zweistellige Zählnummer. Manchmal hängt noch eine Zahl für den Zustand an.</p>
+          <p class="small">Die Nummer ist eindeutig. Aus ihr lässt sich die Zusammensetzung aber nicht ausrechnen, man muss sie nachschlagen.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Parameter">
+    <div class="panel-head">
+      <h2>Parameter</h2>
+      <button type="button" class="iconbtn" id="close" aria-label="Parameter zuklappen">✕</button>
+    </div>
+
+    <div class="dim">
+      <h3>Was tun?</h3>
+      <div class="grid2" id="modi" role="group" aria-label="Richtung"></div>
+      <p class="note" id="modus-note"></p>
+    </div>
+
+    <div class="dim" id="regler">
+      <h3>Zusammensetzung einstellen <small>in Masseprozent</small></h3>
+      <div class="namen kleb" id="regler-namen" role="status"></div>
+      <div id="s-C"></div>
+      <div id="s-Si"></div>
+      <div id="s-Mn"></div>
+      <div id="s-Cr"></div>
+      <div id="s-Ni"></div>
+      <div id="s-Mo"></div>
+      <div id="s-V"></div>
+      <p class="note">Der Rest ist Eisen.</p>
+    </div>
+
+    <div class="dim">
+      <h3>Gitterausschnitt</h3>
+      <label class="switch"><span><b>Werte aus dem Datenblatt</b><i>typische Zusammensetzung statt nur der Zahlen im Namen</i></span><input type="checkbox" id="typisch" checked></label>
+      <label class="switch"><span><b>Grundgitter zeigen</b><i>die Atome des Grundmetalls als kleine graue Kugeln</i></span><input type="checkbox" id="grund" checked></label>
+      <div class="merk"><button type="button" class="secondary" id="wuerfeln">Anders verteilen</button><p class="small">Die Fremdatome werden neu ausgelost. Ihre Zahl bleibt gleich.</p></div>
+    </div>
+
+    <details class="fold">
+      <summary><span>So rechnet das Werkzeug</span></summary>
+      <ul class="small">
+        <li><b>Regeln:</b> Kurznamen nach DIN EN 10027-1, Werkstoffnummern nach DIN EN 10027-2, so weit das Skript sie behandelt.</li>
+        <li><b>Kohlenstoff:</b> Die erste Zahl ist der hundertfache Kohlenstoffgehalt.</li>
+        <li><b>Legierte Stähle unter 5&nbsp;%:</b> Gehalt = Kennzahl geteilt durch den Faktor. Faktor 4 für Cr, Co, Mn, Ni, Si, W. Faktor 10 für Al, Be, Cu, Mo, Nb, Pb, Ta, Ti, V, Zr. Faktor 100 für C, Ce, N, P, S. Faktor 1000 für B.</li>
+        <li><b>Hochlegiert (X):</b> Gehalte direkt in Prozent. <b>Schnellarbeitsstahl (HS):</b> immer in der Reihenfolge W – Mo – V – Co.</li>
+        <li><b>Stahl nach Verwendung:</b> Buchstabe, dann meist die Mindeststreckgrenze in MPa, dann die Kerbschlagarbeit: J 27 J, K 40 J, L 60 J bei R +20 °C, 0 für 0 °C, 2 bis 6 für −20 bis −60 °C.</li>
+        <li><b>Nichteisenmetalle:</b> Grundmetall, dann jedes Element mit seinem Gehalt in Prozent (AlMg4,5, TiAl6V4).</li>
+        <li><b>Name aus der Zusammensetzung:</b> Ein Element kommt in den Namen, wenn es seinen Grenzgehalt nach DIN EN 10020 erreicht (zum Beispiel Cr 0,3&nbsp;%, Ni 0,3&nbsp;%, Mo 0,08&nbsp;%, Si 0,6&nbsp;%, V 0,1&nbsp;%). Mangan kommt ab 1&nbsp;% in den Namen.</li>
+        <li><b>Atomprozent:</b> Massenanteil durch molare Masse, geteilt durch die Summe über alle Elemente. Der Rest zu 100&nbsp;% ist das Grundmetall.</li>
+        <li><b>Gitter:</b> 1 000 Plätze. Jedes Element bekommt so viele Atome, wie seinem Atomanteil entspricht. Bruchteile werden so verteilt, dass die Summe stimmt. Kohlenstoff, Stickstoff und Bor sitzen in Oktaederlücken.</li>
+        <li><b>Gittertyp:</b> kfz bei Stahl mit mindestens 8&nbsp;% Ni und 16&nbsp;% Cr, bei Aluminium und Kupfer. Sonst krz.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Wie verlässlich ist das?</span></summary>
+      <ul class="small">
+        <li><b>Auswahl:</b> Das Werkzeug kennt nur die Regeln aus dem Skript. Sonderfälle und die meisten Zusatzsymbole fehlen. Was es nicht versteht, sagt es.</li>
+        <li><b>Mittelwerte:</b> Der Kurzname gibt Mittelwerte. Die Norm erlaubt Spannen, zum Beispiel 0,38 bis 0,45&nbsp;% C bei 42CrMo4.</li>
+        <li><b>Typische Zusammensetzung:</b> Mitte der Spanne aus dem Datenblatt. Die Quellen stehen in der Tabelle unten. Bei C45 (Kohlenstoff) und X5CrNi18-10 (Chrom, Nickel) steht der Wert aus dem Namen, er liegt in der Spanne.</li>
+        <li><b>Der Name gibt nicht alles her:</b> Molybdän hat in 42CrMo4 keine Zahl, Mangan und Silicium stehen gar nicht im Namen. Namen nach Verwendung (S235JR) und Gusseisen sagen nichts über die Zusammensetzung.</li>
+        <li><b>Name aus der Zusammensetzung:</b> Welche Elemente und wie viele Kennzahlen im Namen stehen, legt die jeweilige Stahlnorm fest. Das Werkzeug zeigt den Regelnamen und die übliche kürzere Form. Beide können vom echten Namen abweichen.</li>
+        <li><b>Gitterbild:</b> Es zeigt nur, wie viele Fremdatome es sind. In echt sitzt der Kohlenstoff im Stahl bei Raumtemperatur fast ganz im Zementit und nicht einzeln im Gitter. Auch die anderen Fremdatome sind in echt nicht ganz zufällig verteilt.</li>
+        <li><b>Titan:</b> Titan ist bei Raumtemperatur hexagonal. Dafür zeichnet das Werkzeug kein Gitter.</li>
+        <li><b>Stahlgruppen:</b> grob wie im Skript. Genau erklärt sind nur 43 und 72. Die Klasse „Grundstahl“ gibt es in DIN EN 10020 seit dem Jahr 2000 nicht mehr, die Nummern 00 und 90 sind geblieben.</li>
+        <li><b>25CrMo4:</b> In Datenblättern trägt der Stahl die Nummer 1.7218. In der Vorlesung steht 1.7118.</li>
+        <li><b>HS6-5-2C:</b> trägt die Werkstoffnummer 1.3343 nach DIN EN ISO 4957 (Datenblätter BGH und Zollern). Ältere Listen führen unter derselben Nummer den Namen S 6-5-2. HS6-5-2 ohne C steht hier ohne Nummer.</li>
+        <li><b>Austenitischer Stahl (X5CrNi18-10):</b> Der Kohlenstoff ist nur im lösungsgeglühten Zustand gelöst (geglüht bei etwa 1040 bis 1175 °C und schnell abgekühlt). Bei mittleren Temperaturen können sich an den Korngrenzen Chromkarbide bilden. Dort fehlt dann Chrom, und der Stahl kann entlang der Korngrenzen rosten (interkristalline Korrosion). Die Quellen nennen dafür 500 bis 850 °C oder 425 bis 900 °C.</li>
+        <li><b>S235JR:</b> Die Nummer 1.0038 trug früher RSt37-2. St37-2 hatte 1.0037.</li>
+        <li><b>Aluminium:</b> Die Reihe 8xxx steht für sonstige Elemente, zum Beispiel Lithium.</li>
+        <li><b>Nicht im Skript:</b> CuZn37 und CuSn8. Sie folgen derselben Regel wie AlMg4,5.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary><span>Tabelle: Liste der Werkstoffe</span></summary>
+      <div class="scroll"><table class="facts" id="facts"></table></div>
+    </details>
+  </aside>
+</div>
+<script>
+/* Werkstoffbezeichnungen – Rechenkern ohne Oberfläche (Auftrag 15, Machbarkeitsprüfung).
+   Kurznamen nach DIN EN 10027-1 und Werkstoffnummern nach DIN EN 10027-2, so weit das Skript sie behandelt.
+   Gehalte in Masseprozent. Nichts aus dem Skript ist kopiert; Regeln und Zahlen stehen in den Normen. */
+(function (root) {
+  'use strict';
+  var B = {};
+
+  /* Elemente: molare Masse in g/mol, Faktor im Kurznamen legierter Stähle, zw = sitzt im Gitter auf Zwischenplätzen */
+  B.ELEMENTE = {
+    Fe: { M: 55.845, name: 'Eisen' }, C: { M: 12.011, f: 100, zw: true, name: 'Kohlenstoff' },
+    Cr: { M: 51.996, f: 4, name: 'Chrom' }, Co: { M: 58.933, f: 4, name: 'Cobalt' }, Mn: { M: 54.938, f: 4, name: 'Mangan' }, Ni: { M: 58.693, f: 4, name: 'Nickel' }, Si: { M: 28.085, f: 4, name: 'Silicium' }, W: { M: 183.84, f: 4, name: 'Wolfram' },
+    Al: { M: 26.982, f: 10, name: 'Aluminium' }, Be: { M: 9.012, f: 10, name: 'Beryllium' }, Cu: { M: 63.546, f: 10, name: 'Kupfer' }, Mo: { M: 95.95, f: 10, name: 'Molybdän' }, Nb: { M: 92.906, f: 10, name: 'Niob' }, Pb: { M: 207.2, f: 10, name: 'Blei' },
+    Ta: { M: 180.948, f: 10, name: 'Tantal' }, Ti: { M: 47.867, f: 10, name: 'Titan' }, V: { M: 50.942, f: 10, name: 'Vanadium' }, Zr: { M: 91.224, f: 10, name: 'Zirconium' },
+    Ce: { M: 140.116, f: 100, name: 'Cer' }, N: { M: 14.007, f: 100, zw: true, name: 'Stickstoff' }, P: { M: 30.974, f: 100, name: 'Phosphor' }, S: { M: 32.06, f: 100, name: 'Schwefel' },
+    B: { M: 10.81, f: 1000, zw: true, name: 'Bor' }, Mg: { M: 24.305, name: 'Magnesium' }, Zn: { M: 65.38, name: 'Zink' }, Sn: { M: 118.71, name: 'Zinn' }
+  };
+  B.FAKTOREN = { 4: ['Cr', 'Co', 'Mn', 'Ni', 'Si', 'W'], 10: ['Al', 'Be', 'Cu', 'Mo', 'Nb', 'Pb', 'Ta', 'Ti', 'V', 'Zr'], 100: ['C', 'Ce', 'N', 'P', 'S'], 1000: ['B'] };
+  B.faktor = function (el) { var e = B.ELEMENTE[el]; return e && e.f ? e.f : null; };
+
+  /* Stähle nach Verwendung (Auswahl wie im Skript) */
+  B.VERWENDUNG = {
+    S: ['Baustahl', 'Mindeststreckgrenze in MPa'], P: ['Druckbehälterstahl', 'Mindeststreckgrenze in MPa'], L: ['Leitungsrohrstahl', 'Mindeststreckgrenze in MPa'], B: ['Betonstahl', 'Streckgrenze in MPa'],
+    E: ['Maschinenbaustahl', 'Mindeststreckgrenze in MPa'], R: ['Schienenstahl', 'Mindesthärte nach Brinell'], H: ['Stahl für Hohlprofile', 'Mindeststreckgrenze in MPa'], D: ['Flacherzeugnis zum Kaltumformen', 'Kennzahl mit eigener Bedeutung'],
+    T: ['Verpackungsstahl (Weißblech)', 'Kennzahl mit eigener Bedeutung'], Y: ['Spannstahl', 'Mindestzugfestigkeit in MPa']
+  };
+  B.KERB = { J: 27, K: 40, L: 60 };
+  B.KERBTEMP = { R: 20, 0: 0, 2: -20, 3: -30, 4: -40, 5: -50, 6: -60 };
+  B.ZUSATZ = { '+N': 'normalgeglüht', '+QT': 'vergütet', '+H': 'mit Anforderungen an die Härtbarkeit' };
+  B.CZUSATZ = { E: 'mit vorgeschriebenem höchsten Schwefelgehalt', R: 'mit vorgeschriebenem Bereich des Schwefelgehalts' };
+
+  /* Werkstoffnummern: Hauptgruppen und die grobe Einteilung der Stahlgruppen wie im Skript */
+  B.HAUPTGRUPPE = { 0: 'Roheisen', 1: 'Stahl', 2: 'NE-Schwermetalle', 3: 'Leichtmetalle' };
+  B.stahlgruppe = function (nn) {
+    var g = { nr: nn, art: null, fein: null, quelle: 'Skript' };
+    if (nn === 0 || nn === 90) g.art = 'Grundstahl';
+    else if ((nn >= 1 && nn <= 7) || (nn >= 91 && nn <= 97)) g.art = 'unlegierter Qualitätsstahl';
+    else if ((nn >= 10 && nn <= 13) || (nn >= 15 && nn <= 18)) g.art = 'unlegierter Edelstahl';
+    else if (nn === 8 || nn === 9 || nn === 98 || nn === 99) g.art = 'legierter Qualitätsstahl';
+    else if ((nn >= 20 && nn <= 28) || nn === 32 || nn === 33 || nn === 35 || (nn >= 36 && nn <= 86)) g.art = 'legierter Edelstahl';
+    if (nn === 43) g.fein = 'nichtrostender Stahl mit mindestens 2,5 % Ni, ohne Mo, Nb und Ti';
+    if (nn === 72) { g.fein = 'Stähle mit Cr und Mo (unter 0,35 % Mo)'; g.beleg = '25CrMo4, 34CrMo4 und 42CrMo4 tragen 1.72…'; }
+    return g;
+  };
+
+  /* Bekannte Werkstoffe: Nummer, Kurzname, typische Zusammensetzung (Mitte der Datenblattspanne), Gitter.
+     pruef: 'ja' = Nummer an einer Quelle gelesen, 'offen' = noch nicht ausdrücklich bestätigt */
+  B.KATALOG = [
+    { name: 'S235JR', nr: '1.0038', pruef: 'ja', alt: 'früher RSt37-2; St37-2 hatte 1.0037', quelle: 'Datenblatt thyssenkrupp' }, { name: 'S235J0', nr: '1.0114', pruef: 'ja', quelle: 'Tabellen zu EN 10025-2' }, { name: 'S235J2', nr: '1.0117', pruef: 'ja', quelle: 'Datenblatt thyssenkrupp' },
+    { name: 'C45', nr: '1.0503', pruef: 'ja', zus: { C: 0.45, Si: 0.2, Mn: 0.65 }, quelle: 'Zollern: C 0,42–0,50; Si ≤ 0,40; Mn 0,50–0,80. Genommen: C wie im Namen, Si halber Höchstwert, Mn Mitte' }, { name: 'C45E', nr: '1.1191', pruef: 'ja', zus: { C: 0.45, Si: 0.2, Mn: 0.65 }, quelle: 'Zollern: wie C45, weniger Schwefel' },
+    { name: '16MnCr5', nr: '1.7131', pruef: 'ja', zus: { C: 0.16, Si: 0.25, Mn: 1.15, Cr: 0.95 }, quelle: 'Lucefin und Saarstahl (Richtanalyse)' },
+    { name: '25CrMo4', nr: '1.7218', pruef: 'ja', zus: { C: 0.25, Si: 0.25, Mn: 0.75, Cr: 1.05, Mo: 0.22 }, quelle: 'Swiss Steel nach EN 10083-3: C 0,22–0,29; Si ≤ 0,40; Mn 0,60–0,90; Cr 0,90–1,20; Mo 0,15–0,30. Richtanalyse Saarstahl: 0,25 / 0,25 / 0,70 / 1,05 / 0,25' },
+    { name: '34CrMo4', nr: '1.7220', pruef: 'ja', zus: { C: 0.34, Si: 0.25, Mn: 0.75, Cr: 1.05, Mo: 0.22 }, quelle: 'Kipp und Swiss Steel nach EN 10083-3: C 0,30–0,37; Si ≤ 0,40; Mn 0,60–0,90; Cr 0,90–1,20; Mo 0,15–0,30. Richtanalyse Saarstahl: 0,34 / 0,25 / 0,70 / 1,10 / 0,25' },
+    { name: '42CrMo4', nr: '1.7225', pruef: 'ja', zus: { C: 0.42, Si: 0.25, Mn: 0.75, Cr: 1.05, Mo: 0.22 }, quelle: 'thyssenkrupp: C 0,38–0,45; Si ≤ 0,40; Mn 0,60–0,90; Cr 0,90–1,20; Mo 0,15–0,30' },
+    { name: '100Cr6', nr: '1.3505', pruef: 'ja', zus: { C: 1.0, Si: 0.2, Mn: 0.3, Cr: 1.5 }, quelle: 'Tabelle bei cad.de: 1,0 / 0,2 / 0,3 / 1,5' },
+    { name: 'X5CrNi18-10', nr: '1.4301', pruef: 'ja', zus: { C: 0.05, Si: 0.5, Mn: 1.0, Cr: 18, Ni: 10 }, gitter: 'kfz', alt: 'umgangssprachlich V2A', quelle: 'thyssenkrupp: C ≤ 0,07; Si ≤ 1,00; Mn ≤ 2,00; Cr 17,5–19,5; Ni 8,0–10,5. Genommen: Cr und Ni wie im Namen, Si und Mn halber Höchstwert' },
+    { name: 'HS6-5-2' }, { name: 'HS6-5-2C', nr: '1.3343', pruef: 'ja', alt: 'in älteren Listen S 6-5-2', zus: { C: 0.9, Si: 0.3, Mn: 0.3, Cr: 3.9, Mo: 4.9, V: 1.8, W: 6.2 }, quelle: 'Richtanalyse BGH (DIN EN ISO 4957). Spanne bei Zollern und Marks: C 0,86–0,94; Si ≤ 0,45; Mn ≤ 0,40; Cr 3,8–4,5; Mo 4,7–5,2; V 1,7–2,0; W 5,9–6,7' }, { name: 'HS6-5-2-5' },
+    { name: 'EN-GJL-250' }, { name: 'EN-GJS-400-15' },
+    { name: 'EN AW-6082', nr: '3.2315', pruef: 'ja', chem: 'AlSi1MgMn', zus: { Si: 1.0, Mg: 0.9, Mn: 0.7 }, basis: 'Al', gitter: 'kfz', quelle: 'Wieland nach DIN EN 573-3: Si 0,7–1,3; Mn 0,40–1,0; Mg 0,6–1,2' },
+    { name: 'EN AW-5082', nr: '3.3345', pruef: 'Skript', chem: 'AlMg4,5', zus: { Mg: 4.5 }, basis: 'Al', gitter: 'kfz', quelle: 'Skript; Gehalt aus dem Namen' },
+    { name: 'EN AW-6061', nr: '3.3211', pruef: 'Skript', chem: 'AlMg1SiCu', zus: { Mg: 1.0 }, basis: 'Al', gitter: 'kfz', quelle: 'Skript; Gehalt aus dem Namen' },
+    { name: 'TiAl6V4', skript: true }, { name: 'CuZn37', skript: false }, { name: 'CuSn8', skript: false }
+  ];
+  B.imKatalog = function (name) { var i; for (i = 0; i < B.KATALOG.length; i++) if (B.KATALOG[i].name === name) return B.KATALOG[i]; return null; };
+  B.zurNummer = function (nr) { var i; for (i = 0; i < B.KATALOG.length; i++) if (B.KATALOG[i].nr === nr) return B.KATALOG[i]; return null; };
+  B.zuChem = function (c) { var i; for (i = 0; i < B.KATALOG.length; i++) if (B.KATALOG[i].chem === c) return B.KATALOG[i]; return null; };
+  /* Nichteisenmetalle mit chemischen Symbolen: Grundmetall, dann Elemente mit ihrem Gehalt in Prozent */
+  B.NE = { Ti: ['Titanlegierung', null], Cu: ['Kupferlegierung', 'kfz'], Al: ['Aluminiumlegierung', 'kfz'], Mg: ['Magnesiumlegierung', null] };
+
+  /* Aluminium-Knetlegierungen: Reihen wie im Skript, Zustände */
+  B.ALUREIHE = { 1: ['mindestens 99,00 % Aluminium', false], 2: ['Kupfer', true], 3: ['Mangan', false], 4: ['Silicium', false], 5: ['Magnesium', false], 6: ['Magnesium und Silicium', true], 7: ['Zink', true], 8: ['sonstige Elemente (zum Beispiel Lithium)', true] };
+  B.ALUZUSTAND = { O: 'weichgeglüht', F: 'Herstellungszustand', W: 'lösungsgeglüht', T4: 'lösungsgeglüht und kalt ausgelagert', T6: 'lösungsgeglüht und warm ausgelagert', T7: 'lösungsgeglüht und überaltert' };
+  B.GRAPHIT = { L: 'Lamellengraphit', S: 'Kugelgraphit', V: 'Vermiculargraphit' };
+
+  /* ---------- Eingabe aufräumen ---------- */
+  B.putzen = function (text) { return String(text || '').replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim(); };
+  /* Elementsymbole aus einer Buchstabenfolge lesen. Gemischte Schreibung (CrMo) wird streng gelesen, einheitliche (crmo, CRMO) gierig. */
+  B.symbole = function (s) {
+    var out = [], gemischt = /[a-z]/.test(s) && /[A-Z]/.test(s), i = 0, zwei, eins, t, el;
+    function finde(x) { var k; for (k in B.ELEMENTE) if (k.toLowerCase() === x.toLowerCase() && k !== 'Fe') return k; return null; }
+    if (gemischt) {
+      t = s.match(/[A-Z][a-z]?/g) || [];
+      if (t.join('') !== s) return { fehler: s };
+      for (i = 0; i < t.length; i++) { el = finde(t[i]); if (!el || el !== t[i]) return { fehler: t[i] }; out.push(el); }
+      return { liste: out };
+    }
+    while (i < s.length) {
+      zwei = i + 1 < s.length ? finde(s.substr(i, 2)) : null; eins = finde(s.charAt(i));
+      if (zwei && zwei.length === 2) { out.push(zwei); i += 2; } else if (eins && eins.length === 1) { out.push(eins); i += 1; } else return { fehler: s.substr(i, 2) };
+    }
+    return { liste: out };
+  };
+  function proz(v) { return Math.round(v * 1000) / 1000; }
+  function teil(t, was, wert) { return { t: t, was: was, wert: wert === undefined ? null : wert }; }
+
+  /* ---------- Kurzname oder Werkstoffnummer zerlegen ---------- */
+  B.zerlegen = function (eingabe) {
+    var roh = B.putzen(eingabe), s = roh.replace(/ /g, ''), u = s.toUpperCase(), o = { ok: false, eingabe: roh, art: null, name: null, teile: [], zus: null, ohneZahl: [], hinweise: [], gruppe: null }, m, k, i, sy, zahlen, el, f, w, g, kat, plus = [];
+    if (!s) { o.hinweise.push('Noch nichts eingegeben.'); return o; }
+    /* Zusatzsymbole mit Plus abtrennen */
+    while ((m = u.match(/^(.*)(\+[A-Z]+)$/))) { plus.unshift(m[2]); u = m[1]; s = s.substr(0, u.length); }
+    function fertig(art, name, gruppe) {
+      o.ok = true; o.art = art; o.name = name + plus.join(''); o.gruppe = gruppe;
+      plus.forEach(function (p) { if (B.ZUSATZ[p]) o.teile.push(teil(p, B.ZUSATZ[p])); else { o.teile.push(teil(p, 'Zusatzsymbol, in diesem Werkzeug nicht erklärt')); o.hinweise.push('Das Zusatzsymbol ' + p + ' kennt das Werkzeug nicht.'); } });
+      kat = B.imKatalog(name);
+      if (kat) o.katalog = kat;
+      return o;
+    }
+    /* 1 Werkstoffnummer: 1.7225 oder 1.0503.01, auch mit Komma */
+    if ((m = u.match(/^(\d)[.,](\d\d)(\d\d)(?:[.,](\d\d))?$/))) {
+      o.teile.push(teil(m[1], 'Werkstoffhauptgruppe', B.HAUPTGRUPPE[m[1]] || 'im Skript nicht genannt'));
+      if (m[1] === '1') { g = B.stahlgruppe(+m[2]); o.teile.push(teil(m[2], 'Stahlgruppe', (g.art || 'im Skript nicht genannt') + (g.fein ? ': ' + g.fein : ''))); o.stahlgruppe = g; }
+      else o.teile.push(teil(m[2], 'Sortenklasse', 'für diese Hauptgruppe nicht im Werkzeug'));
+      o.teile.push(teil(m[3], 'Zählnummer'));
+      if (m[4]) o.teile.push(teil(m[4], 'Anhängezahl', m[4] === '01' ? 'laut Skript: normalgeglüht' : 'Zustand, im Werkzeug nicht erklärt'));
+      k = m[1] + '.' + m[2] + m[3]; kat = B.zurNummer(k);
+      if (kat) { o.katalog = kat; o.kurzname = kat.name; }
+      else o.hinweise.push('Welcher Kurzname zu ' + k + ' gehört, steht nicht in der kleinen Liste des Werkzeugs.');
+      if (k === '1.7118') o.hinweise.push('In der Vorlesung steht 1.7118 für 25CrMo4. In Datenblättern trägt 25CrMo4 die Nummer 1.7218.');
+      if (kat && kat.chem) o.hinweise.push(kat.name + ' heißt mit chemischen Symbolen EN AW-' + kat.chem + '.');
+      o.ok = true; o.art = 'nummer'; o.name = k + (m[4] ? '.' + m[4] : ''); o.gruppe = 'Werkstoffnummer';
+      return o;
+    }
+    /* 2 Gusseisen: EN-GJL-250, GJS-400-15 */
+    if ((m = u.match(/^(?:EN-?)?GJ([LSV])-?(\d{3,4})(?:-(\d{1,2}))?$/))) {
+      o.teile.push(teil('EN-GJ' + m[1], 'Gusseisen mit ' + B.GRAPHIT[m[1]]), teil(m[2], 'Mindestzugfestigkeit in MPa', +m[2]));
+      if (m[3]) o.teile.push(teil(m[3], 'Mindestbruchdehnung in %', +m[3]));
+      o.hinweise.push('Der Name sagt nichts über die Zusammensetzung.');
+      return fertig('guss', 'EN-GJ' + m[1] + '-' + m[2] + (m[3] ? '-' + m[3] : ''), 'Gusseisen');
+    }
+    /* 3 Aluminium-Knetlegierung: EN AW-6082 T6 */
+    if ((m = u.match(/^(?:EN-?)?AW-?(\d)(\d{3})A?-?(O|F|W|T\d{1,2}|H\d{2,3})?$/))) {
+      g = B.ALUREIHE[m[1]];
+      o.teile.push(teil('EN AW', 'Aluminium-Knetlegierung'), teil(m[1] + 'xxx', 'Reihe: ' + (g ? g[0] : 'unbekannt'), g ? (g[1] ? 'aushärtbar' : 'naturhart') : null), teil(m[2], 'Zählnummer in der Reihe'));
+      if (m[3]) o.teile.push(teil(m[3], 'Zustand', B.ALUZUSTAND[m[3]] || (m[3].charAt(0) === 'H' ? 'kaltverfestigt' : 'wärmebehandelt, Stufe im Werkzeug nicht erklärt')));
+      kat = B.imKatalog('EN AW-' + m[1] + m[2]);
+      if (kat && kat.chem) o.hinweise.push('Mit chemischen Symbolen: EN AW-' + kat.chem + (kat.nr ? ', Werkstoffnummer ' + kat.nr : '') + '.');
+      return fertig('alu', 'EN AW-' + m[1] + m[2], 'Aluminium-Knetlegierung');
+    }
+    /* 3b Nichteisenmetalle mit chemischen Symbolen: TiAl6V4, CuZn37, AlMg4,5, EN AW-AlMg1SiCu */
+    if ((m = s.match(/^(?:[eE][nN]-?[aA][wW]-?)?(Ti|Cu|Al|Mg)((?:[A-Za-z]+(?:\d+(?:[.,]\d+)?)?)+)$/i)) && !/^C\d/i.test(s)) {
+      k = m[1].charAt(0).toUpperCase() + m[1].charAt(1).toLowerCase(); g = B.NE[k]; o.zus = {}; o.basis = k; w = []; el = true;
+      o.teile.push(teil(k, 'Grundmetall: ' + B.ELEMENTE[k].name));
+      m[2].replace(/([A-Za-z]+)(\d+(?:[.,]\d+)?)?/g, function (alles, buch, zahl) {
+        sy = B.symbole(buch);
+        if (sy.fehler) { el = false; o.hinweise.push('„' + sy.fehler + '“ ist kein Elementsymbol, das das Werkzeug kennt.'); return ''; }
+        sy.liste.forEach(function (e, n) {
+          if (zahl !== undefined && n === sy.liste.length - 1) { o.zus[e] = proz(+zahl.replace(',', '.')); o.teile.push(teil(e + ' ' + zahl.replace('.', ','), e + ' in %', o.zus[e])); }
+          else { o.ohneZahl.push(e); o.teile.push(teil(e, e + ' enthalten, Gehalt nicht angegeben')); }
+          w.push(e + (zahl !== undefined && n === sy.liste.length - 1 ? zahl.replace('.', ',') : ''));
+        });
+        return '';
+      });
+      if (!el) return B.vorschlag(o);
+      o.hinweise.push('Bei Nichteisenmetallen stehen die Gehalte direkt in Prozent hinter dem Element, ohne Faktor.');
+      kat = B.zuChem(k + w.join(''));
+      if (kat) o.hinweise.push('Als Aluminium-Knetlegierung heißt das ' + kat.name + (kat.nr ? ' (Werkstoffnummer ' + kat.nr + ')' : '') + '.');
+      fertig('ne', k + w.join(''), g[0]); o.gitterTyp = g[1];
+      if (o.katalog && o.katalog.skript === false) o.hinweise.push('Diese Bezeichnung steht nicht im Skript. Sie folgt derselben Regel wie AlMg4,5.');
+      if (kat && !o.katalog) o.katalog = kat;
+      return o;
+    }
+    /* 4 Schnellarbeitsstahl: HS6-5-2-5 */
+    if ((m = u.match(/^HS(\d{1,2})-(\d{1,2})-(\d{1,2})(?:-(\d{1,2}))?(C)?$/))) {
+      o.teile.push(teil('HS', 'Schnellarbeitsstahl')); o.zus = {};
+      ['W', 'Mo', 'V', 'Co'].forEach(function (e, n) { if (m[n + 1] !== undefined) { o.zus[e] = +m[n + 1]; o.teile.push(teil(m[n + 1], e + ' in %', +m[n + 1])); } });
+      if (m[5]) o.teile.push(teil('C', 'mit erhöhtem Kohlenstoffgehalt'));
+      o.hinweise.push('Die Reihenfolge ist immer W – Mo – V – Co. Kohlenstoff und Chrom (rund 4 %) stehen nicht im Namen.');
+      return fertig('hs', 'HS' + m[1] + '-' + m[2] + '-' + m[3] + (m[4] ? '-' + m[4] : '') + (m[5] || ''), 'Schnellarbeitsstahl (hochlegiert)');
+    }
+    /* 5 Stahl nach Verwendung: S235JR, E295, S355J2+N */
+    if ((m = u.match(/^([SPLBERHDTY])(\d{3,4})([A-Z0-9]*)$/))) {
+      w = B.VERWENDUNG[m[1]]; o.teile.push(teil(m[1], w[0]), teil(m[2], w[1], +m[2]));
+      k = m[3].replace(/^([JKL])O/, '$10');
+      if (k !== m[3]) o.hinweise.push('Gelesen als ' + m[1] + m[2] + k + ': Nach J, K oder L steht die Ziffer 0, nicht der Buchstabe O.');
+      if ((g = k.match(/^([JKL])([R02-6])(.*)$/))) {
+        o.teile.push(teil(g[1] + g[2], 'Kerbschlagarbeit mindestens ' + B.KERB[g[1]] + ' J bei ' + (B.KERBTEMP[g[2]] > 0 ? '+' : (B.KERBTEMP[g[2]] < 0 ? '−' : '')) + Math.abs(B.KERBTEMP[g[2]]) + ' °C', { KV: B.KERB[g[1]], T: B.KERBTEMP[g[2]] }));
+        k = g[3];
+      }
+      if (k) { o.teile.push(teil(k, 'Zusatz, in diesem Werkzeug nicht erklärt')); o.hinweise.push('Den Zusatz „' + k + '“ kennt das Werkzeug nicht.'); }
+      o.hinweise.push('Der Name sagt nichts über die Zusammensetzung.');
+      return fertig('verwendung', m[1] + m[2] + m[3].replace(/^([JKL])O/, '$10'), 'Stahl, bezeichnet nach Verwendung und Eigenschaften');
+    }
+    /* 6 unlegierter Stahl: C45, C45E */
+    if ((m = u.match(/^C(\d{1,3})([ER])?$/))) {
+      o.zus = { C: proz(+m[1] / 100) };
+      o.teile.push(teil('C', 'unlegierter Stahl (Mangan im Mittel unter 1 %)'), teil(m[1], 'Kohlenstoff: ' + m[1] + ' / 100', o.zus.C));
+      if (m[2]) o.teile.push(teil(m[2], B.CZUSATZ[m[2]]));
+      return fertig('unlegiert', 'C' + m[1] + (m[2] || ''), 'unlegierter Stahl, bezeichnet nach der Zusammensetzung');
+    }
+    /* 7 legierte Stähle: 42CrMo4 (alle Gehalte unter 5 %) und X5CrNi18-10 (hochlegiert) */
+    if ((m = s.match(/^([xX]?)(\d{1,3})([A-Za-z]+)([\d-]*)$/))) {
+      sy = B.symbole(m[3]);
+      if (sy.fehler) { o.hinweise.push(sy.fehler === m[3] ? '„' + m[3] + '“ lässt sich nicht in Elementsymbole zerlegen, die im Kurznamen vorkommen.' : '„' + sy.fehler + '“ in „' + m[3] + '“ ist kein Elementsymbol, das im Kurznamen vorkommt.'); return B.vorschlag(o); }
+      zahlen = m[4] ? m[4].split('-').filter(function (z) { return z !== ''; }) : [];
+      if (zahlen.length > sy.liste.length) { o.hinweise.push('Es stehen ' + zahlen.length + ' Kennzahlen da, aber nur ' + sy.liste.length + ' Elemente.'); return B.vorschlag(o); }
+      if (m[1] && zahlen.some(function (z) { return +z > 100; })) { o.hinweise.push('Mehr als 100 % geht nicht. Mehrere Gehalte bitte mit Bindestrich trennen, zum Beispiel 18-10.'); return B.vorschlag(o); }
+      o.zus = { C: proz(+m[2] / 100) };
+      o.teile.push(teil(m[2], 'Kohlenstoff: ' + m[2] + ' / 100', o.zus.C));
+      if (m[1]) o.teile.unshift(teil('X', 'hochlegiert: mindestens ein Element mit 5 % oder mehr'));
+      for (i = 0; i < sy.liste.length; i++) {
+        el = sy.liste[i]; f = m[1] ? 1 : B.faktor(el);
+        if (i < zahlen.length) { w = proz(+zahlen[i] / f); o.zus[el] = w; o.teile.push(teil(el + ' ' + zahlen[i], m[1] ? el + ' in %' : el + ': ' + zahlen[i] + ' / ' + f, w)); if (!m[1] && w >= 5) o.hinweise.push(el + ' hätte ' + String(w).replace('.', ',') + ' %. Ab 5 % heißt ein Stahl hochlegiert und beginnt mit X.'); }
+        else { o.ohneZahl.push(el); o.teile.push(teil(el, el + ' enthalten, Gehalt nicht angegeben')); }
+      }
+      if (m[1] && !Object.keys(o.zus).some(function (e) { return e !== 'C' && o.zus[e] >= 5; })) o.hinweise.push('Kein Element erreicht 5 %. Dann wäre der Stahl nicht hochlegiert.');
+      k = (m[1] ? 'X' : '') + m[2] + sy.liste.join('') + zahlen.join('-');
+      if (k !== s) o.hinweise.push('Gelesen als ' + k + '.');
+      return fertig(m[1] ? 'hochlegiert' : 'legiert', k, m[1] ? 'hochlegierter Stahl' : 'legierter Stahl, alle Gehalte unter 5 % (niedriglegiert)');
+    }
+    o.hinweise.push('Diese Eingabe passt zu keiner Regel, die das Werkzeug kennt.');
+    return B.vorschlag(o);
+  };
+  /* Tippfehler: die ähnlichsten Namen aus der Liste vorschlagen */
+  B.abstand = function (a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= b.length; j++) d[i][j] = i === 0 ? j : Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); }
+    return d[a.length][b.length];
+  };
+  B.vorschlag = function (o) {
+    var x = o.eingabe.replace(/ /g, '').toUpperCase(), best = [];
+    B.KATALOG.forEach(function (k) { var d = B.abstand(x, k.name.replace(/ /g, '').toUpperCase()); if (d <= 2) best.push({ name: k.name, d: d }); });
+    best.sort(function (p, q) { return p.d - q.d; });
+    o.vorschlaege = best.map(function (b) { return b.name; });
+    if (o.vorschlaege.length) o.hinweise.push('Meintest du ' + o.vorschlaege.join(' oder ') + '?');
+    return o;
+  };
+
+  /* ---------- aus der Zusammensetzung den Kurznamen bilden ---------- */
+  /* Grenzgehalte nach DIN EN 10020: Erreicht ein Element seinen Wert, gilt der Stahl als legiert (nachgelesen am 09.12.2026).
+     Für den Namen zählt Mangan nach DIN EN 10027-1 schon ab 1 %. */
+  B.GRENZE = { Al: 0.3, B: 0.0008, Co: 0.3, Cr: 0.3, Cu: 0.4, Mn: 1.65, Mo: 0.08, Nb: 0.06, Ni: 0.3, Pb: 0.4, Si: 0.6, Ti: 0.05, V: 0.1, W: 0.3, Zr: 0.05 };
+  B.MN_IM_NAMEN = 1.0;
+  B.klasse = function (zus) {            /* Einteilung nach DIN EN 10020 */
+    if ((zus.Cr || 0) >= 10.5 && (zus.C || 0) <= 1.2) return 'nichtrostender Stahl';
+    return Object.keys(zus).some(function (e) { return B.GRENZE[e] !== undefined && zus[e] >= B.GRENZE[e]; }) ? 'legierter Stahl' : 'unlegierter Stahl';
+  };
+  B.benennen = function (zus) {
+    var c = zus.C || 0, leg = [], o = { ok: true, hinweise: [], art: null, name: null, regelname: null }, hoch, kz, k;
+    if (c >= 2.06) { o.ok = false; o.hinweise.push('Über 2,06 % Kohlenstoff ist es Gusseisen. Dessen Name nennt die Festigkeit, nicht die Zusammensetzung.'); return o; }
+    Object.keys(zus).forEach(function (e) { if (e !== 'C' && B.GRENZE[e] !== undefined && zus[e] >= (e === 'Mn' ? B.MN_IM_NAMEN : B.GRENZE[e])) leg.push(e); });
+    o.klasse = B.klasse(zus);
+    leg.sort(function (a, b) { return zus[b] - zus[a] || (a < b ? -1 : 1); });
+    kz = Math.round(100 * c);
+    if (!leg.length) { o.art = 'unlegiert'; o.name = o.regelname = 'C' + kz; return o; }
+    if (o.klasse === 'unlegierter Stahl') o.hinweise.push('Nach DIN EN 10020 ist das ein unlegierter Stahl (Mangan unter 1,65 %). Weil Mangan aber 1 % erreicht, wird der Name wie bei legierten Stählen gebildet.');
+    if ((zus.W || 0) >= 5 && c >= 0.6) {
+      /* Schnellarbeitsstahl: eigene Regel, HS und die Gehalte an W, Mo, V und (falls vorhanden) Co in Prozent */
+      o.art = 'hs'; k = ['W', 'Mo', 'V'].map(function (e) { return Math.round(zus[e] || 0); });
+      if ((zus.Co || 0) >= 1) k.push(Math.round(zus.Co));
+      o.name = o.regelname = 'HS' + k.join('-');
+      o.hinweise.push('Schnellarbeitsstahl: Der Name nennt nur W, Mo, V und Co in Prozent. Ein angehängtes C steht für mehr Kohlenstoff und folgt nicht aus einer Rechenregel.');
+      B.KATALOG.forEach(function (q) { if (q.name === o.name) o.katalog = q; });
+      return o;
+    }
+    hoch = leg.some(function (e) { return zus[e] >= 5; });
+    if (hoch) {
+      /* In den Namen kommen die Elemente ab 5 %, dazu Cr, Ni, Mo, W, V, Co und Cu ab 1,5 %. Kleine Zusätze legt die jeweilige Stahlnorm fest. */
+      leg = leg.filter(function (e) { return zus[e] >= 5 || (zus[e] >= 1.5 && ['Cr', 'Ni', 'Mo', 'W', 'V', 'Co', 'Cu'].indexOf(e) >= 0); });
+      o.art = 'hochlegiert'; k = leg.filter(function (e) { return Math.round(zus[e]) >= 1; });
+      o.hinweise.push('Welche kleinen Zusätze (zum Beispiel N oder Ti) im Namen stehen, legt die Stahlnorm fest.');
+      o.name = o.regelname = 'X' + kz + leg.join('') + k.map(function (e) { return Math.round(zus[e]); }).join('-');
+      return o;
+    }
+    o.art = 'legiert'; o.kennzahlen = leg.map(function (e) { return Math.round(zus[e] * B.faktor(e)); });
+    o.regelname = kz + leg.join('') + o.kennzahlen.join('-');
+    o.name = kz + leg.join('') + o.kennzahlen[0];
+    if (o.name !== o.regelname) o.hinweise.push('Nach der Regel bekäme jedes Element seine Kennzahl: ' + o.regelname + '. Die Normen lassen hintere Kennzahlen oft weg: ' + o.name + '.');
+    B.KATALOG.forEach(function (q) { if (q.name === o.name || q.name === o.regelname) o.katalog = q; });
+    return o;
+  };
+
+  /* ---------- Masseprozent in Atomprozent ---------- */
+  B.vollstaendig = function (zus, basis) {
+    var b = basis || 'Fe', out = {}, sum = 0, e;
+    for (e in zus) if (e !== b && zus[e] > 0) { out[e] = zus[e]; sum += zus[e]; }
+    out[b] = Math.max(0, 100 - sum);
+    return out;
+  };
+  B.atomanteile = function (zus, basis) {
+    var w = B.vollstaendig(zus, basis), n = {}, sum = 0, e, out = {};
+    for (e in w) { n[e] = w[e] / B.ELEMENTE[e].M; sum += n[e]; }
+    for (e in n) out[e] = 100 * n[e] / sum;
+    return out;
+  };
+  B.jedesWievielte = function (atomprozent) { return atomprozent > 0 ? 100 / atomprozent : Infinity; };
+
+  /* ---------- Gitterausschnitt mit Fremdatomen im richtigen Zahlenverhältnis ---------- */
+  B.zufall = function (seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  B.gitterTyp = function (zus, basis) { return basis === 'Al' || ((zus.Ni || 0) >= 8 && (zus.Cr || 0) >= 16) ? 'kfz' : 'krz'; };
+  /* opt: { nx, ny, nz (Zellen), seed, basis, typ } – liefert Plätze mit Element und Zwischengitteratome */
+  B.gitter = function (zus, opt) {
+    var o = opt || {}, basis = o.basis || 'Fe', typ = o.typ || B.gitterTyp(zus, basis), nx = o.nx || 10, ny = o.ny || (typ === 'kfz' ? 5 : 10), nz = o.nz || 5, r = B.zufall(o.seed || 1);
+    var bas = typ === 'kfz' ? [[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]] : [[0, 0, 0], [0.5, 0.5, 0.5]], lueck = typ === 'kfz' ? [[0.5, 0.5, 0.5], [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5]] : [[0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5], [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5]];
+    var x = B.atomanteile(zus, basis), plaetze = [], luecken = [], i, j, k, b, e, sub = [], zw = [], xzw = 0, nGes, soll = {}, anz = {}, rest = [], vergeben = 0, idx, out;
+    for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) for (k = 0; k < nz; k++) { for (b = 0; b < bas.length; b++) plaetze.push({ p: [i + bas[b][0], j + bas[b][1], k + bas[b][2]], el: basis }); for (b = 0; b < lueck.length; b++) luecken.push([i + lueck[b][0], j + lueck[b][1], k + lueck[b][2]]); }
+    for (e in x) { if (e === basis) continue; if (B.ELEMENTE[e].zw) { zw.push(e); xzw += x[e]; } else sub.push(e); }
+    nGes = plaetze.length / (1 - xzw / 100);                 /* alle Atome: Gitterplätze und Zwischengitteratome */
+    sub.forEach(function (el) { soll[el] = x[el] / 100 * nGes; anz[el] = Math.floor(soll[el]); vergeben += anz[el]; rest.push(el); });
+    /* Bruchteile nach dem größten Rest verteilen, damit die Summe stimmt */
+    rest.sort(function (p, q) { return (soll[q] - anz[q]) - (soll[p] - anz[p]); });
+    var offen = Math.round(sub.reduce(function (s, el) { return s + soll[el]; }, 0)) - vergeben;
+    for (i = 0; i < rest.length && offen > 0; i++, offen--) anz[rest[i]]++;
+    function ziehen(n, max, belegt) { var z = []; while (z.length < n && z.length < max) { idx = Math.floor(r() * max); if (!belegt[idx]) { belegt[idx] = true; z.push(idx); } } return z; }
+    var bel = {}, belL = {};
+    sub.forEach(function (el) { ziehen(anz[el], plaetze.length, bel).forEach(function (q) { plaetze[q].el = el; }); });
+    out = { typ: typ, basis: basis, plaetze: plaetze, zwischen: [], anzahl: anz, soll: soll, gesamt: nGes, n: plaetze.length, zellen: [nx, ny, nz] };
+    zw.forEach(function (el) { soll[el] = x[el] / 100 * nGes; anz[el] = Math.round(soll[el]); ziehen(anz[el], luecken.length, belL).forEach(function (q) { out.zwischen.push({ p: luecken[q], el: el }); }); });
+    anz[basis] = plaetze.length - sub.reduce(function (s, el) { return s + anz[el]; }, 0);
+    return out;
+  };
+
+  root.Bezeichnung = B;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Gemeinsame Hilfen für die Bedienung der Simulator-Seiten: Zahlen als Text, Regler mit Minus und Plus, Wahlknöpfe, Leiste, Drehen, Diagrammfläche.
+   Kennt keine Rechnung. Wird unverändert von mehreren Seiten benutzt. */
+var Hilfen = (function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function num(v, d) { return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function loose(v, d) { return v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 3 : d }); }
+  function html(id, text) { var el = $(id); if (el.innerHTML !== text) el.innerHTML = text; }
+  function setValues(id, rows) { html(id, rows.map(function (r) { return '<li><span>' + r[0] + '</span><span>' + r[1] + '</span></li>'; }).join('')); }
+  function setLegend(id, items) {
+    var box = $(id), key = items.map(function (it) { return it.join('~'); }).join('|');
+    if (box.getAttribute('data-key') === key) return;
+    box.textContent = ''; box.setAttribute('data-key', key);
+    items.forEach(function (it) { var s = document.createElement('span'); s.style.setProperty('--c', it[0]); s.innerHTML = it[1]; if (it[2]) s.className = it[2]; box.appendChild(s); });
+  }
+  function mkSlider(host, id, label, min, max, step, value, fmt, apply) {
+    var box = $(host), head = document.createElement('div'), lab = document.createElement('label'), out = document.createElement('output');
+    var row = document.createElement('div'), minus = document.createElement('button'), plus = document.createElement('button'), inp = document.createElement('input');
+    var api = { min: min, max: max, step: step };
+    box.textContent = ''; box.className = 'field'; head.className = 'field-head'; row.className = 'slider';
+    lab.htmlFor = id; lab.innerHTML = label; out.htmlFor = id;
+    inp.type = 'range'; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    minus.type = plus.type = 'button'; minus.className = plus.className = 'stepbtn'; minus.textContent = '−'; plus.textContent = '+';
+    minus.setAttribute('aria-label', lab.textContent + ' verringern'); plus.setAttribute('aria-label', lab.textContent + ' erhöhen');
+    head.appendChild(lab); head.appendChild(out); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); box.appendChild(head); box.appendChild(row);
+    function show(text) { var v = +inp.value; out.textContent = text || fmt(v); minus.disabled = v <= api.min; plus.disabled = v >= api.max; }
+    function nudge(dir) { inp.value = Math.max(api.min, Math.min(api.max, Math.round((+inp.value + dir * api.step) / api.step) * api.step)); show(); apply(+inp.value); }
+    inp.addEventListener('input', function () { show(); apply(+inp.value); });
+    minus.addEventListener('click', function () { nudge(-1); }); plus.addEventListener('click', function () { nudge(1); });
+    api.set = function (v, text) { inp.value = v; show(text); };
+    api.range = function (lo, hi, st) { api.min = lo; api.max = hi; inp.min = lo; inp.max = hi; if (st) { api.step = st; inp.step = st; } };
+    api.sperren = function (zu) { inp.disabled = zu; if (zu) { minus.disabled = plus.disabled = true; } else show(); };
+    api.wert = function () { return +inp.value; };
+    show();
+    return api;
+  }
+  function press(ids, idx) { ids.forEach(function (id, k) { $(id).setAttribute('aria-pressed', k === idx ? 'true' : 'false'); }); }
+  function knoepfe(host, n, id, text, klick) {
+    var box = $(host), ids = [], i; box.textContent = '';
+    for (i = 0; i < n; i++) { var b = document.createElement('button'); b.type = 'button'; b.id = id + '-' + i; b.innerHTML = text(i); if (box.className.indexOf('seg') < 0) b.className = 'choice'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', klick.bind(null, i)); box.appendChild(b); ids.push(b.id); }
+    return ids;
+  }
+  // Leiste mit den Parametern auf- und zuklappen. key: Name für den Speicher des Browsers. onChange: wird danach gerufen.
+  function leiste(key, onChange) {
+    function setPanel(open, byUser) {
+      $('app').classList.toggle('closed', !open);
+      $('toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      onChange();
+      if (!byUser) return;
+      try { window.localStorage.setItem(key, open ? '1' : '0'); } catch (e) { /* ohne Speicher geht es auch */ }
+      if (open && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) {
+        var top = $('panel').offsetTop - $('pin').offsetHeight;
+        if (window.scrollY > top) window.scrollTo(0, top);
+      }
+    }
+    $('toggle').addEventListener('click', function () { setPanel($('app').classList.contains('closed'), true); });
+    $('close').addEventListener('click', function () { setPanel(false, true); $('toggle').focus(); });
+    try { if (window.localStorage.getItem(key) === '0') setPanel(false, false); } catch (e) { /* ohne Speicher bleibt die Leiste offen */ }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', onChange); }
+    return setPanel;
+  }
+  // Drehen mit Finger oder Maus. Senkrechtes Wischen mit dem Finger bleibt dem Blättern der Seite überlassen.
+  function drehen(overlay, st, lo, hi) {
+    var drag = null;
+    overlay.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
+      try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ohne Zeigerbindung geht es auch */ }
+      overlay.classList.add('dragging');
+    });
+    overlay.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      st.yaw += (e.clientX - drag.x) * 0.008;
+      if (!drag.touch) st.pitch = Math.max(lo, Math.min(hi, st.pitch + (e.clientY - drag.y) * 0.008));
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    function ende() { drag = null; overlay.classList.remove('dragging'); }
+    overlay.addEventListener('pointerup', ende); overlay.addEventListener('pointercancel', ende);
+  }
+  // Zeichenflächen an die Bildpunkte des Geräts anpassen. Liefert true, wenn sich eine Größe geändert hat.
+  function passend(list) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), changed = false;
+    list.forEach(function (c) {
+      if (!c.clientWidth) return;
+      var w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; changed = true; }
+    });
+    return changed;
+  }
+  // Diagrammfläche mit Rändern m = { l, r, t, b } in CSS-Bildpunkten und den Farben der Seite
+  function flaeche(id, m) {
+    var cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), cs = getComputedStyle(document.documentElement), f = cs.getPropertyValue('--font') || 'sans-serif';
+    var v = function (n) { return cs.getPropertyValue(n).trim(); };
+    ctx.clearRect(0, 0, W, H); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.font = (12 * d) + 'px ' + f;
+    return { ctx: ctx, W: W, H: H, d: d, l: m.l * d, r: W - m.r * d, t: m.t * d, b: H - m.b * d, font: f, axis: v('--z300'), grid: v('--z200'), text: v('--z600'), strong: v('--z900'), line: v('--accent-600'), soft: v('--accent-200'), mute: v('--z500'), bg: v('--surface'),
+      dunkel: v('--surface').indexOf('oklch(14') === 0 };
+  }
+  return { $: $, calm: calm, num: num, loose: loose, html: html, setValues: setValues, setLegend: setLegend, mkSlider: mkSlider, press: press, knoepfe: knoepfe, leiste: leiste, drehen: drehen, passend: passend, flaeche: flaeche };
+})();
+</script>
+<script>
+/* Bedienung und Bilder der Seite „Werkstoffbezeichnungen“ (Auftrag 15).
+   Gerechnet wird in bezeichnung.js. Hilfen: hilfen.js. Das Gitterbild zeichnet diese Datei selbst: Kugeln, von hinten nach vorn.
+   Nichts bewegt sich von selbst. Das Bild wird nur neu gezeichnet, wenn sich etwas ändert oder gedreht wird. */
+(function () {
+  'use strict';
+  var B = Bezeichnung, X = Hilfen, $ = X.$, SCHMAL = '\u202f';
+  function html(id, text) { X.html(id, text.replace(/ %/g, '\u00a0%')); }          /* kein Umbruch vor dem Prozentzeichen */
+  function num(v, d) { return X.num(v, d === undefined ? 0 : d).replace(/\./g, SCHMAL); }      /* Tausender mit schmalem Leerzeichen: 1 000 */
+  function lose(v, d) { return X.loose(v, d === undefined ? 3 : d).replace(/\./g, SCHMAL); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  var FARBE = { Fe: '#8b93a1', C: '#facc15', Cr: '#22d3ee', Mn: '#a78bfa', Si: '#f472b6', Mo: '#34d399', Ni: '#60a5fa', V: '#fb923c', W: '#e879f9', Co: '#f87171',
+    Mg: '#4ade80', Zn: '#60a5fa', Sn: '#f472b6', Al: '#a9b4c4', Cu: '#c98a5e', Ti: '#94a3b8', N: '#93c5fd', B: '#fca5a5' }, SONST = '#d4d4d8', GRUND = '#05070d';
+  function farbe(el) { return FARBE[el] || SONST; }
+  var BEISPIELE = ['42CrMo4', '16MnCr5', 'C45E', 'S235JR', 'X5CrNi18-10', 'HS6-5-2-5', 'EN-GJS-400-15', 'EN AW-6082 T6', '1.7225', 'TiAl6V4', 'CuZn37'];
+  var TASTEN = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', ',', '.', '+', 'X', 'HS', 'C', 'S', 'E', 'J', 'K', 'R', 'N', 'QT',
+    'Cr', 'Mo', 'Mn', 'Ni', 'Si', 'V', 'W', 'Co', 'Al', 'Ti', 'Cu', 'Nb', 'B', 'Mg', 'Zn', 'Sn', 'EN-GJL-', 'EN-GJS-', 'EN AW-', 'T6', '⌫'];
+  var MODI = [['Namen zerlegen', 'Name → Bedeutung'], ['Namen bilden', 'Gehalte → Name']];
+  /* Regler: Element, kleinster Wert, größter Wert, Schritt */
+  var REGLER = [['C', 0.02, 2, 0.01], ['Si', 0, 2, 0.05], ['Mn', 0, 2, 0.05], ['Cr', 0, 20, 0.05], ['Ni', 0, 12, 0.05], ['Mo', 0, 3, 0.01], ['V', 0, 2, 0.01]];
+  var GRUPPEN = [['00, 90', 'Grundstahl'], ['01–07, 91–97', 'unlegierter Qualitätsstahl'], ['10–13, 15–18', 'unlegierter Edelstahl'], ['08, 09, 98, 99', 'legierter Qualitätsstahl'], ['20–28, 32, 33, 35–86', 'legierter Edelstahl']];
+  var FAKTORBSP = { 4: '16MnCr5: 5 / 4 = 1,25 % Mn', 10: '10CrMo9-10: 10 / 10 = 1 % Mo', 100: '42CrMo4: 42 / 100 = 0,42 % C', 1000: '–' };
+  var GITTERNAME = { krz: 'kubisch raumzentriert', kfz: 'kubisch flächenzentriert' };
+
+  var st = { modus: 0, text: '42CrMo4', regler: { C: 0.42, Si: 0.25, Mn: 0.75, Cr: 1.05, Ni: 0, Mo: 0.22, V: 0 }, typisch: true, grund: true, seed: 1,
+    yaw: 0.55, pitch: 0.3, ly: 9, lp: 9, dirty: { alles: true, bild: true }, frames: 0, bilder: 0 };
+  var cur = {}, R = {}, SPR = {}, modusIds = [], leiste = null;
+
+  /* ---------- rechnen: aus Eingabe oder Reglern alles ableiten ---------- */
+  function ausName(q) {                          /* Gehalte, die allein im Namen stehen */
+    var c;
+    if (!q || !q.ok) return null;
+    if (q.art === 'alu') {
+      if (!q.katalog || !q.katalog.chem) return null;
+      c = B.zerlegen(q.katalog.chem);
+      return { zus: c.zus, basis: 'Al', typ: 'kfz', ohne: c.ohneZahl };
+    }
+    if (!q.zus || !Object.keys(q.zus).length) return null;
+    return { zus: q.zus, basis: q.basis || 'Fe', typ: q.art === 'ne' ? q.gitterTyp : B.gitterTyp(q.zus, 'Fe'), ohne: q.ohneZahl };
+  }
+  function reglerZus() { var z = {}; REGLER.forEach(function (r) { if (st.regler[r[0]] > 0) z[r[0]] = st.regler[r[0]]; }); return z; }
+  function rechne() {
+    var o, q, kat, n, s = null, warum = '', ben = null, nr = null, x, zeilen = [], g = null, keinGitter = '', basis;
+    if (st.modus === 1) {
+      s = { zus: reglerZus(), basis: 'Fe', art: 'regler', ohne: [] }; s.typ = B.gitterTyp(s.zus, 'Fe');
+      ben = B.benennen(s.zus); o = B.zerlegen(ben.regelname); kat = ben.katalog || null;
+      nr = kat && kat.nr ? kat.nr : null;
+    } else {
+      o = B.zerlegen(st.text); kat = o.katalog || null; q = o;
+      if (o.ok && o.art === 'nummer') { q = kat ? B.zerlegen(kat.name) : null; nr = o.name; }
+      else if (kat && kat.nr) nr = kat.nr;
+      n = ausName(q);
+      if (st.typisch && kat && kat.zus) {
+        basis = kat.basis || (n && n.basis) || 'Fe';
+        s = { zus: kat.zus, basis: basis, typ: kat.gitter || (n && n.typ) || B.gitterTyp(kat.zus, basis), art: 'blatt', ohne: [], quelle: kat.quelle };
+      } else if (n) { s = n; s.art = 'name'; s.mehr = !!(kat && kat.zus); }
+      else if (!o.ok) warum = 'Erst oben einen Namen eingeben, den das Werkzeug versteht.';
+      else if (o.art === 'verwendung' || o.art === 'guss') warum = 'Dieser Name sagt nichts über die Zusammensetzung. Er nennt Verwendung und Festigkeit.';
+      else if (o.art === 'nummer') warum = 'Zu dieser Nummer kennt das Werkzeug keine Zusammensetzung.';
+      else if (kat && kat.zus) warum = 'Der Name nennt keine Gehalte. Mit „Werte aus dem Datenblatt“ (unter Parameter) zeigt das Werkzeug die typische Zusammensetzung.';
+      else warum = 'Der Name nennt keine Gehalte.';
+      if (s && s.basis === 'Fe' && s.art === 'blatt') ben = B.benennen(s.zus);
+    }
+    if (s) {
+      x = B.atomanteile(s.zus, s.basis);
+      Object.keys(s.zus).filter(function (e) { return e !== s.basis && s.zus[e] > 0; }).sort(function (a, b) { return (b === 'C') - (a === 'C') || s.zus[b] - s.zus[a]; }).forEach(function (e) { zeilen.push({ el: e, w: s.zus[e], x: x[e] }); });      /* Kohlenstoff zuerst, dann nach Gehalt */
+      zeilen.push({ el: s.basis, w: B.vollstaendig(s.zus, s.basis)[s.basis], x: x[s.basis], rest: true });
+      if (s.typ === 'krz' || s.typ === 'kfz') g = B.gitter(s.zus, { seed: st.seed, basis: s.basis, typ: s.typ, nx: 10, ny: 5, nz: s.typ === 'krz' ? 10 : 5 });      /* flache Scheibe: 1 000 Plätze */
+      else keinGitter = s.basis === 'Ti' ? 'Kein Gitterbild: Titan ist bei Raumtemperatur hexagonal. Das zeichnet das Werkzeug nicht.' : 'Kein Gitterbild: Dieses Gitter zeichnet das Werkzeug nicht.';
+    } else keinGitter = 'Kein Gitterbild: ' + warum;
+    cur = { o: o, kat: kat, stoff: s, warum: warum, ben: ben, nr: nr, zeilen: zeilen, gitter: g, keinGitter: keinGitter, atome: null };
+    if (g) cur.atome = atome(g);
+  }
+
+  /* ---------- Text und Tabellen ---------- */
+  function elVon(tl) {
+    var m;
+    if (/^Kohlenstoff/.test(tl.was)) return 'C';
+    m = tl.was.match(/^([A-Z][a-z]?)(?: in %|:| enthalten)/);
+    if (m && B.ELEMENTE[m[1]]) return m[1];
+    if (/^Grundmetall/.test(tl.was) && B.ELEMENTE[tl.t]) return tl.t;
+    return null;
+  }
+  function wasText(tl, el) {
+    var m, n = el && B.ELEMENTE[el].name;
+    if (!el || /^Kohlenstoff|^Grundmetall/.test(tl.was)) return tl.was.replace(/ in MPa$| in %$/, '');
+    if ((m = tl.was.match(/: (\d+ \/ \d+)$/))) return n + ': ' + m[1];
+    if (/ in %$/.test(tl.was)) return n;
+    return n + ' enthalten, Gehalt nicht angegeben';
+  }
+  function wertText(tl) {
+    var w = tl.wert;
+    if (w === undefined || w === null || typeof w === 'object') return '';
+    if (typeof w === 'string') return w;
+    if (/MPa/.test(tl.was)) return num(w) + ' MPa';
+    if (/Brinell/.test(tl.was)) return num(w) + ' HBW';
+    if (/Kennzahl/.test(tl.was)) return '';
+    if (/ \/ /.test(tl.was)) return '= ' + lose(w) + ' %';
+    return lose(w) + ' %';
+  }
+  function teileHtml(teile) {
+    return teile.map(function (tl) {
+      var el = elVon(tl), w = wertText(tl);
+      return '<li' + (el ? ' style="--c:' + farbe(el) + '"' : '') + '><b>' + esc(tl.t) + '</b><span>' + esc(wasText(tl, el)) + '</span>' + (w ? '<em>' + esc(w) + '</em>' : '') + '</li>';
+    }).join('');
+  }
+  function gehalte(zus) { return Object.keys(zus).map(function (e) { return e + ' ' + lose(zus[e]); }).join(' · '); }
+  function jedes(x) { var n = Math.round(100 / x); return n < 2 ? 'mehr als jedes 2.' : 'jedes ' + num(n) + '.'; }
+  function proz(v) { return v >= 10 ? num(v, 1) : (v >= 0.1 ? num(v, 2) : num(v, 3)); }
+
+  function zeigeOben() {
+    var o = cur.o, kat = cur.kat, feld = $('eingabe'), soll = st.modus === 1 ? cur.ben.regelname : st.text, liste, t, hin = o.hinweise.slice(), q;
+    if (feld.value !== soll) feld.value = soll;
+    liste = teileHtml(o.teile);
+    if (st.modus === 0 && o.ok && o.art === 'nummer' && o.kurzname) {
+      q = B.zerlegen(o.kurzname);
+      liste += '<li class="trenner">Kurzname dazu: <b>' + esc(o.kurzname) + '</b></li>' + teileHtml(q.teile);
+      q.hinweise.forEach(function (h) { if (hin.indexOf(h) < 0) hin.push(h); });
+    }
+    html('zerlegung', liste);
+    if (st.modus === 1) {
+      t = 'Aus den Reglern gebildet: Regelname <b>' + esc(cur.ben.regelname) + '</b>' + (cur.ben.name !== cur.ben.regelname ? ', üblicher Name <b>' + esc(cur.ben.name) + '</b>' : '') + '. Nach DIN EN 10020: ' + esc(cur.ben.klasse) + '.';
+      hin = [];
+    } else if (!st.text.trim()) { t = 'Tipp einen Namen ein oder nimm ein Beispiel.'; hin = []; }
+    else if (!o.ok) t = '<b>Das versteht das Werkzeug so nicht.</b>';
+    else {
+      t = '<b>' + esc(o.name) + '</b>: ' + esc(o.gruppe) + '.';
+      if (o.art === 'nummer') t += o.kurzname ? ' Kurzname: <b>' + esc(o.kurzname) + '</b>.' : '';
+      else if (kat && kat.nr) t += ' Werkstoffnummer ' + esc(kat.nr) + '.';
+      if (kat && kat.alt) t += ' Auch: ' + esc(kat.alt) + '.';
+    }
+    html('ergebnis', t);
+    html('hinweise', hin.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join(''));
+  }
+  function zeigeZus() {
+    var s = cur.stoff, max = 0, rows, note;
+    if (!s) { html('zus-tab', '<tr><td class="wait">' + esc(cur.warum) + '</td></tr>'); html('zus-note', ''); return; }
+    cur.zeilen.forEach(function (z) { if (!z.rest) max = Math.max(max, z.w, z.x); });
+    rows = '<tr><th>Element</th><th>Masseprozent</th><th>Atomprozent</th></tr>';
+    cur.zeilen.forEach(function (z) {
+      var bar = function (v) { return z.rest ? '' : '<span class="spur"><span class="strich" style="width:' + Math.max(1, Math.min(100, 100 * v / max)).toFixed(1) + '%"></span></span>'; };
+      rows += '<tr' + (z.rest ? ' class="rest"' : '') + ' style="--c:' + farbe(z.el) + '"><td><i class="punkt"></i><b>' + z.el + '</b><span class="name">' + B.ELEMENTE[z.el].name + (z.rest ? ' (Rest)' : '') + '</span></td>' +
+        '<td>' + proz(z.w) + ' %' + bar(z.w) + '</td><td>' + proz(z.x) + ' %' + bar(z.x) + (z.rest ? '' : '<span class="name">' + jedes(z.x) + ' Atom</span>') + '</td></tr>';
+    });
+    (s.ohne || []).forEach(function (e) {
+      rows += '<tr style="--c:' + farbe(e) + '"><td><i class="punkt"></i><b>' + e + '</b><span class="name">' + B.ELEMENTE[e].name + '</span></td><td colspan="2" class="wait">enthalten, Gehalt steht nicht im Namen</td></tr>';
+    });
+    html('zus-tab', rows);
+    if (s.art === 'blatt') note = 'Typische Zusammensetzung aus dem Datenblatt. Quelle: ' + esc(s.quelle) + '.';
+    else if (s.art === 'name') note = 'Nur die Gehalte, die im Namen stehen.' + (s.mehr ? ' Mit „Werte aus dem Datenblatt“ (unter Parameter) kommt der Rest dazu.' : '');
+    else note = 'Mit den Reglern eingestellt. Der Rest ist Eisen.';
+    html('zus-note', note);
+  }
+  function zeigeGitter() {
+    var g = cur.gitter, s = cur.stoff, items = [], t, zw = 0, fehlt = [], els;
+    $('gitterbox').hidden = !g;
+    if (!g) { X.setLegend('gitter-legend', []); html('gitter-note', esc(cur.keinGitter)); return; }
+    els = Object.keys(g.anzahl).filter(function (e) { return e !== g.basis; }).sort(function (a, b) { return g.anzahl[b] - g.anzahl[a]; });
+    els.forEach(function (e) {
+      var inLuecke = !!B.ELEMENTE[e].zw;
+      if (inLuecke) zw += g.anzahl[e];
+      if (g.anzahl[e] > 0) items.push([farbe(e), '<b>' + e + '</b> ' + num(g.anzahl[e]) + (inLuecke ? ' in Lücken' : '')]); else fehlt.push(e);
+    });
+    items.push([farbe(g.basis), '<b>' + g.basis + '</b> ' + num(g.anzahl[g.basis]) + ' (Grundgitter)']);
+    X.setLegend('gitter-legend', items);
+    t = num(g.n) + ' Gitterplätze, ' + GITTERNAME[g.typ] + ' (' + g.typ + '), ' + g.zellen.join(' · ') + ' Zellen' + (zw ? ', dazu ' + num(zw) + (zw === 1 ? ' Atom' : ' Atome') + ' in Lücken' : '') + '.';
+    if (fehlt.length) t += ' ' + fehlt.join(', ') + ': im Mittel weniger als ein halbes Atom im Ausschnitt, deshalb nicht im Bild.';
+    if (s.basis === 'Fe' && s.zus.C > 0) {
+      t += g.typ === 'krz' ? ' <b>In echt sitzt der Kohlenstoff bei Raumtemperatur fast ganz im Zementit (Fe₃C)</b>, bei legierten Stählen auch in anderen Carbiden. Er sitzt nicht einzeln im Gitter. Das Bild zeigt nur das Zahlenverhältnis.'
+        : ' Bei diesem austenitischen Stahl ist der Kohlenstoff <b>im lösungsgeglühten Zustand</b> wirklich im Gitter gelöst. Wird der Stahl später auf etwa 500 bis 850 °C erwärmt, zum Beispiel neben einer Schweißnaht, können sich an den Korngrenzen Chromkarbide bilden (Sensibilisierung). In Stählen mit krz-Gitter sitzt der Kohlenstoff dagegen fast ganz im Zementit.';
+    } else t += ' Das Bild zeigt nur das Zahlenverhältnis, nicht die echte Verteilung.';
+    html('gitter-note', t);
+  }
+  function zeigeNamen() {
+    var b = cur.ben, s = cur.stoff, t, hin = [];
+    if (!b) {
+      if (s && s.basis !== 'Fe') t = 'Diese Regeln gelten nur für Stahl. Bei Nichteisenmetallen stehen die Gehalte direkt im Namen.';
+      else if (s && s.art === 'name') t = 'Dafür braucht das Werkzeug alle Gehalte. Schalte „Werte aus dem Datenblatt“ ein (wenn es welche gibt) oder stell die Gehalte bei „Namen bilden“ selbst ein.';
+      else t = 'Ohne Zusammensetzung kein Name. Bei „Namen bilden“ (unter Parameter) stellst du die Gehalte selbst ein.';
+      html('namen', '<div class="klasse"><span>' + t + '</span></div>'); html('namen-hinweise', ''); return;
+    }
+    hin = b.hinweise.slice();
+    if (st.modus === 0 && cur.o.ok && cur.kat && b.name !== cur.kat.name.replace(/[ER]$/, '') && b.regelname !== cur.kat.name) hin.push('Die Norm nennt diesen Stahl ' + cur.kat.name + '.');
+    html('namen', '<div><span>Regelname</span><b id="regelname">' + esc(b.regelname) + '</b></div><div><span>üblicher Name</span><b id="ueblich">' + esc(b.name) + '</b></div>' +
+      '<div class="klasse"><span>Einteilung nach DIN EN 10020</span><b>' + esc(b.klasse) + '</b></div>');
+    html('namen-hinweise', hin.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join(''));
+  }
+  function zeigeFaktoren() {
+    var o = cur.o, benutzt = {}, rows = '<tr><th>Faktor</th><th>Elemente</th><th>Beispiel</th></tr>';
+    if (o.ok && o.art === 'legiert') { benutzt.C = true; o.teile.forEach(function (tl) { var el = elVon(tl); if (el && / \/ /.test(tl.was)) benutzt[el] = true; }); }
+    [4, 10, 100, 1000].forEach(function (f) {
+      var an = B.FAKTOREN[f].some(function (e) { return benutzt[e]; });
+      rows += '<tr' + (an ? ' class="now"' : '') + '><td><b>' + num(f) + '</b></td><td>' + B.FAKTOREN[f].map(function (e) { return benutzt[e] ? '<b>' + e + '</b>' : e; }).join(', ') + '</td><td>' + FAKTORBSP[f] + '</td></tr>';
+    });
+    html('faktor-tab', rows);
+  }
+  function zeigeNummer() {
+    var nr = cur.nr, q = nr ? B.zerlegen(nr) : null, kat = nr ? B.zurNummer(nr.substr(0, 6)) : null, hg = nr ? nr.charAt(0) : '', sg = nr && hg === '1' ? B.stahlgruppe(+nr.substr(2, 2)) : null, note, rows;
+    html('nummer-teile', q ? teileHtml(q.teile) : '');
+    if (nr) {
+      note = kat ? 'Kurzname zu ' + esc(kat.nr) + ': <b>' + esc(kat.name) + '</b>.' + (kat.pruef === 'Skript' ? ' Nummer aus dem Skript.' : '') + (kat.alt ? ' ' + esc(kat.alt.charAt(0).toUpperCase() + kat.alt.slice(1)) + '.' : '')
+        : 'Welcher Kurzname zu ' + esc(nr) + ' gehört, steht nicht in der kleinen Liste des Werkzeugs.';
+      if (q) q.hinweise.forEach(function (h) { if (h.indexOf('kleinen Liste') < 0 && h.indexOf('chemischen Symbolen') < 0) note += ' ' + esc(h); });
+    } else if (st.modus === 1) note = 'Für diese Zusammensetzung steht keine Nummer in der Liste des Werkzeugs. Eine Werkstoffnummer lässt sich nicht ausrechnen, man muss sie nachschlagen.';
+    else if (cur.o.ok) note = 'Zu ' + esc(cur.o.name) + ' steht keine Werkstoffnummer in der Liste des Werkzeugs.';
+    else note = 'Tipp oben eine Nummer ein, zum Beispiel 1.7225.';
+    html('nummer-note', note);
+    rows = '<tr><th class="kopf" colspan="2">Erste Ziffer: Werkstoffhauptgruppe</th></tr>';
+    Object.keys(B.HAUPTGRUPPE).forEach(function (k) { rows += '<tr' + (k === hg ? ' class="now"' : '') + '><td><b>' + k + '</b></td><td>' + B.HAUPTGRUPPE[k] + '</td></tr>'; });
+    rows += '<tr><th class="kopf" colspan="2">Bei Stahl: Ziffern 2 und 3, die Stahlgruppe</th></tr>';
+    GRUPPEN.forEach(function (gr) { rows += '<tr' + (sg && sg.art === gr[1] ? ' class="now"' : '') + '><td><b>' + gr[0] + '</b></td><td>' + gr[1] + '</td></tr>'; });
+    rows += '<tr><th class="kopf" colspan="2">Zwei Gruppen genauer</th></tr>';
+    [43, 72].forEach(function (k) { rows += '<tr' + (sg && sg.nr === k ? ' class="now"' : '') + '><td><b>' + k + '</b></td><td>' + B.stahlgruppe(k).fein + '</td></tr>'; });
+    html('gruppen-tab', rows);
+  }
+  function zeigeListe() {
+    var rows = '<tr><th>Name</th><th>Gehalte in Masseprozent</th></tr>';
+    B.KATALOG.forEach(function (k) {
+      rows += '<tr><td><b>' + esc(k.name) + '</b><span class="name">' + (k.nr ? esc(k.nr) : 'ohne Nummer') + (k.chem ? '<br>' + esc(k.chem) : '') + '</span></td><td>' + (k.zus ? gehalte(k.zus) : '–') +
+        (k.quelle ? '<span class="name">' + esc(k.quelle) + '</span>' : '') + (k.skript === false ? '<span class="name">nicht im Skript</span>' : '') + '</td></tr>';
+    });
+    html('facts', rows);
+  }
+  function zeige() {
+    zeigeOben(); zeigeZus(); zeigeGitter(); zeigeNamen(); zeigeFaktoren(); zeigeNummer();
+    X.press(modusIds, st.modus);
+    html('modus-note', st.modus === 0 ? 'Oben einen Namen oder eine Nummer eintippen. Das Werkzeug zerlegt die Eingabe.' : 'Stell unten die Gehalte ein. Oben steht der Name dazu.');
+    $('regler').hidden = st.modus !== 1;
+    if (st.modus === 1) html('regler-namen', '<div><span>Regelname</span><b>' + esc(cur.ben.regelname) + '</b></div><div><span>üblicher Name</span><b>' + esc(cur.ben.name) + '</b></div>');
+    $('typisch').disabled = st.modus === 1;
+    $('typisch').checked = st.typisch; $('grund').checked = st.grund;
+    $('wuerfeln').disabled = !cur.gitter;
+  }
+
+  /* ---------- Gitterbild ---------- */
+  function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function misch(h, ziel, f) { var c = rgb(h); return 'rgb(' + c.map(function (v, i) { return Math.round(v + (ziel[i] - v) * f); }).join(',') + ')'; }
+  function kugel(col) {                           /* Vorlage für eine beleuchtete Kugel in einer Farbe */
+    if (SPR[col]) return SPR[col];
+    var c = document.createElement('canvas'), n = 64, x = c.getContext('2d'), g;
+    c.width = c.height = n;
+    g = x.createRadialGradient(n * 0.36, n * 0.32, n * 0.03, n * 0.5, n * 0.5, n * 0.5);
+    g.addColorStop(0, misch(col, [255, 255, 255], 0.75)); g.addColorStop(0.4, col); g.addColorStop(1, misch(col, [0, 0, 0], 0.62));
+    x.fillStyle = g; x.beginPath(); x.arc(n / 2, n / 2, n / 2 - 0.5, 0, 2 * Math.PI); x.fill();
+    SPR[col] = c;
+    return c;
+  }
+  function atome(g) {                             /* Liste aller Kugeln, Mitte des Ausschnitts im Ursprung */
+    var m = [g.zellen[0] / 2 - 0.25, g.zellen[1] / 2 - 0.25, g.zellen[2] / 2 - 0.25], a = [];
+    g.plaetze.forEach(function (p) { var fremd = p.el !== g.basis; a.push({ x: p.p[0] - m[0], y: p.p[1] - m[1], z: p.p[2] - m[2], el: p.el, r: fremd ? 0.3 : 0.12, fremd: fremd }); });
+    g.zwischen.forEach(function (p) { a.push({ x: p.p[0] - m[0], y: p.p[1] - m[1], z: p.p[2] - m[2], el: p.el, r: 0.2, fremd: true }); });
+    return { liste: a, halb: [g.zellen[0] / 2, g.zellen[1] / 2, g.zellen[2] / 2] };
+  }
+  function umbruch(ctx, text, breite) {
+    var worte = text.split(' '), zeilen = [], z = '';
+    worte.forEach(function (w) { var t = z ? z + ' ' + w : w; if (z && ctx.measureText(t).width > breite) { zeilen.push(z); z = w; } else z = t; });
+    if (z) zeilen.push(z);
+    return zeilen;
+  }
+  function maleGitter() {
+    var cv = $('stage'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, d = W / (cv.clientWidth || 1), g = cur.gitter, A = cur.atome, font = getComputedStyle(document.documentElement).getPropertyValue('--font') || 'sans-serif';
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = GRUND; ctx.fillRect(0, 0, W, H);
+    st.bilder++;
+    if (!g || !A) {
+      ctx.fillStyle = '#d4d4d8'; ctx.font = (14 * d) + 'px ' + font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      umbruch(ctx, cur.keinGitter || '', W - 48 * d).forEach(function (z, i, alle) { ctx.fillText(z, W / 2, H / 2 + (i - (alle.length - 1) / 2) * 20 * d); });
+      return;
+    }
+    var hx = A.halb[0], hy = A.halb[1], hz = A.halb[2], Rk = Math.sqrt(hx * hx + hy * hy + hz * hz), D = 3.4 * Rk, oben = 30 * d, unten = 8 * d;
+    var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+    var f = 1, mx = 0, my = 0, ecken = [], i, j, k, e, a, b, ex = 0, ey = 0;
+    function pr(x, y, z) { var x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = f / (D - z2); return [mx + x1 * k, my - y1 * k, z2, k]; }
+    /* Maßstab so, dass der Ausschnitt in jeder Lage ins Bild passt */
+    for (i = 0; i < 8; i++) { e = pr(i & 1 ? hx + 0.4 : -hx - 0.4, i & 2 ? hy + 0.4 : -hy - 0.4, i & 4 ? hz + 0.4 : -hz - 0.4); ex = Math.max(ex, Math.abs(e[0])); ey = Math.max(ey, Math.abs(e[1])); }
+    f = Math.min((W / 2 - 6 * d) / ex, ((H - oben - unten) / 2) / ey); mx = W / 2; my = oben + (H - oben - unten) / 2;
+    /* Rahmen des Ausschnitts */
+    for (i = 0; i < 8; i++) ecken.push(pr(i & 1 ? hx : -hx, i & 2 ? hy : -hy, i & 4 ? hz : -hz));
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = d; ctx.beginPath();
+    for (i = 0; i < 8; i++) for (j = 0; j < 3; j++) { k = i ^ (1 << j); if (k > i) { ctx.moveTo(ecken[i][0], ecken[i][1]); ctx.lineTo(ecken[k][0], ecken[k][1]); } }
+    ctx.stroke();
+    /* Kugeln von hinten nach vorn */
+    var liste = [];
+    A.liste.forEach(function (q) { if (!q.fremd && !st.grund) return; e = pr(q.x, q.y, q.z); liste.push([e[2], e[0], e[1], q.r * e[3], q]); });
+    liste.sort(function (p, q) { return p[0] - q[0]; });
+    for (i = 0; i < liste.length; i++) {
+      a = liste[i]; b = Math.max(0.7 * d, a[3]); e = (a[0] + Rk) / (2 * Rk);
+      ctx.globalAlpha = a[4].fremd ? 0.55 + 0.45 * e : 0.3 + 0.55 * e;
+      ctx.drawImage(kugel(farbe(a[4].el)), a[1] - b, a[2] - b, 2 * b, 2 * b);
+    }
+    ctx.globalAlpha = 1;
+    /* Zahlen im Bild */
+    var x0 = 10 * d, y0 = 9 * d, els = Object.keys(g.anzahl).filter(function (el) { return el !== g.basis && g.anzahl[el] > 0; }).sort(function (p, q) { return g.anzahl[q] - g.anzahl[p]; }), t, w;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '500 ' + (12 * d) + 'px ' + font; ctx.fillStyle = '#e4e4e7';
+    t = g.typ + ' · ' + num(g.n) + ' Plätze'; ctx.fillText(t, x0, y0); x0 += ctx.measureText(t + '   ').width;
+    ctx.font = '600 ' + (12 * d) + 'px ' + font;
+    els.forEach(function (el) { t = el + ' ' + num(g.anzahl[el]); w = ctx.measureText(t + '  ').width; if (x0 + w > W - 6 * d) return; ctx.fillStyle = farbe(el); ctx.fillText(t, x0, y0); x0 += w; });
+    if (!els.length) { ctx.fillStyle = '#a1a1aa'; ctx.fillText('keine Fremdatome', x0, y0); }
+  }
+
+  /* ---------- bedienen ---------- */
+  function alles() { st.dirty.alles = true; }
+  function setze(text) { st.text = text; st.modus = 0; alles(); }
+  function uebernehmen() {                        /* Regler auf die Zusammensetzung des Stahls stellen, der gerade oben steht */
+    var s = cur.stoff;
+    if (!s || s.basis !== 'Fe' || s.art === 'regler') return;
+    REGLER.forEach(function (r) { var v = s.zus[r[0]] || 0; st.regler[r[0]] = Math.max(r[1], Math.min(r[2], Math.round(v / r[3]) * r[3])); st.regler[r[0]] = Math.round(st.regler[r[0]] * 100) / 100; });
+  }
+  function reglerZeigen() { REGLER.forEach(function (r) { R[r[0]].set(st.regler[r[0]]); }); }
+  function setModus(i, werte) {
+    if (i === 1 && st.modus === 0 && !werte) uebernehmen();
+    if (i === 0 && st.modus === 1) st.text = cur.ben ? cur.ben.regelname : st.text;
+    if (werte) REGLER.forEach(function (r) { st.regler[r[0]] = werte[r[0]] !== undefined ? werte[r[0]] : (r[0] === 'C' ? r[1] : 0); });
+    st.modus = i; reglerZeigen(); alles();
+    if (i === 1 && leiste && $('app').classList.contains('closed')) leiste(true, false);      /* die Regler stehen in der Leiste */
+  }
+  function setRegler(el, v) { st.regler[el] = Math.round(v * 100) / 100; if (R[el]) R[el].set(st.regler[el]); alles(); }
+  function taste(t) {
+    var a = st.modus === 1 ? '' : st.text;
+    setze(t === '⌫' ? a.slice(0, -1) : a + t);
+  }
+
+  X.knoepfe('beispiele', BEISPIELE.length, 'bsp', function (i) { return esc(BEISPIELE[i]); }, function (i) { setze(BEISPIELE[i]); });
+  BEISPIELE.forEach(function (b, i) { $('bsp-' + i).className = ''; $('bsp-' + i).removeAttribute('aria-pressed'); });
+  X.knoepfe('tasten', TASTEN.length, 't', function (i) { return esc(TASTEN[i]); }, function (i) { taste(TASTEN[i]); });
+  TASTEN.forEach(function (t, i) { var b = $('t-' + i); b.className = t.length > 3 ? 'breit' : ''; b.removeAttribute('aria-pressed'); if (t === '⌫') b.setAttribute('aria-label', 'letztes Zeichen löschen'); });
+  modusIds = X.knoepfe('modi', 2, 'modus', function (i) { return MODI[i][0] + '<small>' + MODI[i][1] + '</small>'; }, function (i) { setModus(i); });
+  REGLER.forEach(function (r) {
+    R[r[0]] = X.mkSlider('s-' + r[0], 'r-' + r[0], r[0] + ' <small>' + B.ELEMENTE[r[0]].name + '</small>', r[1], r[2], r[3], st.regler[r[0]], function (v) { return num(v, 2) + ' %'; },
+      function (v) { st.regler[r[0]] = Math.round(v * 100) / 100; alles(); });
+  });
+  $('eingabe').addEventListener('input', function () { st.text = $('eingabe').value; st.modus = 0; alles(); });
+  $('leeren').addEventListener('click', function () { setze(''); });
+  $('typisch').addEventListener('change', function () { st.typisch = $('typisch').checked; alles(); });
+  $('grund').addEventListener('change', function () { st.grund = $('grund').checked; st.dirty.bild = true; });
+  $('wuerfeln').addEventListener('click', function () { st.seed++; alles(); });
+  $('try-0').addEventListener('click', function () { setModus(1, { C: 0.2, Mn: 1.25 }); });
+  $('try-1').addEventListener('click', function () { st.typisch = true; st.grund = true; setze('42CrMo4'); });
+  $('try-2').addEventListener('click', function () { setze('S235J2'); });
+  $('try-3').addEventListener('click', function () { setze('EN-GJS-400-15'); });
+  leiste = X.leiste('bezeichnung-parameter', function () { st.dirty.bild = true; });
+  /* Auf schmalen Bildschirmen ist die Leiste zuerst zu, damit die Ergebnisse gleich unter der Eingabe stehen. */
+  var gemerkt = null;
+  try { gemerkt = window.localStorage.getItem('bezeichnung-parameter'); } catch (err) { gemerkt = null; }
+  if (gemerkt === null && !(window.matchMedia && window.matchMedia('(min-width: 900px), (min-width: 720px) and (orientation: landscape)').matches)) leiste(false, false);
+  X.drehen($('stage'), st, -0.2, 1.3);
+  zeigeListe();
+
+  function frame() {
+    if (X.passend([$('stage')])) st.dirty.bild = true;
+    if (st.dirty.alles) { rechne(); zeige(); st.dirty.alles = false; st.dirty.bild = true; }
+    if (st.yaw !== st.ly || st.pitch !== st.lp) st.dirty.bild = true;
+    if (st.dirty.bild) { maleGitter(); st.ly = st.yaw; st.lp = st.pitch; st.dirty.bild = false; }
+    st.frames++;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.__wz = { st: st, cur: function () { return cur; }, setze: setze, modus: setModus, regler: setRegler, taste: taste, B: B };
+})();
+</script>
+</body>
+</html>

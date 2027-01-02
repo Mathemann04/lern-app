@@ -12,7 +12,7 @@ Die Datei darf in die App und ins öffentliche Repo: Sie enthält keine Texte au
 - Wo die Bauaufträge „Bau-Chat“ sagen, ist jetzt Claude Code gemeint.
 - Wo die Bauaufträge auf `claude/…` verweisen: Das sind Dokumente im claude.ai-Projekt. Was davon für den Bau gebraucht wird, steht in dieser Datei. Fehlt etwas, fragt Claude Code den Nutzer. Der Nutzer holt es dann aus dem Projekt.
 - Wo „Seite veröffentlichen“ steht, heißt es jetzt: in die App einbauen. Wo „`claude/festkoerper-simulationen.md` ergänzen“ steht, heißt es jetzt: den Stand in der App-Doku festhalten (Vorschlag: `docs/simulatoren/STAND.md`).
-- **13 Simulatoren sind schon fertig**, aber noch nicht in der App. Sie liegen als Seiten auf claude.ai, ihr Quellcode im Archiv `festkoerper-simulationen-quellen.zip`. Der Nutzer hat das Archiv im Bau-Chat bekommen, zuletzt am 09.12.2026. Im Archiv liegt je Simulator ein Ordner unter `web/` mit Rechenkern, Prüfprogramm, 3D-Bühne und Bedienung. Dazu kommen die gemeinsamen Bausteine (`hilfen.js`, `head.part.html`, `body.part.html`, `build.py`, `klicktest.py`) und `LIESMICH.md` mit allen Messwerten und Quellen.
+- **13 Simulatoren sind schon fertig** (seit 02.01.2027 in der App, [../simulatoren/STAND.md](../simulatoren/STAND.md)). Sie liegen als Seiten auf claude.ai, ihr Quellcode im Archiv `festkoerper-simulationen-quellen.zip`. Der Nutzer hat das Archiv im Bau-Chat bekommen, zuletzt am 09.12.2026. Im Archiv liegt je Simulator ein Ordner unter `web/` mit Rechenkern, Prüfprogramm, 3D-Bühne und Bedienung. Dazu kommen die gemeinsamen Bausteine (`hilfen.js`, `head.part.html`, `body.part.html`, `build.py`, `klicktest.py`) und `LIESMICH.md` mit allen Messwerten und Quellen.
 - **Vor dem ersten neuen Simulator:** Claude Code prüft, ob die App schon einen Rahmen für Simulator-Seiten hat. Wenn nicht, schlägt es dem Nutzer vor, zuerst die gemeinsamen Bausteine aus dem Archiv zu übernehmen. Es fragt auch, ob die 13 fertigen Simulatoren gleich mitkommen oder später. Der Nutzer entscheidet.
 
 ## Ablauf je Auftrag (aus Teil 1, angepasst)
@@ -111,7 +111,7 @@ Alles liegt im Archiv `festkoerper-simulationen-quellen.zip`.
 
 ## Stand der Simulatoren am 13.12.2026
 
-- Fertig (als Seiten auf claude.ai, noch nicht in der App): 1 Kristall unter Schub, 2 Diffusion, 3 Bindungskurve, 4 Zugversuch, 5 Härteprüfung, 6 Säuren, Basen, Titration und Puffer, 7 Chemisches Gleichgewicht, 8 Eisen-Kohlenstoff-Diagramm, 9 Härten, 10 Anlassen, Vergüten, Randschichthärten, 11 Kerbschlagbiegeversuch, 12 Wöhlerkurve. Simulator 13 Werkstoffbezeichnungen ist gebaut und nachgebessert, die Abnahme steht aus.
+- **Seit 02.01.2027 in der App** (Seite „Werkzeuge“, aktueller Stand: [../simulatoren/STAND.md](../simulatoren/STAND.md)): 1 Kristall unter Schub, 2 Diffusion, 3 Bindungskurve, 4 Zugversuch, 5 Härteprüfung, 6 Säuren, Basen, Titration und Puffer, 7 Chemisches Gleichgewicht, 8 Eisen-Kohlenstoff-Diagramm, 9 Härten, 10 Anlassen, Vergüten, Randschichthärten, 11 Kerbschlagbiegeversuch, 12 Wöhlerkurve. Simulator 13 Werkstoffbezeichnungen ist gebaut und nachgebessert, die Abnahme steht aus.
 - Auftrag 16 (Gusseisen): Machbarkeitsprüfung fertig (48 Gegenproben bestanden), der Bau wartet auf das OK des Nutzers.
 - Noch offen aus Werkstoffkunde: Aufträge 17 (Aushärten von Aluminium) und 18 (Kunststoffe), dazu 3 bis 7 aus Teil 1. Die Aufträge stehen in Teil 1 bis 3 im claude.ai-Projekt. Der Nutzer holt sie, wenn sie drankommen.
 - Konstruktion: Aufträge K1 bis K6 in `simulator-bauauftraege-konstruktion.md`.
