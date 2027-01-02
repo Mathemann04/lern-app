@@ -39,6 +39,8 @@ export type MechAnswer = {
   readonly angle?: true
   readonly wrongs: readonly MechAnswerWrong[]
   readonly follow?: MechFollow
+  // genauer Wert mit Wurzel (Fachwerke, Schritt 5a): Auch 3\sqrt{2} oder \frac{\sqrt{5}}{2} gilt als fertig
+  readonly surd?: true
 }
 
 export const UNIT_KN = String.raw`\mathrm{kN}`
@@ -135,6 +137,21 @@ export function isFinished(e: Expr): boolean {
   return false
 }
 
+const isSquareFree = (n: bigint) => {
+  for (let p = 2n; p * p <= n; p++) if (n % (p * p) === 0n) return false
+  return true
+}
+// k·√r mit ganzem k und quadratfreiem r, auch √r allein
+function isRootTerm(e: Expr): boolean {
+  if (e.kind === 'root') return e.arg.kind === 'num' && e.arg.value.d === 1n && e.arg.value.n > 1n && isSquareFree(e.arg.value.n)
+  return e.kind === 'mul' && e.factors.length === 2 && e.factors[0].kind === 'num' && e.factors[0].value.d === 1n && isRootTerm(e.factors[1])
+}
+export function isFinishedRoot(e: Expr): boolean {
+  if (e.kind === 'neg') return e.arg.kind !== 'neg' && isFinishedRoot(e.arg)
+  if (e.kind === 'div') return isRootTerm(e.num.kind === 'neg' ? e.num.arg : e.num) && e.den.kind === 'num' && e.den.value.d === 1n
+  return isRootTerm(e)
+}
+
 // ---------------------------------------------------------------- Prüfen
 
 type Status =
@@ -184,7 +201,7 @@ function statusOf(answers: readonly MechAnswer[], i: number, read: Read, values:
   const a = answers[i]
   const x = read.value
   if (x === null) return { kind: 'empty' }
-  if (isRightValue(a, x)) return { kind: read.expr && isFinished(read.expr) ? 'right' : 'form' }
+  if (isRightValue(a, x)) return { kind: read.expr && (isFinished(read.expr) || (a.surd === true && isFinishedRoot(read.expr))) ? 'right' : 'form' }
   const follow = followValue(answers, a, values)
   if (follow !== null && gap(a, x, follow.value) <= wrongTolerance(a, follow.value) + follow.slack) return { kind: 'follow' }
   if (a.angle) {

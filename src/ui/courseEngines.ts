@@ -2,7 +2,7 @@ import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
 import type { StaticsFigure } from '../engine/mech/figure.ts'
-import { type Course, type CourseSource, CURVE, DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_FREI, MECH_KURZ, MECH_LAGER, REARRANGE, VECTORS, courseById, fitsSource, isChemCourse, isKonCourse, isPhysCourse, isWkCourse } from './catalog.ts'
+import { type Course, type CourseSource, CURVE, DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_FACHWERK, MECH_FREI, MECH_KURZ, MECH_LAGER, REARRANGE, VECTORS, courseById, fitsSource, isChemCourse, isKonCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -195,6 +195,18 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.freiForm,
       nextSeed: (level, _shown, parts) => engine.nextFreiSeed(level, parts),
       exampleFigure: engine.freiExampleFigure,
+    }
+  },
+  // Fachwerke (M11 Schritt 5a): dieselbe Engine, frei die Stabkräfte; Aufbau und Nullstäbe gehen auch frei geführt
+  [MECH_FACHWERK]: async () => {
+    const engine = await import('../engine/mech/mechEngine.ts')
+    return {
+      planGuidedTask: (ref) => engine.planFachwerkTask(ref),
+      prepareFree: engine.prepareFachwerkFree,
+      formOf: engine.fachwerkForm,
+      nextSeed: (level, _shown, parts) => engine.nextFachwerkSeed(level, parts),
+      exampleFigure: engine.fachwerkExampleFigure,
+      hasFreeTask: engine.hasFachwerkFreeTask,
     }
   },
   // Kurze Fragen für jeden Tag (M11 Schritt 4b): Fragennummern wie bei Wissensfragen, nur geführt

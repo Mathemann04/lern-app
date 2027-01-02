@@ -3,6 +3,7 @@ import type { StaticsMistake } from './mistake.ts'
 import { type Beam, type Reactions, lineResultant, unknownNames } from './model.ts'
 import type { PlanarFigure } from './planarFigure.ts'
 import type { ThingFigure } from './thingFigure.ts'
+import type { JointFigure, TrussFigure } from './trussFigure.ts'
 
 // Bild eines Tragwerks (M11): reine Daten, aus denen ui/draw/StaticsFigure.tsx zeichnet. Längen in m wie in der Aufgabe;
 // Beschriftungen als LaTeX. Lager wie im Skript (docs/MECHANIK.md): Festlager direkt auf der Schraffur, Loslager mit
@@ -50,7 +51,7 @@ export type BeamFigure = {
 const n = ratToNumber
 
 // seit Schritt 2d-1 auch ein echtes Ding (thingFigure.ts, „Vom echten Ding zum Modell“)
-export type StaticsFigure = BeamFigure | PlanarFigure | ThingFigure
+export type StaticsFigure = BeamFigure | PlanarFigure | ThingFigure | TrussFigure | JointFigure
 
 export function beamFigure(beam: Beam, reactions?: Reactions): BeamFigure {
   const s = beam.supports

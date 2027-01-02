@@ -284,6 +284,17 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <rect x="28" y="37.5" width="16" height="2.5" rx="1.25" className="fill-tone-300" />
     </>
   ),
+  // Fachwerke (M11 Schritt 5a): Fachwerkträger aus Dreiecken auf Fest- und Loslager
+  truss: () => (
+    <>
+      <path d="M7 32H41M15.5 15H32.5M7 32 15.5 15 24 32 32.5 15 41 32" className="stroke-tone-600" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M7 33 3 40h8z" className="fill-tone-300" />
+      <circle cx="41" cy="36.8" r="3.2" className="fill-tone-300" />
+      {[[7, 32], [24, 32], [41, 32], [15.5, 15], [32.5, 15]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.8" className="fill-surface stroke-tone-700" strokeWidth="2" />
+      ))}
+    </>
+  ),
   // Freischneiden (M11 Schritt 2a): Balken ohne Lager, an ihrer Stelle die Kraftpfeile; das Festlager gestrichelt als Umriss
   freebody: () => (
     <>

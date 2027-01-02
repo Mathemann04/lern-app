@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FACHWERK_BLOCKS, FACHWERK_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { LOG_BLOCK_ID, POWER_BLOCK_ID, ROOT_BLOCK_ID, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
@@ -83,6 +83,7 @@ export type AreaIcon =
   // Spielwiese (M11 Schritt 1b-3): Balken auf zwei Lagern, darüber eine Kraft mit Doppelpfeil zum Verschieben
   | 'playground'
   | 'freebody'
+  | 'truss'
 
 // Farbe eines Gebiets (Farbfamilie aus index.css, gesetzt über data-tone). Die App selbst ist Blaugrün.
 // Nicht green, red, amber (richtig, falsch, Tipp) und nicht teal (App-Farbe).
@@ -363,6 +364,8 @@ export const MECH_LAGER = 'tm-lager'
 export const MECH_KURZ = 'mech-kurz'
 // seit Schritt 2a
 export const MECH_FREI = 'tm-frei'
+// seit Schritt 5a
+export const MECH_FACHWERK = 'tm-fachwerk'
 // Physik (M10): Tätigkeiten mit der Vorsilbe „phys-“, Engine aus Wissensfragen und Rechnungen (engine/phys/)
 export const PHYS_EINHEITEN = 'phys-einheiten'
 // seit Schritt 2a-1
@@ -1276,6 +1279,45 @@ const lagerLevels: LevelPreview[] = [
     name: 'Profi',
     title: 'Profi – alles mit Buchstaben: Lagerkräfte als Term mit Einheitenprobe, Grenzfall „Wann hebt das Lager ab?“, Lastfälle überlagern',
     examples: [String.raw`F_B = \frac{3}{4}F + \frac{1}{2}q_0\,a`, String.raw`F \le 2\,q_0\,a`, String.raw`F_B = \underbrace{\tfrac{5}{4}F}_{\text{Lastfall 1}} + \underbrace{\tfrac{M_0}{l}}_{\text{Lastfall 2}}`],
+  },
+]
+
+// Fachwerke (M11 Schritt 5a): drei Bausteine, alle in jeder Stufe
+const fachwerkLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Knoten und Stäbe zählen, die erste Nullstab-Regel, ein Knoten mit zwei Stäben',
+    examples: [String.raw`f = 2k - s - a`, String.raw`\tfrac{3}{5}\,S_1 - F = 0`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – bestimmt oder nicht, mehrere Nullstäbe, kleines Fachwerk mit Lagerkräften und zwei Knoten',
+    examples: [String.raw`f = 2\cdot 6 - 9 - 3`, String.raw`\sum F_x = 0,\ \sum F_y = 0`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – sich kreuzende Diagonalen, Nullstäbe in Runden, abzählen, Nullstäbe und Knoten in einer Aufgabe',
+    examples: [String.raw`f = 2\cdot 6 - 10 - 3`, String.raw`S_4 = 0`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – wie auf den Übungsblättern: 9 bis 15 Stäbe, Knoten selbst wählen, Stabkräfte als Vielfache von F, Fachwerke, die trotz f = 0 wackeln',
+    examples: [String.raw`S_5 = -\tfrac{5}{4}\,F`, String.raw`f = 0,\ \text{trotzdem beweglich}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – rückwärts: Wie groß darf die Last sein? Last zwischen zwei Knoten, zwei Lastfälle, Umbauten beurteilen',
+    examples: [String.raw`|S_4| \le 20\,\mathrm{kN}`, String.raw`F = F_{I} + F_{II}`],
   },
 ]
 
@@ -3233,11 +3275,11 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mechanik',
     title: 'Technische Mechanik 1',
-    description: 'Statik: Freischneiden und Lagerkräfte, bald auch Fachwerke, Schwerpunkte, Schnittgrößen und Reibung',
+    description: 'Statik: Freischneiden, Lagerkräfte und Fachwerke, bald auch Schwerpunkte, Schnittgrößen und Reibung',
     icon: 'statics',
     tone: 'cyan',
     activities: true,
-    soon: ['Kräfte und Momente', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik'],
+    soon: ['Kräfte und Momente', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik'],
     // fünf kurze Fragen am Tag (M11 Schritt 4b), Fragen in engine/mech/quickQuestions.ts
     daily: {
       kinds: ['wertigkeit', 'bestimmt', 'gleichung', 'bestimmt', 'gleichung'],
@@ -3288,7 +3330,7 @@ export const SUBJECTS: readonly Subject[] = [
           where: 'Lagerkräfte, Bausteine „Statische Bestimmtheit“ und „Mehrteilig mit Gelenk“',
           ready: true,
         },
-        { task: 5, title: 'Fachwerk', sheets: 'wie Übungsblatt 13', points: [12, 12], tone: 'emerald', icon: 'statics', practice: null, where: 'kommt mit „Fachwerke“', ready: false },
+        { task: 5, title: 'Fachwerk', sheets: 'wie Übungsblatt 13', points: [12, 12], tone: 'emerald', icon: 'truss', practice: null, where: 'Fachwerke (die Klausuraufgabe selbst kommt noch)', ready: false },
         { task: 6, title: 'Räumliche Statik', sheets: 'wie Übungsblatt 14 und 15', points: [12, 12], tone: 'violet', icon: 'vectors', practice: null, where: 'kommt mit „Räumliche Statik“', ready: false },
         { task: 7, title: 'Schwerpunkt', sheets: 'wie Übungsblatt 16', points: [10, 10], tone: 'pink', icon: 'rigid', practice: null, where: 'kommt mit „Schwerpunkte“', ready: false },
         { task: 8, title: 'Schnittgrößen', sheets: 'wie Übungsblatt 17', points: [14, 14], tone: 'fuchsia', icon: 'diagram', practice: null, where: 'kommt mit „Schnittgrößen“', ready: false },
@@ -3299,7 +3341,7 @@ export const SUBJECTS: readonly Subject[] = [
       {
         id: 'statik',
         title: 'Statik',
-        description: 'Freischnitt, Gleichgewicht und Lagerkräfte',
+        description: 'Freischnitt, Gleichgewicht, Lagerkräfte und Fachwerke',
         icon: 'statics',
         tone: 'cyan',
         courses: [
@@ -3335,6 +3377,20 @@ export const SUBJECTS: readonly Subject[] = [
               title: 'Spielwiese: Last verschieben',
               description: 'Kräfte, Momente, Streckenlasten oder ein Lager verschieben und zusehen, wie sich die Lagerkräfte ändern',
             },
+          },
+          {
+            id: MECH_FACHWERK,
+            title: 'Fachwerke',
+            description: 'Stabwerke aus Dreiecken: abzählen und sehen, was wackelt, Nullstäbe ohne Rechnung im Bild antippen, Knoten für Knoten die Stabkräfte mit Zug und Druck bestimmen',
+            icon: 'truss',
+            tone: 'indigo',
+            cards: 'mechanik',
+            levels: fachwerkLevels,
+            // frei die Stabkräfte eintippen; Aufbau und Nullstäbe (Antippen) gehen auch frei geführt
+            free: true,
+            focus: false,
+            parts: blockParts(FACHWERK_BLOCKS, FACHWERK_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(FACHWERK_PLAYABLE_COMBOS),
           },
         ],
       },

@@ -8,7 +8,7 @@ Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fe
 mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), 3c-2b fertig (07.12.2026,
 drei Teile mit schrägem Loslager in Stufe 5), 3c-3 fertig (01.01.2027, Ausnahmewinkel), 4a fertig
 (01.01.2027, Klausur-Karte, Klausur-Überblick, Klausuraufgaben 3 und 4), 4b fertig (02.01.2027, kurze Fragen für jeden Tag),
-als Nächstes 5a (Fachwerke, Teil 1).
+5a fertig (02.01.2027, Fachwerke, Teil 1), als Nächstes 5b (Ritterschnitt, Klausuraufgabe „Fachwerk“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -299,6 +299,12 @@ je Schritt.
   `bogenmass`, `nullstelle` (Nullstelle von Sinus und Kosinus verwechselt); Bedeutung `linie` (falsche Wirkungslinie), `last` (an der
   Last festgemacht), `null` (Kraft wird null statt beliebig groß); Stützkraft `nenner` (mal statt durch die Determinante), `rechts`
   (rechte Seite ohne Vorzeichenwechsel).
+- Fachwerke (Schritt 5a, 28 Fehler mit Vorsilbe `tm-fachwerk-`, eigener Katalog `tm-fachwerk`): Aufbau `verzaehlt`, `kreuzung` (Kreuzung
+  als Knoten gezählt), `lager`, `formel`, `deutung` (Vorzeichen von $f$), `beweglich` (trotz $f = 0$ beweglich), `grund`, `stab` (an der
+  falschen Stelle), `umbau`, `anschluss` (Knoten mit nur einem Stab); Nullstäbe `belastet`, `lagerknoten`, `geraten`, `uebersehen`,
+  `runde` (nach der ersten Runde aufgehört), `regel`, `weglassen`; Knoten `lagerkraft`, `knotenwahl` (mehr als zwei Unbekannte), `pfeil`
+  (nicht als Zug), `vergessen`, `anteil` (waagrecht und senkrecht vertauscht), `nicht-zerlegt`, `vorzeichen`, `umstellen`, `zug-druck`,
+  `aufteilen` (Last zwischen zwei Knoten), `umkehren` (größte Last falsch herum).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -655,7 +661,15 @@ dunkel), Pull Request.
      zu den fünf. Danach „Für heute ist alles wiederholt“, mit dem Weg zu einer fälligen Klausuraufgabe.
 5. **Fachwerke**
    - **5a:** Fachwerke erzeugen und zeichnen, Aufbau und Bestimmtheit, Nullstäbe antippen, Knotenpunktverfahren mit
-     Stabkrafttabelle.
+     Stabkrafttabelle. **Gebaut (02.01.2027):** Tätigkeit „Fachwerke“ (`tm-fachwerk`) mit drei Bausteinen in allen fünf Stufen, jeder
+     allein übbar. „Aufbau und Bestimmtheit“: abzählen, urteilen, ab Stufe 2 umbauen (Stab weg, dazu, versetzen, Knoten anschließen), ab
+     Stufe 4 Ausnahmefälle mit $f = 0$ (Feld ohne Diagonale, Knoten an zwei Stäben auf einer Geraden, lauter parallele Lagerkräfte), beim
+     Ergebnis „So wackelt es“. „Nullstäbe“: Stäbe im Bild antippen und einmal prüfen, zu jedem falschen und vergessenen Stab der Grund; ab
+     Stufe 3 in zwei Runden, Stufe 5 zwei Lastfälle. „Knotenpunktverfahren“: Knotenbild wählen, Kräftesumme, Stabkraft mit Zug oder Druck,
+     nächsten Knoten im Bild antippen; ab Stufe 3 auch mit Abzählen und Nullstäben davor, Stufe 5 mit einer Last zwischen zwei Knoten oder
+     der größten erlaubten Last. Beim Ergebnis Zug und Druck farbig, Stabkrafttabelle und „Knoten für Knoten“. Frei: Lager- und Stabkräfte
+     eintippen (auch als Vielfache von $F$ oder mit Wurzel). 28 Fehler, fünf Lernkarten. Für 5b vorgemerkt: tägliche Kurzfragen „Nullstäbe
+     antippen“.
    - **5b:** Ritterschnitt in Schritten (Stäbe antippen, Teil wählen, Ritterpunkt antippen, Gleichung, Zug oder Druck) mit
      Animation, Spielwiese „Last verschieben“, Klausuraufgabe „Fachwerk“.
 6. **Schnittgrößen**

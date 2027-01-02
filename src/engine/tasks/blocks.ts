@@ -49,6 +49,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tm-teile', title: 'Mehrere Teile' },
   // Freischneiden, „Vom echten Ding zum Modell“ (M11 Schritt 2d-1)
   { id: 'tm-ding', title: 'Modellieren' },
+  // Tätigkeit „Fachwerke“ (M11 Schritt 5a)
+  { id: 'tm-stabwerk', title: 'Fachwerke' },
   // Tätigkeit „Ableiten“ (M13 Schritt 4a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
   { id: 'abl-funktionen', title: 'Funktionen' },
   { id: 'abl-regeln', title: 'Regeln' },
@@ -357,6 +359,24 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig', 'ausnahmewinkel'],
 }
 
+// Technische Mechanik (M11 Schritt 5a): Tätigkeit „Fachwerke“. „Aufbau“ und „Nullstäbe“ sind immer allein; „Knotenpunktverfahren“
+// nimmt ab Stufe 3 manchmal die Nullstäbe und in Stufe 3 das Abzählen dazu (mech/trussJoint.ts, knotenBlocks)
+export const FACHWERK_BLOCKS: readonly Block[] = [
+  { id: 'aufbau', title: 'Aufbau und Bestimmtheit', note: 'Knoten, Stäbe und Lagerreaktionen zählen, f = 2k − s − a deuten, Stäbe versetzen, Fachwerke, die trotz f = 0 wackeln', group: 'tm-stabwerk' },
+  { id: 'nullstab', title: 'Nullstäbe', note: 'die drei Regeln, alle Nullstäbe im Bild antippen, in Runden, Fallen am belasteten Knoten und am Lager, zwei Lastfälle', group: 'tm-stabwerk' },
+  { id: 'knoten', title: 'Knotenpunktverfahren', note: 'Knoten freischneiden, Stabkräfte als Zug ansetzen, Zug oder Druck, Reihenfolge der Knoten, Stabkrafttabelle, größte Last, Last zwischen zwei Knoten', group: 'tm-stabwerk' },
+]
+
+const FACHWERK_SINGLE = ['aufbau', 'nullstab', 'knoten']
+
+export const FACHWERK_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: FACHWERK_SINGLE,
+  2: FACHWERK_SINGLE,
+  3: [...FACHWERK_SINGLE, 'aufbau+knoten', 'nullstab+knoten', 'aufbau+nullstab+knoten'],
+  4: [...FACHWERK_SINGLE, 'nullstab+knoten'],
+  5: [...FACHWERK_SINGLE, 'nullstab+knoten'],
+}
+
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
 // zweites Lager ist kein Baustein, sondern immer dabei (wie Fest- und Loslager bei den Lagerkräften). Stufe 3 (Schritt 2b-1)
 // kombiniert: Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten. Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk,
@@ -575,6 +595,10 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   // Lagerkräfte, „Mehrteilig mit Gelenk“ (M11 Schritt 3b): „mehrteilig.4-4711“
   mehrteilig: 66,
   ausnahmewinkel: 67,
+  // Tätigkeit „Fachwerke“ (M11 Schritt 5a): „aufbau.1-4711“, „nullstab.1-4711“, „knoten.1-4711“
+  aufbau: 68,
+  nullstab: 69,
+  knoten: 110,
   // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
   // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
   bereiche: 70,

@@ -1,4 +1,5 @@
 import type { Explanation } from '../explain/texts.ts'
+import { TRUSS_ERROR_RULES } from './trussErrorRules.ts'
 
 // Typische Fehler der Technischen Mechanik (M11, Liste in docs/PLAN-M11.md, „Typische Fehler“). Vorsilbe „tm-“. Der Text
 // nennt den Fehler und die Regel, verrät aber nicht das Ergebnis des Schritts. Längen in m, Kräfte in kN.
@@ -990,6 +991,8 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Beim Hinüberbringen dreht sich das Vorzeichen um.',
     },
   },
+  // ---------------------------------------------------------------- Fachwerke (Schritt 5a, trussErrorRules.ts)
+  ...TRUSS_ERROR_RULES,
 ]
 
 // Fehler beim Freischneiden, die seit Schritt 2d-3 auch in den Lagerkraft-Aufgaben vorkommen (erster Schritt ab Stufe 3,

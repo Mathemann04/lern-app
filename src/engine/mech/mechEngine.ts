@@ -22,6 +22,8 @@ import { prepareLetterFreeTask } from './letterFree.ts'
 import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTasks.ts'
 import { type PartsThingTask, buildPartsThingTask } from './thingParts.ts'
 import { prepareThingFree, preparePartsThingFree } from './thingFree.ts'
+import type { TrussTask } from './trussKit.ts'
+import { FACHWERK_IDS, buildFachwerkTask, fachwerkBlocks, isFachwerkRef } from './trussTasks.ts'
 import { MODELL_BLOCK, type ThingTask, buildThingTask, isModellRef } from './thingTasks.ts'
 
 // Engine der Tätigkeit „Lagerkräfte“ (M11) für die Oberfläche (ui/courseEngines.ts). Stufen 1 bis 3 rechnen exakt am
@@ -62,8 +64,10 @@ const buildMehrteilig = (ref: TaskRef): MehrteiligTask | MehrteiligLetterTask | 
 
 export const buildMechTask = (
   ref: TaskRef,
-): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask | AusnahmeTask =>
-  isFreiRef(ref)
+): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask | AusnahmeTask | TrussTask =>
+  isFachwerkRef(ref)
+    ? buildFachwerkTask(ref)
+    : isFreiRef(ref)
     ? buildFrei(ref)
     : isBestimmtRef(ref)
       ? buildBestimmtTask(ref)
@@ -147,4 +151,31 @@ export function prepareFreiFree(ref: TaskRef): FreeTask {
     if (!('scene' in task) && !('thing' in task)) return prepareArrowPartsTask(task)
   }
   return prepareArrowTask(buildFreiTask(ref))
+}
+
+// ---------------------------------------------------------------- Fachwerke (Schritt 5a)
+
+export const planFachwerkTask = (ref: TaskRef): GuidedTaskBase => buildFachwerkTask(ref)
+export const fachwerkForm = (ref: TaskRef): string => buildFachwerkTask(ref).form
+export const fachwerkExampleFigure = (ref: TaskRef): StaticsFigure => buildFachwerkTask(ref).statics
+
+// Jeder angekreuzte Baustein gleich oft; das Knotenpunktverfahren nimmt ab Stufe 3 manchmal andere dazu, darum ziehen, bis alle
+// Bausteine der Aufgabe angekreuzt sind
+export function nextFachwerkSeed(level: Level, parts?: ReadonlySet<string>): number {
+  const chosen = FACHWERK_IDS.filter((id) => !parts || parts.has(id))
+  const pool: readonly string[] = chosen.length > 0 ? chosen : FACHWERK_IDS
+  const block = pool[Math.floor(Math.random() * pool.length)]
+  for (let i = 0; i < 300; i++) {
+    const seed = blockSeed(block, randomSeed())
+    if (fachwerkBlocks({ level, seed }).every((b) => pool.includes(b))) return seed
+  }
+  return blockSeed(block, randomSeed())
+}
+
+// Frei: Lagerkräfte und Stabkräfte eintippen; Aufbau und Nullstäbe bestehen aus Auswählen und Antippen und gehen geführt
+export const hasFachwerkFreeTask = (ref: TaskRef): boolean => seedBlock(ref.seed)?.block === 'knoten'
+
+export function prepareFachwerkFree(ref: TaskRef): FreeTask {
+  const task = buildFachwerkTask(ref)
+  return { ...prepareMechFreeTask(task.answers), instruction: task.freeInstruction }
 }
